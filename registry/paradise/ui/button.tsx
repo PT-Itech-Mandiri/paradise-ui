@@ -17,7 +17,10 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: cn(raised, "bg-primary text-primary-foreground hover:not-data-disabled:bg-primary-hover"),
+        default: cn(
+          raised,
+          "bg-primary text-primary-foreground hover:not-data-disabled:bg-primary-hover",
+        ),
         secondary: cn(
           raised,
           "bg-secondary text-secondary-foreground hover:not-data-disabled:bg-[color-mix(in_oklab,var(--secondary)_90%,var(--foreground))]",
@@ -26,7 +29,8 @@ export const buttonVariants = cva(
           raised,
           "border-edge bg-card text-card-foreground hover:not-data-disabled:bg-accent aria-expanded:bg-accent data-pressed:bg-accent",
         ),
-        ghost: "text-foreground hover:not-data-disabled:bg-accent aria-expanded:bg-accent data-pressed:bg-accent",
+        ghost:
+          "text-foreground hover:not-data-disabled:bg-accent aria-expanded:bg-accent data-pressed:bg-accent",
         destructive: cn(
           raised,
           "bg-destructive-soft text-destructive hover:not-data-disabled:bg-[color-mix(in_oklab,var(--destructive-soft)_88%,var(--destructive))]",
@@ -45,17 +49,28 @@ export const buttonVariants = cva(
     defaultVariants: { variant: "default", size: "default" },
   },
 );
-export type ButtonProps = Primitive.Props & VariantProps<typeof buttonVariants> & { loading?: boolean };
 
 /** `loading` keeps the width and the focus, and tells a screen reader that it is busy. */
-export function Button({ className, variant, size, loading = false, disabled, children, ...props }: ButtonProps) {
+export function Button({
+  className,
+  variant,
+  size,
+  loading = false,
+  disabled,
+  children,
+  ...props
+}: Primitive.Props & VariantProps<typeof buttonVariants> & { loading?: boolean }) {
   return (
     <Primitive
       data-slot="button"
       disabled={disabled || loading}
       focusableWhenDisabled={loading}
       aria-busy={loading || undefined}
-      className={cn(buttonVariants({ variant, size }), loading && "data-disabled:opacity-100", className)}
+      className={cn(
+        buttonVariants({ variant, size }),
+        loading && "data-disabled:opacity-100",
+        className,
+      )}
       {...props}
     >
       {loading ? (
@@ -68,8 +83,4 @@ export function Button({ className, variant, size, loading = false, disabled, ch
       )}
     </Primitive>
   );
-}
-/** A button that is only a picture. The label is read aloud. */
-export function IconButton({ label, size = "icon", variant = "ghost", ...props }: ButtonProps & { label: string }) {
-  return <Button aria-label={label} size={size} variant={variant} {...props} />;
 }

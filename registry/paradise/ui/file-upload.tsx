@@ -6,7 +6,11 @@ import { fileSize } from "@/registry/paradise/ui/file-item";
 
 export type Refused = { file: File; why: string };
 /** Which of the files fit `accept` and `maxSize`, and why the others do not. */
-export function sortFiles(files: readonly File[], accept?: string, maxSize?: number): { good: File[]; refused: Refused[] } {
+export function sortFiles(
+  files: readonly File[],
+  accept?: string,
+  maxSize?: number,
+): { good: File[]; refused: Refused[] } {
   const kinds = accept?.split(",").map((a) => a.trim().toLowerCase());
   const good: File[] = [];
   const refused: Refused[] = [];
@@ -14,9 +18,16 @@ export function sortFiles(files: readonly File[], accept?: string, maxSize?: num
     const name = file.name.toLowerCase();
     const fits =
       !kinds ||
-      kinds.some((k) => (k.startsWith(".") ? name.endsWith(k) : k.endsWith("/*") ? file.type.startsWith(k.slice(0, -1)) : file.type === k));
+      kinds.some((k) =>
+        k.startsWith(".")
+          ? name.endsWith(k)
+          : k.endsWith("/*")
+            ? file.type.startsWith(k.slice(0, -1))
+            : file.type === k,
+      );
     if (!fits) refused.push({ file, why: `Only ${accept}` });
-    else if (maxSize && file.size > maxSize) refused.push({ file, why: `Larger than ${fileSize(maxSize)}` });
+    else if (maxSize && file.size > maxSize)
+      refused.push({ file, why: `Larger than ${fileSize(maxSize)}` });
     else good.push(file);
   }
   return { good, refused };
@@ -48,7 +59,11 @@ export function FileUpload({
   const [over, setOver] = React.useState(false);
   const take = (list: FileList | null) => {
     if (!list || disabled) return;
-    const { good, refused } = sortFiles(multiple ? [...list] : [...list].slice(0, 1), accept, maxSize);
+    const { good, refused } = sortFiles(
+      multiple ? [...list] : [...list].slice(0, 1),
+      accept,
+      maxSize,
+    );
     if (good.length) onFiles(good);
     if (refused.length) onRefused?.(refused);
   };

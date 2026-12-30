@@ -6,10 +6,21 @@ import type * as React from "react";
 import { focus } from "@/registry/paradise/lib/look";
 
 export function Accordion<Value>({ className, ...props }: Primitive.Root.Props<Value>) {
-  return <Primitive.Root data-slot="accordion" className={cn("w-full divide-y divide-border border-y border-border", className)} {...props} />;
+  return (
+    <Primitive.Root
+      data-slot="accordion"
+      className={cn("w-full divide-y divide-border border-y border-border", className)}
+      {...props}
+    />
+  );
 }
 export const AccordionItem = Primitive.Item;
-export function AccordionTrigger({ className, children, icon, ...props }: Primitive.Trigger.Props & { icon?: React.ReactNode }) {
+export function AccordionTrigger({
+  className,
+  children,
+  icon,
+  ...props
+}: Primitive.Trigger.Props & { icon?: React.ReactNode }) {
   return (
     <Primitive.Header className="m-0">
       <Primitive.Trigger
@@ -39,7 +50,11 @@ export function AccordionContent({ className, ...props }: Primitive.Panel.Props)
   return (
     <Primitive.Panel
       data-slot="accordion-content"
-      className={cn(reveal, "px-1 pb-4 text-(length:--fs-control) leading-relaxed text-muted-foreground", className)}
+      className={cn(
+        reveal,
+        "px-1 pb-4 text-(length:--fs-control) leading-relaxed text-muted-foreground",
+        className,
+      )}
       {...props}
     />
   );

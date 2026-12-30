@@ -1,12 +1,20 @@
 import * as React from "react";
-import { Combobox, ComboboxChips, ComboboxContent, ComboboxInput, ComboboxItem } from "@/registry/paradise/ui/combobox";
+import {
+  Combobox,
+  ComboboxChips,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+} from "@/registry/paradise/ui/combobox";
 import { Field, FieldLabel } from "@/registry/paradise/ui/field";
 
 const PORTS = ["Bay of Test", "Lake Sample", "Mount Demo", "Port Example", "Port Placeholder"];
 const PAPERS = ["Mill certificate", "Packing list", "Inspection report", "Paint report"];
 /** Stands for your server. */
 const search = (text: string) =>
-  new Promise<string[]>((found) => setTimeout(() => found(PORTS.filter((p) => p.toLowerCase().includes(text.toLowerCase()))), 500));
+  new Promise<string[]>((found) =>
+    setTimeout(() => found(PORTS.filter((p) => p.toLowerCase().includes(text.toLowerCase()))), 500),
+  );
 
 export default function Demo() {
   const [found, setFound] = React.useState<string[]>([]);
@@ -18,7 +26,13 @@ export default function Demo() {
         <FieldLabel>One</FieldLabel>
         <Combobox items={PORTS} defaultValue="Port Example">
           <ComboboxInput placeholder="Choose a port" />
-          <ComboboxContent<string>>{(p) => <ComboboxItem key={p} value={p}>{p}</ComboboxItem>}</ComboboxContent>
+          <ComboboxContent<string>>
+            {(p) => (
+              <ComboboxItem key={p} value={p}>
+                {p}
+              </ComboboxItem>
+            )}
+          </ComboboxContent>
         </Combobox>
       </Field>
       <Field>
@@ -40,7 +54,11 @@ export default function Demo() {
         >
           <ComboboxInput placeholder="Type port" />
           <ComboboxContent<string> loading={busy} status={found.length ? undefined : "Type a name"}>
-            {(p) => <ComboboxItem key={p} value={p}>{p}</ComboboxItem>}
+            {(p) => (
+              <ComboboxItem key={p} value={p}>
+                {p}
+              </ComboboxItem>
+            )}
           </ComboboxContent>
         </Combobox>
       </Field>
@@ -48,7 +66,13 @@ export default function Demo() {
         <FieldLabel>Several</FieldLabel>
         <Combobox multiple items={PAPERS} defaultValue={["Mill certificate", "Packing list"]}>
           <ComboboxChips<string> placeholder="Choose papers" />
-          <ComboboxContent<string>>{(p) => <ComboboxItem key={p} value={p}>{p}</ComboboxItem>}</ComboboxContent>
+          <ComboboxContent<string>>
+            {(p) => (
+              <ComboboxItem key={p} value={p}>
+                {p}
+              </ComboboxItem>
+            )}
+          </ComboboxContent>
         </Combobox>
       </Field>
     </div>

@@ -31,30 +31,50 @@ const COLUMNS: Column<Row>[] = [
 ];
 test("sorts words with numbers in them as people do, and leaves the rows it got", () => {
   const before = [...ROWS];
-  expect(sortRows(ROWS, COLUMNS, { id: "id", down: false }).map((r) => r.n)).toEqual([1, 2, 3, 5, 7, 9, 10]);
+  expect(sortRows(ROWS, COLUMNS, { id: "id", down: false }).map((r) => r.n)).toEqual([
+    1, 2, 3, 5, 7, 9, 10,
+  ]);
   expect(sortRows(ROWS, COLUMNS, { id: "n", down: true })[0]?.n).toBe(10);
   expect(ROWS).toEqual(before);
 });
 test("the table sorts, turns pages and chooses only what is in sight", async () => {
   const user = userEvent.setup();
   const change = vi.fn();
-  render(<DataTable label="Orders" rows={ROWS} columns={COLUMNS} rowId={(r) => r.id} size={3} selected={new Set()} onSelectedChange={change} />);
-  const body = () => within(screen.getByRole("table")).getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[1]?.textContent);
+  render(
+    <DataTable
+      label="Orders"
+      rows={ROWS}
+      columns={COLUMNS}
+      rowId={(r) => r.id}
+      size={3}
+      selected={new Set()}
+      onSelectedChange={change}
+    />,
+  );
+  const body = () =>
+    within(screen.getByRole("table"))
+      .getAllByRole("row")
+      .slice(1)
+      .map((r) => within(r).getAllByRole("cell")[1]?.textContent);
   expect(body()).toEqual(["SO-3", "SO-1", "SO-10"]);
   await user.click(screen.getByRole("button", { name: "Tons" }));
   expect(body()).toEqual(["SO-1", "SO-2", "SO-3"]);
-  expect(screen.getByRole("columnheader", { name: "Tons" }).getAttribute("aria-sort")).toBe("ascending");
+  expect(screen.getByRole("columnheader", { name: "Tons" }).getAttribute("aria-sort")).toBe(
+    "ascending",
+  );
   await user.click(screen.getByRole("button", { name: "Page 3" }));
   expect(body()).toEqual(["SO-10"]);
   await user.click(screen.getByRole("checkbox", { name: "Choose all rows on this page" }));
-  expect([...(change.mock.calls[0]?.[0] as Set<string>)]).toEqual(["SO-10"]);
+  expect([...((change.mock.calls[0]?.[0] ?? []) as Set<string>)]).toEqual(["SO-10"]);
   // Sorting again starts from the first page.
   await user.click(screen.getByRole("button", { name: "Tons" }));
   expect(body()[0]).toBe("SO-10");
 });
 test("another set of rows starts at page one", async () => {
   const user = userEvent.setup();
-  const table = (rows: Row[]) => <DataTable label="Orders" rows={rows} columns={COLUMNS} rowId={(r) => r.id} size={3} />;
+  const table = (rows: Row[]) => (
+    <DataTable label="Orders" rows={rows} columns={COLUMNS} rowId={(r) => r.id} size={3} />
+  );
   const { rerender } = render(table(ROWS));
   await user.click(screen.getByRole("button", { name: "Page 3" }));
   rerender(table(ROWS.slice(0, 4)));
@@ -74,7 +94,15 @@ test("a button that works keeps its name and does nothing twice", async () => {
 });
 test("the tree goes with the keys", async () => {
   const user = userEvent.setup();
-  render(<Tree label="Places" nodes={[{ id: "a", label: "Alpha", children: [{ id: "a1", label: "Beam" }] }, { id: "b", label: "Beta" }]} />);
+  render(
+    <Tree
+      label="Places"
+      nodes={[
+        { id: "a", label: "Alpha", children: [{ id: "a1", label: "Beam" }] },
+        { id: "b", label: "Beta" },
+      ]}
+    />,
+  );
   await user.tab();
   const now = () => document.activeElement?.textContent;
   expect(now()).toBe("Alpha");
@@ -89,7 +117,17 @@ test("the tree goes with the keys", async () => {
 test("one of the segments is chosen with the arrows", async () => {
   const user = userEvent.setup();
   const change = vi.fn();
-  render(<SegmentedControl label="By" value="a" onValueChange={change} options={[{ value: "a", label: "Day" }, { value: "b", label: "Week" }]} />);
+  render(
+    <SegmentedControl
+      label="By"
+      value="a"
+      onValueChange={change}
+      options={[
+        { value: "a", label: "Day" },
+        { value: "b", label: "Week" },
+      ]}
+    />,
+  );
   await user.tab();
   await user.keyboard("{ArrowRight}");
   expect(change).toHaveBeenCalledWith("b");
@@ -100,7 +138,16 @@ const file = (name: string, type: string, size = 10) => {
   return f;
 };
 test("files are refused by kind and by size, with a reason", () => {
-  const { good, refused } = sortFiles([file("A.PDF", ""), file("b.png", "image/png"), file("c.exe", "application/x"), file("d.pdf", "", 9e6)], ".pdf,image/*", 5e6);
+  const { good, refused } = sortFiles(
+    [
+      file("A.PDF", ""),
+      file("b.png", "image/png"),
+      file("c.exe", "application/x"),
+      file("d.pdf", "", 9e6),
+    ],
+    ".pdf,image/*",
+    5e6,
+  );
   expect(good.map((f) => f.name)).toEqual(["A.PDF", "b.png"]);
   expect(refused.map((r) => r.why)).toEqual(["Only .pdf,image/*", "Larger than 5.0 MB"]);
 });

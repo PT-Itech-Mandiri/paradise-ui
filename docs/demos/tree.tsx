@@ -19,7 +19,11 @@ export default function Demo() {
             { id: "rack-b", label: "Rack B", note: "560 t" },
           ],
         },
-        { id: "two", label: "Warehouse 2", children: [{ id: "valves", label: "Valves", note: "180 t" }] },
+        {
+          id: "two",
+          label: "Warehouse 2",
+          children: [{ id: "valves", label: "Valves", note: "180 t" }],
+        },
         { id: "yard", label: "Yard", note: "890 t" },
       ]}
     />

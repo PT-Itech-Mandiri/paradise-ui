@@ -9,7 +9,8 @@ import { Calendar } from "@/registry/paradise/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/paradise/ui/popover";
 
 export type { DateRange };
-const show = (d: Date, locale?: string) => d.toLocaleDateString(locale ?? "en-GB", { day: "numeric", month: "short", year: "numeric" });
+const show = (d: Date, locale?: string) =>
+  d.toLocaleDateString(locale ?? "en-GB", { day: "numeric", month: "short", year: "numeric" });
 type Common = {
   id?: string;
   placeholder?: string;
@@ -19,17 +20,33 @@ type Common = {
   locale?: string;
   "aria-label"?: string;
 };
-function Trigger({ text, placeholder, disabled, invalid, className, id, "aria-label": label }: Common & { text: string }) {
+function Trigger({
+  text,
+  placeholder,
+  disabled,
+  invalid,
+  className,
+  id,
+  "aria-label": label,
+}: Common & { text: string }) {
   return (
     <PopoverTrigger
       id={id}
       disabled={disabled}
       aria-invalid={invalid || undefined}
       aria-label={label && `${label}: ${text || placeholder}`}
-      className={cn(field, fieldText, focus, "flex h-(--h-md) w-full min-w-0 cursor-pointer items-center gap-2 px-(--pad-field) text-left whitespace-nowrap tabular-nums data-popup-open:border-foreground/70", className)}
+      className={cn(
+        field,
+        fieldText,
+        focus,
+        "flex h-(--h-md) w-full min-w-0 cursor-pointer items-center gap-2 px-(--pad-field) text-left whitespace-nowrap tabular-nums data-popup-open:border-foreground/70",
+        className,
+      )}
     >
       <IconCalendar aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
-      <span className={cn("truncate", !text && "text-muted-foreground")}>{text || placeholder}</span>
+      <span className={cn("truncate", !text && "text-muted-foreground")}>
+        {text || placeholder}
+      </span>
     </PopoverTrigger>
   );
 }
@@ -39,7 +56,11 @@ export function DatePicker({
   disabledDays,
   placeholder = "Choose a date",
   ...props
-}: Common & { value: Date | undefined; onValueChange: (date: Date | undefined) => void; disabledDays?: React.ComponentProps<typeof Calendar>["disabled"] }) {
+}: Common & {
+  value: Date | undefined;
+  onValueChange: (date: Date | undefined) => void;
+  disabledDays?: React.ComponentProps<typeof Calendar>["disabled"];
+}) {
   const [open, setOpen] = React.useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -82,22 +103,47 @@ export function DateRangePicker({
   onValueChange: (range: DateRange | undefined) => void;
   presets?: readonly { label: string; range: () => DateRange }[];
 }) {
-  const text = value?.from ? `${show(value.from, props.locale)} – ${value.to ? show(value.to, props.locale) : "…"}` : "";
+  const text = value?.from
+    ? `${show(value.from, props.locale)} – ${value.to ? show(value.to, props.locale) : "…"}`
+    : "";
   return (
     <Popover>
       <Trigger text={text} placeholder={placeholder} {...props} />
-      <PopoverContent align="start" sideOffset={6} className="flex w-auto flex-col gap-3 p-3 sm:flex-row" data-slot="date-range-picker">
+      <PopoverContent
+        align="start"
+        sideOffset={6}
+        className="flex w-auto flex-col gap-3 p-3 sm:flex-row"
+        data-slot="date-range-picker"
+      >
         <div className="flex flex-wrap gap-1 border-border sm:flex-col sm:border-r sm:pr-3">
           {presets.map((p) => (
-            <Button key={p.label} variant="ghost" size="sm" className="justify-start" onClick={() => onValueChange(p.range())}>
+            <Button
+              key={p.label}
+              variant="ghost"
+              size="sm"
+              className="justify-start"
+              onClick={() => onValueChange(p.range())}
+            >
               {p.label}
             </Button>
           ))}
-          <Button variant="ghost" size="sm" className="justify-start text-muted-foreground sm:mt-auto" disabled={!value} onClick={() => onValueChange(undefined)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="justify-start text-muted-foreground sm:mt-auto"
+            disabled={!value}
+            onClick={() => onValueChange(undefined)}
+          >
             Clear
           </Button>
         </div>
-        <Calendar mode="range" autoFocus selected={value} defaultMonth={value?.from} onSelect={onValueChange} />
+        <Calendar
+          mode="range"
+          autoFocus
+          selected={value}
+          defaultMonth={value?.from}
+          onSelect={onValueChange}
+        />
       </PopoverContent>
     </Popover>
   );

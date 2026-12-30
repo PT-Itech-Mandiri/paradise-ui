@@ -10,17 +10,26 @@ const arrow = cn(
   focus,
 );
 /** Days as a grid: arrows go a day, Page Up and Page Down a month. `mode` is single, multiple or range. */
-export function Calendar({ className, classNames, showOutsideDays = true, ...props }: React.ComponentProps<typeof DayPicker>) {
+export function Calendar({
+  className,
+  classNames,
+  showOutsideDays = true,
+  ...props
+}: React.ComponentProps<typeof DayPicker>) {
   return (
     <DayPicker
       data-slot="calendar"
       showOutsideDays={showOutsideDays}
       weekStartsOn={1}
-      className={cn("w-fit text-(length:--fs-control) [--day:calc(var(--h-sm)+4px)] pointer-coarse:[--day:2.75rem]", className)}
+      className={cn(
+        "w-fit text-(length:--fs-control) [--day:calc(var(--h-sm)+4px)] pointer-coarse:[--day:2.75rem]",
+        className,
+      )}
       classNames={{
         months: "relative flex flex-col gap-5 sm:flex-row",
         month: "flex flex-col gap-2",
-        month_caption: "flex h-(--h-sm) items-center justify-center font-heading font-(weight:--w-title) pointer-coarse:h-11",
+        month_caption:
+          "flex h-(--h-sm) items-center justify-center font-heading font-(weight:--w-title) pointer-coarse:h-11",
         nav: "absolute inset-x-0 top-0 z-1 flex items-center justify-between pointer-events-none *:pointer-events-auto",
         button_previous: arrow,
         button_next: arrow,
@@ -32,11 +41,13 @@ export function Calendar({ className, classNames, showOutsideDays = true, ...pro
           focus,
           "focus-visible:-outline-offset-2",
         ),
-        today: "[&>button]:font-extrabold [&>button]:text-link [&>button]:underline [&>button]:underline-offset-4",
+        today:
+          "[&>button]:font-extrabold [&>button]:text-link [&>button]:underline [&>button]:underline-offset-4",
         selected: "[&>button]:bg-primary! [&>button]:font-bold [&>button]:text-primary-foreground!",
         range_start: "rounded-l-(--r-control) bg-accent",
         range_end: "rounded-r-(--r-control) bg-accent",
-        range_middle: "bg-accent [&>button]:rounded-none [&>button]:bg-transparent! [&>button]:font-medium! [&>button]:text-foreground!",
+        range_middle:
+          "bg-accent [&>button]:rounded-none [&>button]:bg-transparent! [&>button]:font-medium! [&>button]:text-foreground!",
         outside: "text-muted-foreground",
         hidden: "invisible",
         disabled: "",
@@ -44,7 +55,12 @@ export function Calendar({ className, classNames, showOutsideDays = true, ...pro
       }}
       components={{
         Chevron: ({ orientation }) => {
-          const Icon = orientation === "left" ? IconChevronLeft : orientation === "right" ? IconChevronRight : IconChevronDown;
+          const Icon =
+            orientation === "left"
+              ? IconChevronLeft
+              : orientation === "right"
+                ? IconChevronRight
+                : IconChevronDown;
           return <Icon aria-hidden />;
         },
       }}

@@ -8,19 +8,37 @@ export function Breadcrumb({
   items,
   className,
   ...props
-}: Omit<React.ComponentProps<"nav">, "children"> & { items: readonly { label: string; href?: string; render?: React.ReactElement }[] }) {
+}: Omit<React.ComponentProps<"nav">, "children"> & {
+  items: readonly { label: string; href?: string; render?: React.ReactElement }[];
+}) {
   return (
-    <nav aria-label="Breadcrumb" data-slot="breadcrumb" className={cn("min-w-0 text-(length:--fs-small)", className)} {...props}>
+    <nav
+      aria-label="Breadcrumb"
+      data-slot="breadcrumb"
+      className={cn("min-w-0 text-(length:--fs-small)", className)}
+      {...props}
+    >
       <ol className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
         {items.map((i, at) => (
-          <li key={i.label} className={cn("flex min-w-0 items-center gap-1.5", at < items.length - 2 && "max-sm:hidden")}>
+          <li
+            key={i.label}
+            className={cn(
+              "flex min-w-0 items-center gap-1.5",
+              at < items.length - 2 && "max-sm:hidden",
+            )}
+          >
             {at > 0 && <IconChevronRight aria-hidden className="size-3.5 shrink-0 opacity-60" />}
             {at === items.length - 1 ? (
               <span aria-current="page" className="truncate font-semibold text-foreground">
                 {i.label}
               </span>
             ) : (
-              <Link quiet href={i.href} render={i.render} className="truncate text-inherit hover:text-foreground">
+              <Link
+                quiet
+                href={i.href}
+                render={i.render}
+                className="truncate text-inherit hover:text-foreground"
+              >
                 {i.label}
               </Link>
             )}

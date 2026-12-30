@@ -1,5 +1,12 @@
 "use client";
-import { IconArrowLeft, IconEye, IconEyeOff, IconLock, IconMail, IconTruckDelivery } from "@tabler/icons-react";
+import {
+  IconArrowLeft,
+  IconEye,
+  IconEyeOff,
+  IconLock,
+  IconMail,
+  IconTruckDelivery,
+} from "@tabler/icons-react";
 import * as React from "react";
 import { flange, mark, valve, warehouse } from "@/registry/paradise/lib/glyphs";
 import { wave } from "@/registry/paradise/lib/pipo-poses";
@@ -8,22 +15,40 @@ import { Checkbox } from "@/registry/paradise/ui/checkbox";
 import { Field, FieldError, FieldHelp, FieldItem, FieldLabel } from "@/registry/paradise/ui/field";
 import { Form } from "@/registry/paradise/ui/form";
 import { Glyph } from "@/registry/paradise/ui/glyph";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/paradise/ui/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/registry/paradise/ui/input-group";
 import { Link } from "@/registry/paradise/ui/link";
-import { NavigationMenu, NavigationMenuCard, NavigationMenuItem, NavigationMenuLink } from "@/registry/paradise/ui/navigation-menu";
+import {
+  NavigationMenu,
+  NavigationMenuCard,
+  NavigationMenuItem,
+  NavigationMenuLink,
+} from "@/registry/paradise/ui/navigation-menu";
 import { OtpField } from "@/registry/paradise/ui/otp-field";
 import { Pipo } from "@/registry/paradise/ui/pipo";
 import { Separator } from "@/registry/paradise/ui/separator";
 
 /** `onSignIn` gets the mail and, in the second step, the code. Give back a text when something is wrong. */
-export function SignIn({ onSignIn }: { onSignIn?: (step: "password" | "code", values: Record<string, unknown>) => Promise<string | undefined> }) {
+export function SignIn({
+  onSignIn,
+}: {
+  onSignIn?: (
+    step: "password" | "code",
+    values: Record<string, unknown>,
+  ) => Promise<string | undefined>;
+}) {
   const [step, setStep] = React.useState<"password" | "code">("password");
   const [seen, setSeen] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [wrong, setWrong] = React.useState<Record<string, string>>({});
   const send = async (values: Record<string, unknown>) => {
     setBusy(true);
-    const error = await (onSignIn?.(step, values) ?? new Promise<undefined>((r) => setTimeout(r, 700)));
+    const error = await (onSignIn?.(step, values) ??
+      new Promise<undefined>((r) => setTimeout(r, 700)));
     setBusy(false);
     if (error) setWrong({ [step]: error });
     else if (step === "password") setStep("code");
@@ -39,18 +64,34 @@ export function SignIn({ onSignIn }: { onSignIn?: (step: "password" | "code", va
           </span>
           <NavigationMenu className="ml-auto" aria-label="Site">
             <NavigationMenuItem label="Goods">
-              <NavigationMenuCard href="#/screens/product" title="Flanges" icon={<Glyph icon={flange} />}>
+              <NavigationMenuCard
+                href="#/screens/product"
+                title="Flanges"
+                icon={<Glyph icon={flange} />}
+              >
                 Weld neck, slip on, blind
               </NavigationMenuCard>
-              <NavigationMenuCard href="#/screens/product" title="Valves" icon={<Glyph icon={valve} />}>
+              <NavigationMenuCard
+                href="#/screens/product"
+                title="Valves"
+                icon={<Glyph icon={valve} />}
+              >
                 Gate, ball, butterfly
               </NavigationMenuCard>
             </NavigationMenuItem>
             <NavigationMenuItem label="Service">
-              <NavigationMenuCard href="#/screens/orders" title="Delivery" icon={<IconTruckDelivery />}>
+              <NavigationMenuCard
+                href="#/screens/orders"
+                title="Delivery"
+                icon={<IconTruckDelivery />}
+              >
                 Our trucks, six days a week
               </NavigationMenuCard>
-              <NavigationMenuCard href="#/screens/orders" title="Storage" icon={<Glyph icon={warehouse} />}>
+              <NavigationMenuCard
+                href="#/screens/orders"
+                title="Storage"
+                icon={<Glyph icon={warehouse} />}
+              >
                 We keep it until you need it
               </NavigationMenuCard>
             </NavigationMenuItem>
@@ -63,7 +104,9 @@ export function SignIn({ onSignIn }: { onSignIn?: (step: "password" | "code", va
           {step === "password" ? (
             <Form errors={wrong} onFormSubmit={(v) => void send(v)} className="gap-5">
               <div>
-                <h1 className="text-3xl font-heading font-(weight:--w-title) tracking-(--track-title)">Sign in</h1>
+                <h1 className="text-3xl font-heading font-(weight:--w-title) tracking-(--track-title)">
+                  Sign in
+                </h1>
                 <p className="mt-1 text-muted-foreground">Welcome back to the yard.</p>
               </div>
               <Field name="mail">
@@ -72,7 +115,13 @@ export function SignIn({ onSignIn }: { onSignIn?: (step: "password" | "code", va
                   <InputGroupAddon>
                     <IconMail />
                   </InputGroupAddon>
-                  <InputGroupInput type="email" required autoComplete="username" placeholder="name@example.com" defaultValue="mira@example.com" />
+                  <InputGroupInput
+                    type="email"
+                    required
+                    autoComplete="username"
+                    placeholder="name@example.com"
+                    defaultValue="mira@example.com"
+                  />
                 </InputGroup>
                 <FieldError match="valueMissing">Your mail address is missing</FieldError>
                 <FieldError match="typeMismatch">That is not a mail address</FieldError>
@@ -88,8 +137,18 @@ export function SignIn({ onSignIn }: { onSignIn?: (step: "password" | "code", va
                   <InputGroupAddon>
                     <IconLock />
                   </InputGroupAddon>
-                  <InputGroupInput type={seen ? "text" : "password"} required minLength={8} autoComplete="current-password" defaultValue="not a real one" />
-                  <InputGroupButton aria-label={seen ? "Hide the password" : "Show the password"} aria-pressed={seen} onClick={() => setSeen(!seen)}>
+                  <InputGroupInput
+                    type={seen ? "text" : "password"}
+                    required
+                    minLength={8}
+                    autoComplete="current-password"
+                    defaultValue="not a real one"
+                  />
+                  <InputGroupButton
+                    aria-label={seen ? "Hide the password" : "Show the password"}
+                    aria-pressed={seen}
+                    onClick={() => setSeen(!seen)}
+                  >
                     {seen ? <IconEyeOff /> : <IconEye />}
                   </InputGroupButton>
                 </InputGroup>
@@ -111,8 +170,12 @@ export function SignIn({ onSignIn }: { onSignIn?: (step: "password" | "code", va
           ) : (
             <Form errors={wrong} onFormSubmit={(v) => void send(v)} className="gap-5">
               <div>
-                <h1 className="text-3xl font-heading font-(weight:--w-title) tracking-(--track-title)">Your code</h1>
-                <p className="mt-1 text-muted-foreground">We sent six numbers to mira@example.com.</p>
+                <h1 className="text-3xl font-heading font-(weight:--w-title) tracking-(--track-title)">
+                  Your code
+                </h1>
+                <p className="mt-1 text-muted-foreground">
+                  We sent six numbers to mira@example.com.
+                </p>
               </div>
               <Field name="code">
                 <FieldLabel>Code</FieldLabel>
@@ -131,10 +194,9 @@ export function SignIn({ onSignIn }: { onSignIn?: (step: "password" | "code", va
           )}
         </main>
       </div>
-      <aside aria-hidden className="relative hidden overflow-hidden bg-[#22426f] lg:block">
-        <Glyph icon={flange} className="absolute -top-28 -right-28 size-110 text-white/8" />
-        <Glyph icon={valve} className="absolute -bottom-10 -left-14 size-72 text-white/8" />
-        <div className="absolute inset-x-0 bottom-0 h-[24%] bg-[#1a3357]" />
+      <aside aria-hidden className="relative hidden overflow-hidden bg-[#f5c400] lg:block">
+        <Glyph icon={flange} className="absolute -top-28 -right-28 size-110 text-[#15181e]/8" />
+        <div className="absolute inset-x-0 bottom-0 h-[24%] bg-[#dfb200]" />
         <Pipo pose={wave} className="absolute bottom-[9%] left-1/2 h-[62%] -translate-x-1/2" />
       </aside>
     </div>

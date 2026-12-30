@@ -8,7 +8,11 @@ export default function Demo() {
   return (
     <div className="flex flex-col gap-2.5">
       <FieldItem>
-        <Checkbox checked={on.length === PAPERS.length} indeterminate={on.length > 0 && on.length < PAPERS.length} onCheckedChange={(all) => setOn(all ? PAPERS : [])} />
+        <Checkbox
+          checked={on.length === PAPERS.length}
+          indeterminate={on.length > 0 && on.length < PAPERS.length}
+          onCheckedChange={(all) => setOn(all ? PAPERS : [])}
+        />
         <FieldLabel>All papers</FieldLabel>
       </FieldItem>
       <CheckboxGroup value={on} onValueChange={setOn} aria-label="Papers" className="pl-7">

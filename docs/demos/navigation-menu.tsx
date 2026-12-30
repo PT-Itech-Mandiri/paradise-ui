@@ -1,7 +1,12 @@
 import { IconAnchor, IconTruck } from "@tabler/icons-react";
 import { flange, valve } from "@/registry/paradise/lib/glyphs";
 import { Glyph } from "@/registry/paradise/ui/glyph";
-import { NavigationMenu, NavigationMenuCard, NavigationMenuItem, NavigationMenuLink } from "@/registry/paradise/ui/navigation-menu";
+import {
+  NavigationMenu,
+  NavigationMenuCard,
+  NavigationMenuItem,
+  NavigationMenuLink,
+} from "@/registry/paradise/ui/navigation-menu";
 
 const HERE = "#/components/navigation-menu";
 export default function Demo() {

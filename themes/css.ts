@@ -11,8 +11,14 @@ import {
 import { CORE, DENSITY, DENSITY_IDS, DROP, SHAPE, STYLE_DENSITY } from "./shape.ts";
 /** The values of one style, ready for `:root` and `.dark`. */
 export function styleVars(id: StyleId, mode: Mode, accent: AccentId = "red"): Colours {
-  const colours: Colours = { ...styleColours(id, mode), ...accentColours(accent, mode), drop: DROP[mode] };
-  return mode === "dark" ? colours : { ...CORE, ...SHAPE[id], ...DENSITY[STYLE_DENSITY[id]], ...colours };
+  const colours: Colours = {
+    ...styleColours(id, mode),
+    ...accentColours(accent, mode),
+    drop: DROP[mode],
+  };
+  return mode === "dark"
+    ? colours
+    : { ...CORE, ...SHAPE[id], ...DENSITY[STYLE_DENSITY[id]], ...colours };
 }
 /** Letters as tokens. Another font only changes these. */
 export const FONT_VARS = {
@@ -49,7 +55,9 @@ export const OWN_COLOURS = [
   "primary-hover",
   "link",
   "edge",
-  ...["success", "warning", "info", "destructive"].flatMap((s) => (s === "destructive" ? [`${s}-soft`] : [s, `${s}-soft`])),
+  ...["success", "warning", "info", "destructive"].flatMap((s) =>
+    s === "destructive" ? [`${s}-soft`] : [s, `${s}-soft`],
+  ),
 ];
 export const block = (selector: string, vars: Colours) =>
   `${selector} {\n${Object.entries(vars)
@@ -66,7 +74,10 @@ export function switchCss(): string {
     }),
     ...ACCENT_IDS.flatMap((id) => {
       const attr = `[data-accent="${id}"]`;
-      return [block(attr, accentColours(id, "light")), block(dark(attr), accentColours(id, "dark"))];
+      return [
+        block(attr, accentColours(id, "light")),
+        block(dark(attr), accentColours(id, "dark")),
+      ];
     }),
     ...DENSITY_IDS.map((id) => block(`[data-density="${id}"]`, DENSITY[id])),
   ].join("\n");

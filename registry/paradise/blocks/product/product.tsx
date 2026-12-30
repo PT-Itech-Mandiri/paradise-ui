@@ -3,11 +3,20 @@ import { IconCube, IconHeart, IconRulerMeasure, IconShoppingCart } from "@tabler
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { bolt, certificate, flange, gasket, weldneck } from "@/registry/paradise/lib/glyphs";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/paradise/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/registry/paradise/ui/accordion";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
 import { Card, CardBody, CardHeader, CardText, CardTitle } from "@/registry/paradise/ui/card";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/paradise/ui/collapsible";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/registry/paradise/ui/collapsible";
 import { Comment } from "@/registry/paradise/ui/comment";
 import { DescriptionList } from "@/registry/paradise/ui/description-list";
 import { Field, FieldLabel } from "@/registry/paradise/ui/field";
@@ -15,10 +24,21 @@ import { FileItem } from "@/registry/paradise/ui/file-item";
 import { Glyph } from "@/registry/paradise/ui/glyph";
 import { Meter } from "@/registry/paradise/ui/meter";
 import { NumberField } from "@/registry/paradise/ui/number-field";
-import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from "@/registry/paradise/ui/preview-card";
+import {
+  PreviewCard,
+  PreviewCardContent,
+  PreviewCardTrigger,
+} from "@/registry/paradise/ui/preview-card";
 import { RadioCard, RadioGroup } from "@/registry/paradise/ui/radio-group";
 import { SelectField } from "@/registry/paradise/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/paradise/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/registry/paradise/ui/table";
 import { Tab, TabPanel, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { toast } from "@/registry/paradise/ui/toast";
 import { Toggle } from "@/registry/paradise/ui/toggle";
@@ -46,12 +66,20 @@ export function Product() {
   return (
     <AppShell
       page="product"
-      crumbs={[{ label: "Home", href: "#/screens/dashboard" }, { label: "Products", href: "#/screens/product" }, { label: "Weld neck flange" }]}
+      crumbs={[
+        { label: "Home", href: "#/screens/dashboard" },
+        { label: "Products", href: "#/screens/product" },
+        { label: "Weld neck flange" },
+      ]}
     >
-      <div className="grid gap-(--gap-box) lg:grid-cols-[1.15fr_1fr]">
+      <div className="grid grid-cols-1 gap-(--gap-box) lg:grid-cols-[1.15fr_1fr]">
         <Card className="overflow-hidden">
           <div className="flex items-center justify-between p-3">
-            <ToggleGroup value={view} onValueChange={(v) => v.length > 0 && setView(v)} aria-label="Side of the drawing">
+            <ToggleGroup
+              value={view}
+              onValueChange={(v) => v.length > 0 && setView(v)}
+              aria-label="Side of the drawing"
+            >
               <Toggle value="front" size="sm">
                 <IconCube />
                 Front
@@ -67,7 +95,9 @@ export function Product() {
         </Card>
         <div className="flex flex-col gap-5">
           <div>
-            <h1 className="text-[clamp(1.5rem,1.2rem+1.4vw,2.1rem)] leading-tight font-heading font-(weight:--w-title) tracking-(--track-title)">Weld neck flange, 150#</h1>
+            <h1 className="text-[clamp(1.5rem,1.2rem+1.4vw,2.1rem)] leading-tight font-heading font-(weight:--w-title) tracking-(--track-title)">
+              Weld neck flange, 150#
+            </h1>
             <p className="mt-1 text-muted-foreground">
               Raised face, to ASME B16.5. Fits a{" "}
               <PreviewCard>
@@ -90,12 +120,21 @@ export function Product() {
             <SelectField
               value={nps}
               onValueChange={(v) => v && setNps(v)}
-              options={SIZES.map((s) => ({ value: s.nps, label: s.nps, note: s.stock ? `${s.stock} in stock` : "On order" }))}
+              options={SIZES.map((s) => ({
+                value: s.nps,
+                label: s.nps,
+                note: s.stock ? `${s.stock} in stock` : "On order",
+              }))}
             />
           </Field>
           <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
             <legend className="mb-1.5 text-(length:--fs-control) font-semibold">Steel</legend>
-            <RadioGroup value={grade} onValueChange={(v) => setGrade(v)} aria-label="Steel" className="grid gap-2 sm:grid-cols-2">
+            <RadioGroup
+              value={grade}
+              onValueChange={(v) => setGrade(v)}
+              aria-label="Steel"
+              className="grid gap-2 sm:grid-cols-2"
+            >
               <RadioCard value="carbon" title="Carbon steel" icon={<Glyph icon={flange} />}>
                 ASTM A105, black
               </RadioCard>
@@ -112,16 +151,28 @@ export function Product() {
             <Button
               className="min-w-52 flex-1"
               disabled={!count}
-              onClick={() => toast.add({ title: `${count} flanges in the quotation`, description: `${nps}, ${((count ?? 0) * size.kg).toFixed(0)} kg`, type: "success" })}
+              onClick={() =>
+                toast.add({
+                  title: `${count} flanges in the quotation`,
+                  description: `${nps}, ${((count ?? 0) * size.kg).toFixed(0)} kg`,
+                  type: "success",
+                })
+              }
             >
               <IconShoppingCart />
               Add to quotation
             </Button>
-            <Toggle aria-label="Keep in my list" >
+            <Toggle aria-label="Keep in my list">
               <IconHeart />
             </Toggle>
           </div>
-          <Meter label="In stock, warehouse 1" value={size.stock} max={320} valueText={`${size.stock} pieces`} tone={size.stock > 100 ? "success" : size.stock ? "warning" : "destructive"} />
+          <Meter
+            label="In stock, warehouse 1"
+            value={size.stock}
+            max={320}
+            valueText={`${size.stock} pieces`}
+            tone={size.stock > 100 ? "success" : size.stock ? "warning" : "destructive"}
+          />
         </div>
       </div>
       <Tabs defaultValue="sizes">
@@ -162,14 +213,16 @@ export function Product() {
                     <TableCell align="end" className="whitespace-nowrap">
                       {s.kg.toFixed(1)} kg
                     </TableCell>
-                    <TableCell align="end">{s.stock || <Badge variant="warning">On order</Badge>}</TableCell>
+                    <TableCell align="end">
+                      {s.stock || <Badge variant="warning">On order</Badge>}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </Card>
         </TabPanel>
-        <TabPanel value="facts" className="grid gap-(--gap-box) lg:grid-cols-2">
+        <TabPanel value="facts" className="grid grid-cols-1 gap-(--gap-box) lg:grid-cols-2">
           <Card>
             <CardBody>
               <DescriptionList
@@ -191,24 +244,52 @@ export function Product() {
           </Card>
           <Accordion defaultValue={["cut"]}>
             <AccordionItem value="cut">
-              <AccordionTrigger icon={<Glyph icon={weldneck} />}>Can you bore it to my pipe?</AccordionTrigger>
-              <AccordionContent>Yes. Give the schedule in the quotation. It takes two more days.</AccordionContent>
+              <AccordionTrigger icon={<Glyph icon={weldneck} />}>
+                Can you bore it to my pipe?
+              </AccordionTrigger>
+              <AccordionContent>
+                Yes. Give the schedule in the quotation. It takes two more days.
+              </AccordionContent>
             </AccordionItem>
             <AccordionItem value="bolts">
-              <AccordionTrigger icon={<Glyph icon={bolt} />}>Which bolts do I need?</AccordionTrigger>
+              <AccordionTrigger icon={<Glyph icon={bolt} />}>
+                Which bolts do I need?
+              </AccordionTrigger>
               <AccordionContent>{`${size.holes} stud bolts ${size.bolt} with two nuts each, for this size.`}</AccordionContent>
             </AccordionItem>
             <AccordionItem value="papers">
-              <AccordionTrigger icon={<Glyph icon={certificate} />}>Do I get a mill certificate?</AccordionTrigger>
+              <AccordionTrigger icon={<Glyph icon={certificate} />}>
+                Do I get a mill certificate?
+              </AccordionTrigger>
               <AccordionContent>With every heat, as EN 10204 type 3.1.</AccordionContent>
             </AccordionItem>
           </Accordion>
         </TabPanel>
         <TabPanel value="papers" className="grid gap-2 sm:grid-cols-2">
-          <FileItem name="weld-neck-150.pdf" size={1_240_000} note="Data sheet" href="#/screens/product" />
-          <FileItem name="flange-sizes.xlsx" size={48_000} note="All sizes" href="#/screens/product" />
-          <FileItem name="certificate-77A120.pdf" size={2_410_000} note="Mill certificate" href="#/screens/product" />
-          <FileItem name="drawings.zip" size={8_100_000} note="STEP and DXF" href="#/screens/product" />
+          <FileItem
+            name="weld-neck-150.pdf"
+            size={1_240_000}
+            note="Data sheet"
+            href="#/screens/product"
+          />
+          <FileItem
+            name="flange-sizes.xlsx"
+            size={48_000}
+            note="All sizes"
+            href="#/screens/product"
+          />
+          <FileItem
+            name="certificate-77A120.pdf"
+            size={2_410_000}
+            note="Mill certificate"
+            href="#/screens/product"
+          />
+          <FileItem
+            name="drawings.zip"
+            size={8_100_000}
+            note="STEP and DXF"
+            href="#/screens/product"
+          />
         </TabPanel>
         <TabPanel value="remarks">
           <Card>

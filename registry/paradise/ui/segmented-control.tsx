@@ -16,7 +16,13 @@ export function SegmentedControl<Value extends string>({
   disabled,
   name,
 }: {
-  options: readonly { value: Value; label: string; icon?: React.ReactNode; iconOnly?: boolean; disabled?: boolean }[];
+  options: readonly {
+    value: Value;
+    label: string;
+    icon?: React.ReactNode;
+    iconOnly?: boolean;
+    disabled?: boolean;
+  }[];
   value: Value;
   onValueChange: (value: Value) => void;
   label: string;
@@ -44,7 +50,10 @@ export function SegmentedControl<Value extends string>({
     >
       <span
         aria-hidden
-        style={{ width: `calc((100% - 6px) / ${options.length})`, translate: `${Math.max(at, 0) * 100}%` }}
+        style={{
+          width: `calc((100% - 6px) / ${options.length})`,
+          translate: `${Math.max(at, 0) * 100}%`,
+        }}
         className={cn(
           "absolute inset-y-[3px] left-[3px] -z-1 rounded-[calc(var(--r-control)-3px)] bg-card shadow-[0_1px_2px_rgb(30_20_60/0.14)] ring-1 ring-edge transition-[translate] duration-(--t-pop) ease-(--ease) motion-reduce:transition-none",
           at < 0 && "opacity-0",

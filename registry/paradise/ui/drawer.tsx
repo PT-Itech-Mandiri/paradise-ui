@@ -8,7 +8,10 @@ import { Button } from "@/registry/paradise/ui/button";
 type Side = "right" | "left" | "bottom";
 const SideContext = React.createContext<Side>("right");
 /** A panel from the side, or from below on a phone. It can be swiped away. */
-export function Drawer({ side = "right", ...props }: Omit<Primitive.Root.Props, "swipeDirection"> & { side?: Side }) {
+export function Drawer({
+  side = "right",
+  ...props
+}: Omit<Primitive.Root.Props, "swipeDirection"> & { side?: Side }) {
   return (
     <SideContext value={side}>
       <Primitive.Root swipeDirection={side === "bottom" ? "down" : side} {...props} />
@@ -55,7 +58,12 @@ export function DrawerContent({
           )}
           {...props}
         >
-          {side === "bottom" && <span aria-hidden className="mx-auto mt-2.5 h-1.5 w-11 shrink-0 rounded-full bg-input/50" />}
+          {side === "bottom" && (
+            <span
+              aria-hidden
+              className="mx-auto mt-2.5 h-1.5 w-11 shrink-0 rounded-full bg-input/50"
+            />
+          )}
           <Primitive.Content className="flex min-h-0 flex-1 flex-col">{children}</Primitive.Content>
           {showClose && (
             <Primitive.Close
@@ -72,23 +80,50 @@ export function DrawerContent({
   );
 }
 export function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="drawer-header" className={cn("flex flex-col gap-1 p-5 pr-14 pb-3", className)} {...props} />;
+  return (
+    <div
+      data-slot="drawer-header"
+      className={cn("flex flex-col gap-1 p-5 pr-14 pb-3", className)}
+      {...props}
+    />
+  );
 }
 export function DrawerTitle({ className, ...props }: Primitive.Title.Props) {
   return (
     <Primitive.Title
       data-slot="drawer-title"
-      className={cn("text-lg leading-tight font-heading font-(weight:--w-title) tracking-(--track-title)", className)}
+      className={cn(
+        "text-lg leading-tight font-heading font-(weight:--w-title) tracking-(--track-title)",
+        className,
+      )}
       {...props}
     />
   );
 }
 export function DrawerDescription({ className, ...props }: Primitive.Description.Props) {
-  return <Primitive.Description data-slot="drawer-description" className={cn("text-(length:--fs-control) text-muted-foreground", className)} {...props} />;
+  return (
+    <Primitive.Description
+      data-slot="drawer-description"
+      className={cn("text-(length:--fs-control) text-muted-foreground", className)}
+      {...props}
+    />
+  );
 }
 export function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="drawer-body" className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2", className)} {...props} />;
+  return (
+    <div
+      data-slot="drawer-body"
+      className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2", className)}
+      {...props}
+    />
+  );
 }
 export function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="drawer-footer" className={cn("flex gap-2 border-t border-border p-5 *:flex-1", className)} {...props} />;
+  return (
+    <div
+      data-slot="drawer-footer"
+      className={cn("flex gap-2 border-t border-border p-5 *:flex-1", className)}
+      {...props}
+    />
+  );
 }

@@ -1,6 +1,12 @@
 "use client";
 import { Toast as Primitive } from "@base-ui/react/toast";
-import { IconAlertTriangle, IconCircleCheck, IconInfoCircle, IconX, IconXboxX } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconInfoCircle,
+  IconX,
+  IconXboxX,
+} from "@tabler/icons-react";
 import { cn } from "cn";
 import type * as React from "react";
 import { focus } from "@/registry/paradise/lib/look";
@@ -42,7 +48,11 @@ function List() {
           <Primitive.Description className="leading-snug text-muted-foreground" />
         </div>
         <Primitive.Action render={<Button variant="outline" size="sm" />} className="-my-1" />
-        <Primitive.Close render={<Button variant="ghost" size="icon-sm" />} aria-label="Dismiss" className="-my-1.5 -mr-1.5 text-muted-foreground">
+        <Primitive.Close
+          render={<Button variant="ghost" size="icon-sm" />}
+          aria-label="Dismiss"
+          className="-my-1.5 -mr-1.5 text-muted-foreground"
+        >
           <IconX aria-hidden />
         </Primitive.Close>
       </Primitive.Content>

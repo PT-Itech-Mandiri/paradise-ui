@@ -243,7 +243,10 @@ export type StyleId = (typeof STYLE_IDS)[number];
 export const ACCENT_IDS = ["red", "navy", "teal", "orange"] as const;
 export type AccentId = (typeof ACCENT_IDS)[number];
 /** `primary` is the filled colour, `text` the same colour where it is a word or a thin line. */
-const ACCENT: Record<AccentId, Record<Mode, { primary: string; hover: string; on: string; text: string }>> = {
+const ACCENT: Record<
+  AccentId,
+  Record<Mode, { primary: string; hover: string; on: string; text: string }>
+> = {
   red: {
     light: { primary: "#D8141C", hover: "#BC1018", on: "#FFFFFF", text: "#B3141C" },
     dark: { primary: "#FF5A55", hover: "#FF7772", on: INK, text: "#FF8A85" },
@@ -263,7 +266,13 @@ const ACCENT: Record<AccentId, Record<Mode, { primary: string; hover: string; on
 };
 export const accentColours = (id: AccentId, mode: Mode): Colours => {
   const a = ACCENT[id][mode];
-  return { primary: a.primary, "primary-hover": a.hover, "primary-foreground": a.on, link: a.text, ring: a.text };
+  return {
+    primary: a.primary,
+    "primary-hover": a.hover,
+    "primary-foreground": a.on,
+    link: a.text,
+    ring: a.text,
+  };
 };
 export function styleColours(id: StyleId, mode: Mode): Colours {
   const g = GROUND[id][mode];
@@ -303,13 +312,27 @@ const PAIRS: readonly (readonly [front: string, back: string, least: number])[] 
   ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "card", 3] as const),
 ];
 export function contrastReport() {
-  const all: { style: StyleId; mode: Mode; accent: AccentId; pair: string; ratio: number; least: number }[] = [];
+  const all: {
+    style: StyleId;
+    mode: Mode;
+    accent: AccentId;
+    pair: string;
+    ratio: number;
+    least: number;
+  }[] = [];
   for (const style of STYLE_IDS)
     for (const mode of ["light", "dark"] as const)
       for (const accent of ACCENT_IDS) {
         const c = { ...styleColours(style, mode), ...accentColours(accent, mode) };
         for (const [front, back, least] of PAIRS)
-          all.push({ style, mode, accent, pair: `${front} on ${back}`, least, ratio: contrast(c[front] ?? "", c[back] ?? "") });
+          all.push({
+            style,
+            mode,
+            accent,
+            pair: `${front} on ${back}`,
+            least,
+            ratio: contrast(c[front] ?? "", c[back] ?? ""),
+          });
       }
   return all;
 }

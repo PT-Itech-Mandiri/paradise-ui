@@ -1,4 +1,9 @@
-import { IconDeviceDesktop, IconDeviceMobile, IconDeviceTablet, IconExternalLink } from "@tabler/icons-react";
+import {
+  IconDeviceDesktop,
+  IconDeviceMobile,
+  IconDeviceTablet,
+  IconExternalLink,
+} from "@tabler/icons-react";
 import * as React from "react";
 import { NAMESPACE } from "@/address";
 import { ITEMS } from "@/docs/items";
@@ -13,7 +18,11 @@ function Phone({ id }: { id: string }) {
   return (
     <figure className="m-0 flex flex-col items-center gap-3">
       <div className="overflow-hidden rounded-[2.6rem] border-[10px] border-[#15181e] bg-[#15181e] shadow-[0_18px_50px_rgb(30_20_60/0.28)]">
-        <iframe title={`${SCREENS[id]?.label} on a phone`} src={`#/screens/${id}`} className="block h-[760px] w-[370px] max-w-[calc(100vw-4rem)] rounded-[2rem] border-0 bg-background" />
+        <iframe
+          title={`${SCREENS[id]?.label} on a phone`}
+          src={`#/screens/${id}`}
+          className="block h-[760px] w-[370px] max-w-[calc(100vw-4rem)] rounded-[2rem] border-0 bg-background"
+        />
       </div>
       <figcaption className="text-sm font-semibold">{SCREENS[id]?.label}</figcaption>
     </figure>
@@ -45,7 +54,11 @@ export default function View({ id }: { id: string }) {
             { value: "phone", label: "Phone", icon: <IconDeviceMobile />, iconOnly: true },
           ]}
         />
-        <Button variant="outline" render={<a href={`#/screens/${id}`} target="_blank" rel="noreferrer" />} nativeButton={false}>
+        <Button
+          variant="outline"
+          render={<a href={`#/screens/${id}`} target="_blank" rel="noreferrer" />}
+          nativeButton={false}
+        >
           <IconExternalLink />
           Alone
         </Button>

@@ -1,7 +1,7 @@
 import { IconMoon, IconSun } from "@tabler/icons-react";
 import * as React from "react";
 import { LookProvider, useLook } from "@/registry/paradise/lib/theme-switch";
-import { IconButton } from "@/registry/paradise/ui/button";
+import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { SelectField } from "@/registry/paradise/ui/select";
 import { ACCENT_IDS, STYLE_IDS } from "@/themes/colours";
 import { DENSITY_IDS, STYLES } from "@/themes/shape";
@@ -16,13 +16,16 @@ type FontId = (typeof FONTS)[number]["value"];
 const Font = React.createContext<[FontId, (f: FontId) => void]>(["jakarta", () => undefined]);
 /** The look of the showcase, and its letters. Pages in a frame follow through the storage of the browser. */
 export function Look({ children }: { children: React.ReactNode }) {
-  const [font, set] = React.useState<FontId>(() => (localStorage.getItem(`${KEY}-font`) as FontId | null) ?? "jakarta");
+  const [font, set] = React.useState<FontId>(
+    () => (localStorage.getItem(`${KEY}-font`) as FontId | null) ?? "jakarta",
+  );
   React.useLayoutEffect(() => {
     document.documentElement.dataset.font = font;
     localStorage.setItem(`${KEY}-font`, font);
   }, [font]);
   React.useEffect(() => {
-    const other = (e: StorageEvent) => e.key === `${KEY}-font` && e.newValue && set(e.newValue as FontId);
+    const other = (e: StorageEvent) =>
+      e.key === `${KEY}-font` && e.newValue && set(e.newValue as FontId);
     addEventListener("storage", other);
     return () => removeEventListener("storage", other);
   }, []);
@@ -39,7 +42,8 @@ function Follow() {
   const { setLook } = useLook();
   React.useEffect(() => {
     const other = (e: StorageEvent) => {
-      if (e.key === KEY && e.newValue) setLook(JSON.parse(e.newValue) as Parameters<typeof setLook>[0]);
+      if (e.key === KEY && e.newValue)
+        setLook(JSON.parse(e.newValue) as Parameters<typeof setLook>[0]);
     };
     addEventListener("storage", other);
     return () => removeEventListener("storage", other);
@@ -82,10 +86,24 @@ export function LookBar() {
         aria-label="Density"
         value={look.density ?? "own"}
         onValueChange={(d) => setLook({ density: d === "own" || !d ? null : d })}
-        options={[{ value: "own" as const, label: "Its density" }, ...DENSITY_IDS.map((value) => ({ value, label: cap(value) }))]}
+        options={[
+          { value: "own" as const, label: "Its density" },
+          ...DENSITY_IDS.map((value) => ({ value, label: cap(value) })),
+        ]}
       />
-      <SelectField size="sm" className="w-28 max-lg:hidden" aria-label="Letters" value={font} onValueChange={(f) => f && setFont(f)} options={FONTS} />
-      <IconButton size="icon-sm" label={look.mode === "dark" ? "Light" : "Dark"} onClick={() => setLook({ mode: look.mode === "dark" ? "light" : "dark" })}>
+      <SelectField
+        size="sm"
+        className="w-28 max-lg:hidden"
+        aria-label="Letters"
+        value={font}
+        onValueChange={(f) => f && setFont(f)}
+        options={FONTS}
+      />
+      <IconButton
+        size="icon-sm"
+        label={look.mode === "dark" ? "Light" : "Dark"}
+        onClick={() => setLook({ mode: look.mode === "dark" ? "light" : "dark" })}
+      >
         {look.mode === "dark" ? <IconSun /> : <IconMoon />}
       </IconButton>
     </div>

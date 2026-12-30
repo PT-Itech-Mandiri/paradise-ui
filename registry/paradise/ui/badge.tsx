@@ -36,7 +36,15 @@ export function Badge({
   );
 }
 /** A number on something else: unread, waiting. Above 99 it says 99+. */
-export function CountBadge({ count, label, className }: { count: number; label: string; className?: string }) {
+export function CountBadge({
+  count,
+  label,
+  className,
+}: {
+  count: number;
+  label: string;
+  className?: string;
+}) {
   return (
     <span
       data-slot="count-badge"

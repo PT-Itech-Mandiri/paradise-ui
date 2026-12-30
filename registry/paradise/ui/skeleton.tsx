@@ -7,7 +7,10 @@ export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="skeleton"
       aria-hidden
-      className={cn("h-4 animate-pulse rounded-(--r-item) bg-[color-mix(in_oklab,var(--foreground)_11%,transparent)] motion-reduce:animate-none", className)}
+      className={cn(
+        "h-4 animate-pulse rounded-(--r-item) bg-[color-mix(in_oklab,var(--foreground)_11%,transparent)] motion-reduce:animate-none",
+        className,
+      )}
       {...props}
     />
   );

@@ -16,11 +16,15 @@ sleep 1
 say() { printf '\n$ %s\n' "$*"; }
 shadcn() { say "shadcn $*"; pnpm dlx shadcn@latest "$@" </dev/null 2>&1 | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -vE '^\s*$|Progress|^Packages|^\+' | tail -${TAIL:-14}; }
 cd "$work"
-shadcn init --name my-app --template vite --base base --yes
+if [ "$how" = fresh ]; then
+  shadcn init "$PARADISE_UI/r/start-$style.json" --template vite --name my-app --yes
+else
+  shadcn init --template vite --base base --preset nova --name my-app --yes
+fi
 cd my-app
 parts="@paradise/button @paradise/select @paradise/dialog @paradise/data-table @paradise/date-picker @paradise/toast"
 if [ "$how" = fresh ]; then
-  shadcn add "$PARADISE_UI/r/start-$style.json" --yes --overwrite
+  grep -A3 '"registries"' components.json; grep -E '"(style|iconLibrary)"' components.json
   shadcn add $parts --yes --overwrite
 else
   # A theme of its own: green, with round corners.
@@ -40,7 +44,14 @@ else
     console.log(lost.length ? "CHANGED " + JSON.stringify(lost) : `OWN theme is untouched: ${a.size} names before, ${b.size} after`);
     process.exit(lost.length ? 1 : 0)' "$css"
 fi
-TAIL=8 shadcn add "@paradise/$block" --yes $([ "$how" = fresh ] && echo --overwrite) || true
+if [ "$how" = fresh ]; then
+  TAIL=8 shadcn add "@paradise/$block" --yes --overwrite
+else
+  yes n | pnpm dlx shadcn@latest add "@paradise/$block" 2>&1 | tail -4 || true
+  cmp ../button.tsx src/components/ui/button.tsx && echo "OWN button.tsx is still untouched"
+fi
+css=$(grep -oE '"css": "[^"]+"' components.json | cut -d'"' -f4)
+say "the values that count"; grep -nE -- '--(w-label|r-box|primary|font-heading|font-sans|radius):' "$css"
 name=$(grep -oE 'export function [A-Z]\w+' "src/components/$block/$block.tsx" | head -1 | awk '{print $3}')
 cat > src/try.tsx <<X
 import * as React from "react"

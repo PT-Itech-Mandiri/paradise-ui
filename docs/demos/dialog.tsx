@@ -1,5 +1,15 @@
 import { Button } from "@/registry/paradise/ui/button";
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/registry/paradise/ui/dialog";
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/registry/paradise/ui/dialog";
 import { Field, FieldLabel } from "@/registry/paradise/ui/field";
 import { Input } from "@/registry/paradise/ui/input";
 

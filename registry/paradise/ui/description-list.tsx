@@ -7,7 +7,10 @@ export function DescriptionList({
   columns = 1,
   className,
   ...props
-}: Omit<React.ComponentProps<"dl">, "children"> & { items: readonly { term: string; value: React.ReactNode }[]; columns?: 1 | 2 | 3 }) {
+}: Omit<React.ComponentProps<"dl">, "children"> & {
+  items: readonly { term: string; value: React.ReactNode }[];
+  columns?: 1 | 2 | 3;
+}) {
   return (
     <dl
       data-slot="description-list"
@@ -23,7 +26,9 @@ export function DescriptionList({
     >
       {items.map((i) => (
         <div key={i.term}>
-          <dt className={cn("text-muted-foreground", columns > 1 && "text-(length:--fs-small)")}>{i.term}</dt>
+          <dt className={cn("text-muted-foreground", columns > 1 && "text-(length:--fs-small)")}>
+            {i.term}
+          </dt>
           <dd className="m-0 min-w-0 font-medium wrap-break-word tabular-nums">{i.value}</dd>
         </div>
       ))}

@@ -39,7 +39,10 @@ function needs(name: string, paths: string[]) {
       const mine = /^@\/registry\/paradise\/(ui|lib|hooks|components)\/([\w-]+)/.exec(from);
       if (mine) items.add(mine[2] === "look" ? "core" : (mine[2] ?? ""));
       else if (!from.startsWith(".") && !/^react(-dom)?(\/|$)/.test(from)) {
-        const id = from.split("/").slice(0, from.startsWith("@") ? 2 : 1).join("/");
+        const id = from
+          .split("/")
+          .slice(0, from.startsWith("@") ? 2 : 1)
+          .join("/");
         const range = pkg.dependencies[id];
         if (!range) throw new Error(`${path} imports ${id}, which package.json does not have`);
         npm.add(`${id}@${range}`);
@@ -53,7 +56,12 @@ const about = (name: string) => {
   if (!a) throw new Error(`docs/items.ts says nothing about ${name}`);
   return { title: a.title, description: a.about, categories: [a.group] };
 };
-const KIND = { ui: "registry:ui", lib: "registry:lib", hooks: "registry:hook", components: "registry:component" } as const;
+const KIND = {
+  ui: "registry:ui",
+  lib: "registry:lib",
+  hooks: "registry:hook",
+  components: "registry:component",
+} as const;
 function parts(dir: keyof typeof KIND): Item[] {
   return readdirSync(join(ROOT, SRC, dir))
     .filter((f) => /\.tsx?$/.test(f) && f !== "look.ts")
@@ -61,7 +69,13 @@ function parts(dir: keyof typeof KIND): Item[] {
     .map((f) => {
       const name = f.replace(/\.tsx?$/, "");
       const path = `${SRC}/${dir}/${f}`;
-      return { name, type: KIND[dir], ...about(name), ...needs(name, [path]), files: [{ path, type: KIND[dir] }] };
+      return {
+        name,
+        type: KIND[dir],
+        ...about(name),
+        ...needs(name, [path]),
+        files: [{ path, type: KIND[dir] }],
+      };
     });
 }
 function blocks(): Item[] {
@@ -75,7 +89,16 @@ function blocks(): Item[] {
           type: "registry:component",
           target: `@components/${name}/${f}`,
         }));
-      return { name, type: "registry:block", ...about(name), ...needs(name, files.map((f) => f.path)), files };
+      return {
+        name,
+        type: "registry:block",
+        ...about(name),
+        ...needs(
+          name,
+          files.map((f) => f.path),
+        ),
+        files,
+      };
     });
 }
 /** All of them under the SIL Open Font License, from npm. A set of files of our own comes in the same way. */
@@ -93,6 +116,9 @@ const font = (name: string, family: string, use: "sans" | "mono" | "heading"): I
     dependency: `@fontsource-variable/${family.toLowerCase().replaceAll(" ", "-")}`,
   },
 });
+const core = coreVars();
+const vars = (all: Record<string, string>) =>
+  Object.fromEntries(Object.entries(all).map(([k, v]) => [`--${k}`, v]));
 const colourNames = Object.fromEntries(OWN_COLOURS.map((c) => [`color-${c}`, `var(--${c})`]));
 const themes: Item[] = [
   {
@@ -100,8 +126,12 @@ const themes: Item[] = [
     type: "registry:lib",
     ...about("core"),
     files: [{ path: `${SRC}/lib/look.ts`, type: "registry:lib" }],
-    cssVars: { theme: { ...colourNames, ...FONT_VARS }, ...coreVars() },
-    css: { "@keyframes paradise-slide": { from: { translate: "-110%" }, to: { translate: "330%" } } },
+    // The values lie in a layer, so whatever a project or a style writes in `:root` wins, in any order of installing.
+    cssVars: { theme: { ...colourNames, ...FONT_VARS } },
+    css: {
+      "@layer base": { ":where(:root)": vars(core.light), ":where(.dark)": vars(core.dark) },
+      "@keyframes paradise-slide": { from: { translate: "-110%" }, to: { translate: "330%" } },
+    },
   },
   font("font", "Plus Jakarta Sans", "sans"),
   font("font-mono", "Geist Mono", "mono"),
@@ -115,6 +145,7 @@ const themes: Item[] = [
         name: id,
         type: "registry:theme",
         ...text,
+        registryDependencies: [own("core")],
         cssVars: { theme: colourNames, light: { radius, ...light }, dark: styleVars(id, "dark") },
       },
       {
@@ -123,44 +154,68 @@ const themes: Item[] = [
         ...text,
         title: `${STYLES[id].name}, for a new project`,
         // base-nova stays the name of the style, so that shadcn's own items keep installing too.
-        config: { style: "base-nova", iconLibrary: "tabler", registries: { [NAMESPACE]: ITEM_URL } },
-        dependencies: [`@base-ui/react@${pkg.dependencies["@base-ui/react"]}`, `@tabler/icons-react@${pkg.dependencies["@tabler/icons-react"]}`],
-        registryDependencies: ["utils", `${ADDRESS}/r/font.json`, `${ADDRESS}/r/font-mono.json`, `${ADDRESS}/r/core.json`, `${ADDRESS}/r/${id}.json`],
+        config: {
+          style: "base-nova",
+          iconLibrary: "tabler",
+          registries: { [NAMESPACE]: ITEM_URL },
+        },
+        dependencies: [
+          `@base-ui/react@${pkg.dependencies["@base-ui/react"]}`,
+          `@tabler/icons-react@${pkg.dependencies["@tabler/icons-react"]}`,
+        ],
+        registryDependencies: [
+          "utils",
+          `${ADDRESS}/r/font.json`,
+          `${ADDRESS}/r/font-mono.json`,
+          `${ADDRESS}/r/core.json`,
+          `${ADDRESS}/r/${id}.json`,
+        ],
       },
     ];
   }),
-  ...ACCENT_IDS.map(
-    (id): Item => ({
-      name: `accent-${id}`,
-      type: "registry:theme",
-      title: `Accent ${id}`,
-      description: `The one lead colour in ${id}, light and dark.`,
-      categories: ["themes"],
-      cssVars: { light: accentColours(id, "light"), dark: accentColours(id, "dark") },
-    }),
-  ),
-  ...DENSITY_IDS.map(
-    (id): Item => ({
-      name: `density-${id}`,
-      type: "registry:theme",
-      title: `Density ${id}`,
-      description: `Heights and room of the ${id} size.`,
-      categories: ["themes"],
-      cssVars: { light: { ...DENSITY[id] } },
-    }),
-  ),
+  ...ACCENT_IDS.map((id): Item => ({
+    name: `accent-${id}`,
+    type: "registry:theme",
+    title: `Accent ${id}`,
+    description: `The one lead colour in ${id}, light and dark.`,
+    categories: ["themes"],
+    cssVars: { light: accentColours(id, "light"), dark: accentColours(id, "dark") },
+  })),
+  ...DENSITY_IDS.map((id): Item => ({
+    name: `density-${id}`,
+    type: "registry:theme",
+    title: `Density ${id}`,
+    description: `Heights and room of the ${id} size.`,
+    categories: ["themes"],
+    cssVars: { light: { ...DENSITY[id] } },
+  })),
   {
     name: "theme-switch",
     type: "registry:component",
     ...about("theme-switch"),
     registryDependencies: [own("core")],
     files: [
-      { path: `${SRC}/lib/theme-switch.tsx`, type: "registry:component", target: "@components/theme-switch.tsx" },
-      { path: `${SRC}/lib/paradise-themes.css`, type: "registry:file", target: "@components/paradise-themes.css" },
+      {
+        path: `${SRC}/lib/theme-switch.tsx`,
+        type: "registry:component",
+        target: "@components/theme-switch.tsx",
+      },
+      {
+        path: `${SRC}/lib/paradise-themes.css`,
+        type: "registry:file",
+        target: "@components/paradise-themes.css",
+      },
     ],
   },
 ];
-const all = [...themes, ...parts("ui"), ...parts("hooks"), ...parts("components"), ...parts("lib").filter((i) => i.name !== "theme-switch"), ...blocks()];
+const all = [
+  ...themes,
+  ...parts("ui"),
+  ...parts("hooks"),
+  ...parts("components"),
+  ...parts("lib").filter((i) => i.name !== "theme-switch"),
+  ...blocks(),
+];
 
 if (process.argv[2] === "check") {
   const ajv = new Ajv({ strict: false });
@@ -179,13 +234,22 @@ if (process.argv[2] === "check") {
     const ok = f === "registry.json" ? okList : okItem;
     if (!ok(data)) wrong.push(`${f}: ${ajv.errorsText(ok.errors)}`);
     for (const d of (data.registryDependencies ?? []) as string[]) {
-      const name = d.startsWith(NAMESPACE) ? d.slice(NAMESPACE.length + 1) : d.startsWith(ADDRESS) ? d.slice(ADDRESS.length + 3, -5) : "";
+      const name = d.startsWith(NAMESPACE)
+        ? d.slice(NAMESPACE.length + 1)
+        : d.startsWith(ADDRESS)
+          ? d.slice(ADDRESS.length + 3, -5)
+          : "";
       if (name && !built.has(`${name}.json`)) wrong.push(`${f} needs ${d}, which is not there`);
     }
-    for (const x of (data.files ?? []) as { path: string; content?: string }[]) if (!x.content) wrong.push(`${f}: ${x.path} is empty`);
+    for (const x of (data.files ?? []) as { path: string; content?: string }[])
+      if (!x.content) wrong.push(`${f}: ${x.path} is empty`);
   }
   for (const i of all) if (!built.has(`${i.name}.json`)) wrong.push(`${i.name} was not built`);
-  console.log(wrong.length ? wrong.join("\n") : `${built.size} files in ${OUT}, all hold against shadcn's schema`);
+  console.log(
+    wrong.length
+      ? wrong.join("\n")
+      : `${built.size} files in ${OUT}, all hold against shadcn's schema`,
+  );
   process.exit(wrong.length ? 1 : 0);
 }
 writeFileSync(join(ROOT, SRC, "lib/paradise-themes.css"), switchCss());
@@ -195,4 +259,7 @@ writeFileSync(
 );
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-execFileSync("node_modules/.bin/shadcn", ["build", "registry.json", "--output", OUT], { cwd: ROOT, stdio: "inherit" });
+execFileSync("node_modules/.bin/shadcn", ["build", "registry.json", "--output", OUT], {
+  cwd: ROOT,
+  stdio: "inherit",
+});

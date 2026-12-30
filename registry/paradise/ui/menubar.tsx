@@ -10,7 +10,10 @@ export function Menubar({ className, ...props }: Primitive.Props) {
   return (
     <Primitive
       data-slot="menubar"
-      className={cn("flex w-fit items-center gap-0.5 rounded-[calc(var(--r-control)+2px)] border-(length:--bw-control) border-edge bg-card p-0.5", className)}
+      className={cn(
+        "flex w-fit items-center gap-0.5 rounded-[calc(var(--r-control)+2px)] border-(length:--bw-control) border-edge bg-card p-0.5",
+        className,
+      )}
       {...props}
     />
   );

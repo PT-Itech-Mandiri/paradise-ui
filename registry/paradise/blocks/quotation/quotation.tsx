@@ -13,18 +13,46 @@ import {
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { cheer } from "@/registry/paradise/lib/pipo-poses";
-import { Autocomplete, AutocompleteContent, AutocompleteInput, AutocompleteItem } from "@/registry/paradise/ui/autocomplete";
-import { Button, IconButton } from "@/registry/paradise/ui/button";
+import {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+} from "@/registry/paradise/ui/autocomplete";
+import { Button } from "@/registry/paradise/ui/button";
 import { Card, CardBody, CardHeader, CardText, CardTitle } from "@/registry/paradise/ui/card";
-import { Combobox, ComboboxChips, ComboboxContent, ComboboxInput, ComboboxItem } from "@/registry/paradise/ui/combobox";
+import {
+  Combobox,
+  ComboboxChips,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+} from "@/registry/paradise/ui/combobox";
 import { DatePicker } from "@/registry/paradise/ui/date-picker";
 import { DescriptionList } from "@/registry/paradise/ui/description-list";
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/registry/paradise/ui/dialog";
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/registry/paradise/ui/dialog";
 import { Empty } from "@/registry/paradise/ui/empty";
-import { Field, FieldError, FieldGroup, FieldHelp, FieldItem, FieldLabel } from "@/registry/paradise/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldHelp,
+  FieldItem,
+  FieldLabel,
+} from "@/registry/paradise/ui/field";
 import { FileItem } from "@/registry/paradise/ui/file-item";
 import { FileUpload } from "@/registry/paradise/ui/file-upload";
 import { Form } from "@/registry/paradise/ui/form";
+import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { Input } from "@/registry/paradise/ui/input";
 import { MenuContent, MenuItem, MenuSeparator } from "@/registry/paradise/ui/menu";
 import { Menubar, MenubarMenu, MenubarTrigger } from "@/registry/paradise/ui/menubar";
@@ -40,13 +68,28 @@ import { TimeField } from "@/registry/paradise/ui/time-field";
 import { toast } from "@/registry/paradise/ui/toast";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/registry/paradise/ui/toolbar";
 import { PageHeader } from "@/registry/paradise/ui/top-bar";
-import { type Customer, FIRST_CUSTOMER, GOODS, type Line, PAPERS, SUBJECTS, searchCustomers, sum } from "./data";
+import {
+  type Customer,
+  FIRST_CUSTOMER,
+  GOODS,
+  type Line,
+  PAPERS,
+  SUBJECTS,
+  searchCustomers,
+  sum,
+} from "./data";
 
 type Upload = { name: string; size: number; progress: number; error?: string };
 const money = (n: number) => `$${n.toLocaleString("en")}`;
 
 /** A customer from the server, with a wait and an answer when nobody fits. */
-function CustomerField({ value, onChange }: { value: Customer | null; onChange: (c: Customer | null) => void }) {
+function CustomerField({
+  value,
+  onChange,
+}: {
+  value: Customer | null;
+  onChange: (c: Customer | null) => void;
+}) {
   const [found, setFound] = React.useState<Customer[]>([]);
   const [busy, setBusy] = React.useState(false);
   const last = React.useRef<AbortController>(null);
@@ -81,7 +124,11 @@ function CustomerField({ value, onChange }: { value: Customer | null; onChange: 
         }}
       >
         <ComboboxInput placeholder="Name or city" icon={<IconUserSearch aria-hidden />} />
-        <ComboboxContent<Customer> loading={busy} status={found.length || value ? undefined : "Type a name or a city"} empty="No customer with that name">
+        <ComboboxContent<Customer>
+          loading={busy}
+          status={found.length || value ? undefined : "Type a name or a city"}
+          empty="No customer with that name"
+        >
           {(c) => (
             <ComboboxItem key={c.id} value={c} note={c.city}>
               {c.name}
@@ -89,7 +136,9 @@ function CustomerField({ value, onChange }: { value: Customer | null; onChange: 
           )}
         </ComboboxContent>
       </Combobox>
-      <FieldHelp>{value ? `Pays in ${value.pays.toLowerCase()}` : "Its terms come along"}</FieldHelp>
+      <FieldHelp>
+        {value ? `Pays in ${value.pays.toLowerCase()}` : "Its terms come along"}
+      </FieldHelp>
       <FieldError match="valueMissing">Choose a customer</FieldError>
     </Field>
   );
@@ -105,26 +154,40 @@ export function Quotation() {
   const [less, setLess] = React.useState(5);
   const [papers, setPapers] = React.useState(["Mill certificate", "Packing list"]);
   const [ship, setShip] = React.useState("ours");
-  const [files, setFiles] = React.useState<Upload[]>([{ name: "asked-by-mail.pdf", size: 412_000, progress: 100 }]);
+  const [files, setFiles] = React.useState<Upload[]>([
+    { name: "asked-by-mail.pdf", size: 412_000, progress: 100 },
+  ]);
   const [bold, setBold] = React.useState(false);
   const [italic, setItalic] = React.useState(false);
   const [preview, setPreview] = React.useState(false);
   const [sent, setSent] = React.useState(false);
   const total = sum(lines, less);
-  const change = (key: number, more: Partial<Line>) => setLines((l) => l.map((x) => (x.key === key ? { ...x, ...more } : x)));
+  const change = (key: number, more: Partial<Line>) =>
+    setLines((l) => l.map((x) => (x.key === key ? { ...x, ...more } : x)));
   const upload = (added: File[]) => {
     setFiles((f) => [...f, ...added.map((a) => ({ name: a.name, size: a.size, progress: 0 }))]);
     const names = new Set(added.map((a) => a.name));
     const t = setInterval(() => {
       setFiles((f) => {
-        const next = f.map((x) => (names.has(x.name) && x.progress < 100 ? { ...x, progress: Math.min(100, x.progress + 20) } : x));
+        const next = f.map((x) =>
+          names.has(x.name) && x.progress < 100
+            ? { ...x, progress: Math.min(100, x.progress + 20) }
+            : x,
+        );
         if (next.every((x) => x.progress === 100)) clearInterval(t);
         return next;
       });
     }, 200);
   };
   return (
-    <AppShell page="quotation" crumbs={[{ label: "Home", href: "#/screens/dashboard" }, { label: "Quotations", href: "#/screens/quotation" }, { label: "New" }]}>
+    <AppShell
+      page="quotation"
+      crumbs={[
+        { label: "Home", href: "#/screens/dashboard" },
+        { label: "Quotations", href: "#/screens/quotation" },
+        { label: "New" },
+      ]}
+    >
       <PageHeader title="New quotation" note="QT-339, kept as a draft a minute ago">
         <Menubar aria-label="Quotation" className="max-sm:hidden">
           <MenubarMenu>
@@ -151,25 +214,34 @@ export function Quotation() {
           </MenubarMenu>
         </Menubar>
       </PageHeader>
-      <Stepper current={1} onStep={() => undefined} steps={[{ label: "Asked" }, { label: "Price" }, { label: "Sent" }, { label: "Answer" }]} />
+      <Stepper
+        current={1}
+        onStep={() => undefined}
+        steps={[{ label: "Asked" }, { label: "Price" }, { label: "Sent" }, { label: "Answer" }]}
+      />
       <Form
         onFormSubmit={() => {
           setPreview(false);
           setSent(true);
         }}
       >
-        <div className="grid items-start gap-(--gap-box) lg:grid-cols-[1fr_19rem]">
+        <div className="grid items-start grid-cols-1 gap-(--gap-box) lg:grid-cols-[1fr_19rem]">
           <div className="flex min-w-0 flex-col gap-(--gap-box)">
             <Card>
               <CardHeader>
                 <CardTitle>For whom</CardTitle>
               </CardHeader>
               <CardBody>
-                <FieldGroup>
+                <FieldGroup className="sm:grid-cols-2">
                   <CustomerField value={customer} onChange={setCustomer} />
                   <Field name="contact">
                     <FieldLabel>Contact</FieldLabel>
-                    <Input type="email" required placeholder="name@example.com" defaultValue="buying@fabrikam.example" />
+                    <Input
+                      type="email"
+                      required
+                      placeholder="name@example.com"
+                      defaultValue="buying@fabrikam.example"
+                    />
                     <FieldError match="valueMissing">Who gets the quotation?</FieldError>
                     <FieldError match="typeMismatch">That is not a mail address</FieldError>
                   </Field>
@@ -198,17 +270,44 @@ export function Quotation() {
                 {lines.map((l) => {
                   const g = GOODS.find((x) => x.value === l.goods);
                   return (
-                    <div key={l.key} className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-border pb-3 sm:grid-cols-[1fr_10rem_6rem_auto]">
-                      <SelectField aria-label="Goods" value={l.goods} onValueChange={(v) => v && change(l.key, { goods: v })} options={GOODS} />
-                      <NumberField aria-label="How many" unit={g?.unit} min={1} value={l.count} onValueChange={(n) => change(l.key, { count: n ?? 1 })} className="max-sm:order-1" />
-                      <span className="text-right text-(length:--fs-control) font-semibold tabular-nums max-sm:order-2">{money(l.count * (g?.price ?? 0))}</span>
-                      <IconButton label={`Remove ${g?.label}`} disabled={lines.length === 1} onClick={() => setLines((all) => all.filter((x) => x.key !== l.key))}>
+                    <div
+                      key={l.key}
+                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border pb-3 sm:grid-cols-[1fr_10rem_6rem_auto]"
+                    >
+                      <SelectField
+                        aria-label="Goods"
+                        value={l.goods}
+                        onValueChange={(v) => v && change(l.key, { goods: v })}
+                        options={GOODS}
+                      />
+                      <NumberField
+                        aria-label="How many"
+                        unit={g?.unit}
+                        min={1}
+                        value={l.count}
+                        onValueChange={(n) => change(l.key, { count: n ?? 1 })}
+                        className="max-sm:order-1"
+                      />
+                      <span className="text-right text-(length:--fs-control) font-semibold tabular-nums max-sm:order-2">
+                        {money(l.count * (g?.price ?? 0))}
+                      </span>
+                      <IconButton
+                        label={`Remove ${g?.label}`}
+                        disabled={lines.length === 1}
+                        onClick={() => setLines((all) => all.filter((x) => x.key !== l.key))}
+                      >
                         <IconTrash />
                       </IconButton>
                     </div>
                   );
                 })}
-                <Button variant="outline" className="self-start" onClick={() => setLines((l) => [...l, { key: Date.now(), goods: "gasket-6", count: 10 }])}>
+                <Button
+                  variant="outline"
+                  className="self-start"
+                  onClick={() =>
+                    setLines((l) => [...l, { key: Date.now(), goods: "gasket-6", count: 10 }])
+                  }
+                >
                   <IconPlus />
                   Add a line
                 </Button>
@@ -222,7 +321,13 @@ export function Quotation() {
                 <FieldGroup>
                   <Field>
                     <FieldLabel>Good until</FieldLabel>
-                    <DatePicker value={until} onValueChange={setUntil} disabledDays={{ before: new Date(2026, 11, 30) }} invalid={!until} aria-label="Good until" />
+                    <DatePicker
+                      value={until}
+                      onValueChange={setUntil}
+                      disabledDays={{ before: new Date(2026, 11, 30) }}
+                      invalid={!until}
+                      aria-label="Good until"
+                    />
                   </Field>
                   <Field name="hour">
                     <FieldLabel>Unload from</FieldLabel>
@@ -230,8 +335,15 @@ export function Quotation() {
                   </Field>
                 </FieldGroup>
                 <fieldset className="m-0 border-0 p-0">
-                  <legend className="mb-2 text-(length:--fs-control) font-semibold">Transport</legend>
-                  <RadioGroup value={ship} onValueChange={(v) => setShip(v)} aria-label="Transport" className="sm:flex-row sm:gap-6">
+                  <legend className="mb-2 text-(length:--fs-control) font-semibold">
+                    Transport
+                  </legend>
+                  <RadioGroup
+                    value={ship}
+                    onValueChange={(v) => setShip(v)}
+                    aria-label="Transport"
+                    className="sm:flex-row sm:gap-6"
+                  >
                     <FieldItem>
                       <RadioItem value="ours" />
                       <FieldLabel>Our truck</FieldLabel>
@@ -262,10 +374,20 @@ export function Quotation() {
                 <Field name="note">
                   <FieldLabel optional>Remarks</FieldLabel>
                   <Toolbar aria-label="Letters">
-                    <ToolbarButton aria-label="Bold" aria-pressed={bold} data-pressed={bold ? "" : undefined} onClick={() => setBold(!bold)}>
+                    <ToolbarButton
+                      aria-label="Bold"
+                      aria-pressed={bold}
+                      data-pressed={bold ? "" : undefined}
+                      onClick={() => setBold(!bold)}
+                    >
                       <IconBold />
                     </ToolbarButton>
-                    <ToolbarButton aria-label="Italic" aria-pressed={italic} data-pressed={italic ? "" : undefined} onClick={() => setItalic(!italic)}>
+                    <ToolbarButton
+                      aria-label="Italic"
+                      aria-pressed={italic}
+                      data-pressed={italic ? "" : undefined}
+                      onClick={() => setItalic(!italic)}
+                    >
                       <IconItalic />
                     </ToolbarButton>
                     <ToolbarSeparator />
@@ -275,15 +397,34 @@ export function Quotation() {
                   </Toolbar>
                   <Textarea
                     maxLength={600}
-                    style={{ fontWeight: bold ? 700 : undefined, fontStyle: italic ? "italic" : undefined }}
+                    style={{
+                      fontWeight: bold ? 700 : undefined,
+                      fontStyle: italic ? "italic" : undefined,
+                    }}
                     defaultValue="End caps on every pipe. The first 120 metres can leave in the first week of January."
                   />
                 </Field>
-                <FileUpload onFiles={upload} accept=".pdf,.xlsx,image/*" maxSize={20e6} note="PDF, Excel or pictures, up to 20 MB" onRefused={(r) => toast.add({ title: `${r[0]?.file.name} was not added`, description: r[0]?.why, type: "error" })} />
+                <FileUpload
+                  onFiles={upload}
+                  accept=".pdf,.xlsx,image/*"
+                  maxSize={20e6}
+                  note="PDF, Excel or pictures, up to 20 MB"
+                  onRefused={(r) =>
+                    toast.add({
+                      title: `${r[0]?.file.name} was not added`,
+                      description: r[0]?.why,
+                      type: "error",
+                    })
+                  }
+                />
                 {files.length > 0 && (
                   <div className="flex flex-col gap-2">
                     {files.map((f) => (
-                      <FileItem key={f.name} {...f} onRemove={() => setFiles((all) => all.filter((x) => x.name !== f.name))} />
+                      <FileItem
+                        key={f.name}
+                        {...f}
+                        onRemove={() => setFiles((all) => all.filter((x) => x.name !== f.name))}
+                      />
                     ))}
                   </div>
                 )}
@@ -295,7 +436,13 @@ export function Quotation() {
               <CardTitle>Price</CardTitle>
             </CardHeader>
             <CardBody className="flex flex-col gap-4">
-              <Slider label="Discount" value={less} onValueChange={(v) => setLess(v)} max={15} format={{ style: "unit", unit: "percent" }} />
+              <Slider
+                label="Discount"
+                value={less}
+                onValueChange={(v) => setLess(v)}
+                max={15}
+                format={{ style: "unit", unit: "percent" }}
+              />
               <DescriptionList
                 items={[
                   { term: "Goods", value: money(sum(lines, 0)) },
@@ -305,7 +452,9 @@ export function Quotation() {
               />
               <p className="flex items-baseline justify-between border-t-2 border-foreground pt-3">
                 <span className="font-semibold">Total</span>
-                <output className="text-2xl font-heading font-(weight:--w-title) tracking-(--track-title) tabular-nums">{money(total)}</output>
+                <output className="text-2xl font-heading font-(weight:--w-title) tracking-(--track-title) tabular-nums">
+                  {money(total)}
+                </output>
               </p>
               <FieldItem>
                 <Switch defaultChecked />
@@ -320,7 +469,10 @@ export function Quotation() {
                   <IconEye />
                   Preview
                 </Button>
-                <Button variant="ghost" onClick={() => toast.add({ title: "The draft is kept", type: "success" })}>
+                <Button
+                  variant="ghost"
+                  onClick={() => toast.add({ title: "The draft is kept", type: "success" })}
+                >
                   <IconDeviceFloppy />
                   Keep draft
                 </Button>
@@ -355,7 +507,11 @@ export function Quotation() {
       <Dialog open={sent} onOpenChange={setSent}>
         <DialogContent size="sm">
           <DialogTitle className="sr-only">Sent</DialogTitle>
-          <Empty picture={<Pipo pose={cheer} className="h-36" />} title="The quotation is on its way" action={<DialogClose render={<Button />}>Done</DialogClose>}>
+          <Empty
+            picture={<Pipo pose={cheer} className="h-36" />}
+            title="The quotation is on its way"
+            action={<DialogClose render={<Button />}>Done</DialogClose>}
+          >
             You hear from us when {customer?.name} opens it.
           </Empty>
         </DialogContent>

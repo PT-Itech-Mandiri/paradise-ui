@@ -16,7 +16,14 @@ export function NumberField({
 }: Omit<Primitive.Root.Props, "children"> & { unit?: string; placeholder?: string }) {
   return (
     <Primitive.Root data-slot="number-field" className={cn("w-full", className)} {...props}>
-      <Primitive.Group className={cn(field, fieldText, focusWithin, "flex h-(--h-md) items-center overflow-hidden")}>
+      <Primitive.Group
+        className={cn(
+          field,
+          fieldText,
+          focusWithin,
+          "flex h-(--h-md) items-center overflow-hidden",
+        )}
+      >
         <Primitive.Decrement className={step}>
           <IconMinus aria-hidden />
         </Primitive.Decrement>
@@ -24,7 +31,10 @@ export function NumberField({
           data-control=""
           aria-label={label}
           placeholder={placeholder}
-          className={cn("h-full min-w-0 flex-1 bg-transparent px-1 text-center tabular-nums outline-none", unit && "text-right")}
+          className={cn(
+            "h-full min-w-0 flex-1 bg-transparent px-1 text-center tabular-nums outline-none",
+            unit && "text-right",
+          )}
         />
         {unit && (
           <span aria-hidden className="flex-1 pl-1 text-(length:--fs-small) text-muted-foreground">

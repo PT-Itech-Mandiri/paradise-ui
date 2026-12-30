@@ -32,7 +32,11 @@ export function AlertDialogContent({
       <Primitive.Backdrop className={backdrop} />
       <Primitive.Popup
         data-slot="alert-dialog-content"
-        className={cn(modal, "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2 gap-4 p-6 sm:max-w-md", className)}
+        className={cn(
+          modal,
+          "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2 gap-4 p-6 sm:max-w-md",
+          className,
+        )}
         {...props}
       >
         <div className="flex gap-4">
@@ -47,15 +51,23 @@ export function AlertDialogContent({
             </span>
           )}
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Primitive.Title className="text-lg leading-tight font-heading font-(weight:--w-title) tracking-(--track-title)">{title}</Primitive.Title>
-            <Primitive.Description className="text-(length:--fs-control) leading-relaxed text-muted-foreground" render={<div />}>
+            <Primitive.Title className="text-lg leading-tight font-heading font-(weight:--w-title) tracking-(--track-title)">
+              {title}
+            </Primitive.Title>
+            <Primitive.Description
+              className="text-(length:--fs-control) leading-relaxed text-muted-foreground"
+              render={<div />}
+            >
               {children}
             </Primitive.Description>
           </div>
         </div>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Primitive.Close render={<Button variant="outline" />}>{cancel}</Primitive.Close>
-          <Primitive.Close render={<Button variant={danger ? "destructive" : "default"} />} onClick={onAction}>
+          <Primitive.Close
+            render={<Button variant={danger ? "destructive" : "default"} />}
+            onClick={onAction}
+          >
             {action}
           </Primitive.Close>
         </div>

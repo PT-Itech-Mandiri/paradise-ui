@@ -12,15 +12,32 @@ const ALL: Customer[] = [
 export const FIRST_CUSTOMER = ALL[2] as Customer;
 export function searchCustomers(text: string, signal: AbortSignal): Promise<Customer[]> {
   return new Promise((found, stop) => {
-    const t = setTimeout(() => found(ALL.filter((c) => `${c.name} ${c.city}`.toLowerCase().includes(text.toLowerCase()))), 450);
+    const t = setTimeout(
+      () =>
+        found(ALL.filter((c) => `${c.name} ${c.city}`.toLowerCase().includes(text.toLowerCase()))),
+      450,
+    );
     signal.addEventListener("abort", () => {
       clearTimeout(t);
       stop(new DOMException("Another letter was typed", "AbortError"));
     });
   });
 }
-export const SUBJECTS = ["Pipe for the yearly stop", "Flanges for line 2", "Valves for the pump house", "Spare gaskets", "Steel for the new hall"];
-export const PAPERS = ["Mill certificate", "Certificate of origin", "Packing list", "Inspection report", "Paint report", "Dimension report"];
+export const SUBJECTS = [
+  "Pipe for the yearly stop",
+  "Flanges for line 2",
+  "Valves for the pump house",
+  "Spare gaskets",
+  "Steel for the new hall",
+];
+export const PAPERS = [
+  "Mill certificate",
+  "Certificate of origin",
+  "Packing list",
+  "Inspection report",
+  "Paint report",
+  "Dimension report",
+];
 export const GOODS = [
   { value: "pipe-6", label: "Seamless pipe 6 in, SCH 40", unit: "m", price: 58 },
   { value: "flange-4", label: "Weld neck flange 4 in, 150#", unit: "pcs", price: 41 },
@@ -30,4 +47,7 @@ export const GOODS = [
 ];
 export type Line = { key: number; goods: string; count: number };
 export const sum = (lines: readonly Line[], less: number) =>
-  Math.round(lines.reduce((n, l) => n + l.count * (GOODS.find((g) => g.value === l.goods)?.price ?? 0), 0) * (1 - less / 100));
+  Math.round(
+    lines.reduce((n, l) => n + l.count * (GOODS.find((g) => g.value === l.goods)?.price ?? 0), 0) *
+      (1 - less / 100),
+  );

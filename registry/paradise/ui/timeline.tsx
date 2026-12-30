@@ -10,7 +10,13 @@ const TONE = {
 };
 /** What happened, the newest first or last, on one line. */
 export function Timeline({ className, ...props }: React.ComponentProps<"ol">) {
-  return <ol data-slot="timeline" className={cn("flex flex-col text-(length:--fs-control)", className)} {...props} />;
+  return (
+    <ol
+      data-slot="timeline"
+      className={cn("flex flex-col text-(length:--fs-control)", className)}
+      {...props}
+    />
+  );
 }
 export function TimelineItem({
   className,
@@ -20,7 +26,12 @@ export function TimelineItem({
   tone = "default",
   children,
   ...props
-}: Omit<React.ComponentProps<"li">, "title"> & { icon?: React.ReactNode; title: React.ReactNode; time?: string; tone?: keyof typeof TONE }) {
+}: Omit<React.ComponentProps<"li">, "title"> & {
+  icon?: React.ReactNode;
+  title: React.ReactNode;
+  time?: string;
+  tone?: keyof typeof TONE;
+}) {
   return (
     <li
       data-slot="timeline-item"
@@ -30,12 +41,19 @@ export function TimelineItem({
       )}
       {...props}
     >
-      <span className={cn("flex size-7 items-center justify-center rounded-full border border-(--fill-line) [&_svg]:size-4", TONE[tone])}>
+      <span
+        className={cn(
+          "flex size-7 items-center justify-center rounded-full border border-(--fill-line) [&_svg]:size-4",
+          TONE[tone],
+        )}
+      >
         {icon ?? <span className="size-2 rounded-full bg-current" />}
       </span>
       <div className="min-w-0 pt-0.5">
         <p className="leading-snug font-semibold">{title}</p>
-        {time && <p className="text-(length:--fs-small) text-muted-foreground tabular-nums">{time}</p>}
+        {time && (
+          <p className="text-(length:--fs-small) text-muted-foreground tabular-nums">{time}</p>
+        )}
         {children && <div className="mt-1.5 text-muted-foreground">{children}</div>}
       </div>
     </li>

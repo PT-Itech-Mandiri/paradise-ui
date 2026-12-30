@@ -6,13 +6,27 @@ import { popup } from "@/registry/paradise/lib/look";
 /** The menu of the right mouse button, or of a long press. Its lines are those of `menu`. */
 export const ContextMenu = Primitive.Root;
 export function ContextMenuTrigger({ className, ...props }: Primitive.Trigger.Props) {
-  return <Primitive.Trigger data-slot="context-menu-trigger" className={cn("select-none [-webkit-touch-callout:none]", className)} {...props} />;
+  return (
+    <Primitive.Trigger
+      data-slot="context-menu-trigger"
+      className={cn("select-none [-webkit-touch-callout:none]", className)}
+      {...props}
+    />
+  );
 }
 export function ContextMenuContent({ className, ...props }: Primitive.Popup.Props) {
   return (
     <Primitive.Portal>
       <Primitive.Positioner className="isolate z-50 outline-none">
-        <Primitive.Popup data-slot="context-menu-content" className={cn(popup, "max-h-(--available-height) min-w-48 overflow-y-auto p-1", className)} {...props} />
+        <Primitive.Popup
+          data-slot="context-menu-content"
+          className={cn(
+            popup,
+            "max-h-(--available-height) min-w-48 overflow-y-auto p-1",
+            className,
+          )}
+          {...props}
+        />
       </Primitive.Positioner>
     </Primitive.Portal>
   );

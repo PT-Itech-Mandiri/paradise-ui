@@ -1,6 +1,13 @@
 import { IconBox, IconHome, IconMessage, IconTruck } from "@tabler/icons-react";
 import { CountBadge } from "@/registry/paradise/ui/badge";
-import { Sidebar, SidebarGroup, SidebarHeader, SidebarItem, SidebarProvider, SidebarTrigger } from "@/registry/paradise/ui/sidebar";
+import {
+  Sidebar,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/registry/paradise/ui/sidebar";
 
 const HERE = "#/components/sidebar";
 export default function Demo() {
@@ -14,7 +21,11 @@ export default function Demo() {
           <SidebarItem href={HERE} icon={<IconHome />} active>
             Home
           </SidebarItem>
-          <SidebarItem href={HERE} icon={<IconTruck />} badge={<CountBadge count={12} label="open" />}>
+          <SidebarItem
+            href={HERE}
+            icon={<IconTruck />}
+            badge={<CountBadge count={12} label="open" />}
+          >
             Orders
           </SidebarItem>
           <SidebarItem href={HERE} icon={<IconBox />}>

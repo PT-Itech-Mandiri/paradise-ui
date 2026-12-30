@@ -8,7 +8,15 @@ export default defineConfig({
   resolve: { alias: { "@": import.meta.dirname } },
   // The registry JSON lies in dist/r and is written before the site.
   build: { emptyOutDir: false, chunkSizeWarningLimit: 1200 },
-  fmt: { ignorePatterns: ["dist", "registry.json", "registry/paradise/lib/paradise-themes.css", "tools/schema", "registry/paradise/assets"] },
+  fmt: {
+    ignorePatterns: [
+      "dist",
+      "registry.json",
+      "registry/paradise/lib/paradise-themes.css",
+      "tools/schema",
+      "registry/paradise/assets",
+    ],
+  },
   test: { include: ["tests/**/*.test.{ts,tsx}"], environment: "happy-dom" },
   lint: {
     ignorePatterns: ["dist", "tools/schema", "registry/paradise/assets"],

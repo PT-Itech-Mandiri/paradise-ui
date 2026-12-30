@@ -2,7 +2,7 @@
 import { cn } from "cn";
 import type * as React from "react";
 import { field, focusWithin } from "@/registry/paradise/lib/look";
-import { Button, type ButtonProps } from "@/registry/paradise/ui/button";
+import { Button } from "@/registry/paradise/ui/button";
 import { Input } from "@/registry/paradise/ui/input";
 
 /** A field with an icon, a unit or a button inside its line. */
@@ -44,6 +44,18 @@ export function InputGroupAddon({ className, ...props }: React.ComponentProps<"s
     />
   );
 }
-export function InputGroupButton({ className, size = "icon-sm", variant = "ghost", ...props }: ButtonProps) {
-  return <Button size={size} variant={variant} className={cn("mx-1 h-[calc(100%-8px)] rounded-(--r-item)", className)} {...props} />;
+export function InputGroupButton({
+  className,
+  size = "icon-sm",
+  variant = "ghost",
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  return (
+    <Button
+      size={size}
+      variant={variant}
+      className={cn("mx-1 h-[calc(100%-8px)] rounded-(--r-item)", className)}
+      {...props}
+    />
+  );
 }

@@ -122,7 +122,7 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "tab-list": "transparent",
     "tab-pad": "0px",
     "tab-gap": "0px",
-    "tab-line": "1px",
+    "tab-line": "0 0 1px",
     "tab-list-r": "0px",
     "tab-mark": "var(--card)",
     "tab-mark-r": "2px 2px 0 0",
@@ -161,7 +161,7 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "tab-list": "transparent",
     "tab-pad": "0px",
     "tab-gap": "4px",
-    "tab-line": "1px",
+    "tab-line": "0 0 1px",
     "tab-list-r": "0px",
     "tab-mark": "var(--foreground)",
     "tab-mark-r": "0px",
@@ -272,6 +272,9 @@ export const STYLE_DENSITY: Record<StyleId, DensityId> = {
 export const STYLES: Record<StyleId, { name: string; about: string }> = {
   lobby: { name: "Lobby", about: "Soft and rounded on warm cream. The usual choice." },
   steel: { name: "Steel", about: "Square, tight and dense, for screens full of data." },
-  outline: { name: "Outline", about: "Thin lines on plain ground. Fields are a line, cards a rule." },
+  outline: {
+    name: "Outline",
+    about: "Thin lines on plain ground. Fields are a line, cards a rule.",
+  },
   pop: { name: "Pop", about: "Thick lines and hard shadows that a press pushes flat." },
 };

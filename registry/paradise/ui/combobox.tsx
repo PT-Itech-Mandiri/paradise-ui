@@ -3,7 +3,15 @@ import { Combobox as Primitive } from "@base-ui/react/combobox";
 import { IconCheck, IconSelector, IconX } from "@tabler/icons-react";
 import { cn } from "cn";
 import type * as React from "react";
-import { field, fieldText, focus, focusWithin, item, itemLabel, popup } from "@/registry/paradise/lib/look";
+import {
+  field,
+  fieldText,
+  focus,
+  focusWithin,
+  item,
+  itemLabel,
+  popup,
+} from "@/registry/paradise/lib/look";
 import { Spinner } from "@/registry/paradise/ui/spinner";
 
 /** A list you can type in. `multiple` keeps the choices as chips. For a server, give new `items` and `filter={null}`. */
@@ -13,7 +21,7 @@ export const ComboboxCollection = Primitive.Collection;
 export const useComboboxFilter = Primitive.useFilter;
 
 const small = cn(
-  "flex size-[calc(var(--h-sm)*0.85)] shrink-0 cursor-pointer items-center justify-center rounded-(--r-item) text-muted-foreground hover:bg-accent hover:text-foreground [&_svg]:size-4.5",
+  "flex size-[calc(var(--h-sm)*0.85)] shrink-0 cursor-pointer items-center justify-center rounded-(--r-item) text-muted-foreground hover:bg-accent hover:text-foreground pointer-coarse:size-9 [&_svg]:size-4.5",
   focus,
 );
 export function ComboboxInput({
@@ -25,7 +33,13 @@ export function ComboboxInput({
   return (
     <Primitive.InputGroup
       data-slot="combobox-input"
-      className={cn(field, fieldText, focusWithin, "flex h-(--h-md) w-full min-w-0 items-center gap-2 pr-1.5 pl-(--pad-field) [&>svg]:size-4.5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground", className)}
+      className={cn(
+        field,
+        fieldText,
+        focusWithin,
+        "flex h-(--h-md) w-full min-w-0 items-center gap-2 pr-1.5 pl-(--pad-field) [&>svg]:size-4.5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+        className,
+      )}
     >
       {icon}
       <Primitive.Input
@@ -59,7 +73,13 @@ export function ComboboxChips<Value>({
   return (
     <Primitive.Chips
       data-slot="combobox-chips"
-      className={cn(field, fieldText, focusWithin, "flex min-h-(--h-md) w-full min-w-0 flex-wrap items-center gap-1.5 px-[calc(var(--pad-field)*0.6)] py-1", className)}
+      className={cn(
+        field,
+        fieldText,
+        focusWithin,
+        "flex min-h-(--h-md) w-full min-w-0 flex-wrap items-center gap-1.5 px-[calc(var(--pad-field)*0.6)] py-1",
+        className,
+      )}
     >
       <Primitive.Value>
         {(value: Value[]) => (
@@ -68,12 +88,15 @@ export function ComboboxChips<Value>({
               <Primitive.Chip
                 key={label(v)}
                 aria-label={label(v)}
-                className={cn("flex h-[calc(var(--h-sm)*0.85)] items-center gap-1 rounded-(--r-tag) bg-muted pr-1 pl-2.5 text-(length:--fs-small) font-semibold data-highlighted:bg-accent", focus)}
+                className={cn(
+                  "flex h-[calc(var(--h-sm)*0.85)] items-center gap-1 rounded-(--r-tag) pointer-coarse:h-8 bg-muted pr-1 pl-2.5 text-(length:--fs-small) font-semibold data-highlighted:bg-accent",
+                  focus,
+                )}
               >
                 {label(v)}
                 <Primitive.ChipRemove
                   aria-label={`Remove ${label(v)}`}
-                  className="flex size-4.5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
+                  className="flex size-4.5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-foreground pointer-coarse:size-8 [&_svg]:size-3.5"
                 >
                   <IconX aria-hidden />
                 </Primitive.ChipRemove>
@@ -132,7 +155,12 @@ export function ComboboxContent<Item>({
     </Primitive.Portal>
   );
 }
-export function ComboboxItem({ className, children, note, ...props }: Primitive.Item.Props & { note?: string }) {
+export function ComboboxItem({
+  className,
+  children,
+  note,
+  ...props
+}: Primitive.Item.Props & { note?: string }) {
   return (
     <Primitive.Item data-slot="combobox-item" className={cn(item, "pr-9", className)} {...props}>
       <span className="flex min-w-0 flex-1 items-center gap-2.5 truncate">{children}</span>
@@ -144,5 +172,11 @@ export function ComboboxItem({ className, children, note, ...props }: Primitive.
   );
 }
 export function ComboboxLabel({ className, ...props }: Primitive.GroupLabel.Props) {
-  return <Primitive.GroupLabel data-slot="combobox-label" className={cn(itemLabel, className)} {...props} />;
+  return (
+    <Primitive.GroupLabel
+      data-slot="combobox-label"
+      className={cn(itemLabel, className)}
+      {...props}
+    />
+  );
 }

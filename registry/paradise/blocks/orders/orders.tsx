@@ -1,16 +1,37 @@
 "use client";
-import { IconCopy, IconDownload, IconEye, IconFilter, IconPlus, IconSearch, IconTruck, IconX } from "@tabler/icons-react";
+import {
+  IconCopy,
+  IconDownload,
+  IconEye,
+  IconFilter,
+  IconPlus,
+  IconSearch,
+  IconTruck,
+  IconX,
+} from "@tabler/icons-react";
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { useMedia } from "@/registry/paradise/hooks/use-media";
 import { think } from "@/registry/paradise/lib/pipo-poses";
 import { Badge } from "@/registry/paradise/ui/badge";
-import { Button, IconButton } from "@/registry/paradise/ui/button";
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/registry/paradise/ui/context-menu";
+import { Button } from "@/registry/paradise/ui/button";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/registry/paradise/ui/context-menu";
 import { type Column, DataTable } from "@/registry/paradise/ui/data-table";
 import { Drawer, DrawerContent, DrawerTitle } from "@/registry/paradise/ui/drawer";
 import { Empty } from "@/registry/paradise/ui/empty";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/paradise/ui/input-group";
+import { IconButton } from "@/registry/paradise/ui/icon-button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/registry/paradise/ui/input-group";
 import { Pipo } from "@/registry/paradise/ui/pipo";
 import { ResizableGroup, ResizableHandle, ResizablePanel } from "@/registry/paradise/ui/resizable";
 import { SelectField } from "@/registry/paradise/ui/select";
@@ -21,11 +42,42 @@ import { day, money, type Order, ORDERS, PEOPLE, STATES, type State } from "./da
 import { OrderPanel, STATE } from "./order-panel";
 
 const COLUMNS: Column<Order>[] = [
-  { id: "id", head: "Order", cell: (o) => <span className="font-semibold">{o.id}</span>, sort: (o) => o.id, className: "whitespace-nowrap" },
-  { id: "customer", head: "Customer", cell: (o) => o.customer, sort: (o) => o.customer, className: "min-w-40" },
-  { id: "goods", head: "Goods", cell: (o) => <span className="text-muted-foreground">{o.goods}</span>, sort: (o) => o.goods, className: "min-w-52 max-sm:hidden" },
-  { id: "day", head: "Ordered", cell: (o) => day(o.day), sort: (o) => o.day, className: "whitespace-nowrap max-md:hidden" },
-  { id: "tons", head: "Tons", cell: (o) => o.tons.toFixed(1), sort: (o) => o.tons, align: "end", className: "max-md:hidden" },
+  {
+    id: "id",
+    head: "Order",
+    cell: (o) => <span className="font-semibold">{o.id}</span>,
+    sort: (o) => o.id,
+    className: "whitespace-nowrap",
+  },
+  {
+    id: "customer",
+    head: "Customer",
+    cell: (o) => o.customer,
+    sort: (o) => o.customer,
+    className: "min-w-40",
+  },
+  {
+    id: "goods",
+    head: "Goods",
+    cell: (o) => <span className="text-muted-foreground">{o.goods}</span>,
+    sort: (o) => o.goods,
+    className: "min-w-52 max-sm:hidden",
+  },
+  {
+    id: "day",
+    head: "Ordered",
+    cell: (o) => day(o.day),
+    sort: (o) => o.day,
+    className: "whitespace-nowrap max-md:hidden",
+  },
+  {
+    id: "tons",
+    head: "Tons",
+    cell: (o) => o.tons.toFixed(1),
+    sort: (o) => o.tons,
+    align: "end",
+    className: "max-md:hidden",
+  },
   { id: "value", head: "Value", cell: (o) => money(o.value), sort: (o) => o.value, align: "end" },
   {
     id: "state",
@@ -57,7 +109,10 @@ export function Orders() {
   const rows = React.useMemo(() => {
     const find = text.trim().toLowerCase();
     return orders.filter(
-      (o) => (state === ANY || o.state === state) && (by === ANY || o.by === by) && (!find || `${o.id} ${o.customer} ${o.goods}`.toLowerCase().includes(find)),
+      (o) =>
+        (state === ANY || o.state === state) &&
+        (by === ANY || o.by === by) &&
+        (!find || `${o.id} ${o.customer} ${o.goods}`.toLowerCase().includes(find)),
     );
   }, [orders, text, state, by]);
   const order = orders.find((o) => o.id === open);
@@ -88,7 +143,15 @@ export function Orders() {
           loading={loading}
           className="flex-1 bg-card [--box-x:1rem] sm:[--box-x:1.5rem]"
           empty={
-            <Empty picture={<Pipo pose={think} />} title="No order fits" action={<Button variant="outline" onClick={clear}>Clear the filters</Button>}>
+            <Empty
+              picture={<Pipo pose={think} />}
+              title="No order fits"
+              action={
+                <Button variant="outline" onClick={clear}>
+                  Clear the filters
+                </Button>
+              }
+            >
               Try another word, or fewer filters.
             </Empty>
           }
@@ -105,7 +168,11 @@ export function Orders() {
     </ContextMenu>
   );
   return (
-    <AppShell page="orders" fill crumbs={[{ label: "Home", href: "#/screens/dashboard" }, { label: "Orders" }]}>
+    <AppShell
+      page="orders"
+      fill
+      crumbs={[{ label: "Home", href: "#/screens/dashboard" }, { label: "Orders" }]}
+    >
       <div className="flex shrink-0 flex-col gap-3 border-b border-border px-4 py-4 sm:px-6">
         <PageHeader title="Orders">
           <Button variant="outline" className="max-sm:hidden">
@@ -122,7 +189,13 @@ export function Orders() {
             <InputGroupAddon>
               <IconSearch />
             </InputGroupAddon>
-            <InputGroupInput type="search" aria-label="Search orders" placeholder="Number, customer or goods" value={text} onValueChange={setText} />
+            <InputGroupInput
+              type="search"
+              aria-label="Search orders"
+              placeholder="Number, customer or goods"
+              value={text}
+              onValueChange={setText}
+            />
             {text && (
               <InputGroupButton aria-label="Clear the search" onClick={() => setText("")}>
                 <IconX />
@@ -135,14 +208,20 @@ export function Orders() {
             icon={<IconFilter />}
             value={state}
             onValueChange={(v) => setState(v ?? ANY)}
-            options={[{ value: ANY, label: "Any state" }, ...STATES.map((s) => ({ value: s, label: s }))]}
+            options={[
+              { value: ANY, label: "Any state" },
+              ...STATES.map((s) => ({ value: s, label: s })),
+            ]}
           />
           <SelectField
             aria-label="Handled by"
             className="w-44 max-sm:flex-1"
             value={by}
             onValueChange={(v) => setBy(v ?? ANY)}
-            options={[{ value: ANY, label: "Anyone" }, ...PEOPLE.map((p) => ({ value: p, label: p }))]}
+            options={[
+              { value: ANY, label: "Anyone" },
+              ...PEOPLE.map((p) => ({ value: p, label: p })),
+            ]}
           />
           {state !== ANY && <Tag onRemove={() => setState(ANY)}>{state}</Tag>}
           {by !== ANY && <Tag onRemove={() => setBy(ANY)}>{by}</Tag>}
@@ -174,13 +253,21 @@ export function Orders() {
           {order && (
             <>
               <ResizableHandle label="Width of the order" />
-              <ResizablePanel defaultSize="31%" minSize="340px" className="flex flex-col bg-background">
+              <ResizablePanel
+                defaultSize="31%"
+                minSize="340px"
+                className="flex flex-col bg-background"
+              >
                 <OrderPanel
                   key={order.id}
                   order={order}
                   onDelete={remove}
                   head={
-                    <IconButton label="Close the order" size="icon-sm" onClick={() => setOpen(null)}>
+                    <IconButton
+                      label="Close the order"
+                      size="icon-sm"
+                      onClick={() => setOpen(null)}
+                    >
                       <IconX />
                     </IconButton>
                   }
@@ -198,7 +285,15 @@ export function Orders() {
     </AppShell>
   );
 }
-function PhonePanel({ order, onClose, onDelete }: { order: Order | undefined; onClose: () => void; onDelete: (id: string) => void }) {
+function PhonePanel({
+  order,
+  onClose,
+  onDelete,
+}: {
+  order: Order | undefined;
+  onClose: () => void;
+  onDelete: (id: string) => void;
+}) {
   // The last order stays in the drawer while it slides away.
   const [last, setLast] = React.useState(order);
   if (order && order !== last) setLast(order);

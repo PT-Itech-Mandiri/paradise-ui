@@ -1,4 +1,10 @@
-import { MenuContent, MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator } from "@/registry/paradise/ui/menu";
+import {
+  MenuContent,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+} from "@/registry/paradise/ui/menu";
 import { Menubar, MenubarMenu, MenubarTrigger } from "@/registry/paradise/ui/menubar";
 
 export default function Demo() {

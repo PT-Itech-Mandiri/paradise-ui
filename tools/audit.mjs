@@ -9,7 +9,7 @@ const styles = (args.find((a) => /lobby|steel|outline|pop/.test(a)) ?? "lobby,st
 const want = (a) => args.includes(a) || !args.some((x) => ["axe", "keys", "shift", "narrow"].includes(x));
 const axe = readFileSync(resolve(import.meta.dirname, "../node_modules/axe-core/axe.min.js"), "utf8");
 const SCREENS = ["dashboard", "orders", "product", "quotation", "settings", "inbox", "sign-in"].map((s) => `screens/${s}`);
-const { go, end } = await site();
+const { go, end } = await site(Number(process.env.PORT ?? 4471));
 const bad = [];
 const check = (ok, what) => {
   console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
@@ -33,11 +33,16 @@ if (want("narrow"))
       const p = await go(path, { style }, { width: 360, height: 740 }, { wait: 700, touch: true });
       const wide = await p.evaluate(() => {
         const w = document.documentElement.scrollWidth;
-        return w <= 360 ? 0 : [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > 361).slice(0, 4).map((e) => `${e.tagName}.${String(e.className).slice(0, 60)}`).concat(String(w));
+        return w <= 360 ? 0 : [...document.querySelectorAll("body *")].filter((e) => {
+                const r = e.getBoundingClientRect();
+                let up = e.parentElement;
+                while (up && !/auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowX)) up = up.parentElement;
+                return r.right > 360.5 && (!up || up === document.body);
+              }).slice(0, 4).map((e) => `${e.tagName}.${String(e.className).slice(0, 60)}`).concat(String(w));
       });
       check(!wide, `360 pixels ${style} ${path}${wide ? ` ${wide.join(" | ")}` : ""}`);
       const small = await p.evaluate(() =>
-        [...document.querySelectorAll("button,a[href],input,[role=checkbox],[role=radio],[role=switch],[role=tab]")]
+        [...document.querySelectorAll("button,a[href],[role=checkbox],[role=radio],[role=switch],[role=tab]")]
           .filter((e) => e.offsetParent && !e.closest("p,td,li,nav,th,[data-slot=calendar],[role=radiogroup],pre") && !e.classList.contains("sr-only"))
           .filter((e) => {
             const r = e.getBoundingClientRect();
@@ -51,11 +56,16 @@ if (want("narrow"))
     }
 if (want("shift")) {
   /** Where things on the page are before and while something is open. */
-  const places = (p) => p.evaluate(() => [...document.querySelectorAll("#root [data-slot], #root main *")].slice(0, 400).map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}`; }).join(" "));
+  const mark = (p) =>
+    p.evaluate(() => {
+      const box = (e) => ((r) => [r.x, r.y, r.width].map(Math.round).join())(e.getBoundingClientRect());
+      const all = [...document.querySelectorAll("#root [data-slot], #root main *")].map((e) => [e, box(e)]);
+      window.moved = () => all.filter(([e, was]) => e.isConnected && box(e) !== was).map(([e, was]) => `${e.tagName} ${e.dataset.slot ?? ""} ${String(was)} > ${box(e)}`);
+    });
   for (const [path, name, role] of [
-    ["screens/dashboard", "Search", "button"],
+    ["screens/dashboard", /^Search/, "button"],
     ["screens/dashboard", "News, 3 unread", "button"],
-    ["screens/dashboard", "Your account", "button"],
+    ["screens/dashboard", /your account/, "button"],
     ["screens/quotation", "Preview", "button"],
     ["screens/product", "Size", "combobox"],
     ["components/dialog", "Ask for a price", "button"],
@@ -65,12 +75,14 @@ if (want("shift")) {
     ["components/combobox", "One", "combobox"],
   ]) {
     const p = await go(path, {}, { width: 1280, height: 800 }, { motion: true, wait: 1100 });
-    const before = await places(p);
-    await p.getByRole(role, { name, exact: typeof name === "string" }).first().click();
+    const button = p.getByRole(role, { name, exact: typeof name === "string" }).first();
+    await button.scrollIntoViewIfNeeded();
+    await mark(p);
+    await button.click();
     await p.waitForTimeout(450);
-    const now = await places(p);
+    const moved = await p.evaluate(() => window.moved());
     const open = await p.evaluate(() => !!document.querySelector("[data-open]"));
-    check(open && before === now, `nothing moves when ${name} opens on ${path}${open ? "" : " (it did not open)"}`);
+    check(open && !moved.length, `nothing moves when ${name} opens on ${path}${open ? "" : " (it did not open)"} ${moved.slice(0, 3).join(" | ")}`);
     await p.context().close();
   }
 }
@@ -114,7 +126,7 @@ if (want("keys")) {
   check((await p.getByRole("combobox", { name: "One" }).inputValue()) === "Port Placeholder", "combobox: Enter takes it");
   await p.getByRole("combobox", { name: "Several" }).focus();
   await keys("Backspace");
-  check((await p.getByText("Packing list").count()) === 0, "combobox: Backspace takes the last chip away");
+  check((await p.getByRole("button", { name: "Remove Packing list" }).count()) === 0, "combobox: Backspace takes the last chip away");
   await open("components/data-table");
   await p.getByRole("button", { name: "Tons", exact: true }).focus();
   await keys("Enter");

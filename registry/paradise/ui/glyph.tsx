@@ -3,7 +3,13 @@ import type * as React from "react";
 import type { GlyphPaths } from "@/registry/paradise/lib/glyphs";
 
 /** One of our own icons: `<Glyph icon={flange} />`. Outlined it stands beside Tabler, filled it marks what is chosen. */
-export function Glyph({ icon, filled = false, label, className, ...props }: React.ComponentProps<"svg"> & { icon: GlyphPaths; filled?: boolean; label?: string }) {
+export function Glyph({
+  icon,
+  filled = false,
+  label,
+  className,
+  ...props
+}: React.ComponentProps<"svg"> & { icon: GlyphPaths; filled?: boolean; label?: string }) {
   return (
     <svg
       data-slot="glyph"

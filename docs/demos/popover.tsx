@@ -1,5 +1,11 @@
 import { Button } from "@/registry/paradise/ui/button";
-import { Popover, PopoverContent, PopoverText, PopoverTitle, PopoverTrigger } from "@/registry/paradise/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverText,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/registry/paradise/ui/popover";
 
 export default function Demo() {
   return (

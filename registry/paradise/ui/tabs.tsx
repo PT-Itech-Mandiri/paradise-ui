@@ -4,7 +4,13 @@ import { cn } from "cn";
 import { focus } from "@/registry/paradise/lib/look";
 
 export function Tabs({ className, ...props }: Primitive.Root.Props) {
-  return <Primitive.Root data-slot="tabs" className={cn("flex min-w-0 flex-col gap-(--gap-box)", className)} {...props} />;
+  return (
+    <Primitive.Root
+      data-slot="tabs"
+      className={cn("flex min-w-0 flex-col gap-(--gap-box)", className)}
+      {...props}
+    />
+  );
 }
 /** The mark behind or under the chosen tab moves to the next one. A long list scrolls sideways. */
 export function TabsList({ className, children, ...props }: Primitive.List.Props) {
@@ -13,7 +19,7 @@ export function TabsList({ className, children, ...props }: Primitive.List.Props
       <Primitive.List
         data-slot="tabs-list"
         className={cn(
-          "relative isolate flex w-max min-w-full items-stretch gap-(--tab-gap) rounded-(--tab-list-r) border-b-(length:--tab-line) border-edge bg-(--tab-list) p-(--tab-pad) sm:min-w-0",
+          "relative isolate flex w-max min-w-full items-stretch gap-(--tab-gap) rounded-(--tab-list-r) border-(length:--tab-line) border-solid border-edge bg-(--tab-list) p-(--tab-pad) sm:min-w-0",
           className,
         )}
         {...props}
@@ -39,5 +45,11 @@ export function Tab({ className, ...props }: Primitive.Tab.Props) {
   );
 }
 export function TabPanel({ className, ...props }: Primitive.Panel.Props) {
-  return <Primitive.Panel data-slot="tab-panel" className={cn("min-w-0 rounded-(--r-item)", focus, className)} {...props} />;
+  return (
+    <Primitive.Panel
+      data-slot="tab-panel"
+      className={cn("min-w-0 rounded-(--r-item)", focus, className)}
+      {...props}
+    />
+  );
 }

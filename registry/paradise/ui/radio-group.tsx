@@ -6,7 +6,13 @@ import type * as React from "react";
 import { focus, touch } from "@/registry/paradise/lib/look";
 
 export function RadioGroup<Value>({ className, ...props }: Primitive.Props<Value>) {
-  return <Primitive data-slot="radio-group" className={cn("flex flex-col gap-2.5", className)} {...props} />;
+  return (
+    <Primitive
+      data-slot="radio-group"
+      className={cn("flex flex-col gap-2.5", className)}
+      {...props}
+    />
+  );
 }
 export function RadioItem<Value>({ className, ...props }: Radio.Root.Props<Value>) {
   return (
@@ -45,10 +51,16 @@ export function RadioCard<Value>({
       )}
       {...props}
     >
-      {icon && <span className="mt-0.5 text-muted-foreground group-data-checked/card:text-link [&_svg]:size-5.5">{icon}</span>}
+      {icon && (
+        <span className="mt-0.5 text-muted-foreground group-data-checked/card:text-link [&_svg]:size-5.5">
+          {icon}
+        </span>
+      )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-(length:--fs-control) font-semibold">{title}</span>
-        {children && <span className="text-(length:--fs-small) text-muted-foreground">{children}</span>}
+        {children && (
+          <span className="text-(length:--fs-small) text-muted-foreground">{children}</span>
+        )}
       </span>
       <span
         aria-hidden

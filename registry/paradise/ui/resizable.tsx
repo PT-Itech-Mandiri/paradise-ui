@@ -1,13 +1,25 @@
 "use client";
 import { cn } from "cn";
-import { Group, type GroupProps, Panel, Separator, type SeparatorProps } from "react-resizable-panels";
+import {
+  Group,
+  type GroupProps,
+  Panel,
+  Separator,
+  type SeparatorProps,
+} from "react-resizable-panels";
 
 /** Panels whose border can be pulled, with the mouse or the arrow keys. */
 export function ResizableGroup({ className, ...props }: GroupProps) {
-  return <Group data-slot="resizable-group" className={cn("flex size-full", className)} {...props} />;
+  return (
+    <Group data-slot="resizable-group" className={cn("flex size-full", className)} {...props} />
+  );
 }
 export const ResizablePanel = Panel;
-export function ResizableHandle({ className, label = "Resize", ...props }: SeparatorProps & { label?: string }) {
+export function ResizableHandle({
+  className,
+  label = "Resize",
+  ...props
+}: SeparatorProps & { label?: string }) {
   return (
     <Separator
       data-slot="resizable-handle"

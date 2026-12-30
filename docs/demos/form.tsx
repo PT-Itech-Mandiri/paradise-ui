@@ -12,11 +12,12 @@ export default function Demo() {
     <Form
       className="w-full max-w-sm"
       errors={errors}
-      onFormSubmit={(values: { number?: string }) => {
+      onFormSubmit={(values) => {
+        const number = String(values.number);
         // Your server answers here. Its errors go to the field with that name.
-        const taken = TAKEN.includes(values.number);
-        setErrors(taken ? { number: `${values.number} is already an order` } : {});
-        if (!taken) toast.add({ title: `${values.number} is made`, type: "success" });
+        const taken = TAKEN.includes(number);
+        setErrors(taken ? { number: `${number} is already an order` } : {});
+        if (!taken) toast.add({ title: `${number} is made`, type: "success" });
       }}
     >
       <Field name="number">

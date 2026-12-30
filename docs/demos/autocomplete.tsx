@@ -1,4 +1,9 @@
-import { Autocomplete, AutocompleteContent, AutocompleteInput, AutocompleteItem } from "@/registry/paradise/ui/autocomplete";
+import {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+} from "@/registry/paradise/ui/autocomplete";
 import { Field, FieldLabel } from "@/registry/paradise/ui/field";
 
 const SUBJECTS = ["Pipe for the yearly stop", "Flanges for line 2", "Valves for the pump house"];

@@ -1,18 +1,32 @@
 "use client";
-import { IconArrowLeft, IconMoodSmile, IconPaperclip, IconPhone, IconSearch, IconSend, IconUserPlus } from "@tabler/icons-react";
+import {
+  IconArrowLeft,
+  IconMoodSmile,
+  IconPaperclip,
+  IconPhone,
+  IconSearch,
+  IconSend,
+  IconUserPlus,
+} from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { coffee } from "@/registry/paradise/lib/pipo-poses";
 import { Avatar } from "@/registry/paradise/ui/avatar";
 import { CountBadge } from "@/registry/paradise/ui/badge";
-import { Button, IconButton } from "@/registry/paradise/ui/button";
+import { Button } from "@/registry/paradise/ui/button";
 import { ChatBubble, ChatTyping } from "@/registry/paradise/ui/chat-bubble";
 import { Empty } from "@/registry/paradise/ui/empty";
 import { FileItem } from "@/registry/paradise/ui/file-item";
+import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/registry/paradise/ui/input-group";
 import { Pipo } from "@/registry/paradise/ui/pipo";
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/paradise/ui/popover";
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/registry/paradise/ui/popover";
 import { ScrollArea } from "@/registry/paradise/ui/scroll-area";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 import { Separator } from "@/registry/paradise/ui/separator";
@@ -39,7 +53,9 @@ export function Inbox() {
   // On a wide screen the first one is open, on a phone the list comes first.
   const now = open ?? "acme";
   const talk = TALKS.find((t) => t.id === now);
-  const list = TALKS.filter((t) => (which === "all" || t.unread > 0) && t.name.toLowerCase().includes(find.toLowerCase()));
+  const list = TALKS.filter(
+    (t) => (which === "all" || t.unread > 0) && t.name.toLowerCase().includes(find.toLowerCase()),
+  );
   const messages = said[now] ?? [];
   React.useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -47,21 +63,45 @@ export function Inbox() {
   const send = () => {
     const body = text.trim();
     if (!body) return;
-    setSaid((s) => ({ ...s, [now]: [...(s[now] ?? []), { id: Date.now(), mine: true, time: "Now", text: body, state: "sent" }] }));
+    setSaid((s) => ({
+      ...s,
+      [now]: [
+        ...(s[now] ?? []),
+        { id: Date.now(), mine: true, time: "Now", text: body, state: "sent" },
+      ],
+    }));
     setText("");
     setTyping(false);
   };
   return (
-    <AppShell page="inbox" fill crumbs={[{ label: "Home", href: "#/screens/dashboard" }, { label: "Inbox" }]}>
+    <AppShell
+      page="inbox"
+      fill
+      crumbs={[{ label: "Home", href: "#/screens/dashboard" }, { label: "Inbox" }]}
+    >
       <div className="flex min-h-0 flex-1">
-        <section aria-label="Conversations" className={cn("flex w-full shrink-0 flex-col border-r border-border md:w-80", open && "max-md:hidden")}>
+        <section
+          aria-label="Conversations"
+          className={cn(
+            "flex w-full shrink-0 flex-col border-r border-border md:w-80",
+            open && "max-md:hidden",
+          )}
+        >
           <div className="flex flex-col gap-2.5 p-4">
-            <h1 className="text-xl font-heading font-(weight:--w-title) tracking-(--track-title)">Inbox</h1>
+            <h1 className="text-xl font-heading font-(weight:--w-title) tracking-(--track-title)">
+              Inbox
+            </h1>
             <InputGroup>
               <InputGroupAddon>
                 <IconSearch />
               </InputGroupAddon>
-              <InputGroupInput type="search" aria-label="Search people" placeholder="Search people" value={find} onValueChange={setFind} />
+              <InputGroupInput
+                type="search"
+                aria-label="Search people"
+                placeholder="Search people"
+                value={find}
+                onValueChange={setFind}
+              />
             </InputGroup>
             <SegmentedControl
               className="w-full"
@@ -104,24 +144,42 @@ export function Inbox() {
                         <span className="shrink-0 text-[11px] text-muted-foreground">{t.time}</span>
                       </span>
                       <span className="flex items-center justify-between gap-2">
-                        <span className={cn("truncate", t.unread ? "font-medium" : "text-muted-foreground")}>{t.last}</span>
+                        <span
+                          className={cn(
+                            "truncate",
+                            t.unread ? "font-medium" : "text-muted-foreground",
+                          )}
+                        >
+                          {t.last}
+                        </span>
                         {t.unread > 0 && <CountBadge count={t.unread} label="unread" />}
                       </span>
                     </span>
                   </button>
                 ))}
-            {!loading && list.length === 0 && <Empty title="Nobody here" picture={<Pipo pose={coffee} className="h-28" />} />}
+            {!loading && list.length === 0 && (
+              <Empty title="Nobody here" picture={<Pipo pose={coffee} className="h-28" />} />
+            )}
           </ScrollArea>
         </section>
-        <section aria-label={`Conversation with ${talk?.name}`} className={cn("flex min-w-0 flex-1 flex-col bg-card", !open && "max-md:hidden")}>
+        <section
+          aria-label={`Conversation with ${talk?.name}`}
+          className={cn("flex min-w-0 flex-1 flex-col bg-card", !open && "max-md:hidden")}
+        >
           <div className="flex items-center gap-3 border-b border-border px-4 py-2.5">
-            <IconButton label="Back to the list" className="-ml-2 md:hidden" onClick={() => setOpen(null)}>
+            <IconButton
+              label="Back to the list"
+              className="-ml-2 md:hidden"
+              onClick={() => setOpen(null)}
+            >
               <IconArrowLeft />
             </IconButton>
             <Avatar name={talk?.name ?? "?"} status={talk?.here ? "online" : undefined} />
             <div className="min-w-0 flex-1 text-(length:--fs-control) leading-tight">
               <h2 className="truncate font-semibold">{talk?.name}</h2>
-              <p className="truncate text-(length:--fs-small) text-muted-foreground">{talk?.about}</p>
+              <p className="truncate text-(length:--fs-small) text-muted-foreground">
+                {talk?.about}
+              </p>
             </div>
             <Tooltip label="Call">
               <IconButton label="Call">
@@ -142,9 +200,23 @@ export function Inbox() {
                 <>
                   <Separator label="Today" className="mb-1" />
                   {messages.map((m, i) => (
-                    <ChatBubble key={m.id} mine={m.mine} first={messages[i - 1]?.mine !== m.mine} name={m.mine ? "You" : (talk?.name ?? "")} time={m.time} state={m.state}>
+                    <ChatBubble
+                      key={m.id}
+                      mine={m.mine}
+                      first={messages[i - 1]?.mine !== m.mine}
+                      name={m.mine ? "You" : (talk?.name ?? "")}
+                      time={m.time}
+                      state={m.state}
+                    >
                       {m.text}
-                      {m.file && <FileItem name={m.file} size={318_000} href="#/screens/inbox" className="my-1 min-w-60 text-card-foreground" />}
+                      {m.file && (
+                        <FileItem
+                          name={m.file}
+                          size={318_000}
+                          href="#/screens/inbox"
+                          className="my-1 min-w-60 text-card-foreground"
+                        />
+                      )}
                     </ChatBubble>
                   ))}
                   {typing && now === "acme" && <ChatTyping name="Acme Refinery" />}
@@ -173,7 +245,13 @@ export function Inbox() {
               </PopoverTrigger>
               <PopoverContent side="top" className="grid w-auto grid-cols-4 gap-1 p-2">
                 {FACES.map((f) => (
-                  <PopoverClose key={f} render={<Button variant="ghost" size="icon" />} aria-label={`Add ${f}`} className="text-xl" onClick={() => setText((t) => t + f)}>
+                  <PopoverClose
+                    key={f}
+                    render={<Button variant="ghost" size="icon" />}
+                    aria-label={`Add ${f}`}
+                    className="text-xl"
+                    onClick={() => setText((t) => t + f)}
+                  >
                     {f}
                   </PopoverClose>
                 ))}

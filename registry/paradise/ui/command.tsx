@@ -8,7 +8,14 @@ import { item, itemLabel } from "@/registry/paradise/lib/look";
 import { backdrop, modal } from "@/registry/paradise/ui/dialog";
 import { Kbd } from "@/registry/paradise/ui/kbd";
 
-export type CommandLine = { id: string; label: string; icon?: React.ReactNode; keys?: string; words?: string; run: () => void };
+export type CommandLine = {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+  keys?: string;
+  words?: string;
+  run: () => void;
+};
 export type CommandSet = { label: string; items: CommandLine[] };
 /**
  * Every page and every action from the keyboard. It opens without a movement: who works with keys opens it a hundred times
@@ -49,7 +56,10 @@ export function CommandPalette({
         <Dialog.Popup
           data-slot="command"
           aria-label="Commands"
-          className={cn(modal, "top-[min(16vh,9rem)] left-1/2 max-h-[min(70dvh,30rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden transition-none")}
+          className={cn(
+            modal,
+            "top-[min(16vh,9rem)] left-1/2 max-h-[min(70dvh,30rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden transition-none",
+          )}
         >
           <Primitive.Root
             open
@@ -61,7 +71,11 @@ export function CommandPalette({
           >
             <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4">
               <IconSearch aria-hidden className="size-5 text-muted-foreground" />
-              <Primitive.Input aria-label={placeholder} placeholder={placeholder} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+              <Primitive.Input
+                aria-label={placeholder}
+                placeholder={placeholder}
+                className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+              />
               <Kbd>Esc</Kbd>
             </div>
             <Primitive.Empty className="text-center text-(length:--fs-control) text-muted-foreground *:block *:py-10">

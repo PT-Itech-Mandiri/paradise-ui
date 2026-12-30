@@ -5,7 +5,7 @@
   "description": "Paradise UI: React components on Base UI in four styles, served as a shadcn registry",
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
+    "dev": "node tools/registry.ts && vp dev",
     "build": "node tools/registry.ts && tsc && vp build && node tools/registry.ts check",
     "registry": "node tools/registry.ts",
     "check": "vp check",

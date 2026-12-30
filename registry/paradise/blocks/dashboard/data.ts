@@ -31,12 +31,54 @@ export const GROUPS = [
   { label: "Gaskets and bolts", value: 64 },
 ];
 export type State = "Late" | "Packing" | "On the road" | "Delivered";
-export const DUE: { id: string; customer: string; goods: string; due: string; tons: number; state: State }[] = [
-  { id: "SO-1042", customer: "Acme Refinery", goods: "Seamless pipe 6 in, SCH 40", due: "28 Dec", tons: 12.4, state: "Late" },
-  { id: "SO-1047", customer: "Northwind Shipyard", goods: "Weld neck flange, 150#", due: "30 Dec", tons: 3.1, state: "Packing" },
-  { id: "SO-1051", customer: "Contoso Water", goods: "Butterfly valve 8 in", due: "30 Dec", tons: 1.8, state: "On the road" },
-  { id: "SO-1053", customer: "Fabrikam Power", goods: "Elbow 90, long radius", due: "2 Jan", tons: 4.6, state: "Packing" },
-  { id: "SO-1038", customer: "Tailspin Foods", goods: "Stainless pipe 2 in, 304L", due: "27 Dec", tons: 0.9, state: "Delivered" },
+export const DUE: {
+  id: string;
+  customer: string;
+  goods: string;
+  due: string;
+  tons: number;
+  state: State;
+}[] = [
+  {
+    id: "SO-1042",
+    customer: "Acme Refinery",
+    goods: "Seamless pipe 6 in, SCH 40",
+    due: "28 Dec",
+    tons: 12.4,
+    state: "Late",
+  },
+  {
+    id: "SO-1047",
+    customer: "Northwind Shipyard",
+    goods: "Weld neck flange, 150#",
+    due: "30 Dec",
+    tons: 3.1,
+    state: "Packing",
+  },
+  {
+    id: "SO-1051",
+    customer: "Contoso Water",
+    goods: "Butterfly valve 8 in",
+    due: "30 Dec",
+    tons: 1.8,
+    state: "On the road",
+  },
+  {
+    id: "SO-1053",
+    customer: "Fabrikam Power",
+    goods: "Elbow 90, long radius",
+    due: "2 Jan",
+    tons: 4.6,
+    state: "Packing",
+  },
+  {
+    id: "SO-1038",
+    customer: "Tailspin Foods",
+    goods: "Stainless pipe 2 in, 304L",
+    due: "27 Dec",
+    tons: 0.9,
+    state: "Delivered",
+  },
 ];
 export const RACKS = [
   { label: "Rack A, pipe to 4 in", value: 64, tone: "success" as const },

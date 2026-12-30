@@ -11,14 +11,26 @@ const GROUPS = [
     label: "Pages",
     items: [
       { id: "orders", label: "Orders", icon: <IconTruck />, run: say("Orders") },
-      { id: "products", label: "Products", icon: <IconBox />, words: "stock goods", run: say("Products") },
+      {
+        id: "products",
+        label: "Products",
+        icon: <IconBox />,
+        words: "stock goods",
+        run: say("Products"),
+      },
     ],
   },
   {
     label: "Actions",
     items: [
       { id: "new", label: "New order", icon: <IconPlus />, keys: "N", run: say("New order") },
-      { id: "quote", label: "New quotation", icon: <IconFileInvoice />, words: "price offer", run: say("New quotation") },
+      {
+        id: "quote",
+        label: "New quotation",
+        icon: <IconFileInvoice />,
+        words: "price offer",
+        run: say("New quotation"),
+      },
     ],
   },
 ];

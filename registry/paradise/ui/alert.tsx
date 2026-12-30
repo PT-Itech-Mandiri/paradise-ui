@@ -1,4 +1,10 @@
-import { IconAlertTriangle, IconCircleCheck, IconInfoCircle, IconX, IconXboxX } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconInfoCircle,
+  IconX,
+  IconXboxX,
+} from "@tabler/icons-react";
 import { cn } from "cn";
 import type * as React from "react";
 import { Button } from "@/registry/paradise/ui/button";
@@ -48,7 +54,13 @@ export function Alert({
       </div>
       {action}
       {onClose && (
-        <Button variant="ghost" size="icon-sm" aria-label="Dismiss" onClick={onClose} className="-my-1 -mr-1.5">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Dismiss"
+          onClick={onClose}
+          className="-my-1 -mr-1.5"
+        >
           <IconX aria-hidden />
         </Button>
       )}

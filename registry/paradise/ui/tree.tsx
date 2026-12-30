@@ -3,13 +3,26 @@ import { IconChevronRight, IconFolder, IconFolderOpen } from "@tabler/icons-reac
 import { cn } from "cn";
 import * as React from "react";
 
-export type TreeNode = { id: string; label: string; icon?: React.ReactNode; note?: string; children?: TreeNode[] };
+export type TreeNode = {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+  note?: string;
+  children?: TreeNode[];
+};
 type Line = { node: TreeNode; level: number; parent: string | null; at: number; of: number };
 /** The nodes in sight, from top to bottom. */
-export function openLines(nodes: readonly TreeNode[], open: ReadonlySet<string>, level = 1, parent: string | null = null): Line[] {
+export function openLines(
+  nodes: readonly TreeNode[],
+  open: ReadonlySet<string>,
+  level = 1,
+  parent: string | null = null,
+): Line[] {
   return nodes.flatMap((node, i) => [
     { node, level, parent, at: i + 1, of: nodes.length },
-    ...(node.children && open.has(node.id) ? openLines(node.children, open, level + 1, node.id) : []),
+    ...(node.children && open.has(node.id)
+      ? openLines(node.children, open, level + 1, node.id)
+      : []),
   ]);
 }
 /** Folders in folders. Up and down go a line, right opens, left closes or goes to the folder, a letter jumps. */
@@ -31,7 +44,8 @@ export function Tree({
   const [open, setOpen] = React.useState<ReadonlySet<string>>(() => new Set(defaultOpen));
   const lines = openLines(nodes, open);
   const [stop, setStop] = React.useState<string | null>(null);
-  const tab = [stop, selected].find((id) => lines.some((l) => l.node.id === id)) ?? lines[0]?.node.id;
+  const tab =
+    [stop, selected].find((id) => lines.some((l) => l.node.id === id)) ?? lines[0]?.node.id;
   const box = React.useRef<HTMLDivElement>(null);
   const go = (id: string | null | undefined) => {
     if (!id) return;
@@ -73,7 +87,10 @@ export function Tree({
         default: {
           if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return null;
           const rest = [...lines.slice(i + 1), ...lines.slice(0, i)];
-          return rest.find((l) => l.node.label.toLowerCase().startsWith(e.key.toLowerCase()))?.node.id ?? null;
+          return (
+            rest.find((l) => l.node.label.toLowerCase().startsWith(e.key.toLowerCase()))?.node.id ??
+            null
+          );
         }
       }
     })();
@@ -82,7 +99,13 @@ export function Tree({
     go(to);
   };
   return (
-    <div ref={box} role="tree" aria-label={label} data-slot="tree" className={cn("flex flex-col text-(length:--fs-control)", className)}>
+    <div
+      ref={box}
+      role="tree"
+      aria-label={label}
+      data-slot="tree"
+      className={cn("flex flex-col text-(length:--fs-control)", className)}
+    >
       {lines.map((line) => {
         const { node, level, at, of } = line;
         const isOpen = open.has(node.id);
@@ -113,14 +136,27 @@ export function Tree({
             {node.children ? (
               <IconChevronRight
                 aria-hidden
-                className={cn("size-4! text-muted-foreground transition-[rotate] duration-(--t-fast) motion-reduce:transition-none", isOpen && "rotate-90")}
+                className={cn(
+                  "size-4! text-muted-foreground transition-[rotate] duration-(--t-fast) motion-reduce:transition-none",
+                  isOpen && "rotate-90",
+                )}
               />
             ) : (
               <span className="w-4" />
             )}
-            {node.icon ?? (node.children && (isOpen ? <IconFolderOpen aria-hidden className="text-muted-foreground" /> : <IconFolder aria-hidden className="text-muted-foreground" />))}
+            {node.icon ??
+              (node.children &&
+                (isOpen ? (
+                  <IconFolderOpen aria-hidden className="text-muted-foreground" />
+                ) : (
+                  <IconFolder aria-hidden className="text-muted-foreground" />
+                )))}
             <span className="min-w-0 flex-1 truncate">{node.label}</span>
-            {node.note && <span className="text-(length:--fs-small) font-normal text-muted-foreground tabular-nums">{node.note}</span>}
+            {node.note && (
+              <span className="text-(length:--fs-small) font-normal text-muted-foreground tabular-nums">
+                {node.note}
+              </span>
+            )}
           </div>
         );
       })}

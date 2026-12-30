@@ -4,14 +4,13 @@ import { homedir } from "node:os";
 import { chromium } from "playwright-core";
 import { serve } from "./serve.mjs";
 
-export const PORT = 4471;
 export async function launch() {
   const base = `${homedir()}/.cache/ms-playwright/`;
   const dir = `${base}${readdirSync(base).filter((d) => d.startsWith("chromium_headless_shell")).sort().at(-1)}/`;
   const sub = readdirSync(dir).find((d) => existsSync(`${dir}${d}/chrome-headless-shell`));
   return chromium.launch({ executablePath: `${dir}${sub}/chrome-headless-shell`, args: ["--disable-gpu", "--font-render-hinting=none"] });
 }
-export async function site() {
+export async function site(PORT = 4471) {
   const server = await serve(PORT);
   const b = await launch();
   /** A page in a look: `go("frame/dashboard", { style: "pop", mode: "dark" }, { width: 390, height: 844 })`. */

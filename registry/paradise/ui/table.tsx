@@ -2,15 +2,31 @@ import { cn } from "cn";
 import type * as React from "react";
 
 /** The box scrolls, not the page. Give it a height and the head stays. `label` names it for a screen reader. */
-export function Table({ className, label, boxClassName, ...props }: React.ComponentProps<"table"> & { label: string; boxClassName?: string }) {
+export function Table({
+  className,
+  label,
+  boxClassName,
+  ...props
+}: React.ComponentProps<"table"> & { label: string; boxClassName?: string }) {
   return (
     // A box that scrolls has to be reachable with the keys.
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <section aria-label={label} tabIndex={0} data-slot="table-box" className={cn("relative w-full overflow-auto first:rounded-t-[inherit] last:rounded-b-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring", boxClassName)}>
+    <section
+      aria-label={label}
+      tabIndex={0}
+      data-slot="table-box"
+      className={cn(
+        "relative w-full overflow-auto first:rounded-t-[inherit] last:rounded-b-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        boxClassName,
+      )}
+    >
       <table
         data-slot="table"
         aria-label={label}
-        className={cn("w-full border-separate border-spacing-0 text-(length:--fs-control) tabular-nums", className)}
+        className={cn(
+          "w-full border-separate border-spacing-0 text-(length:--fs-control) tabular-nums",
+          className,
+        )}
         {...props}
       />
     </section>
@@ -31,7 +47,11 @@ export function TableBody({ className, ...props }: React.ComponentProps<"tbody">
     />
   );
 }
-export function TableRow({ className, selected = false, ...props }: React.ComponentProps<"tr"> & { selected?: boolean }) {
+export function TableRow({
+  className,
+  selected = false,
+  ...props
+}: React.ComponentProps<"tr"> & { selected?: boolean }) {
   return (
     <tr
       data-slot="table-row"
@@ -45,7 +65,11 @@ type Align = { align?: "start" | "center" | "end" };
 const ALIGN = { start: "text-left", center: "text-center", end: "text-right" };
 const cell =
   "border-border px-(--pad-cell) not-last:border-r-(length:--cell-line) first:pl-(--box-x) last:pr-(--box-x)";
-export function TableHeader({ className, align = "start", ...props }: Omit<React.ComponentProps<"th">, "align"> & Align) {
+export function TableHeader({
+  className,
+  align = "start",
+  ...props
+}: Omit<React.ComponentProps<"th">, "align"> & Align) {
   return (
     <th
       scope="col"
@@ -60,7 +84,11 @@ export function TableHeader({ className, align = "start", ...props }: Omit<React
     />
   );
 }
-export function TableCell({ className, align = "start", ...props }: Omit<React.ComponentProps<"td">, "align"> & Align) {
+export function TableCell({
+  className,
+  align = "start",
+  ...props
+}: Omit<React.ComponentProps<"td">, "align"> & Align) {
   return (
     <td
       data-slot="table-cell"
@@ -70,8 +98,23 @@ export function TableCell({ className, align = "start", ...props }: Omit<React.C
   );
 }
 export function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
-  return <tfoot data-slot="table-footer" className={cn("font-semibold *:*:border-t *:*:border-border", className)} {...props} />;
+  return (
+    <tfoot
+      data-slot="table-footer"
+      className={cn("font-semibold *:*:border-t *:*:border-border", className)}
+      {...props}
+    />
+  );
 }
 export function TableCaption({ className, ...props }: React.ComponentProps<"caption">) {
-  return <caption data-slot="table-caption" className={cn("caption-bottom py-3 text-(length:--fs-small) text-muted-foreground", className)} {...props} />;
+  return (
+    <caption
+      data-slot="table-caption"
+      className={cn(
+        "caption-bottom py-3 text-(length:--fs-small) text-muted-foreground",
+        className,
+      )}
+      {...props}
+    />
+  );
 }

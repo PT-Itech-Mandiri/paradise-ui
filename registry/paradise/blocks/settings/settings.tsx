@@ -1,5 +1,14 @@
 "use client";
-import { IconBell, IconBuildingWarehouse, IconMoon, IconPalette, IconPhoto, IconSun, IconUser, IconUsers } from "@tabler/icons-react";
+import {
+  IconBell,
+  IconBuildingWarehouse,
+  IconMoon,
+  IconPalette,
+  IconPhoto,
+  IconSun,
+  IconUser,
+  IconUsers,
+} from "@tabler/icons-react";
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { Alert } from "@/registry/paradise/ui/alert";
@@ -7,9 +16,26 @@ import { AlertDialog, AlertDialogContent } from "@/registry/paradise/ui/alert-di
 import { Avatar, AvatarGroup } from "@/registry/paradise/ui/avatar";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
-import { Card, CardAction, CardBody, CardFooter, CardHeader, CardText, CardTitle } from "@/registry/paradise/ui/card";
+import {
+  Card,
+  CardAction,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  CardText,
+  CardTitle,
+} from "@/registry/paradise/ui/card";
 import { Checkbox, CheckboxGroup } from "@/registry/paradise/ui/checkbox";
-import { Field, FieldError, FieldGroup, FieldHelp, FieldItem, FieldLabel, FieldLegend, FieldSet } from "@/registry/paradise/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldHelp,
+  FieldItem,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/registry/paradise/ui/field";
 import { Form } from "@/registry/paradise/ui/form";
 import { Input } from "@/registry/paradise/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/registry/paradise/ui/input-group";
@@ -37,8 +63,24 @@ const PLACES: TreeNode[] = [
       { id: "w1c", label: "Rack C, fittings", note: "370 t" },
     ],
   },
-  { id: "w2", label: "Warehouse 2", note: "610 t", children: [{ id: "w2a", label: "Valves", note: "180 t" }, { id: "w2b", label: "Gaskets and bolts", note: "430 t" }] },
-  { id: "yard", label: "Yard", note: "890 t", children: [{ id: "yp", label: "Plate", note: "520 t" }, { id: "yb", label: "Beam", note: "370 t" }] },
+  {
+    id: "w2",
+    label: "Warehouse 2",
+    note: "610 t",
+    children: [
+      { id: "w2a", label: "Valves", note: "180 t" },
+      { id: "w2b", label: "Gaskets and bolts", note: "430 t" },
+    ],
+  },
+  {
+    id: "yard",
+    label: "Yard",
+    note: "890 t",
+    children: [
+      { id: "yp", label: "Plate", note: "520 t" },
+      { id: "yb", label: "Beam", note: "370 t" },
+    ],
+  },
 ];
 const NOTICES = [
   { id: "late", label: "An order is late", help: "At once" },
@@ -69,7 +111,10 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
   const [hours, setHours] = React.useState<readonly number[]>([8, 17]);
   const [asking, setAsking] = React.useState(false);
   return (
-    <AppShell page="settings" crumbs={[{ label: "Home", href: "#/screens/dashboard" }, { label: "Settings" }]}>
+    <AppShell
+      page="settings"
+      crumbs={[{ label: "Home", href: "#/screens/dashboard" }, { label: "Settings" }]}
+    >
       <PageHeader title="Settings" />
       <Tabs defaultValue="me">
         <TabsList aria-label="Settings">
@@ -105,10 +150,12 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
                       <IconPhoto />
                       Change picture
                     </Button>
-                    <p className="text-(length:--fs-small) text-muted-foreground">PNG or JPEG, up to 2 MB</p>
+                    <p className="text-(length:--fs-small) text-muted-foreground">
+                      PNG or JPEG, up to 2 MB
+                    </p>
                   </div>
                 </div>
-                <FieldGroup>
+                <FieldGroup className="sm:grid-cols-2">
                   <Field name="name">
                     <FieldLabel>Name</FieldLabel>
                     <Input required defaultValue="Mira Gasket" autoComplete="name" />
@@ -123,7 +170,11 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
                     <FieldLabel optional>Phone</FieldLabel>
                     <InputGroup>
                       <InputGroupAddon>+00</InputGroupAddon>
-                      <InputGroupInput type="tel" autoComplete="tel-national" placeholder="555 0100" />
+                      <InputGroupInput
+                        type="tel"
+                        autoComplete="tel-national"
+                        placeholder="555 0100"
+                      />
                     </InputGroup>
                   </Field>
                   <Field name="language">
@@ -162,12 +213,21 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
               <CardAction>
                 <FieldItem className="grid-cols-[1fr_auto]">
                   <FieldLabel>All of them</FieldLabel>
-                  <Checkbox checked={on.length === NOTICES.length} indeterminate={on.length > 0 && on.length < NOTICES.length} onCheckedChange={(all) => setOn(all ? NOTICES.map((n) => n.id) : [])} />
+                  <Checkbox
+                    checked={on.length === NOTICES.length}
+                    indeterminate={on.length > 0 && on.length < NOTICES.length}
+                    onCheckedChange={(all) => setOn(all ? NOTICES.map((n) => n.id) : [])}
+                  />
                 </FieldItem>
               </CardAction>
             </CardHeader>
             <CardBody className="flex flex-col gap-5">
-              <CheckboxGroup value={on} onValueChange={setOn} aria-label="Tell me when" className="gap-3.5">
+              <CheckboxGroup
+                value={on}
+                onValueChange={setOn}
+                aria-label="Tell me when"
+                className="gap-3.5"
+              >
                 {NOTICES.map((n) => (
                   <FieldItem key={n.id}>
                     <Checkbox value={n.id} />
@@ -186,7 +246,14 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
                   </FieldItem>
                 ))}
               </FieldSet>
-              <Slider label="Only between these hours" value={hours} onValueChange={(v) => setHours(v)} min={0} max={24} thumbLabels={["From", "To"]} />
+              <Slider
+                label="Only between these hours"
+                value={hours}
+                onValueChange={(v) => setHours(v)}
+                min={0}
+                max={24}
+                thumbLabels={["From", "To"]}
+              />
               <Field className="flex-row flex-wrap items-center justify-between">
                 <FieldLabel>Numbers of the day at</FieldLabel>
                 <TimeField defaultValue="17:00" />
@@ -214,7 +281,12 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
               </div>
               <FieldSet>
                 <FieldLegend>First page</FieldLegend>
-                <RadioGroup value={start} onValueChange={(v) => setStart(v)} aria-label="First page" className="grid gap-2 sm:grid-cols-3">
+                <RadioGroup
+                  value={start}
+                  onValueChange={(v) => setStart(v)}
+                  aria-label="First page"
+                  className="grid gap-2 sm:grid-cols-3"
+                >
                   <RadioCard value="dashboard" title="Home">
                     Numbers and what is due
                   </RadioCard>
@@ -229,13 +301,22 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
             </CardBody>
           </Card>
         </TabPanel>
-        <TabPanel value="places" className="grid max-w-5xl gap-(--gap-box) md:grid-cols-[1fr_1.2fr]">
+        <TabPanel
+          value="places"
+          className="grid max-w-5xl gap-(--gap-box) md:grid-cols-[1fr_1.2fr]"
+        >
           <Card>
             <CardHeader>
               <CardTitle>Places</CardTitle>
             </CardHeader>
             <ScrollArea className="h-80 px-[max(calc(var(--box-x)-8px),0px)] pb-3" label="Places">
-              <Tree label="Places" nodes={PLACES} defaultOpen={["w1"]} selected={place?.id} onSelect={setPlace} />
+              <Tree
+                label="Places"
+                nodes={PLACES}
+                defaultOpen={["w1"]}
+                selected={place?.id}
+                onSelect={setPlace}
+              />
             </ScrollArea>
           </Card>
           <Card>
@@ -279,13 +360,24 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
                     <p className="truncate font-semibold">
                       {t.name} {t.role === "owner" && <Badge className="ml-1">You</Badge>}
                     </p>
-                    <p className="truncate text-(length:--fs-small) text-muted-foreground">{t.mail}</p>
+                    <p className="truncate text-(length:--fs-small) text-muted-foreground">
+                      {t.mail}
+                    </p>
                   </div>
-                  <SelectField aria-label={`Role of ${t.name}`} size="sm" className="w-32" defaultValue={t.role} disabled={t.role === "owner"} options={ROLES} />
+                  <SelectField
+                    aria-label={`Role of ${t.name}`}
+                    size="sm"
+                    className="w-32"
+                    defaultValue={t.role}
+                    disabled={t.role === "owner"}
+                    options={ROLES}
+                  />
                 </div>
               ))}
             </CardBody>
-            <CardFooter className="text-(length:--fs-small) text-muted-foreground">4 of 10 places are taken</CardFooter>
+            <CardFooter className="text-(length:--fs-small) text-muted-foreground">
+              4 of 10 places are taken
+            </CardFooter>
           </Card>
         </TabPanel>
       </Tabs>

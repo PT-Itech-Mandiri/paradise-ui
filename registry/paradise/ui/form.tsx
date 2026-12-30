@@ -5,7 +5,13 @@ import type * as React from "react";
 
 /** Checks its fields, moves to the first wrong one and takes errors from the server through `errors`. */
 export function Form({ className, ...props }: Primitive.Props) {
-  return <Primitive data-slot="form" className={cn("flex flex-col gap-(--gap-box)", className)} {...props} />;
+  return (
+    <Primitive
+      data-slot="form"
+      className={cn("flex flex-col gap-(--gap-box)", className)}
+      {...props}
+    />
+  );
 }
 export function FormActions({ className, ...props }: React.ComponentProps<"div">) {
   return (

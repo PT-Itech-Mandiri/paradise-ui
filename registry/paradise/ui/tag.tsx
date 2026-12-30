@@ -12,7 +12,11 @@ export function Tag({
   removeLabel,
   icon,
   ...props
-}: React.ComponentProps<"span"> & { onRemove?: () => void; removeLabel?: string; icon?: React.ReactNode }) {
+}: React.ComponentProps<"span"> & {
+  onRemove?: () => void;
+  removeLabel?: string;
+  icon?: React.ReactNode;
+}) {
   return (
     <span
       data-slot="tag"
@@ -28,7 +32,9 @@ export function Tag({
       {onRemove && (
         <button
           type="button"
-          aria-label={removeLabel ?? `Remove ${typeof children === "string" ? children : ""}`.trim()}
+          aria-label={
+            removeLabel ?? `Remove ${typeof children === "string" ? children : ""}`.trim()
+          }
           onClick={onRemove}
           className={cn(
             "flex size-4.5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground",

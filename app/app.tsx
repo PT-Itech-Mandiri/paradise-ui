@@ -11,11 +11,19 @@ import {
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
 import { mark } from "@/registry/paradise/lib/glyphs";
-import { Button, IconButton } from "@/registry/paradise/ui/button";
+import { Button } from "@/registry/paradise/ui/button";
 import { CommandPalette } from "@/registry/paradise/ui/command";
 import { Glyph } from "@/registry/paradise/ui/glyph";
+import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { Kbd } from "@/registry/paradise/ui/kbd";
-import { Sidebar, SidebarGroup, SidebarHeader, SidebarItem, SidebarProvider, SidebarTrigger } from "@/registry/paradise/ui/sidebar";
+import {
+  Sidebar,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/registry/paradise/ui/sidebar";
 import { Skeleton } from "@/registry/paradise/ui/skeleton";
 import { Toaster } from "@/registry/paradise/ui/toast";
 import { TopBar, TopBarSpace } from "@/registry/paradise/ui/top-bar";
@@ -43,7 +51,13 @@ function usePath() {
 }
 const PARTS = (Object.keys(GROUPS) as GroupId[])
   .filter((g) => !["start", "blocks", "code"].includes(g))
-  .map((g) => ({ id: g, label: GROUPS[g], items: Object.entries(ITEMS).filter(([, i]) => i.group === g).sort(([, a], [, b]) => a.title.localeCompare(b.title)) }));
+  .map((g) => ({
+    id: g,
+    label: GROUPS[g],
+    items: Object.entries(ITEMS)
+      .filter(([, i]) => i.group === g)
+      .sort(([, a], [, b]) => a.title.localeCompare(b.title)),
+  }));
 const PAGES = [
   { path: "home", label: "What it is", icon: <IconPalette /> },
   { path: "start", label: "How to start", icon: <IconRocket /> },
@@ -79,14 +93,38 @@ function Shell({ area, id }: { area: string; id: string }) {
       location.hash = `/${path}`;
     };
     return [
-      { label: "Pages", items: PAGES.map((p) => ({ id: p.path, label: p.label, icon: p.icon, run: go(p.path) })) },
-      { label: "Screens", items: Object.entries(SCREENS).map(([s, { label }]) => ({ id: `s-${s}`, label, icon: <IconLayoutDashboard />, run: go(`view/${s}`) })) },
-      ...PARTS.map((g) => ({ label: g.label, items: g.items.map(([c, i]) => ({ id: c, label: i.title, words: c, run: go(`components/${c}`) })) })),
+      {
+        label: "Pages",
+        items: PAGES.map((p) => ({ id: p.path, label: p.label, icon: p.icon, run: go(p.path) })),
+      },
+      {
+        label: "Screens",
+        items: Object.entries(SCREENS).map(([s, { label }]) => ({
+          id: `s-${s}`,
+          label,
+          icon: <IconLayoutDashboard />,
+          run: go(`view/${s}`),
+        })),
+      },
+      ...PARTS.map((g) => ({
+        label: g.label,
+        items: g.items.map(([c, i]) => ({
+          id: c,
+          label: i.title,
+          words: c,
+          run: go(`components/${c}`),
+        })),
+      })),
     ];
   }, []);
   React.useEffect(() => {
     scrollTo(0, 0);
-    const title = area === "components" ? ITEMS[id]?.title : area === "view" ? SCREENS[id]?.label : PAGES.find((p) => p.path === area)?.label;
+    const title =
+      area === "components"
+        ? ITEMS[id]?.title
+        : area === "view"
+          ? SCREENS[id]?.label
+          : PAGES.find((p) => p.path === area)?.label;
     document.title = title ? `${title} · Paradise UI` : "Paradise UI";
   }, [area, id]);
   const page =
@@ -108,7 +146,9 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Sidebar label="Paradise UI">
         <SidebarHeader>
           <Glyph icon={mark} filled className="size-7" />
-          <span className="text-base font-extrabold group-data-narrow/sidebar:hidden">Paradise UI</span>
+          <span className="text-base font-extrabold group-data-narrow/sidebar:hidden">
+            Paradise UI
+          </span>
         </SidebarHeader>
         <SidebarGroup>
           {PAGES.map((p) => (
@@ -119,7 +159,12 @@ function Shell({ area, id }: { area: string; id: string }) {
         </SidebarGroup>
         <SidebarGroup label="Screens">
           {Object.entries(SCREENS).map(([s, { label }]) => (
-            <SidebarItem key={s} href={`#/view/${s}`} icon={<IconDeviceDesktop />} active={area === "view" && id === s}>
+            <SidebarItem
+              key={s}
+              href={`#/view/${s}`}
+              icon={<IconDeviceDesktop />}
+              active={area === "view" && id === s}
+            >
               {label}
             </SidebarItem>
           ))}
@@ -130,7 +175,12 @@ function Shell({ area, id }: { area: string; id: string }) {
         {PARTS.map((g) => (
           <SidebarGroup key={g.id} label={g.label} className="group-data-narrow/sidebar:hidden">
             {g.items.map(([c, i]) => (
-              <SidebarItem key={c} href={`#/components/${c}`} icon={null} active={area === "components" && id === c}>
+              <SidebarItem
+                key={c}
+                href={`#/components/${c}`}
+                icon={null}
+                active={area === "components" && id === c}
+              >
                 {i.title}
               </SidebarItem>
             ))}
@@ -140,12 +190,22 @@ function Shell({ area, id }: { area: string; id: string }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar className="h-auto min-h-15 flex-wrap py-2">
           <SidebarTrigger />
-          <Button variant="outline" size="sm" className="w-44 justify-start font-normal text-muted-foreground max-xl:hidden" onClick={() => setFind(true)}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-44 justify-start font-normal text-muted-foreground max-xl:hidden"
+            onClick={() => setFind(true)}
+          >
             <IconSearch />
             Search
             <Kbd className="ml-auto">Ctrl K</Kbd>
           </Button>
-          <IconButton label="Search" size="icon-sm" className="xl:hidden" onClick={() => setFind(true)}>
+          <IconButton
+            label="Search"
+            size="icon-sm"
+            className="xl:hidden"
+            onClick={() => setFind(true)}
+          >
             <IconSearch />
           </IconButton>
           <TopBarSpace />
@@ -155,7 +215,12 @@ function Shell({ area, id }: { area: string; id: string }) {
           <React.Suspense fallback={<Skeleton className="h-10 w-64" />}>{page}</React.Suspense>
         </main>
       </div>
-      <CommandPalette open={find} onOpenChange={setFind} groups={groups} placeholder="Search components and screens" />
+      <CommandPalette
+        open={find}
+        onOpenChange={setFind}
+        groups={groups}
+        placeholder="Search components and screens"
+      />
     </SidebarProvider>
   );
 }

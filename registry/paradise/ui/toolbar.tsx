@@ -8,7 +8,10 @@ export function Toolbar({ className, ...props }: Primitive.Root.Props) {
   return (
     <Primitive.Root
       data-slot="toolbar"
-      className={cn("flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-[calc(var(--r-control)+3px)] border-(length:--bw-control) border-edge bg-card p-1", className)}
+      className={cn(
+        "flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-[calc(var(--r-control)+3px)] border-(length:--bw-control) border-edge bg-card p-1",
+        className,
+      )}
       {...props}
     />
   );
@@ -29,6 +32,12 @@ export function ToolbarButton({ className, ...props }: Primitive.Button.Props) {
   );
 }
 export function ToolbarSeparator({ className, ...props }: Primitive.Separator.Props) {
-  return <Primitive.Separator data-slot="toolbar-separator" className={cn("mx-1 h-5 w-px bg-border", className)} {...props} />;
+  return (
+    <Primitive.Separator
+      data-slot="toolbar-separator"
+      className={cn("mx-1 h-5 w-px bg-border", className)}
+      {...props}
+    />
+  );
 }
 export const ToolbarGroup = Primitive.Group;

@@ -1,6 +1,14 @@
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
-import { Card, CardAction, CardBody, CardFooter, CardHeader, CardText, CardTitle } from "@/registry/paradise/ui/card";
+import {
+  Card,
+  CardAction,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  CardText,
+  CardTitle,
+} from "@/registry/paradise/ui/card";
 
 export default function Demo() {
   return (

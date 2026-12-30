@@ -27,7 +27,12 @@ export function DialogContent({
       <Primitive.Backdrop className={backdrop} />
       <Primitive.Popup
         data-slot="dialog-content"
-        className={cn(modal, "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2", SIZE[size], className)}
+        className={cn(
+          modal,
+          "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2",
+          SIZE[size],
+          className,
+        )}
         {...props}
       >
         {children}
@@ -45,13 +50,22 @@ export function DialogContent({
   );
 }
 export function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialog-header" className={cn("flex flex-col gap-1 p-6 pr-14 pb-3", className)} {...props} />;
+  return (
+    <div
+      data-slot="dialog-header"
+      className={cn("flex flex-col gap-1 p-6 pr-14 pb-3", className)}
+      {...props}
+    />
+  );
 }
 export function DialogTitle({ className, ...props }: Primitive.Title.Props) {
   return (
     <Primitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-tight font-heading font-(weight:--w-title) tracking-(--track-title)", className)}
+      className={cn(
+        "text-lg leading-tight font-heading font-(weight:--w-title) tracking-(--track-title)",
+        className,
+      )}
       {...props}
     />
   );
@@ -67,8 +81,20 @@ export function DialogDescription({ className, ...props }: Primitive.Description
 }
 /** The part that scrolls when the screen is short. */
 export function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialog-body" className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-2", className)} {...props} />;
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-2", className)}
+      {...props}
+    />
+  );
 }
 export function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialog-footer" className={cn("flex flex-col-reverse gap-2 p-6 pt-4 sm:flex-row sm:justify-end", className)} {...props} />;
+  return (
+    <div
+      data-slot="dialog-footer"
+      className={cn("flex flex-col-reverse gap-2 p-6 pt-4 sm:flex-row sm:justify-end", className)}
+      {...props}
+    />
+  );
 }

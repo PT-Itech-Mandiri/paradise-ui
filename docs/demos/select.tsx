@@ -1,5 +1,13 @@
 import { Field, FieldLabel } from "@/registry/paradise/ui/field";
-import { Select, SelectContent, SelectField, SelectGroup, SelectItem, SelectLabel, SelectTrigger } from "@/registry/paradise/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectField,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+} from "@/registry/paradise/ui/select";
 
 const STEEL = { a106: "ASTM A106", a53: "ASTM A53", tp304: "304L", tp316: "316L" };
 export default function Demo() {

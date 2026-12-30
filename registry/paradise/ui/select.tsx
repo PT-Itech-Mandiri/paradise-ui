@@ -3,7 +3,15 @@ import { Select as Primitive } from "@base-ui/react/select";
 import { IconCheck, IconSelector } from "@tabler/icons-react";
 import { cn } from "cn";
 import type * as React from "react";
-import { field, fieldText, focus, item, itemLabel, itemLine, popup } from "@/registry/paradise/lib/look";
+import {
+  field,
+  fieldText,
+  focus,
+  item,
+  itemLabel,
+  itemLine,
+  popup,
+} from "@/registry/paradise/lib/look";
 
 /** Pass `items` so the closed field shows the label and not the value. */
 export const Select = Primitive.Root;
@@ -16,7 +24,11 @@ export function SelectTrigger({
   size = "default",
   icon,
   ...props
-}: Primitive.Trigger.Props & { placeholder?: string; size?: "sm" | "default"; icon?: React.ReactNode }) {
+}: Primitive.Trigger.Props & {
+  placeholder?: string;
+  size?: "sm" | "default";
+  icon?: React.ReactNode;
+}) {
   return (
     <Primitive.Trigger
       data-slot="select-trigger"
@@ -33,7 +45,12 @@ export function SelectTrigger({
     >
       {icon}
       <span className="min-w-0 flex-1 truncate">
-        {children ?? <Primitive.Value placeholder={placeholder} className="data-placeholder:text-muted-foreground" />}
+        {children ?? (
+          <Primitive.Value
+            placeholder={placeholder}
+            className="data-placeholder:text-muted-foreground"
+          />
+        )}
       </span>
       <Primitive.Icon className="-mr-0.5 flex">
         <IconSelector aria-hidden />
@@ -50,8 +67,18 @@ export function SelectContent({
 }: Primitive.Popup.Props & Pick<Primitive.Positioner.Props, "side" | "align">) {
   return (
     <Primitive.Portal>
-      <Primitive.Positioner side={side} align={align} sideOffset={6} alignItemWithTrigger={false} className="isolate z-50 outline-none">
-        <Primitive.Popup data-slot="select-content" className={cn(popup, "min-w-(--anchor-width) max-w-(--available-width)", className)} {...props}>
+      <Primitive.Positioner
+        side={side}
+        align={align}
+        sideOffset={6}
+        alignItemWithTrigger={false}
+        className="isolate z-50 outline-none"
+      >
+        <Primitive.Popup
+          data-slot="select-content"
+          className={cn(popup, "min-w-(--anchor-width) max-w-(--available-width)", className)}
+          {...props}
+        >
           <Primitive.List className="max-h-[min(var(--available-height),20rem)] scroll-py-1 overflow-y-auto overscroll-contain p-1">
             {children}
           </Primitive.List>
@@ -60,10 +87,17 @@ export function SelectContent({
     </Primitive.Portal>
   );
 }
-export function SelectItem({ className, children, note, ...props }: Primitive.Item.Props & { note?: string }) {
+export function SelectItem({
+  className,
+  children,
+  note,
+  ...props
+}: Primitive.Item.Props & { note?: string }) {
   return (
     <Primitive.Item data-slot="select-item" className={cn(item, "pr-9", className)} {...props}>
-      <Primitive.ItemText className="flex min-w-0 flex-1 items-center gap-2.5 truncate">{children}</Primitive.ItemText>
+      <Primitive.ItemText className="flex min-w-0 flex-1 items-center gap-2.5 truncate">
+        {children}
+      </Primitive.ItemText>
       {note && <span className="text-(length:--fs-small) text-muted-foreground">{note}</span>}
       <Primitive.ItemIndicator className="absolute right-2.5 flex text-link">
         <IconCheck stroke={2.6} />
@@ -72,10 +106,22 @@ export function SelectItem({ className, children, note, ...props }: Primitive.It
   );
 }
 export function SelectLabel({ className, ...props }: Primitive.GroupLabel.Props) {
-  return <Primitive.GroupLabel data-slot="select-label" className={cn(itemLabel, className)} {...props} />;
+  return (
+    <Primitive.GroupLabel
+      data-slot="select-label"
+      className={cn(itemLabel, className)}
+      {...props}
+    />
+  );
 }
 export function SelectSeparator({ className, ...props }: Primitive.Separator.Props) {
-  return <Primitive.Separator data-slot="select-separator" className={cn(itemLine, className)} {...props} />;
+  return (
+    <Primitive.Separator
+      data-slot="select-separator"
+      className={cn(itemLine, className)}
+      {...props}
+    />
+  );
 }
 /** The usual case in one line: a list of options. */
 export function SelectField<Value extends string>({
@@ -96,7 +142,13 @@ export function SelectField<Value extends string>({
 }) {
   return (
     <Select items={options} {...props}>
-      <SelectTrigger placeholder={placeholder} size={size} icon={icon} className={className} aria-label={label} />
+      <SelectTrigger
+        placeholder={placeholder}
+        size={size}
+        icon={icon}
+        className={className}
+        aria-label={label}
+      />
       <SelectContent>
         {options.map((o) => (
           <SelectItem key={o.value} value={o.value} note={o.note} disabled={o.disabled}>

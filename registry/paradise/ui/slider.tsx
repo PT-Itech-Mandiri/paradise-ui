@@ -11,7 +11,11 @@ export function Slider<Value extends number | readonly number[]>({
   value,
   defaultValue,
   ...props
-}: Omit<Primitive.Root.Props<Value>, "children"> & { label: string; showValue?: boolean; thumbLabels?: readonly [string, string] }) {
+}: Omit<Primitive.Root.Props<Value>, "children"> & {
+  label: string;
+  showValue?: boolean;
+  thumbLabels?: readonly [string, string];
+}) {
   const range = Array.isArray(value ?? defaultValue);
   return (
     <Primitive.Root
@@ -22,8 +26,14 @@ export function Slider<Value extends number | readonly number[]>({
       className={cn("grid w-full grid-cols-[1fr_auto] gap-x-3 data-disabled:opacity-50", className)}
       {...props}
     >
-      <Primitive.Label className={cn("text-(length:--fs-control) font-semibold", !showValue && "sr-only")}>{label}</Primitive.Label>
-      {showValue && <Primitive.Value className="text-(length:--fs-control) text-muted-foreground tabular-nums" />}
+      <Primitive.Label
+        className={cn("text-(length:--fs-control) font-semibold", !showValue && "sr-only")}
+      >
+        {label}
+      </Primitive.Label>
+      {showValue && (
+        <Primitive.Value className="text-(length:--fs-control) text-muted-foreground tabular-nums" />
+      )}
       <Primitive.Control className="col-span-2 flex h-8 cursor-pointer touch-none items-center select-none pointer-coarse:h-11">
         <Primitive.Track className="h-1.5 w-full rounded-(--r-bar) bg-[color-mix(in_oklab,var(--foreground)_18%,transparent)]">
           <Primitive.Indicator className="rounded-(--r-bar) bg-primary" />

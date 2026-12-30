@@ -1,5 +1,10 @@
 import { IconCopy, IconSearch } from "@tabler/icons-react";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/paradise/ui/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/registry/paradise/ui/input-group";
 
 export default function Demo() {
   return (

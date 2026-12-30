@@ -1,6 +1,10 @@
 import { flange } from "@/registry/paradise/lib/glyphs";
 import { Glyph } from "@/registry/paradise/ui/glyph";
-import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from "@/registry/paradise/ui/preview-card";
+import {
+  PreviewCard,
+  PreviewCardContent,
+  PreviewCardTrigger,
+} from "@/registry/paradise/ui/preview-card";
 
 export default function Demo() {
   return (

@@ -21,7 +21,9 @@ export function NavigationMenu({ className, children, ...props }: Primitive.Root
           collisionPadding={16}
           className="isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) before:absolute before:-top-2 before:right-0 before:left-0 before:h-2"
         >
-          <Primitive.Popup className={cn(popup, "h-(--popup-height) w-(--popup-width) overflow-hidden")}>
+          <Primitive.Popup
+            className={cn(popup, "h-(--popup-height) w-(--popup-width) overflow-hidden")}
+          >
             <Primitive.Viewport className="relative size-full overflow-hidden" />
           </Primitive.Popup>
         </Primitive.Positioner>
@@ -29,7 +31,13 @@ export function NavigationMenu({ className, children, ...props }: Primitive.Root
     </Primitive.Root>
   );
 }
-export function NavigationMenuItem({ label, children }: { label: string; children: React.ReactNode }) {
+export function NavigationMenuItem({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <Primitive.Item>
       <Primitive.Trigger className={top}>
@@ -44,11 +52,20 @@ export function NavigationMenuItem({ label, children }: { label: string; childre
     </Primitive.Item>
   );
 }
-export function NavigationMenuCard({ title, children, icon, ...props }: Omit<Primitive.Link.Props, "title"> & { title: string; icon?: React.ReactNode }) {
+export function NavigationMenuCard({
+  title,
+  children,
+  icon,
+  ...props
+}: Omit<Primitive.Link.Props, "title"> & { title: string; icon?: React.ReactNode }) {
   return (
     <li>
       <Primitive.Link
-        className={cn("flex h-full gap-3 rounded-(--r-item) p-3 text-(length:--fs-control) no-underline hover:bg-accent [&_svg]:mt-0.5 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-link", focus, "focus-visible:-outline-offset-2")}
+        className={cn(
+          "flex h-full gap-3 rounded-(--r-item) p-3 text-(length:--fs-control) no-underline hover:bg-accent [&_svg]:mt-0.5 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-link",
+          focus,
+          "focus-visible:-outline-offset-2",
+        )}
         {...props}
       >
         {icon}

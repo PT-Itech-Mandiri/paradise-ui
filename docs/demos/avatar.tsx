@@ -7,7 +7,16 @@ export default function Demo() {
       <Avatar name="Mira Gasket" status="online" />
       <Avatar name="Rudi Elbow" size="lg" status="away" />
       <Avatar name="Tom Valve" size="xl" />
-      <AvatarGroup names={["Ada Flange", "Mira Gasket", "Rudi Elbow", "Tom Valve", "Sari Weldneck", "Budi Reducer"]} />
+      <AvatarGroup
+        names={[
+          "Ada Flange",
+          "Mira Gasket",
+          "Rudi Elbow",
+          "Tom Valve",
+          "Sari Weldneck",
+          "Budi Reducer",
+        ]}
+      />
     </div>
   );
 }

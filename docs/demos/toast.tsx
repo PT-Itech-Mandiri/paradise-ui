@@ -29,7 +29,16 @@ export default function Demo() {
       >
         That waits
       </Button>
-      <Button variant="outline" onClick={() => toast.add({ title: "No connection", description: "We try again in ten seconds.", type: "error" })}>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.add({
+            title: "No connection",
+            description: "We try again in ten seconds.",
+            type: "error",
+          })
+        }
+      >
         Bad news
       </Button>
     </div>

@@ -1,12 +1,25 @@
 "use client";
-import { IconDownload, IconFileInvoice, IconPackage, IconPlus, IconTruck, IconUserPlus } from "@tabler/icons-react";
+import {
+  IconDownload,
+  IconFileInvoice,
+  IconPackage,
+  IconPlus,
+  IconTruck,
+  IconUserPlus,
+} from "@tabler/icons-react";
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { Alert } from "@/registry/paradise/ui/alert";
 import { Badge, type BadgeVariant } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
 import { Card, CardAction, CardBody, CardHeader, CardTitle } from "@/registry/paradise/ui/card";
-import { AreaChartView, BarChartView, DonutChart, LineChartView, Sparkline } from "@/registry/paradise/ui/chart";
+import {
+  AreaChartView,
+  BarChartView,
+  DonutChart,
+  LineChartView,
+  Sparkline,
+} from "@/registry/paradise/ui/chart";
 import { type DateRange, DateRangePicker } from "@/registry/paradise/ui/date-picker";
 import { Link } from "@/registry/paradise/ui/link";
 import { Meter } from "@/registry/paradise/ui/meter";
@@ -14,18 +27,33 @@ import { Progress } from "@/registry/paradise/ui/progress";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 import { Skeleton } from "@/registry/paradise/ui/skeleton";
 import { Stat } from "@/registry/paradise/ui/stat";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/paradise/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/registry/paradise/ui/table";
 import { Timeline, TimelineItem } from "@/registry/paradise/ui/timeline";
 import { toast } from "@/registry/paradise/ui/toast";
 import { PageHeader } from "@/registry/paradise/ui/top-bar";
 import { DUE, GROUPS, MONTHS, RACKS, type State, TONS, WEEKS } from "./data";
 
-const STATE: Record<State, BadgeVariant> = { Late: "destructive", Packing: "warning", "On the road": "info", Delivered: "success" };
+const STATE: Record<State, BadgeVariant> = {
+  Late: "destructive",
+  Packing: "warning",
+  "On the road": "info",
+  Delivered: "success",
+};
 const tons = (n: number) => `${n.toLocaleString("en")} t`;
 
 export function Dashboard() {
   const [view, setView] = React.useState<"months" | "groups">("months");
-  const [range, setRange] = React.useState<DateRange | undefined>({ from: new Date(2026, 6, 1), to: new Date(2026, 11, 31) });
+  const [range, setRange] = React.useState<DateRange | undefined>({
+    from: new Date(2026, 6, 1),
+    to: new Date(2026, 11, 31),
+  });
   const [warned, setWarned] = React.useState(true);
   const [counting, setCounting] = React.useState(false);
   const count = () => {
@@ -35,8 +63,22 @@ export function Dashboard() {
   return (
     <AppShell page="dashboard" crumbs={[{ label: "Home" }]}>
       <PageHeader title="Good morning, Mira" note="Five orders are due before the holidays.">
-        <DateRangePicker aria-label="Dates of the numbers" value={range} onValueChange={setRange} className="w-auto" />
-        <Button variant="outline" onClick={() => toast.add({ title: "The report is ready", description: "December, 4 pages", type: "success" })}>
+        <DateRangePicker
+          aria-label="Dates of the numbers"
+          value={range}
+          onValueChange={setRange}
+          className="w-auto"
+        />
+        <Button
+          variant="outline"
+          onClick={() =>
+            toast.add({
+              title: "The report is ready",
+              description: "December, 4 pages",
+              type: "success",
+            })
+          }
+        >
           <IconDownload />
           Report
         </Button>
@@ -47,24 +89,44 @@ export function Dashboard() {
       </PageHeader>
       {warned && (
         <Alert tone="warning" title="Rack B is nearly full" onClose={() => setWarned(false)}>
-          41 tons of 6 inch pipe arrive on Friday. <Link href="#/screens/product">Find room for them</Link>
+          41 tons of 6 inch pipe arrive on Friday.{" "}
+          <Link href="#/screens/product">Find room for them</Link>
         </Alert>
       )}
       <div className="grid grid-cols-2 gap-(--gap-box) lg:grid-cols-4">
         <Stat label="Sold in December" value="1,084" unit="t" change={8} note="on November">
-          <Sparkline label="Rising since September" values={[771, 831, 789, 899, 938, 1084]} className="mt-2" />
+          <Sparkline
+            label="Rising since September"
+            values={[771, 831, 789, 899, 938, 1084]}
+            className="mt-2"
+          />
         </Stat>
         <Stat label="Open quotations" value="49" change={-6} good={false} note="on last week">
-          <Sparkline label="52, now 49" color="var(--chart-2)" values={[34, 41, 38, 47, 44, 52, 49]} className="mt-2" />
+          <Sparkline
+            label="52, now 49"
+            color="var(--chart-2)"
+            values={[34, 41, 38, 47, 44, 52, 49]}
+            className="mt-2"
+          />
         </Stat>
         <Stat label="Delivered on time" value="94" unit="%" change={3} note="on November">
-          <Sparkline label="Rising to 94 percent" color="var(--chart-3)" values={[88, 90, 87, 91, 91, 94]} className="mt-2" />
+          <Sparkline
+            label="Rising to 94 percent"
+            color="var(--chart-3)"
+            values={[88, 90, 87, 91, 91, 94]}
+            className="mt-2"
+          />
         </Stat>
         <Stat label="Days to pay" value="37" change={-4} note="on November">
-          <Sparkline label="Falling to 37 days" color="var(--chart-4)" values={[44, 43, 45, 41, 41, 37]} className="mt-2" />
+          <Sparkline
+            label="Falling to 37 days"
+            color="var(--chart-4)"
+            values={[44, 43, 45, 41, 41, 37]}
+            className="mt-2"
+          />
         </Stat>
       </div>
-      <div className="grid gap-(--gap-box) lg:grid-cols-[1.7fr_1fr]">
+      <div className="grid grid-cols-1 gap-(--gap-box) lg:grid-cols-[1.7fr_1fr]">
         <Card>
           <CardHeader>
             <CardTitle>Tons sold</CardTitle>
@@ -96,7 +158,13 @@ export function Dashboard() {
                 ]}
               />
             ) : (
-              <DonutChart label="Tons sold in December by group" parts={GROUPS} format={tons} totalLabel="in December" className="pt-6" />
+              <DonutChart
+                label="Tons sold in December by group"
+                parts={GROUPS}
+                format={tons}
+                totalLabel="in December"
+                className="pt-6"
+              />
             )}
           </CardBody>
         </Card>
@@ -111,13 +179,21 @@ export function Dashboard() {
           </CardHeader>
           <CardBody className="flex flex-col gap-4">
             {RACKS.map((r) =>
-              counting ? <Skeleton key={r.label} className="h-9" /> : <Meter key={r.label} label={r.label} value={r.value} tone={r.tone} />,
+              counting ? (
+                <Skeleton key={r.label} className="h-9" />
+              ) : (
+                <Meter key={r.label} label={r.label} value={r.value} tone={r.tone} />
+              ),
             )}
-            <Progress label="Year count, 312 of 480 shelves" value={65} className="mt-auto border-t border-border pt-4" />
+            <Progress
+              label="Year count, 312 of 480 shelves"
+              value={65}
+              className="mt-auto border-t border-border pt-4"
+            />
           </CardBody>
         </Card>
       </div>
-      <div className="grid gap-(--gap-box) lg:grid-cols-[1.7fr_1fr]">
+      <div className="grid grid-cols-1 gap-(--gap-box) lg:grid-cols-[1.7fr_1fr]">
         <Card>
           <CardHeader>
             <CardTitle>Due soon</CardTitle>
@@ -162,17 +238,36 @@ export function Dashboard() {
           </CardHeader>
           <CardBody>
             <Timeline>
-              <TimelineItem icon={<IconTruck />} tone="success" title="SO-1051 left for Contoso Water" time="09:40">
+              <TimelineItem
+                icon={<IconTruck />}
+                tone="success"
+                title="SO-1051 left for Contoso Water"
+                time="09:40"
+              >
                 2 pallets, truck 7
               </TimelineItem>
-              <TimelineItem icon={<IconFileInvoice />} tone="primary" title="Quotation QT-338 accepted" time="09:12" />
-              <TimelineItem icon={<IconPackage />} tone="warning" title="8 gaskets missing in SO-1047" time="08:55" />
-              <TimelineItem icon={<IconUserPlus />} title="Tom Valve joined the team" time="08:30" />
+              <TimelineItem
+                icon={<IconFileInvoice />}
+                tone="primary"
+                title="Quotation QT-338 accepted"
+                time="09:12"
+              />
+              <TimelineItem
+                icon={<IconPackage />}
+                tone="warning"
+                title="8 gaskets missing in SO-1047"
+                time="08:55"
+              />
+              <TimelineItem
+                icon={<IconUserPlus />}
+                title="Tom Valve joined the team"
+                time="08:30"
+              />
             </Timeline>
           </CardBody>
         </Card>
       </div>
-      <div className="grid gap-(--gap-box) lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-(--gap-box) lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Quotations asked and won</CardTitle>

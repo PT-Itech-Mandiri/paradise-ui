@@ -35,7 +35,10 @@ export function Pagination({
   return (
     <div
       data-slot="pagination"
-      className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-(length:--fs-small) text-muted-foreground", className)}
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-(length:--fs-small) text-muted-foreground",
+        className,
+      )}
     >
       <div className="flex items-center gap-3">
         <span aria-live="polite" className="tabular-nums">
@@ -48,12 +51,20 @@ export function Pagination({
             className="w-30 max-sm:hidden"
             value={String(size)}
             onValueChange={(v) => onSizeChange(Number(v))}
-            options={sizes.map((s) => ({ value: String(s), label: `${s} / page` }))}
+            options={[...new Set([...sizes, size])]
+              .sort((a, b) => a - b)
+              .map((s) => ({ value: String(s), label: `${s} / page` }))}
           />
         )}
       </div>
       <nav aria-label="Pages" className="flex items-center gap-1">
-        <Button variant="ghost" size="icon-sm" aria-label="Previous page" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Previous page"
+          disabled={page <= 1}
+          onClick={() => onPageChange(page - 1)}
+        >
           <IconChevronLeft aria-hidden />
         </Button>
         {pageList(page, pages).map((p) =>
@@ -65,7 +76,11 @@ export function Pagination({
               aria-label={`Page ${p}`}
               aria-current={p === page ? "page" : undefined}
               onClick={() => onPageChange(p)}
-              className={cn("min-w-(--h-sm) px-1.5! tabular-nums", p !== page && "max-sm:hidden", p === page && "border-edge")}
+              className={cn(
+                "min-w-(--h-sm) px-1.5! tabular-nums",
+                p !== page && "max-sm:hidden",
+                p === page && "border-edge",
+              )}
             >
               {p}
             </Button>
@@ -76,7 +91,13 @@ export function Pagination({
           ),
         )}
         <span className="px-1 sm:hidden">of {pages}</span>
-        <Button variant="ghost" size="icon-sm" aria-label="Next page" disabled={page >= pages} onClick={() => onPageChange(page + 1)}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Next page"
+          disabled={page >= pages}
+          onClick={() => onPageChange(page + 1)}
+        >
           <IconChevronRight aria-hidden />
         </Button>
       </nav>

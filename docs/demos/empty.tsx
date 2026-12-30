@@ -5,7 +5,11 @@ import { Pipo } from "@/registry/paradise/ui/pipo";
 
 export default function Demo() {
   return (
-    <Empty picture={<Pipo pose={think} />} title="No order fits" action={<Button variant="outline">Clear the filters</Button>}>
+    <Empty
+      picture={<Pipo pose={think} />}
+      title="No order fits"
+      action={<Button variant="outline">Clear the filters</Button>}
+    >
       Try another word, or fewer filters.
     </Empty>
   );

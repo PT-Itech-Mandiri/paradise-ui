@@ -7,7 +7,13 @@ import type * as React from "react";
 
 /** One question of a form: label, control, help and error, tied together for a screen reader. */
 export function Field({ className, ...props }: Primitive.Root.Props) {
-  return <Primitive.Root data-slot="field" className={cn("flex min-w-0 flex-col gap-1.5", className)} {...props} />;
+  return (
+    <Primitive.Root
+      data-slot="field"
+      className={cn("flex min-w-0 flex-col gap-1.5", className)}
+      {...props}
+    />
+  );
 }
 export function FieldLabel({
   className,
@@ -39,8 +45,14 @@ export function FieldHelp({ className, ...props }: Primitive.Description.Props) 
   );
 }
 /** Shows by itself when the field is wrong. `reserve` keeps its line free, so nothing jumps. */
-export function FieldError({ className, reserve = false, children, ...props }: Primitive.Error.Props & { reserve?: boolean }) {
-  const text = "flex items-start gap-1.5 text-(length:--fs-small) font-medium leading-normal text-destructive";
+export function FieldError({
+  className,
+  reserve = false,
+  children,
+  ...props
+}: Primitive.Error.Props & { reserve?: boolean }) {
+  const text =
+    "flex items-start gap-1.5 text-(length:--fs-small) font-medium leading-normal text-destructive";
   const error = (
     <Primitive.Error data-slot="field-error" className={cn(text, className)} {...props}>
       {children}
@@ -66,7 +78,13 @@ export function FieldItem({ className, ...props }: Primitive.Root.Props) {
   );
 }
 export function FieldSet({ className, ...props }: Set.Root.Props) {
-  return <Set.Root data-slot="field-set" className={cn("flex min-w-0 flex-col gap-3", className)} {...props} />;
+  return (
+    <Set.Root
+      data-slot="field-set"
+      className={cn("flex min-w-0 flex-col gap-3", className)}
+      {...props}
+    />
+  );
 }
 export function FieldLegend({ className, ...props }: Set.Legend.Props) {
   return (
@@ -82,7 +100,10 @@ export function FieldGroup({ className, ...props }: React.ComponentProps<"div">)
   return (
     <div
       data-slot="field-group"
-      className={cn("grid items-start gap-(--gap-box) sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]", className)}
+      className={cn(
+        "grid grid-cols-1 items-start gap-(--gap-box) sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]",
+        className,
+      )}
       {...props}
     />
   );

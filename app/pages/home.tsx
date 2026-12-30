@@ -27,11 +27,18 @@ export function Piece({ id }: { id: StyleId }) {
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-heading text-2xl font-(weight:--w-title) tracking-(--track-title)">{STYLES[id].name}</h2>
+          <h2 className="font-heading text-2xl font-(weight:--w-title) tracking-(--track-title)">
+            {STYLES[id].name}
+          </h2>
           <p className="text-sm text-muted-foreground">{STYLES[id].about}</p>
         </div>
-        <Button size="sm" variant={look.style === id ? "secondary" : "outline"} aria-pressed={look.style === id} onClick={() => setLook({ style: id })}>
-          {look.style === id ? "Worn" : "Wear it"}
+        <Button
+          size="sm"
+          variant={look.style === id ? "secondary" : "outline"}
+          aria-pressed={look.style === id}
+          onClick={() => setLook({ style: id })}
+        >
+          {look.style === id ? "In use" : "Use it"}
         </Button>
       </div>
       <Card>
@@ -69,18 +76,23 @@ export function Piece({ id }: { id: StyleId }) {
     </section>
   );
 }
-const COUNT = Object.values(ITEMS).filter((i) => !["start", "blocks", "code"].includes(i.group)).length;
+const COUNT = Object.values(ITEMS).filter(
+  (i) => !["start", "blocks", "code"].includes(i.group),
+).length;
 
 export default function Home() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
       <header className="flex items-end justify-between gap-8">
         <div className="flex max-w-2xl min-w-0 flex-col gap-4">
-          <h1 className="font-heading text-[clamp(2rem,1.4rem+2.6vw,3.4rem)] leading-[1.05] font-(weight:--w-title) tracking-(--track-title) text-balance">Paradise UI</h1>
+          <h1 className="font-heading text-[clamp(2rem,1.4rem+2.6vw,3.4rem)] leading-[1.05] font-(weight:--w-title) tracking-(--track-title) text-balance">
+            Paradise UI
+          </h1>
           <p className="max-w-[56ch] text-lg leading-relaxed text-muted-foreground">
-            {COUNT} React components on Base UI in the colours of the brand. One command copies them into a project, and from then on the code is yours.
+            {COUNT} React components on Base UI in the colours of the brand. One command copies them
+            into a project, and from then on the code is yours.
           </p>
-          <Command run={START.look} />
+          <Command run={START.create} />
           <div className="flex flex-wrap gap-3">
             <Button render={<a href="#/start" />} nativeButton={false}>
               How to start

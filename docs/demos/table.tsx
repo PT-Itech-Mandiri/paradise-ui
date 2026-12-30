@@ -1,4 +1,12 @@
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/registry/paradise/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/registry/paradise/ui/table";
 
 const ROWS = [
   ["Seamless pipe 6 in", 36, 12.4],

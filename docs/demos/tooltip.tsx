@@ -1,5 +1,5 @@
 import { IconPrinter, IconTrash } from "@tabler/icons-react";
-import { IconButton } from "@/registry/paradise/ui/button";
+import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { Tooltip, TooltipProvider } from "@/registry/paradise/ui/tooltip";
 
 export default function Demo() {

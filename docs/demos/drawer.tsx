@@ -1,13 +1,25 @@
 import { Button } from "@/registry/paradise/ui/button";
 import { DescriptionList } from "@/registry/paradise/ui/description-list";
-import { Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/registry/paradise/ui/drawer";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/registry/paradise/ui/drawer";
 
 export default function Demo() {
   return (
     <div className="flex flex-wrap gap-3">
       {(["right", "left", "bottom"] as const).map((side) => (
         <Drawer key={side} side={side}>
-          <DrawerTrigger render={<Button variant="outline" />}>From {side === "bottom" ? "below" : `the ${side}`}</DrawerTrigger>
+          <DrawerTrigger render={<Button variant="outline" />}>
+            From {side === "bottom" ? "below" : `the ${side}`}
+          </DrawerTrigger>
           <DrawerContent>
             <DrawerHeader>
               <DrawerTitle>SO-1042</DrawerTitle>

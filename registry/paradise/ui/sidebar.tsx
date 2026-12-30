@@ -5,11 +5,17 @@ import { IconLayoutSidebar, IconMenu2 } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
 import { useMedia } from "@/registry/paradise/hooks/use-media";
-import { IconButton } from "@/registry/paradise/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/registry/paradise/ui/drawer";
+import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { Tooltip } from "@/registry/paradise/ui/tooltip";
 
-type State = { narrow: boolean; setNarrow: (narrow: boolean) => void; phone: boolean; open: boolean; setOpen: (open: boolean) => void };
+type State = {
+  narrow: boolean;
+  setNarrow: (narrow: boolean) => void;
+  phone: boolean;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+};
 const Context = React.createContext<State | null>(null);
 export function useSidebar() {
   const state = React.use(Context);
@@ -17,26 +23,48 @@ export function useSidebar() {
   return state;
 }
 /** Holds the page and its sidebar. On a phone the sidebar is a drawer, wide it folds to a row of icons. */
-export function SidebarProvider({ defaultNarrow = false, className, ...props }: React.ComponentProps<"div"> & { defaultNarrow?: boolean }) {
+export function SidebarProvider({
+  defaultNarrow = false,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & { defaultNarrow?: boolean }) {
   const [narrow, setNarrow] = React.useState(defaultNarrow);
   const [open, setOpen] = React.useState(false);
   const phone = useMedia("(max-width: 767px)");
-  const state = React.useMemo(() => ({ narrow, setNarrow, phone, open, setOpen }), [narrow, phone, open]);
+  const state = React.useMemo(
+    () => ({ narrow, setNarrow, phone, open, setOpen }),
+    [narrow, phone, open],
+  );
   return (
     <Context value={state}>
-      <div data-slot="sidebar-provider" className={cn("flex min-h-dvh w-full", className)} {...props} />
+      <div
+        data-slot="sidebar-provider"
+        className={cn("flex min-h-dvh w-full", className)}
+        {...props}
+      />
     </Context>
   );
 }
-const ground = "flex flex-col bg-sidebar text-sidebar-foreground [--edge:var(--sidebar-border)] [--ring:var(--sidebar-ring)]";
-export function Sidebar({ className, children, label = "Main", ...props }: React.ComponentProps<"nav"> & { label?: string }) {
+const ground =
+  "flex flex-col bg-sidebar text-sidebar-foreground [--edge:var(--sidebar-border)] [--ring:var(--sidebar-ring)]";
+export function Sidebar({
+  className,
+  children,
+  label = "Main",
+  ...props
+}: React.ComponentProps<"nav"> & { label?: string }) {
   const { narrow, phone, open, setOpen } = useSidebar();
   if (phone)
     return (
       <Drawer side="left" open={open} onOpenChange={setOpen}>
-        <DrawerContent className={cn(ground, "max-w-72 [&_[data-slot=button]]:text-sidebar-foreground")}>
+        <DrawerContent
+          className={cn(ground, "max-w-72 [&_[data-slot=button]]:text-sidebar-foreground")}
+        >
           <DrawerTitle className="sr-only">{label}</DrawerTitle>
-          <nav aria-label={label} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
+          <nav
+            aria-label={label}
+            className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3"
+          >
             {children}
           </nav>
         </DrawerContent>
@@ -63,25 +91,56 @@ export function Sidebar({ className, children, label = "Main", ...props }: React
 export function SidebarTrigger({ className }: { className?: string }) {
   const { narrow, setNarrow, phone, setOpen } = useSidebar();
   return phone ? (
-    <IconButton label="Open the menu" className={cn("-ml-2", className)} onClick={() => setOpen(true)}>
+    <IconButton
+      label="Open the menu"
+      className={cn("-ml-2", className)}
+      onClick={() => setOpen(true)}
+    >
       <IconMenu2 />
     </IconButton>
   ) : (
-    <IconButton label={narrow ? "Widen the menu" : "Fold the menu"} aria-expanded={!narrow} className={cn("-ml-2 aria-expanded:bg-transparent", className)} onClick={() => setNarrow(!narrow)}>
+    <IconButton
+      label={narrow ? "Widen the menu" : "Fold the menu"}
+      aria-expanded={!narrow}
+      className={cn("-ml-2 aria-expanded:bg-transparent", className)}
+      onClick={() => setNarrow(!narrow)}
+    >
       <IconLayoutSidebar />
     </IconButton>
   );
 }
 export function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sidebar-header" className={cn("mb-2 flex min-h-(--h-md) items-center gap-2.5 px-1.5 group-data-narrow/sidebar:justify-center group-data-narrow/sidebar:px-0", className)} {...props} />;
+  return (
+    <div
+      data-slot="sidebar-header"
+      className={cn(
+        "mb-2 flex min-h-(--h-md) items-center gap-2.5 px-1.5 group-data-narrow/sidebar:justify-center group-data-narrow/sidebar:px-0",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 export function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sidebar-footer" className={cn("mt-auto pt-3", className)} {...props} />;
 }
-export function SidebarGroup({ className, label, children, ...props }: React.ComponentProps<"div"> & { label?: string }) {
+export function SidebarGroup({
+  className,
+  label,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & { label?: string }) {
   return (
-    <div data-slot="sidebar-group" className={cn("flex flex-col gap-0.5 not-first:mt-3", className)} {...props}>
-      {label && <p className="px-2.5 pb-1 text-(length:--fs-small) font-semibold opacity-75 group-data-narrow/sidebar:sr-only">{label}</p>}
+    <div
+      data-slot="sidebar-group"
+      className={cn("flex flex-col gap-0.5 not-first:mt-3", className)}
+      {...props}
+    >
+      {label && (
+        <p className="px-2.5 pb-1 text-(length:--fs-small) font-semibold opacity-75 group-data-narrow/sidebar:sr-only">
+          {label}
+        </p>
+      )}
       {children}
     </div>
   );
@@ -95,7 +154,12 @@ export function SidebarItem({
   children,
   render,
   ...props
-}: useRender.ComponentProps<"a"> & { icon: React.ReactNode; active?: boolean; badge?: React.ReactNode; children: string }) {
+}: useRender.ComponentProps<"a"> & {
+  icon: React.ReactNode;
+  active?: boolean;
+  badge?: React.ReactNode;
+  children: string;
+}) {
   const { narrow, phone, setOpen } = useSidebar();
   const small = narrow && !phone;
   const line = useRender({

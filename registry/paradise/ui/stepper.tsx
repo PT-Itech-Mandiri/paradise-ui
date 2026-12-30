@@ -34,25 +34,51 @@ export function Stepper({
               {done ? <IconCheck aria-hidden stroke={3} /> : i + 1}
             </span>
             <span className={cn("flex min-w-0 flex-col leading-tight", !now && "max-sm:sr-only")}>
-              <span className={cn("text-(length:--fs-control) font-semibold", !now && !done && "text-muted-foreground")}>
+              <span
+                className={cn(
+                  "truncate text-(length:--fs-control) font-semibold",
+                  !now && !done && "text-muted-foreground",
+                )}
+              >
                 {s.label}
                 {done && <span className="sr-only"> (done)</span>}
               </span>
-              {s.note && <span className="text-(length:--fs-small) text-muted-foreground">{s.note}</span>}
+              {s.note && (
+                <span className="text-(length:--fs-small) text-muted-foreground">{s.note}</span>
+              )}
             </span>
           </>
         );
         const look = "flex min-w-0 items-center gap-2.5 rounded-(--r-item) text-left";
         return (
-          <li key={s.label} aria-current={now ? "step" : undefined} className="flex items-center not-last:flex-1">
+          <li
+            key={s.label}
+            aria-current={now ? "step" : undefined}
+            className="flex min-w-0 items-center not-last:flex-1"
+          >
             {done && onStep ? (
-              <button type="button" onClick={() => onStep(i)} className={cn(look, "cursor-pointer outline-ring hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-11")}>
+              <button
+                type="button"
+                onClick={() => onStep(i)}
+                className={cn(
+                  look,
+                  "cursor-pointer outline-ring hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-11",
+                )}
+              >
                 {face}
               </button>
             ) : (
               <span className={look}>{face}</span>
             )}
-            {i < steps.length - 1 && <span aria-hidden className={cn("mx-3 h-0.5 min-w-4 flex-1 rounded-full", done ? "bg-primary" : "bg-border")} />}
+            {i < steps.length - 1 && (
+              <span
+                aria-hidden
+                className={cn(
+                  "mx-3 h-0.5 min-w-4 flex-1 rounded-full",
+                  done ? "bg-primary" : "bg-border",
+                )}
+              />
+            )}
           </li>
         );
       })}

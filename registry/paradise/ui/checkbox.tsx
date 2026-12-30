@@ -21,12 +21,24 @@ export function Checkbox({ className, ...props }: Primitive.Root.Props) {
         keepMounted
         className="flex text-primary-foreground transition-[opacity,scale] duration-(--t-fast) ease-(--ease) data-unchecked:scale-50 data-unchecked:opacity-0 motion-reduce:transition-none"
       >
-        <IconCheck stroke={3.2} className="size-[calc(var(--fs-control)*1.05)] group-data-indeterminate/check:hidden" />
-        <IconMinus stroke={3.2} className="hidden size-[calc(var(--fs-control)*1.05)] group-data-indeterminate/check:block" />
+        <IconCheck
+          stroke={3.2}
+          className="size-[calc(var(--fs-control)*1.05)] group-data-indeterminate/check:hidden"
+        />
+        <IconMinus
+          stroke={3.2}
+          className="hidden size-[calc(var(--fs-control)*1.05)] group-data-indeterminate/check:block"
+        />
       </Primitive.Indicator>
     </Primitive.Root>
   );
 }
 export function CheckboxGroup({ className, ...props }: Group.Props) {
-  return <Group data-slot="checkbox-group" className={cn("flex flex-col gap-2.5", className)} {...props} />;
+  return (
+    <Group
+      data-slot="checkbox-group"
+      className={cn("flex flex-col gap-2.5", className)}
+      {...props}
+    />
+  );
 }

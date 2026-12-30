@@ -6,7 +6,14 @@ import { focus } from "@/registry/paradise/lib/look";
 import { Checkbox } from "@/registry/paradise/ui/checkbox";
 import { Pagination } from "@/registry/paradise/ui/pagination";
 import { Skeleton } from "@/registry/paradise/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/paradise/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/registry/paradise/ui/table";
 
 export type Column<Row> = {
   id: string;
@@ -19,13 +26,22 @@ export type Column<Row> = {
 };
 export type Sort = { id: string; down: boolean } | null;
 /** Sorts a copy. Words by the language of the reader, numbers by size, and equal rows stay in their order. */
-export function sortRows<Row>(rows: readonly Row[], columns: readonly Column<Row>[], sort: Sort): Row[] {
+export function sortRows<Row>(
+  rows: readonly Row[],
+  columns: readonly Column<Row>[],
+  sort: Sort,
+): Row[] {
   const by = sort && columns.find((c) => c.id === sort.id)?.sort;
   if (!by) return [...rows];
   const turn = sort.down ? -1 : 1;
   return rows.toSorted((a, b) => {
     const [x, y] = [by(a), by(b)];
-    return turn * (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true }));
+    return (
+      turn *
+      (typeof x === "number" && typeof y === "number"
+        ? x - y
+        : String(x).localeCompare(String(y), undefined, { numeric: true }))
+    );
   });
 }
 /**
@@ -78,7 +94,9 @@ export function DataTable<Row>({
   const here = shown.filter((r) => chosen.has(rowId(r))).length;
   const choose = (ids: string[], on: boolean) => {
     const next = new Set(chosen);
-    for (const id of ids) if (on) next.add(id); else next.delete(id);
+    for (const id of ids)
+      if (on) next.add(id);
+      else next.delete(id);
     onSelectedChange?.(next);
   };
   const turn = (id: string) => {
@@ -87,7 +105,12 @@ export function DataTable<Row>({
   };
   return (
     <div data-slot="data-table" className={cn("flex min-h-0 min-w-0 flex-col", className)}>
-      <Table label={label} boxClassName={cn("min-h-0 flex-1 rounded-none", boxClassName)} aria-busy={loading || undefined} aria-rowcount={rows.length + 1}>
+      <Table
+        label={label}
+        boxClassName={cn("min-h-0 flex-1 rounded-none", boxClassName)}
+        aria-busy={loading || undefined}
+        aria-rowcount={rows.length + 1}
+      >
         <TableHead>
           <tr>
             {onSelectedChange && (
@@ -105,7 +128,14 @@ export function DataTable<Row>({
               const on = sort?.id === c.id;
               const Icon = on ? (sort.down ? IconArrowDown : IconArrowUp) : IconArrowsSort;
               return (
-                <TableHeader key={c.id} align={c.align} className={c.className} aria-sort={on ? (sort.down ? "descending" : "ascending") : c.sort ? "none" : undefined}>
+                <TableHeader
+                  key={c.id}
+                  align={c.align}
+                  className={c.className}
+                  aria-sort={
+                    on ? (sort.down ? "descending" : "ascending") : c.sort ? "none" : undefined
+                  }
+                >
                   {c.sort ? (
                     <button
                       type="button"
@@ -118,7 +148,10 @@ export function DataTable<Row>({
                       )}
                     >
                       {c.head}
-                      <Icon aria-hidden className={cn("size-4", !on && "opacity-45 group-hover/sort:opacity-100")} />
+                      <Icon
+                        aria-hidden
+                        className={cn("size-4", !on && "opacity-45 group-hover/sort:opacity-100")}
+                      />
                     </button>
                   ) : (
                     c.head
@@ -147,7 +180,12 @@ export function DataTable<Row>({
                   <TableRow
                     key={id}
                     selected={chosen.has(id) || active === id}
-                    onClick={onRowClick && ((e) => (e.target as Element).closest("a,button,[role=checkbox],input") || onRowClick(r))}
+                    onClick={
+                      onRowClick &&
+                      ((e) =>
+                        (e.target as Element).closest("a,button,[role=checkbox],input") ||
+                        onRowClick(r))
+                    }
                     className={onRowClick && "cursor-pointer"}
                   >
                     {onSelectedChange && (

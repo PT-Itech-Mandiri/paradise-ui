@@ -6,7 +6,14 @@ import { focus } from "@/registry/paradise/lib/look";
 
 type Props = useRender.ComponentProps<"a"> & { external?: boolean; quiet?: boolean };
 /** A link in text. Give `render={<RouterLink />}` to go through a router. */
-export function Link({ className, render, external = false, quiet = false, children, ...props }: Props) {
+export function Link({
+  className,
+  render,
+  external = false,
+  quiet = false,
+  children,
+  ...props
+}: Props) {
   return useRender({
     defaultTagName: "a",
     render,
@@ -22,7 +29,10 @@ export function Link({ className, render, external = false, quiet = false, child
         children: external ? (
           <>
             {children}
-            <IconExternalLink aria-label="opens a new tab" className="ml-1 inline size-[1em] align-[-0.1em]" />
+            <IconExternalLink
+              aria-label="opens a new tab"
+              className="ml-1 inline size-[1em] align-[-0.1em]"
+            />
           </>
         ) : (
           children
