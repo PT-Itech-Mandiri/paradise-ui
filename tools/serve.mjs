@@ -1,0 +1,34 @@
+// serve.mjs [port]: the built site under /ui/ and the registry under /r/, as the brand site serves them
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { extname, join, normalize, resolve } from "node:path";
+
+const DIST = resolve(import.meta.dirname, "..", process.env.PARADISE_DIST ?? "dist");
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".png": "image/png",
+};
+export const serve = (port) =>
+  new Promise((ready) => {
+    const s = createServer(async (req, res) => {
+      const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
+      const at = path.startsWith("/ui/") ? path.slice(4) || "index.html" : path.startsWith("/r/") ? path.slice(1) : null;
+      try {
+        if (at === null) throw new Error("not here");
+        const data = await readFile(join(DIST, at));
+        res.writeHead(200, { "content-type": TYPES[extname(at)] ?? "application/octet-stream", "access-control-allow-origin": "*" }).end(data);
+      } catch {
+        res.writeHead(404).end("Not found");
+      }
+    }).listen(port, "127.0.0.1", () => ready(s));
+  });
+if (process.argv[1] === import.meta.filename) {
+  const port = Number(process.argv[2] ?? 4470);
+  await serve(port);
+  console.log(`http://127.0.0.1:${port}/ui/`);
+}

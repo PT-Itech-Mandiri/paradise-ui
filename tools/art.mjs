@@ -1,0 +1,44 @@
+// art.mjs: Pipo's poses and our own icons as code for the registry, drawn by the brand repo's painters (needs its node_modules)
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { open } from "../../tools/lib.mjs";
+
+const ROOT = resolve(import.meta.dirname, "../..");
+const LIB = resolve(ROOT, "ui/registry/paradise/lib");
+const OUT = resolve(ROOT, "out/ui/art");
+mkdirSync(OUT, { recursive: true });
+writeFileSync(
+  resolve(ROOT, "out/uiart.ts"),
+  `import { toSvg } from "../src/svgctx"; import { pose } from "../src/poses"; import "../src/pack";
+Object.assign(window, { art: (id: any, x: number, y: number, w: number, h: number) => toSvg(w, h, (c) => pose(c, "pipo", id, 300, 610, 520), x, y), icons: async () => (await (window as any).glyphFiles()).map(({ png, ...o }: any) => o) });`,
+);
+const { p, b } = await open("out/uiart.ts");
+const POSES = {
+  wave: "Says hello",
+  think: "Looks for something and finds nothing",
+  cheer: "All done",
+  coffee: "Nothing to do for now",
+  sleep: "Nobody has written",
+  carry: "On its way",
+  reject: "Something went wrong",
+};
+const less = (svg) => svg.replace(/(\d+\.\d)\d+/g, "$1").replace(/ width="600" height="640"/, "");
+const lines = [
+  "/** Pipo as SVG text, one constant a pose, so a bundle holds only those it uses. Written by tools/art.mjs. */",
+];
+for (const [id, about] of Object.entries(POSES))
+  lines.push(`/** ${about}. */\nexport const ${id} =\n  ${JSON.stringify(less(await p.evaluate((i) => art(i, 0, 0, 600, 640), id)))};`);
+for (const to of [LIB, OUT]) writeFileSync(resolve(to, "pipo-poses.ts"), `${lines.join("\n")}\n`);
+const icons = await p.evaluate(() => icons());
+const word = (id) => (["map", "switch", "delete", "import", "in"].includes(id) ? `${id}Icon` : id);
+const text = [
+  "/** The Paradise icons: what we sell, and what an office and a yard need. Two drawings each, on a grid of 104 from -52. Written by tools/art.mjs. */",
+  "export type GlyphPaths = { name: string; filled: string; outline: string };",
+  ...icons.map(
+    (i) =>
+      `export const ${word(i.id)}: GlyphPaths = ${JSON.stringify({ name: i.name ?? i.label ?? i.id, filled: less((i.small ?? i).filled), outline: less((i.small ?? i).outline) })};`,
+  ),
+];
+for (const to of [LIB, OUT]) writeFileSync(resolve(to, "glyphs.ts"), `${text.join("\n")}\n`);
+console.log(icons.length, "icons", Object.keys(icons[0]), lines.join("").length, text.join("").length);
+await b.close();

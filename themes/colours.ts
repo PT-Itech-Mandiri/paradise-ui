@@ -1,0 +1,315 @@
+import { contrast } from "../../src/brand.ts";
+/**
+ * Colours of the four styles in light and dark, all from the brand colours. The names are shadcn's, with success, warning,
+ * info and `link` (the accent as text) beside them. `edge` is the line round a button or a card.
+ */
+export type Mode = "light" | "dark";
+export type Colours = Record<string, string>;
+const INK = "#15181E";
+const CREAM = "#F7F3EA";
+
+const signal = {
+  light: {
+    success: "#1F6F6C",
+    "success-soft": "#DDEEEA",
+    warning: "#9A3F06",
+    "warning-soft": "#FCE6D2",
+    info: "#22426F",
+    "info-soft": "#E1E9F4",
+    destructive: "#B3141C",
+    "destructive-soft": "#FBE2E0",
+  },
+  dark: {
+    success: "#6CCBC2",
+    "success-soft": "#1B3A39",
+    warning: "#FF9A4D",
+    "warning-soft": "#45290F",
+    info: "#8DB4E8",
+    "info-soft": "#1F3250",
+    destructive: "#FF8A85",
+    "destructive-soft": "#4A1F22",
+  },
+} as const;
+const chart = {
+  light: {
+    "chart-1": "#22426F",
+    "chart-2": "#D9590A",
+    "chart-3": "#2F8F8A",
+    "chart-4": "#A67A00",
+    "chart-5": "#D8141C",
+  },
+  dark: {
+    "chart-1": "#8DB4E8",
+    "chart-2": "#FF9A4D",
+    "chart-3": "#4FB3AB",
+    "chart-4": "#F5C400",
+    "chart-5": "#FF5A55",
+  },
+} as const;
+
+type Ground = {
+  background: string;
+  foreground: string;
+  card: string;
+  popover: string;
+  muted: string;
+  "muted-foreground": string;
+  accent: string;
+  secondary: string;
+  "secondary-foreground": string;
+  border: string;
+  input: string;
+  edge: string;
+  sidebar: string;
+  "sidebar-foreground": string;
+  "sidebar-primary": string;
+  "sidebar-primary-foreground": string;
+  "sidebar-accent": string;
+  "sidebar-border": string;
+};
+const GROUND: Record<StyleId, Record<Mode, Ground>> = {
+  lobby: {
+    light: {
+      background: "#FBF6EC",
+      foreground: INK,
+      card: "#FFFFFF",
+      popover: "#FFFFFF",
+      muted: "#F5ECDC",
+      "muted-foreground": "#5B616B",
+      accent: "#F7EEDD",
+      secondary: "#22426F",
+      "secondary-foreground": "#FFFFFF",
+      border: "#E6DCC9",
+      input: "#94896F",
+      edge: "#D9CDB5",
+      sidebar: "#22426F",
+      "sidebar-foreground": "#E6ECF5",
+      "sidebar-primary": "#FBF6EC",
+      "sidebar-primary-foreground": "#22426F",
+      "sidebar-accent": "#2E5285",
+      "sidebar-border": "#3A5E91",
+    },
+    dark: {
+      background: "#15181E",
+      foreground: CREAM,
+      card: "#1F242D",
+      popover: "#262C36",
+      muted: "#2A303B",
+      "muted-foreground": "#B4BAC3",
+      accent: "#343B47",
+      secondary: "#33527F",
+      "secondary-foreground": "#FFFFFF",
+      border: "#343B47",
+      input: "#7C8594",
+      edge: "#454D5A",
+      sidebar: "#1A2638",
+      "sidebar-foreground": "#D5DEEB",
+      "sidebar-primary": "#F3E9D6",
+      "sidebar-primary-foreground": "#1A2638",
+      "sidebar-accent": "#27374F",
+      "sidebar-border": "#2F405B",
+    },
+  },
+  steel: {
+    light: {
+      background: "#EEF0F3",
+      foreground: INK,
+      card: "#FFFFFF",
+      popover: "#FFFFFF",
+      muted: "#E6E9ED",
+      "muted-foreground": "#525963",
+      accent: "#E3E9F2",
+      secondary: "#DDE1E7",
+      "secondary-foreground": "#1B2530",
+      border: "#CBD0D7",
+      input: "#7B838E",
+      edge: "#A9B0BA",
+      sidebar: "#1C222B",
+      "sidebar-foreground": "#C9D0D9",
+      "sidebar-primary": "#343D4A",
+      "sidebar-primary-foreground": "#FFFFFF",
+      "sidebar-accent": "#2A323D",
+      "sidebar-border": "#343D4A",
+    },
+    dark: {
+      background: "#0F1216",
+      foreground: "#E8EBEF",
+      card: "#171B21",
+      popover: "#1D2229",
+      muted: "#222830",
+      "muted-foreground": "#A6AEB9",
+      accent: "#29313C",
+      secondary: "#2D343F",
+      "secondary-foreground": "#E8EBEF",
+      border: "#2E353F",
+      input: "#717A87",
+      edge: "#48515E",
+      sidebar: "#0A0D10",
+      "sidebar-foreground": "#B8C0CA",
+      "sidebar-primary": "#29313C",
+      "sidebar-primary-foreground": "#FFFFFF",
+      "sidebar-accent": "#1B2128",
+      "sidebar-border": "#262D36",
+    },
+  },
+  outline: {
+    light: {
+      background: "#FFFFFF",
+      foreground: INK,
+      card: "#FFFFFF",
+      popover: "#FFFFFF",
+      muted: "#F6F4EF",
+      "muted-foreground": "#5B616B",
+      accent: "#F3F1EB",
+      secondary: "#FFFFFF",
+      "secondary-foreground": INK,
+      border: "#DEDCD6",
+      input: "#767C86",
+      edge: INK,
+      sidebar: "#FFFFFF",
+      "sidebar-foreground": "#3E444D",
+      "sidebar-primary": "#FFFFFF",
+      "sidebar-primary-foreground": INK,
+      "sidebar-accent": "#F3F1EB",
+      "sidebar-border": "#DEDCD6",
+    },
+    dark: {
+      background: "#111317",
+      foreground: CREAM,
+      card: "#111317",
+      popover: "#181B21",
+      muted: "#1C2027",
+      "muted-foreground": "#AEB4BD",
+      accent: "#22272F",
+      secondary: "#111317",
+      "secondary-foreground": CREAM,
+      border: "#30353E",
+      input: "#7F8794",
+      edge: "#C9CCD1",
+      sidebar: "#111317",
+      "sidebar-foreground": "#C4C9D0",
+      "sidebar-primary": "#111317",
+      "sidebar-primary-foreground": CREAM,
+      "sidebar-accent": "#22272F",
+      "sidebar-border": "#30353E",
+    },
+  },
+  pop: {
+    light: {
+      background: "#F7EBD0",
+      foreground: INK,
+      card: "#FFFFFF",
+      popover: "#FFFFFF",
+      muted: "#F9F1DF",
+      "muted-foreground": "#50565F",
+      accent: "#FFE88A",
+      secondary: "#F5C400",
+      "secondary-foreground": INK,
+      border: INK,
+      input: INK,
+      edge: INK,
+      sidebar: "#F5C400",
+      "sidebar-foreground": INK,
+      "sidebar-primary": INK,
+      "sidebar-primary-foreground": "#FFFFFF",
+      "sidebar-accent": "#FFDC4A",
+      "sidebar-border": INK,
+    },
+    dark: {
+      background: "#1B2130",
+      foreground: CREAM,
+      card: "#262E40",
+      popover: "#262E40",
+      muted: "#313A4F",
+      "muted-foreground": "#C2C8D3",
+      accent: "#36405A",
+      secondary: "#F5C400",
+      "secondary-foreground": INK,
+      border: "#CFC9BB",
+      input: "#CFC9BB",
+      edge: "#CFC9BB",
+      sidebar: "#121723",
+      "sidebar-foreground": CREAM,
+      "sidebar-primary": "#F5C400",
+      "sidebar-primary-foreground": INK,
+      "sidebar-accent": "#2B344A",
+      "sidebar-border": "#CFC9BB",
+    },
+  },
+};
+export const STYLE_IDS = ["lobby", "steel", "outline", "pop"] as const;
+export type StyleId = (typeof STYLE_IDS)[number];
+
+export const ACCENT_IDS = ["red", "navy", "teal", "orange"] as const;
+export type AccentId = (typeof ACCENT_IDS)[number];
+/** `primary` is the filled colour, `text` the same colour where it is a word or a thin line. */
+const ACCENT: Record<AccentId, Record<Mode, { primary: string; hover: string; on: string; text: string }>> = {
+  red: {
+    light: { primary: "#D8141C", hover: "#BC1018", on: "#FFFFFF", text: "#B3141C" },
+    dark: { primary: "#FF5A55", hover: "#FF7772", on: INK, text: "#FF8A85" },
+  },
+  navy: {
+    light: { primary: "#22426F", hover: "#183254", on: "#FFFFFF", text: "#22426F" },
+    dark: { primary: "#8DB4E8", hover: "#A6C5EF", on: INK, text: "#9BBEEC" },
+  },
+  teal: {
+    light: { primary: "#1F6F6C", hover: "#175653", on: "#FFFFFF", text: "#1B625F" },
+    dark: { primary: "#6CCBC2", hover: "#88D8D0", on: INK, text: "#6CCBC2" },
+  },
+  orange: {
+    light: { primary: "#F26A14", hover: "#FF8231", on: INK, text: "#9A3F06" },
+    dark: { primary: "#FF9A4D", hover: "#FFAF70", on: INK, text: "#FF9A4D" },
+  },
+};
+export const accentColours = (id: AccentId, mode: Mode): Colours => {
+  const a = ACCENT[id][mode];
+  return { primary: a.primary, "primary-hover": a.hover, "primary-foreground": a.on, link: a.text, ring: a.text };
+};
+export function styleColours(id: StyleId, mode: Mode): Colours {
+  const g = GROUND[id][mode];
+  return {
+    ...g,
+    "card-foreground": g.foreground,
+    "popover-foreground": g.foreground,
+    "accent-foreground": g.foreground,
+    "sidebar-accent-foreground": id === "pop" && mode === "light" ? INK : g["sidebar-foreground"],
+    "sidebar-ring": g["sidebar-foreground"],
+    ...signal[mode],
+    ...chart[mode],
+  };
+}
+/** What must be readable on what, and how far apart: 4.5 for words, 3 for the line of a field and the ring. */
+const PAIRS: readonly (readonly [front: string, back: string, least: number])[] = [
+  ...["background", "card", "popover", "muted", "accent"].flatMap((b) => [
+    ["foreground", b, 4.5] as const,
+    ["muted-foreground", b, b === "accent" ? 4.5 : 4.5] as const,
+    ["link", b, 4.5] as const,
+    ["ring", b, 3] as const,
+  ]),
+  ["primary-foreground", "primary", 4.5],
+  ["primary-foreground", "primary-hover", 4.5],
+  ["secondary-foreground", "secondary", 4.5],
+  ["sidebar-foreground", "sidebar", 4.5],
+  ["sidebar-primary-foreground", "sidebar-primary", 4.5],
+  ["sidebar-accent-foreground", "sidebar-accent", 4.5],
+  ...["success", "warning", "info", "destructive"].flatMap((s) => [
+    [s, "card", 4.5] as const,
+    [s, "background", 4.5] as const,
+    [s, `${s}-soft`, 4.5] as const,
+    ["foreground", `${s}-soft`, 4.5] as const,
+  ]),
+  ["input", "background", 3],
+  ["input", "card", 3],
+  ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "card", 3] as const),
+];
+export function contrastReport() {
+  const all: { style: StyleId; mode: Mode; accent: AccentId; pair: string; ratio: number; least: number }[] = [];
+  for (const style of STYLE_IDS)
+    for (const mode of ["light", "dark"] as const)
+      for (const accent of ACCENT_IDS) {
+        const c = { ...styleColours(style, mode), ...accentColours(accent, mode) };
+        for (const [front, back, least] of PAIRS)
+          all.push({ style, mode, accent, pair: `${front} on ${back}`, least, ratio: contrast(c[front] ?? "", c[back] ?? "") });
+      }
+  return all;
+}

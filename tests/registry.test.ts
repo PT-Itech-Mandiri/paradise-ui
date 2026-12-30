@@ -1,0 +1,67 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { expect, test } from "vite-plus/test";
+import { ITEMS } from "../docs/items";
+import { contrastReport, STYLE_IDS } from "../themes/colours";
+import { coreVars, styleVars } from "../themes/css";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const SRC = join(ROOT, "registry/paradise");
+const names = (dir: string) => readdirSync(join(SRC, dir)).map((f) => f.replace(/\.tsx?$/, ""));
+const text = (p: string) => readFileSync(p, "utf8");
+const UI = names("ui");
+/** Files of the screens and of the frame they stand in. */
+const screens = [
+  join(SRC, "components/app-shell.tsx"),
+  ...names("blocks").flatMap((b) => readdirSync(join(SRC, "blocks", b)).map((f) => join(SRC, "blocks", b, f))),
+].map(text);
+
+test("the screens together use every component", () => {
+  const used = new Set(screens.flatMap((s) => [...s.matchAll(/registry\/paradise\/ui\/([\w-]+)"/g)].map((m) => m[1])));
+  // These are only drawn by another component that a screen uses: the pages of a data table, the days of a date picker.
+  const inside: Record<string, string> = { pagination: "data-table", calendar: "date-picker" };
+  const missing = UI.filter((u) => !used.has(u) && !used.has(inside[u] ?? ""));
+  for (const [part, whole] of Object.entries(inside)) expect(text(join(SRC, "ui", `${whole}.tsx`))).toContain(`/ui/${part}"`);
+  expect(missing).toEqual([]);
+});
+test("every component has words, an example and a place on the board", () => {
+  const demos = new Set(readdirSync(join(ROOT, "docs/demos")).map((f) => f.slice(0, -4)));
+  expect(UI.filter((u) => !ITEMS[u] || !demos.has(u))).toEqual([]);
+});
+test("a prop that is written down exists", () => {
+  // Said of Base UI's own part, which our file only passes on.
+  const theirs = new Set(["match", "errors", "indeterminate", "multiple", "filter", "mode", "disabled", "defaultSize", "minSize", "type", "title", "description", "actionProps", "value", "min", "max"]);
+  const wrong: string[] = [];
+  for (const [id, item] of Object.entries(ITEMS)) {
+    if (!UI.includes(id)) continue;
+    const source = text(join(SRC, "ui", `${id}.tsx`));
+    for (const [prop] of item.props ?? [])
+      for (const p of prop.split(", ")) if (!theirs.has(p) && !new RegExp(`\\b${p}\\b`).test(source)) wrong.push(`${id}.${p}`);
+  }
+  expect(wrong).toEqual([]);
+});
+test("words and lines are far enough from their ground", () => {
+  const bad = contrastReport().filter((r) => r.ratio < r.least);
+  expect(bad.map((b) => `${b.style} ${b.mode} ${b.accent}: ${b.pair} ${b.ratio.toFixed(2)}`)).toEqual([]);
+});
+test("no component reads a value that the core does not have", () => {
+  const { light } = coreVars();
+  const own = new Set(Object.keys(light));
+  const shadcn = new Set("background foreground card card-foreground popover popover-foreground primary primary-foreground secondary secondary-foreground muted muted-foreground accent accent-foreground destructive border input ring radius sidebar sidebar-foreground sidebar-primary sidebar-primary-foreground sidebar-accent sidebar-accent-foreground sidebar-border sidebar-ring chart-1 chart-2 chart-3 chart-4 chart-5".split(" "));
+  const files = [...UI.map((u) => join(SRC, "ui", `${u}.tsx`)), join(SRC, "lib/look.ts")];
+  const lost = new Set<string>();
+  for (const f of files) {
+    const s = text(f);
+    const local = new Set([...s.matchAll(/\[--([\w-]+):/g)].map((m) => m[1]));
+    for (const [, v = ""] of s.matchAll(/(?:var\(|[\w\]]-\(|:)--([\w-]+)[),]/g)) {
+      // Set by Base UI on the element.
+      const given = /^(toast|drawer|active-tab|popup|positioner|anchor|available|transform-origin|accordion|collapsible|chart-\$)/.test(v);
+      if (!given && !local.has(v) && !own.has(v) && !shadcn.has(v)) lost.add(`${f.split("/").at(-1)}: --${v}`);
+    }
+  }
+  expect([...lost].filter((l) => !/--(field|chart-)$/.test(l))).toEqual([]);
+  for (const id of STYLE_IDS) expect(Object.keys(light).filter((k) => !(k in styleVars(id, "light")))).toEqual([]);
+});
+test("no name of a real company and no long dash in what is shown", () => {
+  for (const s of screens) expect(s).not.toMatch(/—|perkasa/i);
+});

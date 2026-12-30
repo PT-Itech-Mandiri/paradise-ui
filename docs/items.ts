@@ -1,0 +1,314 @@
+/**
+ * What the showcase and the registry say about each item. `props` are ours; the rest of a part goes through to Base UI,
+ * whose page is in `base`.
+ */
+export const GROUPS = {
+  start: "Theme",
+  action: "Buttons and links",
+  form: "Fields",
+  choice: "Choices",
+  time: "Dates and files",
+  overlay: "Over the page",
+  menu: "Menus",
+  nav: "Finding the way",
+  data: "Data",
+  message: "Messages",
+  show: "Pieces",
+  layout: "Layout",
+  blocks: "Screens",
+  code: "Code",
+} as const;
+export type GroupId = keyof typeof GROUPS;
+export type Prop = readonly [name: string, type: string, standard: string, note: string];
+export type ItemDoc = { title: string; about: string; group: GroupId; base?: string; props?: readonly Prop[] };
+const item = (group: GroupId, title: string, about: string, props?: readonly Prop[], base?: string): ItemDoc => ({
+  title,
+  about,
+  group,
+  props,
+  base,
+});
+const size = (list: string, standard = "default"): Prop => ["size", list, standard, "Height, from the density"];
+
+export const ITEMS: Record<string, ItemDoc> = {
+  // Theme and code
+  core: item("start", "Core", "The values and class names every component reads. It takes your own colours and leaves them as they are."),
+  font: item("start", "Plus Jakarta Sans", "The brand's letters, from npm, so no page asks another server for them. SIL Open Font License."),
+  "font-mono": item("start", "Geist Mono", "For code and part numbers. SIL Open Font License."),
+  "font-geist": item("start", "Geist", "Plain and narrow, good with Steel. It takes the place of the usual letters. SIL Open Font License."),
+  "font-bricolage": item("start", "Bricolage Grotesque", "Headings with character, good with Pop. SIL Open Font License."),
+  "theme-switch": item("start", "Theme switch", "All styles, accents and densities behind attributes, with a provider that remembers the choice.", [
+    ["first", "Partial<Look>", "lobby, red, light", "The look before someone chooses"],
+    ["remember", "string | null", "paradise-look", "Name in localStorage. null keeps nothing"],
+  ]),
+  "pipo-poses": item("code", "Pipo poses", "Seven poses of Pipo as SVG text. A bundle holds only those it imports."),
+  glyphs: item("code", "Paradise icons", "Our own icons: flange, elbow, valve, gasket, forklift, mill certificate and the rest."),
+  "use-media": item("code", "useMedia", "Whether the page fits a media query."),
+  "app-shell": item("blocks", "App shell", "Sidebar, top bar, search for commands, news and the menu of a person. The screens stand in it.", [
+    ["page", "string", "", "Which line of the sidebar is lit"],
+    ["crumbs", "{ label, href? }[]", "[]", "The way to this page"],
+  ]),
+  // Buttons and links
+  button: item(
+    "action",
+    "Button",
+    "One default button on a screen. The others step back.",
+    [
+      ["variant", "default | secondary | outline | ghost | destructive | link", "default", "How loud it is"],
+      size("sm | default | lg | icon-sm | icon | icon-lg"),
+      ["loading", "boolean", "false", "A spinner in the same width. It keeps the focus and says it is busy"],
+      ["label", "string", "", "On IconButton: what a screen reader says"],
+    ],
+    "button",
+  ),
+  "button-group": item("action", "Button group", "Buttons that belong together, with one line between them.", [
+    ["orientation", "horizontal | vertical", "horizontal", ""],
+  ]),
+  link: item("action", "Link", "A link in text. Give it the link of your router with render.", [
+    ["external", "boolean", "false", "Opens a new tab, with a mark that says so"],
+    ["quiet", "boolean", "false", "The colour of the text, a line when the mouse is on it"],
+  ]),
+  toggle: item("action", "Toggle", "On or off, such as bold.", [size("sm | default")], "toggle"),
+  "toggle-group": item("action", "Toggle group", "Toggles in a row, one or several on.", [["multiple", "boolean", "false", "Lets more than one be on"]], "toggle-group"),
+  toolbar: item("action", "Toolbar", "Tools that count as one stop for Tab. The arrows go between them.", [], "toolbar"),
+  // Fields
+  field: item(
+    "form",
+    "Field",
+    "Label, control, help and error, tied together for a screen reader.",
+    [
+      ["optional", "boolean", "false", "On FieldLabel: adds (optional)"],
+      ["reserve", "boolean", "false", "On FieldError: keeps its line free, so nothing jumps"],
+      ["match", "ValidityState key | boolean", "", "On FieldError: which mistake it speaks of"],
+    ],
+    "field",
+  ),
+  form: item("form", "Form", "Checks its fields, goes to the first wrong one and takes errors from a server.", [["errors", "Record<string, string>", "", "Errors by name of the field, from your server"]], "form"),
+  input: item("form", "Input", "One line of text.", [], "input"),
+  textarea: item("form", "Textarea", "Several lines. It grows with what is typed.", [], "field"),
+  "input-group": item("form", "Input group", "A field with an icon, a unit or a button inside its line."),
+  "number-field": item("form", "Number field", "A number with steps. Arrows go by one, with Shift by ten.", [["unit", "string", "", "Stands behind the number"]], "number-field"),
+  "otp-field": item("form", "OTP field", "The code from a message. It can be pasted whole.", [
+    ["length", "number", "6", ""],
+    ["split", "number", "", "A dash after so many"],
+  ], "otp-field"),
+  slider: item("form", "Slider", "One thumb, or two when the value is a pair.", [
+    ["label", "string", "", "Above it, or only read aloud"],
+    ["showValue", "boolean", "true", ""],
+    ["thumbLabels", "[string, string]", "Least, Most", "Names of the two thumbs"],
+  ], "slider"),
+  // Choices
+  checkbox: item("choice", "Checkbox", "Any number of a list, or one yes. A group can have a parent that is half chosen.", [["indeterminate", "boolean", "false", "Some of the lines under it are chosen"]], "checkbox"),
+  "radio-group": item("choice", "Radio group", "One of a few, all in sight. RadioCard has room for a line of explanation.", [
+    ["title", "string", "", "On RadioCard"],
+    ["icon", "ReactNode", "", "On RadioCard"],
+  ], "radio-group"),
+  switch: item("choice", "Switch", "On or off at once, without a save button.", [], "switch"),
+  "segmented-control": item("choice", "Segmented control", "One of two to five short words. A mark slides to it.", [
+    ["options", "{ value, label, icon?, iconOnly? }[]", "", ""],
+    ["value", "string", "", ""],
+    ["onValueChange", "(value) => void", "", ""],
+    ["label", "string", "", "Read aloud"],
+    size("sm | default"),
+  ]),
+  select: item("choice", "Select", "One of a list that is known. SelectField is the usual case in one line.", [
+    ["options", "{ value, label, note?, disabled? }[]", "", "On SelectField"],
+    ["placeholder", "string", "", ""],
+    size("sm | default"),
+  ], "select"),
+  combobox: item("choice", "Combobox", "A long list you can type in: one, several as chips, or from a server.", [
+    ["multiple", "boolean", "false", "Several, shown by ComboboxChips"],
+    ["filter", "function | null", "contains", "null when a server filters"],
+    ["loading", "boolean", "false", "On ComboboxContent"],
+    ["status", "ReactNode", "", "On ComboboxContent: a line above the list"],
+    ["empty", "ReactNode", "Nothing found", "On ComboboxContent"],
+  ], "combobox"),
+  autocomplete: item("choice", "Autocomplete", "Free text with help. What is typed counts, the list only suggests.", [], "autocomplete"),
+  // Dates and files
+  calendar: item("time", "Calendar", "Days as a grid. Arrows go a day, Page Up and Page Down a month.", [
+    ["mode", "single | multiple | range", "", ""],
+    ["disabled", "Matcher | Matcher[]", "", "Days nobody can choose"],
+  ]),
+  "date-picker": item("time", "Date picker", "One day, or from and to with the usual ranges beside it.", [
+    ["value", "Date | DateRange", "", ""],
+    ["onValueChange", "(value) => void", "", ""],
+    ["presets", "{ label, range }[]", "7, 30, 90 days", "On DateRangePicker"],
+    ["disabledDays", "Matcher", "", "On DatePicker"],
+    ["invalid", "boolean", "false", ""],
+  ]),
+  "time-field": item("time", "Time field", "Hours and minutes: typed on a computer, a wheel on a phone.", [["zone", "string", "", "Stands behind it"]]),
+  "file-upload": item("time", "File upload", "Drop files on it or press it. It says which files it refused and why.", [
+    ["onFiles", "(files: File[]) => void", "", ""],
+    ["onRefused", "(refused) => void", "", ""],
+    ["accept", "string", "", "As on an input: .pdf, image/*"],
+    ["maxSize", "number", "", "Bytes"],
+    ["multiple", "boolean", "true", ""],
+  ]),
+  "file-item": item("time", "File item", "A file with its kind, its size and how far it is.", [
+    ["name", "string", "", "The ending picks the icon"],
+    ["size", "number", "", "Bytes"],
+    ["progress", "number", "", "Below 100 shows a line"],
+    ["error", "string", "", ""],
+    ["onRemove", "() => void", "", ""],
+    ["href", "string", "", "Makes the name a download"],
+  ]),
+  // Over the page
+  dialog: item("overlay", "Dialog", "A short task that needs an answer now. On a phone it stays clear of the edges.", [
+    size("sm | default | lg | xl"),
+    ["showClose", "boolean", "true", ""],
+  ], "dialog"),
+  "alert-dialog": item("overlay", "Alert dialog", "Asks before something that cannot be undone. A click beside it does not close it.", [
+    ["title", "string", "", ""],
+    ["action", "string", "", "Say what happens: Delete order"],
+    ["onAction", "() => void", "", ""],
+    ["danger", "boolean", "false", ""],
+  ], "alert-dialog"),
+  drawer: item("overlay", "Drawer", "A panel from the side, or from below on a phone. It can be swiped away.", [["side", "right | left | bottom", "right", ""]], "drawer"),
+  popover: item("overlay", "Popover", "A little more beside a button.", [["side", "top | right | bottom | left", "bottom", ""]], "popover"),
+  tooltip: item("overlay", "Tooltip", "Names a control. A phone has none, so it is never the only place.", [
+    ["label", "ReactNode", "", ""],
+    ["keys", "string", "", "The keys that do the same"],
+    ["delay", "number", "350", "Milliseconds"],
+  ], "tooltip"),
+  "preview-card": item("overlay", "Preview card", "What is behind a link, for those who rest the mouse on it.", [], "preview-card"),
+  // Menus
+  menu: item("menu", "Menu", "Actions behind a button, with groups, choices and a menu in a menu.", [
+    ["icon", "ReactNode", "", "On a line"],
+    ["keys", "string", "", "The keys that do the same"],
+    ["danger", "boolean", "false", ""],
+  ], "menu"),
+  "context-menu": item("menu", "Context menu", "The menu of the right mouse button, or of a long press.", [], "context-menu"),
+  menubar: item("menu", "Menubar", "File, Edit, View.", [], "menubar"),
+  command: item("menu", "Command palette", "Every page and action from the keyboard, with Ctrl K.", [
+    ["groups", "{ label, items }[]", "", "items: label, icon, keys, words, run"],
+    ["open, onOpenChange", "", "", ""],
+    ["hotkey", "boolean", "true", "Listens to Ctrl K and Command K"],
+  ]),
+  // Finding the way
+  tabs: item("nav", "Tabs", "Parts of one thing. Each style has its own tabs.", [], "tabs"),
+  breadcrumb: item("nav", "Breadcrumb", "Where this page is. A phone shows the last two.", [["items", "{ label, href?, render? }[]", "", ""]]),
+  pagination: item("nav", "Pagination", "Numbered pages. Always as many places, so the arrows stay under the mouse.", [
+    ["page, total, size", "number", "", ""],
+    ["onPageChange", "(page) => void", "", ""],
+    ["onSizeChange", "(size) => void", "", "Shows how many to a page"],
+    ["noun", "string", "rows", "What is counted"],
+  ]),
+  "navigation-menu": item("nav", "Navigation menu", "The first row of a site, with links under a word.", [], "navigation-menu"),
+  stepper: item("nav", "Stepper", "Where someone is in a task with a fixed order.", [
+    ["steps", "{ label, note? }[]", "", ""],
+    ["current", "number", "", "From 0"],
+    ["onStep", "(at) => void", "", "Lets people go back"],
+  ]),
+  tree: item("nav", "Tree", "Folders in folders, with the keys people know from a file manager.", [
+    ["nodes", "TreeNode[]", "", "id, label, icon, note, children"],
+    ["selected, onSelect", "", "", ""],
+    ["defaultOpen", "string[]", "[]", ""],
+  ]),
+  sidebar: item("nav", "Sidebar", "Pages of an app. It folds to icons, and is a drawer on a phone.", [
+    ["defaultNarrow", "boolean", "false", "On SidebarProvider"],
+    ["active", "boolean", "false", "On SidebarItem"],
+    ["badge", "ReactNode", "", "On SidebarItem"],
+  ]),
+  "top-bar": item("nav", "Top bar", "The bar over a page, and the title of a page with its buttons."),
+  // Data
+  table: item("data", "Table", "The box scrolls, not the page, and the head stays.", [
+    ["label", "string", "", "Read aloud"],
+    ["selected", "boolean", "false", "On TableRow"],
+    ["align", "start | center | end", "start", "Numbers go to the end"],
+  ]),
+  "data-table": item("data", "Data table", "Rows that sort, can be chosen and come in numbered pages.", [
+    ["columns", "Column<Row>[]", "", "id, head, cell, sort, align, className"],
+    ["rows", "Row[]", "", "Filter them before"],
+    ["rowId", "(row) => string", "", ""],
+    ["selected, onSelectedChange", "Set<string>", "", "Shows the checkboxes"],
+    ["onRowClick, active", "", "", "Opens a row beside the table"],
+    ["loading", "boolean", "false", "Lines of the same height"],
+    ["empty", "ReactNode", "", ""],
+    ["size", "number", "10", "Rows on a page"],
+  ]),
+  stat: item("data", "Stat", "One number that matters.", [
+    ["label, value, unit", "", "", ""],
+    ["change", "number", "", "Percent"],
+    ["good", "boolean", "true", "Whether that change is a good one"],
+  ]),
+  chart: item("data", "Chart", "Bar, line, area and donut in the colours of the theme, each with its numbers for a screen reader.", [
+    ["data, x", "", "", "Rows, and which key names them"],
+    ["series", "{ key, label, color? }[]", "", ""],
+    ["format", "(n) => string", "1,234", ""],
+    ["stacked", "boolean", "false", "On BarChartView"],
+    ["parts", "{ label, value }[]", "", "On DonutChart"],
+  ]),
+  "description-list": item("data", "Description list", "Facts with their names.", [
+    ["items", "{ term, value }[]", "", ""],
+    ["columns", "1 | 2 | 3", "1", ""],
+  ]),
+  timeline: item("data", "Timeline", "What happened, on one line.", [["tone", "default | primary | success | warning | destructive", "default", "On TimelineItem"]]),
+  meter: item("data", "Meter", "How full something is.", [
+    ["value, min, max", "number", "", ""],
+    ["tone", "default | success | warning | destructive", "default", ""],
+    ["valueText", "string", "", "Instead of the percent"],
+  ], "meter"),
+  // Messages
+  alert: item("message", "Alert", "News about the page itself, in it or as a banner above it.", [
+    ["tone", "info | success | warning | destructive", "info", ""],
+    ["banner", "boolean", "false", "From edge to edge"],
+    ["action, onClose", "", "", ""],
+  ]),
+  toast: item("message", "Toast", "Says that something happened, and lets you undo it. Call it from anywhere.", [
+    ["title, description", "string", "", "In toast.add()"],
+    ["type", "success | error | warning | info | loading", "", ""],
+    ["actionProps", "ButtonProps", "", "Undo"],
+    ["limit, timeout", "number", "4, 5000", "On Toaster"],
+  ], "toast"),
+  progress: item("message", "Progress", "How far a task is.", [["value", "number | null", "", "null when nobody knows"]], "progress"),
+  spinner: item("message", "Spinner", "For less than a second or two. Longer needs a skeleton or a progress."),
+  skeleton: item("message", "Skeleton", "Holds the place of what is loading, in its size."),
+  empty: item("message", "Empty state", "Who, why, and the one thing to do about it.", [
+    ["picture", "ReactNode", "", "A Pipo"],
+    ["title", "string", "", ""],
+    ["action", "ReactNode", "", ""],
+  ]),
+  pipo: item("message", "Pipo", "Pipo in a pose, for empty states and good news.", [["pose", "string", "", "From @/lib/pipo-poses"]]),
+  // Pieces
+  badge: item("show", "Badge", "A short state. CountBadge is a number on something else.", [
+    ["variant", "default | neutral | outline | success | warning | info | destructive", "neutral", ""],
+    ["dot", "boolean", "false", ""],
+  ]),
+  tag: item("show", "Tag", "Something a person put there and can take away.", [["onRemove", "() => void", "", "Shows the cross"]]),
+  avatar: item("show", "Avatar", "A face, or the first letters in a colour that stays with the name.", [
+    ["name", "string", "", ""],
+    ["src", "string", "", ""],
+    ["size", "sm | md | lg | xl", "md", ""],
+    ["status", "online | away", "", ""],
+    ["names, max", "", "4", "On AvatarGroup"],
+  ], "avatar"),
+  kbd: item("show", "Kbd", "A key."),
+  glyph: item("show", "Glyph", "One of our own icons, in lines or filled.", [
+    ["icon", "GlyphPaths", "", "From @/lib/glyphs"],
+    ["filled", "boolean", "false", ""],
+    ["label", "string", "", "When it stands alone"],
+  ]),
+  "chat-bubble": item("show", "Chat bubble", "One message, yours or theirs, and someone who is writing.", [
+    ["mine", "boolean", "false", ""],
+    ["first", "boolean", "true", "Starts a run of the same person"],
+    ["state", "sent | read", "", ""],
+  ]),
+  comment: item("show", "Comment", "A remark under a piece of work, with replies inside it.", [["replies", "ReactNode", "", ""]]),
+  // Layout
+  card: item("layout", "Card", "One subject on its own ground. Rows and lines go in it, not another card."),
+  accordion: item("layout", "Accordion", "Questions with their answers folded.", [["multiple", "boolean", "false", ""]], "accordion"),
+  collapsible: item("layout", "Collapsible", "One part that most people do not need.", [], "collapsible"),
+  separator: item("layout", "Separator", "A line, with a word in it if you like.", [["label", "string", "", ""]], "separator"),
+  "scroll-area": item("layout", "Scroll area", "The browser's own scrolling with a thin bar.", [["label", "string", "", "Names the part"]], "scroll-area"),
+  resizable: item("layout", "Resizable panels", "Panels whose border can be pulled, with the mouse or the arrows.", [
+    ["defaultSize, minSize", "string | number", "", "On ResizablePanel"],
+  ]),
+  // Screens
+  dashboard: item("blocks", "Dashboard", "The first screen of a trading office: orders, stock, late deliveries."),
+  orders: item("blocks", "Orders", "A table with filters, choices and the order beside it."),
+  product: item("blocks", "Product", "A flange with its measures, stock and papers."),
+  quotation: item("blocks", "Quotation", "A long form in steps, with a server that answers."),
+  settings: item("blocks", "Settings", "Profile, notices, looks and who may do what."),
+  inbox: item("blocks", "Inbox", "Conversations and the one that is open."),
+  "sign-in": item("blocks", "Sign in", "Mail and password, then a code."),
+};
