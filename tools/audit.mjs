@@ -29,7 +29,18 @@ if (want("axe"))
     for (const mode of ["light", "dark"])
       for (const path of [
         ...SCREENS,
-        ...["board", "start", "licence", "themes", "feel", "products", "colours", "type", "loading"],
+        "board",
+        "start",
+        "licence",
+        "themes",
+        "feel",
+        "products",
+        "colours",
+        "type",
+        "loading",
+        "sizes",
+        "motion",
+        "system",
         "starts/loading-bar-steps/hold",
       ]) {
         const p = await go(path, { style, mode }, { width: 1440, height: 900 }, { wait: 900 });
@@ -61,6 +72,9 @@ if (want("narrow"))
       "colours",
       "type",
       "loading",
+      "sizes",
+      "motion",
+      "system",
       "feel",
       "view/phones",
       "components/data-table",

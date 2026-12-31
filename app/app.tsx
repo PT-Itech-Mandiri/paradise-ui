@@ -2,17 +2,20 @@ import {
   IconBrandCss3,
   IconBriefcase,
   IconColorSwatch,
+  IconComponents,
   IconDeviceDesktop,
   IconDeviceMobile,
   IconHandClick,
   IconLayoutDashboard,
-  IconLoader,
   IconLayoutGrid,
   IconLicense,
+  IconLoader,
   IconPalette,
   IconRocket,
+  IconRuler2,
   IconSearch,
   IconTypography,
+  IconWaveSine,
 } from "@tabler/icons-react";
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
@@ -45,6 +48,9 @@ const Start = React.lazy(() => import("./pages/start"));
 const Colours = React.lazy(() => import("./pages/colours"));
 const Type = React.lazy(() => import("./pages/type"));
 const Loading = React.lazy(() => import("./pages/loading"));
+const Motion = React.lazy(() => import("./pages/motion"));
+const Sizes = React.lazy(() => import("./pages/sizes"));
+const System = React.lazy(() => import("./pages/system"));
 const LoadingDemo = React.lazy(() => import("./pages/loading-demo"));
 const Licence = React.lazy(() => import("./pages/licence"));
 const Themes = React.lazy(() => import("./pages/themes"));
@@ -85,8 +91,11 @@ const PAGES = [
 ];
 
 const FOUNDATIONS = [
+  { path: "system", label: "Design system", icon: <IconComponents /> },
   { path: "colours", label: "Colours", icon: <IconColorSwatch /> },
   { path: "type", label: "Type", icon: <IconTypography /> },
+  { path: "sizes", label: "Sizes", icon: <IconRuler2 /> },
+  { path: "motion", label: "Motion", icon: <IconWaveSine /> },
   { path: "loading", label: "Loading", icon: <IconLoader /> },
 ];
 
@@ -179,6 +188,12 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Colours />
     ) : area === "type" ? (
       <Type />
+    ) : area === "system" ? (
+      <System />
+    ) : area === "sizes" ? (
+      <Sizes />
+    ) : area === "motion" ? (
+      <Motion />
     ) : area === "loading" ? (
       <Loading />
     ) : area === "licence" ? (

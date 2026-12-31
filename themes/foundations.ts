@@ -227,6 +227,18 @@ export const SPACE = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24] as
 export const BREAKPOINTS = { sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536 } as const;
 /** The least a finger needs, whatever it looks like. */
 export const TOUCH = 44;
+/** The widest a page of an app gets: `max-w-7xl`. */
+export const PAGE = 1280;
+/** What lies over what. A part stays on one of these; a number of its own between them is a mistake waiting to happen. */
+export const LAYERS = [
+  { z: 0, name: "The page", use: "Cards, tables, text" },
+  { z: 10, name: "Heads that stay", use: "The head of a table, the button under the pointer" },
+  { z: 20, name: "Top bar", use: "The page goes on under it" },
+  { z: 50, name: "What opens", use: "Menus, lists, dialogs, drawers" },
+  { z: 60, name: "Tips", use: "They also explain what stands in a dialog" },
+  { z: 70, name: "Notices", use: "They are seen whatever is open" },
+  { z: 100, name: "Loading screen", use: "It covers everything until the app is there" },
+] as const;
 
 const REM = 16;
 export const rem = (px: number) => `${px / REM}rem`;
