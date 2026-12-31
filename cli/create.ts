@@ -51,7 +51,13 @@ const reason = (text: string) =>
     // oxlint-disable-next-line no-control-regex -- the colours of a terminal
     .replaceAll(/\u001B\[[\d;]*m/g, "")
     .split("\n")
-    .filter((l) => l.trim() && !/Progress: resolved|^Pack(?:ages|ing)|^[+\u2191\u2193]|store is at|^dependencies:/.test(l.trim()))
+    .filter(
+      (l) =>
+        l.trim() &&
+        !/Progress: resolved|^Pack(?:ages|ing)|^[+\u2191\u2193]|store is at|^dependencies:/.test(
+          l.trim(),
+        ),
+    )
     .slice(-15)
     .join("\n");
 function call([cmd, ...args]: string[], cwd: string, fw: Framework) {
@@ -70,7 +76,7 @@ function call([cmd, ...args]: string[], cwd: string, fw: Framework) {
   });
   if ((r.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT")
     throw new Stop(
-      `${cmd} is not on this computer. ${fw.name} needs ${[...fw.needs, cmd].join(", ")}: ${fw.docs}`,
+      `${cmd} is not on this computer. ${fw.name} needs ${(fw.needs.length ? fw.needs : [cmd]).join(" and ")}: ${fw.docs}`,
     );
   if (r.error || r.status !== 0)
     throw new Stop(

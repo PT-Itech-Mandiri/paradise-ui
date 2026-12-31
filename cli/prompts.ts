@@ -36,9 +36,12 @@ export const runner = (address: string, tool: Tool = "pnpm") =>
   `${tool === "pnpm" ? "pnpm dlx" : "npx --yes"} ${address}/r/paradise-ui.tgz`;
 /** npx runs our command for bun as well, so bun has to be named. */
 export const made = (tool: Tool) => (tool === "bun" ? " --pm bun" : "");
+/** A style by the name people read, which the command takes as well as its id. */
+export const styleWord = (styles: { id: string; name: string }[], id: string) =>
+  styles.find((s) => s.id === id)?.name.toLowerCase() ?? id;
 /** The look as flags. What a style brings by itself is left out. */
-export const flags = (l: Look) =>
-  `--style ${l.style} --accent ${l.accent}${l.density ? ` --density ${l.density}` : ""}${l.mode === "dark" ? " --mode dark" : ""}`;
+export const flags = (w: Pick<Words, "styles">, l: Look) =>
+  `--style ${styleWord(w.styles, l.style)} --accent ${l.accent}${l.density ? ` --density ${l.density}` : ""}${l.mode === "dark" ? " --mode dark" : ""}`;
 
 /** Which part for what, where two could do. Every name in backticks is a part; a test holds them against the list. */
 const WHEN = `- One main action on a screen: \`button\`. The rest are \`button\` with variant outline or ghost. Only a picture: \`icon-button\`, always with a label.
@@ -76,9 +79,15 @@ const RULES = `- Take a part of Paradise UI before you write one. Build your own
 - In a form write \`type="submit"\` on the button that sends it. A button of ours without a type does not send.
 - Base UI parts take \`render\`, not \`asChild\`: \`<DialogTrigger render={<Button />}>Open</DialogTrigger>\`. A link that looks like a button is \`<a className={buttonVariants({ variant: "outline" })}>\`.`;
 
+const stylesOf = (w: Words) =>
+  w.styles.map((s) => `- \`${styleWord(w.styles, s.id)}\`: ${s.about}`).join("\n");
 const lookWords = (w: Words, l: Look) => {
   const s = w.styles.find((x) => x.id === l.style);
-  return `${s?.name ?? l.style} (${s?.about ?? ""}) Accent ${l.accent}, density ${l.density ?? "of the style"}, ${l.mode} first.`;
+  return `${s?.name ?? l.style} (${s?.about ?? ""}) Accent ${l.accent}, density ${l.density ?? "of the style"}, ${l.mode} first. The commands below have it in them.
+
+When the person wants another look, change \`--style\` and \`--accent\` there. The styles:
+
+${stylesOf(w)}`;
 };
 const reach = (w: Words) =>
   `The library and the command are at ${w.address}. It is open to everybody. Do not look for a package of this name anywhere else: Paradise UI is not on npm.`;
@@ -120,14 +129,14 @@ ${lookWords(w, l)}
 ## Order of work
 
 1. Make the app. Choose a short folder name.
-${code(`${run} new my-app --framework ${fw.id} ${flags(l)}${made(tool)} --yes`)}
+${code(`${run} new my-app --framework ${fw.id} ${flags(w, l)}${made(tool)} --yes`)}
    It runs the command of ${fw.name} itself and puts Paradise UI on top: a menu, one example page (orders) and a page for the look.
 2. Go into the folder, run \`${startWords(fw, tool)}\` and look at it. Read \`AGENTS.md\` and \`README.md\`, which says where everything is, and the example page: it shows how the parts are meant to be put together.
 3. Write down the screens and what each one is for, in one line each. Show that to the person before you build.
 4. Put the real pages in the menu. Then build one screen at a time, starting with the one people will use most. Take the example away when the first real screen stands.
-5. For each screen: name the parts you will use${react ? ", look at each with \`show\`, add what is missing" : ""}, build it, and look at it at 1440 and 360 pixels before the next one.
+5. For each screen: name the parts you will use${react ? ", look at each with `show`, add what is missing" : ""}, build it, and look at it at 1440 and 360 pixels before the next one.
 6. Give every screen its four other states: loading, empty, an error, and very long words or many rows.
-${react ? "7. Run \`audit\`. It should find next to nothing. Put right what it finds." : `7. ${fw.added}`}
+${react ? "7. Run `audit`. It should find next to nothing. Put right what it finds." : `7. ${fw.added}`}
 ${
   react
     ? `
@@ -192,14 +201,14 @@ ${lookWords(w, l)}
 ${code(`${run} audit --save before\n${run} audit --out ../paradise-audit.md   # the whole list, with file and line`)}
 
 **3. The safe part, by the tool.** Look first, then let it write.
-${code(`${run} migrate ${flags(l)} --dry-run\n${run} migrate ${flags(l)}`)}
+${code(`${run} migrate ${flags(w, l)} --dry-run\n${run} migrate ${flags(w, l)}`)}
 It makes the branch \`paradise-ui\`, puts in the theme, swaps the parts whose names and props fit, replaces colours that are exactly a value of the theme, and commits. If the project's own type check does not agree with a swap, it takes that swap back. At the end it prints what it left, with the reason. If it stops (an old Tailwind, an old React, no \`@/\` path), do what it says and nothing else, then run it again. Undo everything: \`git switch -\` and \`git branch -D paradise-ui\`.
 
 **4. Check.** Type check, linter, tests, build. Then look at the app. It is half moved now, and it must work.
 
 **5. The parts it left.** For each copy in \`components/ui\` that is still old:
    - Read \`git log -p\` of the file. Was something added on purpose (closing with the Back button, a translated label, a special size)? That is behaviour, and it has to live on, in the part or round it.
-   - Only its colours and sizes were changed: \`${run} migrate ${flags(l)} --take button,badge\` swaps those as well.
+   - Only its colours and sizes were changed: \`${run} migrate ${flags(w, l)} --take button,badge\` swaps those as well.
    - Its names or props differ from ours: \`${run} add dialog --aside\` moves the old file to \`components/ui/old/\`, points everybody who imports it there, and puts ours in its place, so the app goes on working. Name all the parts the next screen needs at once, and commit. Then move the screens over one by one, and delete the old file when nobody imports it.
 
 **6. The shell.** Sidebar, top bar, page title, the frame every screen stands in. Keep the same links in the same order.
@@ -281,7 +290,7 @@ ${reach(w)}
 
 1. Run the tool. It reads the code and writes nothing into the project.
 ${code(`${run} audit --out ../paradise-audit.md\n${run} audit --json --out ../paradise-audit.json`)}
-   If something is in the way of moving at all (Tailwind 3, React 18, no TypeScript), \`${run} migrate ${flags(l)} --dry-run\` says so, and also shows what the tool could do by itself. It needs a clean git tree and changes nothing with \`--dry-run\`.
+   If something is in the way of moving at all (Tailwind 3, React 18, no TypeScript), \`${run} migrate ${flags(w, l)} --dry-run\` says so, and also shows what the tool could do by itself. It needs a clean git tree and changes nothing with \`--dry-run\`.
 2. Do not trust it blindly. It reads code, so it guesses. Open ten places it calls "sure", ten "likely" and all it calls "have a look", and note where it is wrong.
 3. Look for what it cannot see. Start the app if you can do so without passwords or real data, and go through the main screens at 1440 and 360 pixels, in light and dark:
    - Can everything be reached and used with the keyboard alone? Where does the focus go when a dialog closes?
@@ -291,6 +300,9 @@ ${code(`${run} audit --out ../paradise-audit.md\n${run} audit --json --out ../pa
    - Is the same thing done in two ways on two screens?
 4. Put the findings in the order in which they matter to the people who use the app, not in the order of the tool.
 5. Propose the move in steps that can each be shipped alone: theme, shell, shared parts, then screens, the most used one first. For each step: what changes, how large it is (small, medium, large) and what could go wrong.
+6. Say which style fits the app as it is used, in one sentence, and let the person choose. The styles:
+
+${stylesOf(w)}
 
 ## The report
 

@@ -38,6 +38,7 @@ const SHOW = [
   ...Object.entries(STATE).map(([value, s]) => ({ value, label: s.label })),
 ];
 const day = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const short = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", timeZone: "UTC" });
 const dueOn = (o: Order) => day.format(new Date(o.due));
 /** On a phone the weight and the date stand under the customer, so the table fits. */
 const COLUMNS: Column<Order>[] = [
@@ -54,12 +55,13 @@ const COLUMNS: Column<Order>[] = [
     cell: (o) => (
       <>
         <span className="block">{o.customer}</span>
-        <span className="block text-sm text-muted-foreground sm:hidden">
-          {o.tons.toFixed(1)} t, {dueOn(o)}
+        <span className="block text-sm whitespace-nowrap text-muted-foreground sm:hidden">
+          {o.tons.toFixed(1)} t, {short.format(new Date(o.due))}
         </span>
       </>
     ),
     sort: (o) => o.customer,
+    className: "max-sm:px-1",
   },
   {
     id: "tons",

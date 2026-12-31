@@ -1,4 +1,5 @@
 import { IconFolderPlus, IconReplace } from "@tabler/icons-react";
+import { cn } from "cn";
 import * as React from "react";
 import { ADDRESS, NAMESPACE } from "@/address";
 import {
@@ -12,7 +13,6 @@ import { flags, made, type PromptId, promptFor, runner } from "@/cli/prompts";
 import { CONFIG, START } from "@/docs/start";
 import { WORDS } from "@/docs/words";
 import { useLook } from "@/registry/paradise/lib/theme-switch";
-import { cn } from "@/registry/paradise/lib/utils";
 import {
   Accordion,
   AccordionContent,
@@ -237,9 +237,9 @@ export default function Start() {
             <CardBody className="flex flex-col gap-5">
               <ToolPicker />
               {app === "new" ? (
-                <NewApp look={flags(look)} fw={fw} />
+                <NewApp look={flags(WORDS, look)} fw={fw} />
               ) : (
-                <OldApp look={flags(look)} />
+                <OldApp look={flags(WORDS, look)} />
               )}
             </CardBody>
           </Card>
@@ -305,7 +305,7 @@ export default function Start() {
                   .join(", ")}
                 , with React 19 and Tailwind 4 in place.
               </P>
-              <Ours run={`init ${flags(look)}`} />
+              <Ours run={`init ${flags(WORDS, look)}`} />
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="part">

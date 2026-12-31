@@ -231,11 +231,16 @@ test("a panel in the colour of a light sidebar stays readable when the new sideb
 `;
   const menu = `export const Menu = () => <nav className="bg-sidebar text-sidebar-foreground">Home</nav>\n`;
   const css = (FILES["src/index.css"] ?? "")
-    .replace(":root {", ":root { --background: #faf9f5; --card: #ffffff; --muted: #eeeeee; --sidebar: #fdfdfc;")
+    .replace(
+      ":root {",
+      ":root { --background: #faf9f5; --card: #ffffff; --muted: #eeeeee; --sidebar: #fdfdfc;",
+    )
     .replace("--color-paper", "--color-sidebar: var(--sidebar); --color-paper");
   const files = { "src/index.css": css, "src/panel.tsx": panel, "src/menu.tsx": menu };
   const dark = (root: string) =>
-    audit(project(root), DATA).findings.filter((f) => f.area === "contrast" && f.file === "src/panel.tsx");
+    audit(project(root), DATA).findings.filter(
+      (f) => f.area === "contrast" && f.file === "src/panel.tsx",
+    );
   const root = shop(files);
   expect(dark(root)).toEqual([]);
   const r = go(root);
@@ -254,7 +259,9 @@ test("the contrast of a thin colour is measured as thin", () => {
 )
 `,
   });
-  const low = audit(project(root), DATA).findings.filter((f) => f.area === "contrast" && f.file === "src/thin.tsx");
+  const low = audit(project(root), DATA).findings.filter(
+    (f) => f.area === "contrast" && f.file === "src/thin.tsx",
+  );
   expect(low.map((f) => f.now.split(",")[0])).toEqual(["text-black on bg-black/90"]);
 });
 test("stops with a reason where it cannot help", () => {
@@ -403,7 +410,7 @@ test("every framework in the list has what the command and the site need", async
   expect(new Set(ids).size).toBe(ids.length);
   for (const f of ALL_FRAMEWORKS) {
     expect(Object.keys(FRAMEWORK_GROUPS), f.id).toContain(f.group);
-    expect(`${f.about} ${f.added} ${f.works} ${f.not}`, f.id).not.toMatch(/[\u2013\u2014]/);
+    expect([f.about, f.added, ...f.works, ...f.not].join(" "), f.id).not.toMatch(/[\u2013\u2014]/);
     expect(f.docs).toMatch(/^https:/);
     if (f.made.by !== "own") expect(f.made.args.join(" "), f.id).toContain("{name}");
     for (const pm of ["pnpm", "npm", "bun"] as const) {
@@ -423,12 +430,24 @@ test("init puts the path @/ into a Vite project that has none, and leaves one al
   const on = (files: Record<string, string>) => {
     const root = folder(files);
     const fw = framework("vite");
-    const c = context({ data: DATA, fw, look: LOOK, asked: {}, pm: "pnpm", root, name: "app", run: "x" });
+    const c = context({
+      data: DATA,
+      fw,
+      look: LOOK,
+      asked: {},
+      pm: "pnpm",
+      root,
+      name: "app",
+      run: "x",
+    });
     return { c, run: () => setupReact(c) };
   };
   const with4 = (vite: string) => ({
     ...tailwind,
-    "package.json": JSON.stringify({ ...pkg, devDependencies: { ...pkg.devDependencies, vite, tailwindcss: "^4.1.0" } }),
+    "package.json": JSON.stringify({
+      ...pkg,
+      devDependencies: { ...pkg.devDependencies, vite, tailwindcss: "^4.1.0" },
+    }),
   });
   const now = on(with4("^8.0.0"));
   now.run();
@@ -442,12 +461,18 @@ test("init puts the path @/ into a Vite project that has none, and leaves one al
   write(project(root), r.changes);
   expect(read(root, "vite.config.ts")).toContain("tsconfigPaths: true");
   expect(init(project(root), DATA, {}).changes.size).toBe(0);
-  const moved = plan(project(folder(with4("^8.0.0"))), DATA, LOOK, { take: new Set(), types: false });
+  const moved = plan(project(folder(with4("^8.0.0"))), DATA, LOOK, {
+    take: new Set(),
+    types: false,
+  });
   expect(moved.changes.get("tsconfig.json")).toContain('"@/*": ["./src/*"]');
   const seven = on(with4("^7.1.0"));
   seven.run();
   expect(seven.c.changes.get("vite.config.ts")).toContain('fileURLToPath(new URL("./src"');
-  const own = on({ ...with4("^8.0.0"), "tsconfig.app.json": '{ "compilerOptions": { "paths": { "app/*": ["./src/*"] } } }' });
+  const own = on({
+    ...with4("^8.0.0"),
+    "tsconfig.app.json": '{ "compilerOptions": { "paths": { "app/*": ["./src/*"] } } }',
+  });
   expect(own.run).toThrow(/Nothing was changed/);
   expect(own.c.changes.size).toBe(0);
 });
@@ -507,4 +532,11 @@ test("the showcase gives the same prompts as the command", () => {
   const one = promptForPart(WORDS, { id: "dialog", ...p, example: DATA.examples.dialog ?? "" });
   expect(one).toContain("add dialog");
   expect(one).toContain("`size`");
+});
+test("every prompt offers all styles, by the name people read", () => {
+  for (const id of PROMPTS) {
+    const text = promptFor(id, wordsFor(DATA), { ...FIRST, style: "space" });
+    for (const s of DATA.styles) expect(text, `${id} ${s.id}`).toContain(`\`${s.name.toLowerCase()}\`: ${s.about}`);
+    expect(text).toContain("--style linen");
+  }
 });

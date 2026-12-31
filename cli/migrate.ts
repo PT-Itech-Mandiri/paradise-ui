@@ -11,6 +11,7 @@ import { BY_ITSELF, STOCK, WORDS } from "./map.ts";
 import { foundationCss, foundationPackages } from "./foundations.ts";
 import { add, type Changes, depend, isOurs, now, target, users, whose } from "./parts.ts";
 import { files, folder, git, json, place, type Project, quiet, ready } from "./project.ts";
+import { styleWord } from "./prompts.ts";
 import { type Element, type Node, scan, shape, within } from "./scan.ts";
 
 export type Left = { what: string; where: string[]; why: string };
@@ -51,7 +52,7 @@ export function init(p: Project, data: Data, ask: Partial<Look>, c: Changes = ne
     was && was.style === next.style && was.accent === next.accent && was.density === next.density;
   if (!same) {
     c.set(file, foundationCss(data, next, dark, !darkOf(text)));
-    done.push(`${file}: the theme, ${next.style} with ${next.accent}`);
+    done.push(`${file}: the theme, ${styleWord(data.styles, next.style)} with ${next.accent}`);
   }
   const worn = wear(text, data, vars, "./paradise.css");
   if (worn.css !== text) {

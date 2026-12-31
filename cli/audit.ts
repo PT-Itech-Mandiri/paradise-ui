@@ -774,7 +774,7 @@ export function audit(p: Project, data: Data, changes: Changes = new Map(), only
     if (!own.length) return;
     for (let u = e.up; u; u = u.up) {
       const g = ground(u);
-      if (g) return void pairs([...own, g], e.line, file);
+      if (g) return pairs([...own, g], e.line, file);
       if (/^[A-Z]/.test(u.name)) return;
     }
   }

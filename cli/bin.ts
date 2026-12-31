@@ -23,7 +23,7 @@ import {
 } from "./migrate.ts";
 import { add, type Changes, depend } from "./parts.ts";
 import { type Project, project, quiet, ready, slash } from "./project.ts";
-import { PROMPTS, promptFor, type PromptId, runner, type Tool, wordsFor } from "./prompts.ts";
+import { PROMPTS, promptFor, type PromptId, runner, styleWord, type Tool, wordsFor } from "./prompts.ts";
 import { context, starterOf } from "./starter.ts";
 
 const say = (s = "") => process.stdout.write(`${s}\n`);
@@ -42,7 +42,7 @@ const HELP = (d: Data) => `Paradise UI ${d.version}
   prompt <kind>       a prompt for a coding agent: ${PROMPTS.join(", ")}
   list, show <part>   all parts; props and an example of one
 
-The look       --style ${d.styles.map((s) => s.id).join("|")}
+The look       --style ${d.styles.map((s) => styleWord(d.styles, s.id)).join("|")}
                --accent ${d.accents.map((a) => a.id).join("|")}   --density ${d.densities.map((a) => a.id).join("|")}   --mode light|dark
 new            --framework ${FRAMEWORKS.map((f) => f.id).join("|")}
                --yes no questions   --pm pnpm|npm|yarn|bun   --no-install
@@ -99,9 +99,9 @@ function lookFrom(
   d: Data,
   o: { style?: string; accent?: string; density?: string; mode?: string },
 ): Partial<Look> {
-  const one = (what: string, value: string | undefined, all: string[]) => {
+  const one = (what: string, value: string | undefined, all: string[], names = all) => {
     if (value !== undefined && !all.includes(value))
-      throw new Stop(`--${what} ${value} is not there. There are: ${all.join(", ")}.`);
+      throw new Stop(`--${what} ${value} is not there. There are: ${names.join(", ")}.`);
     return value;
   };
   // By the name people read as well: --style linen.
@@ -110,6 +110,7 @@ function lookFrom(
     "style",
     named?.id ?? o.style,
     d.styles.map((s) => s.id),
+    d.styles.map((s) => styleWord(d.styles, s.id)),
   );
   const accent = one(
     "accent",
