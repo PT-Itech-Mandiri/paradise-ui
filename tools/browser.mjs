@@ -42,7 +42,7 @@ export async function site(PORT = 4471) {
       ...look,
     });
     if (o.before) await p.addInitScript(...o.before);
-    await p.goto(`http://127.0.0.1:${PORT}/ui/#/${path}`, { waitUntil: "networkidle" });
+    await p.goto(`http://127.0.0.1:${PORT}/ui/#/${path}`, { waitUntil: o.until ?? "networkidle" });
     await p
       .waitForFunction(
         () =>

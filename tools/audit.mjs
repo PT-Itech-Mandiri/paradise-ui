@@ -58,7 +58,9 @@ if (want("narrow"))
       "view/phones",
       "components/data-table",
     ]) {
-      const p = await go(path, { style }, { width: 360, height: 740 }, { wait: 700, touch: true });
+      // Three pages in one never count as quiet in Playwright, although every request has ended.
+      const o = path === "view/phones" ? { until: "load", wait: 3000 } : { wait: 700 };
+      const p = await go(path, { style }, { width: 360, height: 740 }, { ...o, touch: true });
       const wide = await p.evaluate(() => {
         const w = document.documentElement.scrollWidth;
         return w <= 360

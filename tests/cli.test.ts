@@ -536,7 +536,8 @@ test("the showcase gives the same prompts as the command", () => {
 test("every prompt offers all styles, by the name people read", () => {
   for (const id of PROMPTS) {
     const text = promptFor(id, wordsFor(DATA), { ...FIRST, style: "space" });
-    for (const s of DATA.styles) expect(text, `${id} ${s.id}`).toContain(`\`${s.name.toLowerCase()}\`: ${s.about}`);
+    for (const s of DATA.styles)
+      expect(text, `${id} ${s.id}`).toContain(`\`${s.name.toLowerCase()}\`: ${s.about}`);
     expect(text).toContain("--style linen");
   }
 });

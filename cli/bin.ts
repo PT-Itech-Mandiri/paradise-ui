@@ -23,7 +23,15 @@ import {
 } from "./migrate.ts";
 import { add, type Changes, depend } from "./parts.ts";
 import { type Project, project, quiet, ready, slash } from "./project.ts";
-import { PROMPTS, promptFor, type PromptId, runner, styleWord, type Tool, wordsFor } from "./prompts.ts";
+import {
+  PROMPTS,
+  promptFor,
+  type PromptId,
+  runner,
+  styleWord,
+  type Tool,
+  wordsFor,
+} from "./prompts.ts";
 import { context, starterOf } from "./starter.ts";
 
 const say = (s = "") => process.stdout.write(`${s}\n`);
