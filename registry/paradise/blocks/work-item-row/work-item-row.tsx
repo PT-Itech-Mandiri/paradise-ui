@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
+import { Presence, Turn } from "@/registry/paradise/lib/motion";
 import { Avatar } from "@/registry/paradise/ui/avatar";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
@@ -137,7 +138,7 @@ export function WorkItemRow({
       data-slot="work-item-row"
       data-selected={selected || undefined}
       className={cn(
-        "group flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2.5 text-(length:--fs-control) transition-colors duration-(--t-fast) last:border-b-0 hover:bg-accent/60 data-selected:bg-accent",
+        "group flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-(length:--fs-control) transition-colors duration-(--m-fast) hover:bg-accent/60 data-selected:bg-accent",
       )}
     >
       <Checkbox
@@ -150,18 +151,20 @@ export function WorkItemRow({
         onClick={onCycleState}
         aria-label={`${item.id} status: ${st.label}. Activate to advance`}
         className={cn(
-          "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-(--r-item) outline-ring transition-transform hover:scale-110 focus-visible:outline-2",
+          "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-(--r-item) outline-ring transition-[scale,color,background-color] duration-(--m-fast) hover:bg-muted focus-visible:outline-2 active:scale-90 pointer-coarse:size-11",
           st.tone,
         )}
       >
-        {st.icon}
+        <Turn on={item.state} way="pop" className="flex">
+          {st.icon}
+        </Turn>
       </button>
       <span className="shrink-0 font-mono text-xs font-semibold text-muted-foreground tabular-nums">
         {item.id}
       </span>
       <span
         className={cn(
-          "min-w-44 flex-1 font-medium text-foreground",
+          "min-w-44 flex-1 font-medium text-foreground transition-colors duration-(--m-fast) wrap-anywhere",
           item.state === "done" && "text-muted-foreground line-through",
         )}
       >
@@ -249,16 +252,18 @@ export function WorkItemList({ items: initial = SAMPLE_ITEMS }: { items?: WorkIt
         </div>
       </CardHeader>
       <div role="list" aria-label="Work items">
-        {visible.map((item) => (
-          <div key={item.id} role="listitem">
-            <WorkItemRow
-              item={item}
-              selected={selected.has(item.id)}
-              onSelect={(checked) => toggle(item.id, checked)}
-              onCycleState={() => cycle(item.id)}
-            />
-          </div>
-        ))}
+        <Presence className="min-w-0 border-b border-border last:border-b-0">
+          {visible.map((item) => (
+            <div key={item.id} role="listitem">
+              <WorkItemRow
+                item={item}
+                selected={selected.has(item.id)}
+                onSelect={(checked) => toggle(item.id, checked)}
+                onCycleState={() => cycle(item.id)}
+              />
+            </div>
+          ))}
+        </Presence>
       </div>
     </Card>
   );

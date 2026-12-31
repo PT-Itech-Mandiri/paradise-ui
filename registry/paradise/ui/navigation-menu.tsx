@@ -6,7 +6,7 @@ import type * as React from "react";
 import { focus, popup } from "@/registry/paradise/lib/look";
 
 const top = cn(
-  "group/nav flex h-(--h-md) cursor-pointer items-center gap-1 rounded-(--r-control) px-3 text-(length:--fs-control) font-semibold text-foreground no-underline select-none hover:bg-accent data-popup-open:bg-accent pointer-coarse:min-h-11 aria-[current=page]:text-link",
+  "group/nav flex h-(--h-md) cursor-pointer items-center gap-1 rounded-(--r-control) px-3 text-(length:--fs-control) font-semibold text-foreground no-underline transition-colors duration-(--m-fast) select-none hover:bg-accent data-popup-open:bg-accent pointer-coarse:min-h-11 aria-[current=page]:text-link",
   focus,
   "focus-visible:-outline-offset-2",
 );
@@ -19,10 +19,14 @@ export function NavigationMenu({ className, children, ...props }: Primitive.Root
         <Primitive.Positioner
           sideOffset={8}
           collisionPadding={16}
-          className="isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) before:absolute before:-top-2 before:right-0 before:left-0 before:h-2"
+          className="isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) before:absolute before:-top-2 before:right-0 before:left-0 before:h-2 transition-[top,left,right,bottom] duration-(--m-glide) ease-(--ease-glide) data-instant:duration-0"
         >
           <Primitive.Popup
-            className={cn(popup, "h-(--popup-height) w-(--popup-width) overflow-hidden")}
+            data-slot="navigation-menu-popup"
+            className={cn(
+              popup,
+              "h-(--popup-height) w-(--popup-width) overflow-hidden transition-[opacity,translate,scale,width,height] duration-[var(--m-pop),var(--m-pop),var(--m-pop),var(--m-glide),var(--m-glide)] ease-(--ease-glide)",
+            )}
           >
             <Primitive.Viewport className="relative size-full overflow-hidden" />
           </Primitive.Popup>
@@ -42,11 +46,11 @@ export function NavigationMenuItem({
     <Primitive.Item>
       <Primitive.Trigger className={top}>
         {label}
-        <Primitive.Icon className="transition-[rotate] duration-(--t-pop) ease-(--ease) data-popup-open:rotate-180 motion-reduce:transition-none">
+        <Primitive.Icon className="transition-[rotate] duration-(--m-glide) ease-(--ease) data-popup-open:rotate-180">
           <IconChevronDown aria-hidden className="size-4 text-muted-foreground" />
         </Primitive.Icon>
       </Primitive.Trigger>
-      <Primitive.Content className="w-[min(34rem,calc(100vw-2rem))] p-2 transition-[opacity,translate] duration-(--t-pop) ease-(--ease) data-ending-style:opacity-0 data-starting-style:opacity-0 data-starting-style:data-[activation-direction=left]:-translate-x-8 data-starting-style:data-[activation-direction=right]:translate-x-8 motion-reduce:translate-none!">
+      <Primitive.Content className="w-[min(34rem,calc(100vw-2rem))] p-2 transition-[opacity,translate] duration-(--m-pop) ease-(--ease-glide) data-ending-style:opacity-0 data-ending-style:duration-(--m-out) data-starting-style:opacity-0 data-starting-style:data-[activation-direction=left]:-translate-x-(--m-slide) data-starting-style:data-[activation-direction=right]:translate-x-(--m-slide) data-ending-style:data-[activation-direction=left]:translate-x-(--m-slide) data-ending-style:data-[activation-direction=right]:-translate-x-(--m-slide)">
         <ul className="m-0 grid list-none gap-1 p-0 sm:grid-cols-2">{children}</ul>
       </Primitive.Content>
     </Primitive.Item>
@@ -62,7 +66,7 @@ export function NavigationMenuCard({
     <li>
       <Primitive.Link
         className={cn(
-          "flex h-full gap-3 rounded-(--r-item) p-3 text-(length:--fs-control) no-underline hover:bg-accent [&_svg]:mt-0.5 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-link",
+          "flex h-full gap-3 rounded-(--r-item) p-3 text-(length:--fs-control) no-underline transition-colors duration-(--m-fast) hover:bg-accent [&_svg]:mt-0.5 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-link",
           focus,
           "focus-visible:-outline-offset-2",
         )}

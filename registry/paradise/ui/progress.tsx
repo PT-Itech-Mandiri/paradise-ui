@@ -22,20 +22,23 @@ export function Progress({
       {...props}
     >
       <Primitive.Label
-        className={cn("text-(length:--fs-small) font-medium", !showValue && "sr-only")}
+        className={cn(
+          "min-w-0 text-(length:--fs-small) font-medium wrap-anywhere",
+          !showValue && "sr-only",
+        )}
       >
         {label}
       </Primitive.Label>
       {showValue && (
         <Primitive.Value className="text-(length:--fs-small) text-muted-foreground tabular-nums" />
       )}
-      <Primitive.Track className="col-span-2 h-2 overflow-hidden rounded-(--r-bar) bg-[color-mix(in_oklab,var(--foreground)_13%,transparent)]">
+      <Primitive.Track className="col-span-2 h-2 overflow-hidden rounded-(--r-bar) bg-[color-mix(in_oklab,var(--foreground)_13%,transparent)] shadow-(--sh-well)">
         <Primitive.Indicator
           style={{
             width: undefined,
             translate: value === null ? undefined : `${((value - min) / (max - min) - 1) * 100}%`,
           }}
-          className="h-full w-full rounded-(--r-bar) bg-primary transition-[translate] duration-300 ease-(--ease) data-indeterminate:w-1/3 data-indeterminate:animate-[paradise-slide_1.4s_ease-in-out_infinite] motion-reduce:transition-none motion-reduce:data-indeterminate:w-full motion-reduce:data-indeterminate:animate-pulse"
+          className="h-full w-full rounded-(--r-bar) bg-primary transition-[translate] duration-(--m-box) ease-(--ease-glide) data-indeterminate:w-1/3 data-indeterminate:animate-[paradise-slide_1.4s_ease-in-out_infinite] motion-reduce:data-indeterminate:w-full motion-reduce:data-indeterminate:animate-pulse"
         />
       </Primitive.Track>
     </Primitive.Root>

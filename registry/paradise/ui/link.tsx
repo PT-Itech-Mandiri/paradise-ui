@@ -20,7 +20,7 @@ export function Link({
     props: mergeProps<"a">(
       {
         className: cn(
-          "rounded-[2px] text-link underline decoration-1 underline-offset-4 transition-[text-decoration-color] duration-(--t-fast) hover:decoration-2",
+          "rounded-[2px] text-link underline decoration-1 underline-offset-4 transition-[text-decoration-color] duration-(--m-fast) hover:decoration-2",
           quiet && "text-foreground decoration-transparent hover:decoration-current",
           focus,
           className,

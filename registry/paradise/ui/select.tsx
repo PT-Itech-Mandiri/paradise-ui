@@ -8,10 +8,14 @@ import {
   fieldText,
   focus,
   item,
+  itemBox,
+  itemGround,
   itemLabel,
   itemLine,
+  itemTick,
   popup,
 } from "@/registry/paradise/lib/look";
+import { Glide } from "@/registry/paradise/lib/motion";
 
 /** Pass `items` so the closed field shows the label and not the value. */
 export const Select = Primitive.Root;
@@ -37,7 +41,7 @@ export function SelectTrigger({
         field,
         fieldText,
         focus,
-        "group/select flex w-full min-w-0 cursor-pointer items-center gap-2 px-(--pad-field) text-left whitespace-nowrap select-none focus-visible:outline-offset-1 [&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
+        "group/select flex w-full min-w-0 [--field:var(--pick)] shadow-(--sh-pick) cursor-pointer items-center gap-2 px-(--pad-field) text-left whitespace-nowrap select-none focus-visible:outline-offset-1 [&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
         size === "sm" ? "h-(--h-sm) text-(length:--fs-small)" : "h-(--h-md)",
         className,
       )}
@@ -79,8 +83,14 @@ export function SelectContent({
           className={cn(popup, "min-w-(--anchor-width) max-w-(--available-width)", className)}
           {...props}
         >
-          <Primitive.List className="max-h-[min(var(--available-height),20rem)] scroll-py-1 overflow-y-auto overscroll-contain p-1">
+          <Primitive.List
+            className={cn(
+              itemBox,
+              "max-h-[min(var(--available-height),20rem)] scroll-py-1 overflow-y-auto overscroll-contain p-1",
+            )}
+          >
             {children}
+            <Glide list to="[data-highlighted]" className={itemGround} />
           </Primitive.List>
         </Primitive.Popup>
       </Primitive.Positioner>
@@ -99,7 +109,7 @@ export function SelectItem({
         {children}
       </Primitive.ItemText>
       {note && <span className="text-(length:--fs-small) text-muted-foreground">{note}</span>}
-      <Primitive.ItemIndicator className="absolute right-2.5 flex text-link">
+      <Primitive.ItemIndicator className={cn("absolute right-2.5 flex text-link", itemTick)}>
         <IconCheck stroke={2.6} />
       </Primitive.ItemIndicator>
     </Primitive.Item>

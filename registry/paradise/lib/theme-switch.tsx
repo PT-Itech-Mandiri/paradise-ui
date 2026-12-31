@@ -1,9 +1,10 @@
 "use client";
 import * as React from "react";
+import { flushSync } from "react-dom";
 import "./paradise-themes.css";
 
 export type Look = {
-  style: "lobby" | "steel" | "outline" | "pop" | "space" | "foundry" | "brand";
+  style: "lobby" | "steel" | "outline" | "pop" | "console" | "space" | "foundry" | "brand";
   accent: "red" | "navy" | "teal" | "orange";
   density: "compact" | "regular" | "roomy" | null;
   mode: "light" | "dark";
@@ -20,6 +21,14 @@ export function wear(look: Look, root: HTMLElement = document.documentElement) {
   else delete root.dataset.density;
   root.classList.toggle("dark", look.mode === "dark");
   root.style.colorScheme = look.mode;
+}
+/** One look fades into the next as a whole. Without it a page changes its colours in ten small steps. */
+function fade(change: () => void) {
+  if (typeof document === "undefined" || !document.startViewTransition || document.hidden)
+    return change();
+  const t = document.startViewTransition(() => flushSync(change));
+  // A second choice in the middle of the first ends it. That is no mistake.
+  for (const p of [t.ready, t.finished]) p.catch(() => undefined);
 }
 /** Only for an app that lets people choose. An app with one style needs the theme and not this. */
 export function LookProvider({
@@ -59,7 +68,7 @@ export function LookProvider({
     () => ({
       look,
       setLook: (next: Partial<Look>) => {
-        set((l) => ({ ...l, ...next }));
+        fade(() => set((l) => ({ ...l, ...next })));
         onChange?.({ ...look, ...next });
       },
     }),

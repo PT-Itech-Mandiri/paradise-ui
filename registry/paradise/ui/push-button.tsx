@@ -4,43 +4,42 @@ import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
 import { wheel } from "@/registry/paradise/lib/glyphs";
+import { finger, ground, hand, paint, ring, TONE, type Tone } from "@/registry/paradise/lib/paint";
 import { SPRINGS, type Spring, useSpring } from "@/registry/paradise/lib/spring";
 import { DrawnTick } from "@/registry/paradise/ui/drawn-tick";
 import { Glyph } from "@/registry/paradise/ui/glyph";
 
-/** Tones of a painted cap. The side of it is the same paint in the shade, which leans to violet as in the lobby. */
-const TONE = {
-  red: "[--cap:#dc1920] [--on:#fff]",
-  navy: "[--cap:#2a4f84] [--on:#fff]",
-  teal: "[--cap:#1f7672] [--on:#fff]",
-  yellow: "[--cap:#f5c400] [--on:#15181e]",
-  cream: "[--cap:#f6ecd9] [--on:#15181e]",
-  ink: "[--cap:#343b48] [--on:#fff]",
-};
-export type Tone = keyof typeof TONE;
-const paint =
-  "[--wall:color-mix(in_oklab,var(--cap)_66%,#2c1e52)] [--foot:color-mix(in_oklab,var(--cap)_46%,#2c1e52)] [--light:color-mix(in_oklab,var(--cap)_68%,white)] [--dim:color-mix(in_oklab,var(--cap)_86%,#2c1e52)]";
 const root = cva(
   cn(
     paint,
-    "group/push relative inline-block cursor-pointer touch-manipulation rounded-(--round) border-0 bg-transparent p-0 pb-(--depth) align-middle font-extrabold text-(--on) select-none [-webkit-tap-highlight-color:transparent] outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
+    ring,
+    hand,
+    finger,
+    "group/push relative inline-block cursor-pointer rounded-(--round) border-0 bg-transparent p-0 pb-(--depth) align-middle font-extrabold text-(--on) disabled:cursor-not-allowed disabled:opacity-50",
   ),
   {
     variants: {
       size: {
-        sm: "[--depth:5px] [--round:11px] text-[13px]",
-        md: "[--depth:7px] [--round:15px] text-[15px]",
-        lg: "[--depth:9px] [--round:19px] text-lg",
+        sm: "[--depth:5px] [--round:clamp(3px,var(--r-control),11px)] text-[13px]",
+        md: "[--depth:7px] [--round:clamp(4px,var(--r-control)*1.25,15px)] text-[15px]",
+        lg: "[--depth:9px] [--round:clamp(5px,var(--r-control)*1.6,19px)] text-lg",
       },
     },
     defaultVariants: { size: "md" },
   },
 );
-const ROOM = { sm: "h-9 min-w-9 px-3.5 gap-1.5", md: "h-12 min-w-12 px-5.5 gap-2", lg: "h-15 min-w-15 px-8 gap-2.5" };
+const ROOM = {
+  sm: "h-9 min-w-9 px-3.5 gap-1.5",
+  md: "h-12 min-w-12 px-5.5 gap-2",
+  lg: "h-15 min-w-15 px-8 gap-2.5",
+};
 export type PushSize = keyof typeof ROOM;
 
 /** Pressed with a finger, the mouse or a key: a spring from 0, up, to 1, down. A short tap still goes all the way. */
-export function usePress(draw: (at: number, speed: number) => void, { rest = 0, disabled = false }: { rest?: number; disabled?: boolean } = {}) {
+export function usePress(
+  draw: (at: number, speed: number) => void,
+  { rest = 0, disabled = false }: { rest?: number; disabled?: boolean } = {},
+) {
   const play = useFeel();
   const spring = useSpring(rest, SPRINGS.press, draw);
   const held = React.useRef<{ since: number } | null>(null);
@@ -81,20 +80,28 @@ export function usePress(draw: (at: number, speed: number) => void, { rest = 0, 
       onPointerLeave: up,
       onPointerCancel: up,
       onBlur: up,
-      onKeyDown: (e: React.KeyboardEvent) => (e.key === " " || e.key === "Enter") && !e.repeat && down(),
+      onKeyDown: (e: React.KeyboardEvent) =>
+        (e.key === " " || e.key === "Enter") && !e.repeat && down(),
       onKeyUp: (e: React.KeyboardEvent) => (e.key === " " || e.key === "Enter") && up(),
     },
   };
 }
-/** Moves a cap between its two ends, and the shadow it throws. */
-export function moveCap(cap: HTMLElement | null, shadow: HTMLElement | null, at: number, lean: number) {
-  if (cap) cap.style.transform = `translate3d(0, calc(var(--depth) * ${(at * 0.86).toFixed(4)}), 0) rotate(${(lean * at * 0.7).toFixed(3)}deg)`;
+/** Moves a cap between its two ends, and the shadow it throws. Further in, less light falls on it. */
+export function moveCap(
+  cap: HTMLElement | null,
+  shadow: HTMLElement | null,
+  at: number,
+  lean: number,
+) {
+  const shade = cap?.querySelector<HTMLElement>("[data-shade]");
+  if (shade) shade.style.opacity = Math.max(0, Math.min(1, at)).toFixed(3);
+  if (cap)
+    cap.style.transform = `translate3d(0, calc(var(--depth) * ${(at * 0.86).toFixed(4)}), 0) rotate(${(lean * at * 0.7).toFixed(3)}deg)`;
   if (shadow) {
-    shadow.style.transform = `translate3d(0, ${(-at * 3).toFixed(2)}px, 0) scaleX(${(1 - at * 0.03).toFixed(4)})`;
-    shadow.style.opacity = String(1 - at * 0.45);
+    shadow.style.opacity = Math.max(0, 1 - at * 0.6).toFixed(3);
   }
 }
-/** What a cap is made of: the shadow on the ground, the side, and the painted top with one light on it. */
+/** What a cap is made of: a soft shadow on the ground, the side, and the matte top. */
 export function PushBody({
   cap,
   shadow,
@@ -113,18 +120,33 @@ export function PushBody({
 }) {
   return (
     <>
-      <span ref={shadow} aria-hidden className="absolute inset-x-[3%] -bottom-[5px] h-1/2 rounded-(--round) bg-[#2c1e52]/22 dark:bg-black/50" />
-      <span aria-hidden className="absolute inset-x-0 top-1/4 bottom-0 rounded-(--round) bg-(--wall) shadow-[inset_0_-3px_0_var(--foot)]" />
+      <span
+        ref={shadow}
+        aria-hidden
+        className={cn("absolute inset-x-[2px] bottom-0 h-1/2 rounded-(--round)", ground)}
+      />
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-1/4 bottom-0 rounded-(--round) bg-(--wall) shadow-[inset_0_-2px_0_var(--foot)]"
+      />
       <span
         ref={cap}
-        className={cn("relative flex items-center justify-center overflow-hidden rounded-(--round) bg-(--cap) will-change-transform", ROOM[size], className)}
+        className={cn(
+          "relative flex items-center justify-center overflow-hidden rounded-(--round) bg-(--cap) will-change-transform",
+          ROOM[size],
+          className,
+        )}
       >
         {under}
-        <span aria-hidden className="absolute inset-0 rounded-(--round) shadow-[inset_0_-3px_0_var(--dim)] mix-blend-normal" />
-        <span aria-hidden className="absolute top-[9%] left-[calc(var(--round)*0.62)] flex h-[max(3px,7%)] w-[34%] gap-1">
-          <span className="flex-1 rounded-full bg-(--light)" />
-          <span className="aspect-square h-full rounded-full bg-(--light)" />
-        </span>
+        <span
+          aria-hidden
+          className="absolute inset-0 rounded-(--round) shadow-[inset_0_1px_0_var(--rim),inset_0_-2px_0_var(--dim)]"
+        />
+        <span
+          data-shade
+          aria-hidden
+          className="absolute inset-0 rounded-(--round) bg-black/14 opacity-0"
+        />
         {children}
       </span>
     </>
@@ -144,13 +166,27 @@ export type PushButtonProps = Omit<React.ComponentProps<"button">, "onClick"> &
  * A button with a depth. It goes down under the finger within a frame, leans to where it is pressed, and comes up on a
  * spring. When `onClick` gives a promise it stays down while the wheel turns, and comes up with a tick.
  */
-export function PushButton({ className, size, tone = "red", square = false, state: given, onClick, children, disabled, type = "button", ...props }: PushButtonProps) {
+export function PushButton({
+  className,
+  size,
+  tone = "red",
+  square = false,
+  state: given,
+  onClick,
+  children,
+  disabled,
+  type = "button",
+  ...props
+}: PushButtonProps) {
   const cap = React.useRef<HTMLSpanElement>(null);
   const shadow = React.useRef<HTMLSpanElement>(null);
   const [own, setOwn] = React.useState<State>("idle");
   const state = given ?? own;
   const play = useFeel();
-  const press = usePress((at) => moveCap(cap.current, shadow.current, at, press.lean.current), { rest: state === "busy" ? 0.72 : 0, disabled: disabled || state === "busy" });
+  const press = usePress((at) => moveCap(cap.current, shadow.current, at, press.lean.current), {
+    rest: state === "busy" ? 0.72 : 0,
+    disabled: disabled || state === "busy",
+  });
   const back = React.useRef(0);
   React.useEffect(() => () => clearTimeout(back.current), []);
   const click = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -168,7 +204,8 @@ export function PushButton({ className, size, tone = "red", square = false, stat
     );
   };
   const s = size ?? "md";
-  const part = "col-start-1 row-start-1 flex items-center justify-center gap-[inherit] transition-[translate,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none";
+  const part =
+    "col-start-1 row-start-1 flex items-center justify-center gap-[inherit] transition-[translate,opacity] duration-(--m-pop) ease-(--ease) motion-reduce:transition-none";
   return (
     <button
       type={type}
@@ -177,6 +214,7 @@ export function PushButton({ className, size, tone = "red", square = false, stat
       disabled={disabled}
       aria-busy={state === "busy" || undefined}
       aria-disabled={state === "busy" || undefined}
+      data-feel=""
       className={cn(TONE[tone], root({ size }), className)}
       onClick={click}
       {...press.on}
@@ -188,13 +226,42 @@ export function PushButton({ className, size, tone = "red", square = false, stat
         size={s}
         className={square ? "px-0" : undefined}
         under={
-          <span aria-hidden className={cn("absolute inset-0 bg-[#1f7672] transition-opacity duration-200 motion-reduce:transition-none", state !== "done" && "opacity-0")} />
+          <span
+            aria-hidden
+            className={cn(
+              "absolute inset-0 bg-[#1f7672] transition-opacity duration-(--m-pop) motion-reduce:transition-none",
+              state !== "done" && "opacity-0",
+            )}
+          />
         }
       >
         <span className="relative grid gap-[inherit]">
-          <span className={cn(part, "[&_svg]:size-[1.3em] [&_svg]:shrink-0", state !== "idle" && "-translate-y-3 opacity-0")}>{children}</span>
-          <span aria-hidden className={cn(part, state === "idle" && "translate-y-3 opacity-0", state === "done" && "opacity-0")}>
-            <Glyph icon={wheel} filled className={cn("size-[1.55em]", state === "busy" && "animate-[spin_1.6s_linear_infinite] motion-reduce:animate-pulse")} />
+          <span
+            className={cn(
+              part,
+              "[&_svg]:size-[1.3em] [&_svg]:shrink-0",
+              state !== "idle" && "-translate-y-3 opacity-0",
+            )}
+          >
+            {children}
+          </span>
+          <span
+            aria-hidden
+            className={cn(
+              part,
+              state === "idle" && "translate-y-3 opacity-0",
+              state === "done" && "opacity-0",
+            )}
+          >
+            <Glyph
+              icon={wheel}
+              filled
+              className={cn(
+                "size-[1.55em]",
+                state === "busy" &&
+                  "animate-[spin_1.6s_linear_infinite] motion-reduce:animate-pulse",
+              )}
+            />
           </span>
           <span className={cn(part, state === "done" ? "text-white" : "opacity-0")}>
             <DrawnTick on={state === "done"} className="size-[1.6em]" />
@@ -208,4 +275,4 @@ export function PushButton({ className, size, tone = "red", square = false, stat
   );
 }
 export { TONE as pushTones, root as pushRoot };
-export type { Spring };
+export type { Spring, Tone };

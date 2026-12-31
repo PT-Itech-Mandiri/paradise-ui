@@ -5,6 +5,7 @@ import { IconLayoutSidebar, IconMenu2 } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
 import { useMedia } from "@/registry/paradise/hooks/use-media";
+import { Glide, play } from "@/registry/paradise/lib/motion";
 import { Drawer, DrawerContent, DrawerTitle } from "@/registry/paradise/ui/drawer";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { Tooltip } from "@/registry/paradise/ui/tooltip";
@@ -26,6 +27,7 @@ export function useSidebar() {
 export function SidebarProvider({
   defaultNarrow = false,
   className,
+  children,
   ...props
 }: React.ComponentProps<"div"> & { defaultNarrow?: boolean }) {
   const [narrow, setNarrow] = React.useState(defaultNarrow);
@@ -35,13 +37,56 @@ export function SidebarProvider({
     () => ({ narrow, setNarrow, phone, open, setOpen }),
     [narrow, phone, open],
   );
+  const box = React.useRef<HTMLDivElement>(null);
+  const under = React.useRef<HTMLSpanElement>(null);
+  const edge = React.useRef<number | null>(null);
+  const run = React.useRef<Animation>(null);
+  // The page is laid out once, for the new width, and then glides there over the sidebar. A width that changes in every frame
+  // would lay out a whole table sixty times a second.
+  React.useLayoutEffect(() => {
+    const page = box.current?.querySelector<HTMLElement>(":scope > [data-slot=sidebar] + *");
+    if (!box.current || !under.current || !page) return;
+    const now = page.offsetLeft;
+    const seen = run.current ? new DOMMatrixReadOnly(getComputedStyle(page).transform).m41 : 0;
+    const by = edge.current === null ? 0 : edge.current + seen - now;
+    edge.current = now;
+    if (Math.abs(by) < 1) return;
+    run.current?.cancel();
+    const a = play(page, [{ transform: `translateX(${by}px)` }, { transform: "none" }]);
+    run.current = a;
+    if (!a) return;
+    // Written on the two elements themselves. A mark on the root that styles what is under it would make the browser work out
+    // the styles of the whole page again, twice. A page that is moved lies over the sidebar already, so it only needs a ground.
+    const floor = under.current;
+    floor.style.width = `${Math.max(now, now + by)}px`;
+    floor.hidden = false;
+    page.dataset.moving = "";
+    a.onfinish = () => {
+      if (run.current !== a) return;
+      run.current = null;
+      floor.hidden = true;
+      delete page.dataset.moving;
+    };
+  }, [narrow, phone]);
   return (
     <Context value={state}>
       <div
+        ref={box}
         data-slot="sidebar-provider"
-        className={cn("flex min-h-dvh w-full", className)}
+        className={cn(
+          "relative isolate flex min-h-dvh w-full overflow-x-clip *:data-moving:bg-background *:data-moving:outline *:data-moving:outline-sidebar-border",
+          className,
+        )}
         {...props}
-      />
+      >
+        {children}
+        <span
+          ref={under}
+          hidden
+          aria-hidden
+          className="absolute inset-y-0 left-0 -z-1 bg-sidebar"
+        />
+      </div>
     </Context>
   );
 }
@@ -77,13 +122,17 @@ export function Sidebar({
       data-narrow={narrow || undefined}
       className={cn(
         ground,
-        "group/sidebar sticky top-0 h-dvh shrink-0 gap-1 overflow-y-auto border-r border-sidebar-border p-3 [scrollbar-width:thin]",
+        "group/sidebar isolate sticky top-0 h-dvh shrink-0 gap-1 overflow-y-auto border-r border-sidebar-border p-3 [scrollbar-width:thin]",
         narrow ? "w-[calc(var(--h-md)+1.5rem)]" : "w-60",
         className,
       )}
       {...props}
     >
       {children}
+      <Glide
+        to="[aria-current=page]"
+        className="rounded-[min(var(--r-control),12px)] bg-sidebar-primary before:absolute before:inset-y-1.5 before:left-0 before:w-(--side-mark) before:rounded-full before:bg-primary"
+      />
     </nav>
   );
 }
@@ -172,9 +221,9 @@ export function SidebarItem({
         "aria-label": small ? children : undefined,
         onClick: () => phone && setOpen(false),
         className: cn(
-          "relative flex min-h-(--h-item) cursor-pointer items-center gap-2.5 rounded-[min(var(--r-control),12px)] px-2.5 text-(length:--fs-control) font-medium text-inherit no-underline transition-colors duration-(--t-fast) outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring pointer-coarse:min-h-11 [&_svg]:size-5 [&_svg]:shrink-0",
+          "relative flex min-h-(--h-item) cursor-pointer items-center gap-2.5 rounded-[min(var(--r-control),12px)] px-2.5 text-(length:--fs-control) font-medium text-inherit no-underline transition-colors duration-(--m-fast) hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring pointer-coarse:min-h-11 [&_svg]:size-5 [&_svg]:shrink-0",
           active &&
-            "bg-sidebar-primary font-bold text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-(--side-mark) before:rounded-full before:bg-primary",
+            "bg-sidebar-primary font-bold text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-(--side-mark) before:rounded-full before:bg-primary group-data-glides/sidebar:bg-transparent group-data-glides/sidebar:before:hidden",
           small && "justify-center px-0",
           className,
         ),
