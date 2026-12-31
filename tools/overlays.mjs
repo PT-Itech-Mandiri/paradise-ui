@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { site } from "./browser.mjs";
 
-const [styles = "lobby,steel,outline,pop", modes = "light"] = process.argv.slice(2);
+const [styles = "lobby,steel,outline,pop,console", modes = "light"] = process.argv.slice(2);
 const OUT = resolve(import.meta.dirname, "../../out/ui");
 mkdirSync(OUT, { recursive: true });
 const { go, end } = await site(Number(process.env.PORT ?? 4475));

@@ -1,6 +1,6 @@
 import type { Mode, StyleId } from "./colours.ts";
 /**
- * What makes the four styles different besides colour: corners, lines, shadows, weight, how a press moves, what a tab and a
+ * What makes the styles different besides colour: corners, lines, shadows, weight, how a press moves, what a tab and a
  * table look like. Every component reads these, so a style is a list of values and never a second set of components.
  */
 export const CORE = {
@@ -85,6 +85,9 @@ export const CORE = {
 } as const satisfies Record<string, string>;
 export type Shape = Record<keyof typeof CORE, string>;
 
+/** The side of an unpainted cap in Console: its own colour, darker and a little warmer. */
+const SIDE = "color-mix(in oklab, var(--raise) 72%, #2a1d10)";
+const umber = (y: number, blur: number, a: number) => `0 ${y}px ${blur}px rgb(38 27 15 / ${a})`;
 const violet = (y: number, blur: number, a: number) => `0 ${y}px ${blur}px rgb(30 20 60 / ${a})`;
 export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
   /** Soft, rounded and warm, as the lobby of Paradise Plaza. */
@@ -231,6 +234,57 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "th-ink": "var(--background)",
     "row-line": "2px",
     "box-head-line": "2px",
+  },
+  /**
+   * A well made control desk: matte moulded caps that stand on their side and go down when pressed, fields and tracks sunk
+   * into the panel. Only what can be touched has depth. Cards, tables and words stay flat.
+   */
+  console: {
+    radius: "8px",
+    "r-control": "8px",
+    "r-field": "7px",
+    "r-item": "6px",
+    "r-box": "14px",
+    "r-pop": "12px",
+    "r-tag": "5px",
+    "r-check": "5px",
+    wall: "3px",
+    rim: "1px",
+    "sh-control": umber(5, 5, 0.17),
+    "sh-lift": umber(6, 8, 0.22),
+    "sh-press": umber(1, 2, 0.2),
+    "sh-field": "inset 0 1.5px 2.5px rgb(38 27 15 / 0.2)",
+    "sh-well": "inset 0 1.5px 2.5px rgb(20 14 8 / 0.32)",
+    "sh-knob": `0 2px 0 #a89d8b, ${umber(3, 4, 0.4)}`,
+    "sh-key": `0 2px 0 ${SIDE}, ${umber(3, 4, 0.2)}`,
+    "sh-pick": `0 2px 0 ${SIDE}, ${umber(4, 5, 0.13)}`,
+    raise: "var(--popover)",
+    pick: "var(--popover)",
+    // Ivory in light and in dark, as the keys of a piano
+    knob: "#efe8db",
+    "knob-on": "#efe8db",
+    "knob-edge": "#857b6c",
+    "knob-line": "1px",
+    "knob-h": "26px",
+    "knob-r": "5px",
+    "knob-mark": "linear-gradient(90deg, transparent calc(50% - 1px), #857b6c 0 calc(50% + 1px), transparent 0)",
+    "sh-box": umber(1, 2, 0.06),
+    "sh-pop": umber(18, 40, 0.28),
+    "w-label": "600",
+    "w-title": "700",
+    "track-title": "-0.015em",
+    "press-scale": "1",
+    "press-drop": "2px",
+    "pop-scale": "0.97",
+    "pop-shift": "5px",
+    "t-fast": "90ms",
+    "t-pop": "190ms",
+    ease: "cubic-bezier(0.25, 1.15, 0.4, 1)",
+    "tab-pad": "4px",
+    "tab-list-r": "10px",
+    "tab-mark": "var(--raise)",
+    "tab-mark-r": "6px",
+    "tab-mark-sh": "var(--sh-key)",
   },
   /** Matched to Paradise Space (Bara): warm tinted neutrals, crisp 6px controls, calm dense workspaces. */
   space: {
@@ -381,6 +435,7 @@ export const STYLE_DENSITY: Record<StyleId, DensityId> = {
   steel: "compact",
   outline: "regular",
   pop: "regular",
+  console: "regular",
   space: "compact",
   foundry: "regular",
   brand: "regular",
@@ -393,6 +448,10 @@ export const STYLES: Record<StyleId, { name: string; about: string }> = {
     about: "Thin lines on plain ground. Fields are a line, cards a rule.",
   },
   pop: { name: "Pop", about: "Thick lines and hard shadows that a press pushes flat." },
+  console: {
+    name: "Console",
+    about: "A matte control desk: keys that stand up and go down, fields that are sunk in, everything else flat.",
+  },
   space: {
     name: "Linen",
     about: "Warm tinted neutrals, crisp 6px controls and tight rows.",
