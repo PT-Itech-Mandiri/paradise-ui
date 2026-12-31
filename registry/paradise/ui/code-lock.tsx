@@ -3,6 +3,7 @@ import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
 import { useDrag } from "@/registry/paradise/lib/drag";
+import { Turn } from "@/registry/paradise/lib/motion";
 import { hand, housing, paint, TONE, type Tone } from "@/registry/paradise/lib/paint";
 import { calm, SPRINGS, useSpring } from "@/registry/paradise/lib/spring";
 
@@ -33,7 +34,7 @@ function Wheel({ digit, active }: { digit: string; active: boolean }) {
       </span>
       <span
         className={cn(
-          "absolute inset-x-2 bottom-[5px] h-[3px] rounded-full bg-[#f0be00] opacity-0 transition-opacity duration-120 motion-reduce:transition-none",
+          "absolute inset-x-2 bottom-[5px] h-[3px] rounded-full bg-[#f0be00] opacity-0 transition-opacity duration-(--m-fast) motion-reduce:transition-none",
           active && "opacity-100",
         )}
       />
@@ -208,12 +209,14 @@ export function CodeLock({
             <span className="absolute inset-0 bg-[linear-gradient(rgb(0_0_0/0.6),transparent_32%,transparent_70%,rgb(0_0_0/0.5))] shadow-[inset_0_2px_3px_rgb(0_0_0/0.6)]" />
           </span>
         </div>
-        <span
+        <Turn
           aria-hidden
+          on={words}
+          way="fade"
           className="mt-2 flex min-h-8 items-center justify-center text-center text-[13px] leading-4 font-bold text-(--on)"
         >
           {words}
-        </span>
+        </Turn>
       </div>
       <span id={`${id}-s`} role="status" className="sr-only">
         {state === "wrong" ? wrong : state === "open" ? right : ""}

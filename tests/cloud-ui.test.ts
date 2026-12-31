@@ -19,6 +19,7 @@ it("finds what may not go out to everybody", () => {
     "Matched to paradise-space",
     "the rows of Space",
     "a Space preset",
+    "Space-matched rows",
     "copied from pm-asset",
     "the files of Atrium",
     "Rp 12.500.000",

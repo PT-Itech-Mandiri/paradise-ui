@@ -83,7 +83,7 @@ export function PressCheckbox({
                 TONE[tone],
                 paint,
                 top,
-                "flex items-center justify-center text-(--on) transition-opacity duration-120 motion-reduce:transition-none",
+                "flex items-center justify-center text-(--on) transition-opacity duration-(--m-fast) motion-reduce:transition-none",
                 !checked && "opacity-0",
               )}
             >

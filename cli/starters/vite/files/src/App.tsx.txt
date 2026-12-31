@@ -2,6 +2,7 @@ import * as React from "react";
 import { Frame } from "@/registry/paradise/components/frame";
 import { LookPage } from "@/registry/paradise/components/look-page";
 import { OrdersPage } from "@/registry/paradise/components/orders-page";
+import { loadingDone } from "@/registry/paradise/lib/loading";
 
 const listen = (tell: () => void) => {
   addEventListener("hashchange", tell);
@@ -10,6 +11,8 @@ const listen = (tell: () => void) => {
 /** The address is #/look. Put a router in its place when pages need more than a name. */
 export default function App() {
   const path = React.useSyncExternalStore(listen, () => location.hash.slice(1) || "/");
+  // The first page is drawn: the loading bar in index.html fades into it.
+  React.useEffect(() => void loadingDone(), []);
   return (
     <Frame path={path} link={(href) => <a href={`#${href}`} />}>
       {path === "/look" ? <LookPage /> : <OrdersPage />}

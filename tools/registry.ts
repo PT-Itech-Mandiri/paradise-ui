@@ -1,13 +1,26 @@
 // registry.ts [check]: reads registry/paradise and themes, writes registry.json, lib/paradise-themes.css and, with shadcn's own
 // builder, dist/r/*.json. `check` reads the built files back and holds them against shadcn's schema.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Ajv } from "ajv";
 import { ADDRESS, ITEM_URL, NAMESPACE } from "../address.ts";
 import { ITEMS } from "../docs/items.ts";
 import { ACCENT_IDS, accentColours, STYLE_IDS } from "../themes/colours.ts";
-import { coreVars, FONT_VARS, OWN_COLOURS, styleVars, switchCss } from "../themes/css.ts";
+import {
+  CORE_CSS,
+  coreVars,
+  FONT_PACKAGES,
+  FONT_VARS,
+  foundationCss,
+  OWN_COLOURS,
+  scaleNames,
+  styleVars,
+  switchCss,
+  tailwindCss,
+  tokensCss,
+} from "../themes/css.ts";
+import { themeVars, typeUtilities } from "../themes/foundations.ts";
 import { DENSITY, DENSITY_IDS, STYLES } from "../themes/shape.ts";
 import { gloss } from "./gloss.ts";
 
@@ -87,29 +100,27 @@ function blocks(): Item[] {
         .sort()
         .map((f) => ({
           path: `${SRC}/blocks/${name}/${f}`,
-          type: "registry:component",
+          type: f.endsWith(".html") ? "registry:file" : "registry:component",
           target: `@components/${name}/${f}`,
         }));
-      return {
+      const uses = needs(
         name,
-        type: "registry:block",
-        ...about(name),
-        ...needs(
-          name,
-          files.map((f) => f.path),
-        ),
-        files,
-      };
+        files.map((f) => f.path),
+      );
+      // A loading screen is worked by functions that its own file only speaks of.
+      if (files.some((f) => read(f.path).includes("lib/loading.ts")))
+        uses.registryDependencies.push(own("loading"));
+      return { name, type: "registry:block", ...about(name), ...uses, files };
     });
 }
 /** All of them under the SIL Open Font License, from npm. A set of files of our own comes in the same way. */
-const font = (name: string, family: string, use: "sans" | "mono" | "heading"): Item => ({
+const font = (name: string, family: string, use: "sans" | "mono" | "heading" | "serif"): Item => ({
   name,
   type: "registry:font",
   ...about(name),
   meta: { license: "OFL-1.1" },
   font: {
-    family: `'${family} Variable', ${use === "mono" ? "monospace" : "sans-serif"}`,
+    family: `'${family} Variable', ${{ sans: "sans-serif", heading: "sans-serif", mono: "monospace", serif: "serif" }[use]}`,
     provider: "google",
     import: family.replaceAll(" ", "_"),
     variable: `--font-${use}`,
@@ -121,6 +132,7 @@ const core = coreVars();
 const vars = (all: Record<string, string>) =>
   Object.fromEntries(Object.entries(all).map(([k, v]) => [`--${k}`, v]));
 const colourNames = Object.fromEntries(OWN_COLOURS.map((c) => [`color-${c}`, `var(--${c})`]));
+const LICENCE = `${SRC}/assets/fonts-licence.txt`;
 const themes: Item[] = [
   {
     name: "core",
@@ -131,11 +143,40 @@ const themes: Item[] = [
     cssVars: { theme: { ...colourNames, ...FONT_VARS } },
     css: {
       "@layer base": { ":where(:root)": vars(core.light), ":where(.dark)": vars(core.dark) },
-      "@keyframes paradise-slide": { from: { translate: "-110%" }, to: { translate: "330%" } },
+      ...CORE_CSS,
     },
   },
   font("font", "Plus Jakarta Sans", "sans"),
   font("font-mono", "Geist Mono", "mono"),
+  font("font-heading", "Archivo", "heading"),
+  font("font-serif", "Newsreader", "serif"),
+  {
+    name: "fonts",
+    type: "registry:item",
+    ...about("fonts"),
+    registryDependencies: ["font", "font-heading", "font-mono", "font-serif"].map(own),
+    files: [{ path: LICENCE, type: "registry:file", target: "public/licences/fonts.txt" }],
+  },
+  {
+    name: "colours",
+    type: "registry:item",
+    ...about("colours"),
+    cssVars: { theme: scaleNames() },
+  },
+  {
+    name: "sizes",
+    type: "registry:item",
+    ...about("sizes"),
+    registryDependencies: [own("core")],
+    cssVars: { theme: themeVars() },
+    css: typeUtilities(),
+  },
+  {
+    name: "foundations",
+    type: "registry:item",
+    ...about("foundations"),
+    registryDependencies: ["core", "fonts", "colours", "sizes"].map(own),
+  },
   font("font-geist", "Geist", "sans"),
   font("font-bricolage", "Bricolage Grotesque", "heading"),
   ...STYLE_IDS.flatMap((id): Item[] => {
@@ -166,9 +207,8 @@ const themes: Item[] = [
         ],
         registryDependencies: [
           "utils",
-          `${ADDRESS}/r/font.json`,
-          `${ADDRESS}/r/font-mono.json`,
           `${ADDRESS}/r/core.json`,
+          `${ADDRESS}/r/foundations.json`,
           `${ADDRESS}/r/${id}.json`,
         ],
       },
@@ -264,6 +304,14 @@ for (const i of all)
   for (const g of gloss(JSON.stringify([i.cssVars, i.css]))) shiny.push(`${i.name}: ${g}`);
 if (shiny.length) throw new Error(`No gloss in Paradise UI:\n${shiny.join("\n")}`);
 writeFileSync(join(ROOT, SRC, "lib/paradise-themes.css"), switchCss());
+writeFileSync(join(ROOT, SRC, "lib/paradise-foundations.css"), foundationCss());
+// Who sends a font along sends its licence along. The text is the same for all four; who made it is not.
+const licences = FONT_PACKAGES.map((p) => read(`node_modules/${p}/LICENSE`).trim());
+mkdirSync(join(ROOT, SRC, "assets"), { recursive: true });
+writeFileSync(
+  join(ROOT, LICENCE),
+  `${licences.map((l) => l.split("\n")[0]).join("\n")}\n${licences[0]?.split("\n").slice(1).join("\n")}\n`,
+);
 writeFileSync(
   join(ROOT, "registry.json"),
   `${JSON.stringify({ $schema: "https://ui.shadcn.com/schema/registry.json", name: "paradise", homepage: `${ADDRESS}/ui/`, items: all }, null, 2)}\n`,
@@ -274,3 +322,8 @@ execFileSync("node_modules/.bin/shadcn", ["build", "registry.json", "--output", 
   cwd: ROOT,
   stdio: "inherit",
 });
+// The values as files, for projects that install nothing.
+mkdirSync(join(OUT, "tokens"), { recursive: true });
+copyFileSync(join(ROOT, "tokens/paradise.tokens.json"), join(OUT, "tokens/paradise.tokens.json"));
+writeFileSync(join(OUT, "tokens/paradise.css"), tokensCss());
+writeFileSync(join(OUT, "tokens/tailwind.css"), tailwindCss());

@@ -65,7 +65,13 @@ export function DatePicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <Trigger text={value ? show(value, props.locale) : ""} placeholder={placeholder} {...props} />
-      <PopoverContent align="start" sideOffset={6} className="w-auto p-3" data-slot="date-picker" aria-label={props["aria-label"] ?? "Calendar"}>
+      <PopoverContent
+        align="start"
+        sideOffset={6}
+        className="w-auto p-3"
+        data-slot="date-picker"
+        aria-label={props["aria-label"] ?? "Calendar"}
+      >
         <Calendar
           mode="single"
           autoFocus
@@ -113,7 +119,8 @@ export function DateRangePicker({
         align="start"
         sideOffset={6}
         className="flex w-auto flex-col gap-3 p-3 sm:flex-row"
-        data-slot="date-range-picker" aria-label={props["aria-label"] ?? "Calendar"}
+        data-slot="date-range-picker"
+        aria-label={props["aria-label"] ?? "Calendar"}
       >
         <div className="flex flex-wrap gap-1 border-border sm:flex-col sm:border-r sm:pr-3">
           {presets.map((p) => (

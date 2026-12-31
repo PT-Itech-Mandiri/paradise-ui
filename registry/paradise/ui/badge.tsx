@@ -1,14 +1,15 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type * as React from "react";
+import { Turn } from "@/registry/paradise/lib/motion";
 
 export const badgeVariants = cva(
-  "inline-flex h-[1.75em] w-fit shrink-0 items-center gap-1 rounded-(--r-tag) border border-(--fill-line) px-[0.65em] text-(length:--fs-small) leading-none font-semibold whitespace-nowrap [&_svg]:size-[1.15em]",
+  "inline-flex h-[1.75em] w-fit shrink-0 items-center gap-1 rounded-(--r-tag) border border-(--fill-line) px-[0.65em] text-(length:--fs-small) leading-none font-semibold whitespace-nowrap transition-colors duration-(--m-fast) [&_svg]:size-[1.15em]",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground",
-        neutral: "bg-muted text-foreground",
+        neutral: "bg-tag text-foreground",
         outline: "border-edge bg-transparent text-foreground",
         success: "bg-success-soft text-success",
         warning: "bg-warning-soft text-warning",
@@ -53,7 +54,9 @@ export function CountBadge({
         className,
       )}
     >
-      <span aria-hidden>{count > 99 ? "99+" : count}</span>
+      <Turn aria-hidden on={count} className="inline-block">
+        {count > 99 ? "99+" : count}
+      </Turn>
       <span className="sr-only">{`${count} ${label}`}</span>
     </span>
   );

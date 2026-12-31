@@ -16,6 +16,8 @@ import {
 } from "@/registry/paradise/lib/paint";
 import { useSpring } from "@/registry/paradise/lib/spring";
 
+const RIB = "h-[2.5px] w-7 rounded-full bg-(--wall) shadow-[0_1px_0_var(--rim)]";
+
 const FALL = { stiffness: 520, damping: 25 };
 /** Half the way of the grip, and of the arm where it comes out of the slot: it turns on an axle below the plate. */
 const REACH = 66;
@@ -156,13 +158,13 @@ export function ThrottleLever<Value extends string>({
             >
               <span
                 className={cn(
-                  "h-[3px] w-3 rounded-full",
+                  "h-[3px] w-3 rounded-full transition-colors duration-(--m-fast)",
                   i === at ? "bg-foreground" : "bg-(--line)",
                 )}
               />
               <span
                 className={cn(
-                  "text-xs leading-none whitespace-nowrap",
+                  "text-xs leading-none whitespace-nowrap transition-colors duration-(--m-fast)",
                   i === at ? "font-extrabold text-foreground" : "font-semibold text-foreground/75",
                 )}
               >
@@ -189,10 +191,10 @@ export function ThrottleLever<Value extends string>({
             )}
           >
             <span className="absolute inset-x-0 top-[9px] -bottom-[7px] rounded-[max(5px,min(var(--r-control),12px))] bg-(--wall) shadow-[inset_0_-2px_0_var(--foot)]" />
-            <span className="absolute inset-0 flex flex-col items-center justify-center gap-[4px] rounded-[max(5px,min(var(--r-control),12px))] bg-(--cap) shadow-[inset_0_1px_0_var(--rim),inset_0_-1px_0_var(--dim)] *:h-[2.5px] *:w-7 *:rounded-full *:bg-(--wall) *:shadow-[0_1px_0_var(--rim)]">
-              <span />
-              <span />
-              <span />
+            <span className="absolute inset-0 flex flex-col items-center justify-center gap-[4px] rounded-[max(5px,min(var(--r-control),12px))] bg-(--cap) shadow-[inset_0_1px_0_var(--rim),inset_0_-1px_0_var(--dim)]">
+              <span className={RIB} />
+              <span className={RIB} />
+              <span className={RIB} />
             </span>
           </span>
         </span>

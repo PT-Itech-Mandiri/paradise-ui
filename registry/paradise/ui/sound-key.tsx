@@ -3,6 +3,7 @@ import { IconVolume, IconVolumeOff } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
 import { useFeel, type Volume } from "@/registry/paradise/lib/click-sound";
+import { Turn } from "@/registry/paradise/lib/motion";
 import { hand, housing, plate, ring, slot } from "@/registry/paradise/lib/paint";
 import { PushButton } from "@/registry/paradise/ui/push-button";
 
@@ -59,10 +60,16 @@ export function SoundKey({
           toggle();
         }}
       >
-        {on ? <IconVolume aria-hidden stroke={2.4} /> : <IconVolumeOff aria-hidden stroke={2.4} />}
-        <span className={cn(words ? "min-w-[4.6em] text-left" : "sr-only")}>
+        <Turn on={on} way="pop" className="flex">
+          {on ? (
+            <IconVolume aria-hidden stroke={2.4} />
+          ) : (
+            <IconVolumeOff aria-hidden stroke={2.4} />
+          )}
+        </Turn>
+        <Turn on={on} way="fade" className={cn(words ? "min-w-[4.6em] text-left" : "sr-only")}>
           {on ? "Sound on" : "Turn sound on"}
-        </span>
+        </Turn>
       </PushButton>
       <span
         ref={group}
@@ -98,13 +105,13 @@ export function SoundKey({
             className={cn(
               ring,
               hand,
-              "relative flex h-9 w-4 cursor-pointer items-end rounded-[4px] pointer-coarse:w-9 pointer-coarse:justify-center pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0",
+              "relative flex h-9 w-4 cursor-pointer items-end focus-visible:z-1 rounded-[4px] pointer-coarse:w-9 pointer-coarse:justify-center pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0",
             )}
           >
             <span className={cn(slot, "relative w-3.5 overflow-hidden rounded-[3px]", s.height)}>
               <span
                 className={cn(
-                  "absolute inset-[2px] rounded-[2px] bg-[#58c08a] transition-opacity duration-120 motion-reduce:transition-none",
+                  "absolute inset-[2px] rounded-[2px] bg-[#58c08a] transition-opacity duration-(--m-fast) motion-reduce:transition-none",
                   i <= at ? "opacity-100" : "opacity-0",
                 )}
               />

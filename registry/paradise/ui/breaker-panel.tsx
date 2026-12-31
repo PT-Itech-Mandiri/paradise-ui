@@ -4,6 +4,7 @@ import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
 import { useDrag } from "@/registry/paradise/lib/drag";
+import { Turn } from "@/registry/paradise/lib/motion";
 import { hand, housing, paint, plate, ring, slot, TONE } from "@/registry/paradise/lib/paint";
 import { useSpring } from "@/registry/paradise/lib/spring";
 
@@ -95,14 +96,14 @@ function Handle({
       <span
         aria-hidden
         className={cn(
-          "absolute top-1/2 left-[11px] h-3 w-[3px] -translate-y-1/2 rounded-full transition-colors duration-120 motion-reduce:transition-none",
+          "absolute top-1/2 left-[11px] h-3 w-[3px] -translate-y-1/2 rounded-full transition-colors duration-(--m-fast) motion-reduce:transition-none",
           on && live && !tripped ? "bg-[#6fd394]" : "bg-(--on-slot)/70",
         )}
       />
       <span
         aria-hidden
         className={cn(
-          "absolute top-1/2 right-[8px] size-2.5 -translate-y-1/2 rounded-full border-2",
+          "absolute top-1/2 right-[8px] size-2.5 -translate-y-1/2 rounded-full border-2 transition-colors duration-(--m-fast)",
           tripped ? "border-[#ff9a4d]" : "border-(--on-slot)/70",
         )}
       />
@@ -112,7 +113,7 @@ function Handle({
         className={cn(
           TONE[big ? "red" : tripped ? "yellow" : "ink"],
           paint,
-          "absolute top-[5px] left-[5px] block h-[30px] w-[34px] rounded-[5px] bg-(--cap) shadow-[inset_0_1px_0_var(--rim),0_4px_0_var(--wall),0_6px_6px_rgb(0_0_0/0.45)] will-change-transform",
+          "absolute top-[5px] left-[5px] block h-[30px] w-[34px] rounded-[5px] bg-(--cap) transition-[background-color,box-shadow] duration-(--m-fast) shadow-[inset_0_1px_0_var(--rim),0_4px_0_var(--wall),0_6px_6px_rgb(0_0_0/0.45)] will-change-transform",
         )}
       >
         <span className="absolute inset-y-[6px] left-[9px] w-[3px] rounded-full bg-(--wall)" />
@@ -201,13 +202,20 @@ export function BreakerPanel({
               describedby={b.tripped || b.note ? `${id}-${i}-n` : undefined}
               onThrow={(on) => onChange(b.id, on)}
             />
-            <span className={cn("flex min-w-0 flex-1 flex-col", !live && "opacity-80")}>
+            <span
+              className={cn(
+                "flex min-w-0 flex-1 flex-col transition-opacity duration-(--m-fast)",
+                !live && "opacity-80",
+              )}
+            >
               <span id={`${id}-${i}`} className="truncate text-sm font-bold">
                 {b.label}
               </span>
               {(b.tripped || b.note) && (
-                <span
+                <Turn
                   id={`${id}-${i}-n`}
+                  on={b.tripped}
+                  way="fade"
                   className={cn(
                     "text-xs",
                     // Why it stopped must be readable in full
@@ -217,14 +225,14 @@ export function BreakerPanel({
                   )}
                 >
                   {b.tripped ? `Stopped: ${b.tripped}` : b.note}
-                </span>
+                </Turn>
               )}
             </span>
             {/* The lamp */}
             <span
               aria-hidden
               className={cn(
-                "mr-1.5 size-2.5 shrink-0 rounded-full shadow-[inset_0_1px_1px_rgb(0_0_0/0.3)] transition-colors duration-150 motion-reduce:transition-none",
+                "mr-1.5 size-2.5 shrink-0 rounded-full shadow-[inset_0_1px_1px_rgb(0_0_0/0.3)] transition-colors duration-(--m-fast) motion-reduce:transition-none",
                 b.tripped ? "bg-[#e8791f]" : b.on && live ? "bg-[#3fae6c]" : "bg-(--tray)",
               )}
             />

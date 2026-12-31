@@ -35,7 +35,7 @@ export const ground = "shadow-[0_5px_9px_rgb(0_0_0/0.3)] dark:shadow-[0_5px_10px
 export const round = "[--round:clamp(3px,var(--r-control)*1.2,15px)]";
 /** The ring of the keyboard. */
 export const ring =
-  "outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring";
+  "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring";
 /** No blue flash, no selected words, no wait for a second tap. */
 export const hand = "touch-manipulation select-none [-webkit-tap-highlight-color:transparent]";
 /** 44 pixels for a finger, without looking larger. */

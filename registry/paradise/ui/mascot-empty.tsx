@@ -1,6 +1,10 @@
 import { cn } from "cn";
 import type * as React from "react";
-import { MASCOT_POSES, type MascotName, type MascotPoseId } from "@/registry/paradise/lib/mascot-poses";
+import {
+  MASCOT_POSES,
+  type MascotName,
+  type MascotPoseId,
+} from "@/registry/paradise/lib/mascot-poses";
 
 const MASCOT_META: Record<MascotName, { name: string; ring: string; badge: string }> = {
   pipo: {
@@ -55,7 +59,10 @@ export function MascotEmpty({
       <div className="relative mb-3 flex items-end justify-center pt-2">
         {/* Soft cel-shaded studio backdrop disc and floor shadow */}
         <span aria-hidden className={cn("absolute bottom-2 size-28 rounded-full", meta.ring)} />
-        <span aria-hidden className="absolute bottom-1 h-4 w-28 rounded-full bg-[#2c1e52]/18 dark:bg-black/45" />
+        <span
+          aria-hidden
+          className="absolute bottom-1 h-4 w-28 rounded-full bg-[#2c1e52]/18 dark:bg-black/45"
+        />
         <img
           src={`data:image/svg+xml,${encodeURIComponent(svg)}`}
           alt={`${meta.name} illustration`}
@@ -73,11 +80,17 @@ export function MascotEmpty({
           </span>
         )}
       </div>
-      <h3 className="font-heading text-lg font-extrabold tracking-tight text-foreground">{title}</h3>
+      <h3 className="font-heading text-lg font-extrabold tracking-tight text-foreground">
+        {title}
+      </h3>
       {description && (
-        <p className="mt-1 max-w-[38ch] text-sm leading-relaxed text-pretty text-muted-foreground">{description}</p>
+        <p className="mt-1 max-w-[38ch] text-sm leading-relaxed text-pretty text-muted-foreground">
+          {description}
+        </p>
       )}
-      {action && <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">{action}</div>}
+      {action && (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">{action}</div>
+      )}
     </div>
   );
 }

@@ -11,13 +11,13 @@ const CREAM = "#F7F3EA";
 const signal = {
   light: {
     success: "#1F6F6C",
-    "success-soft": "#DDEEEA",
+    "success-soft": "#D6EBE6",
     warning: "#9A3F06",
-    "warning-soft": "#FCE6D2",
+    "warning-soft": "#FFE3CA",
     info: "#22426F",
-    "info-soft": "#E1E9F4",
+    "info-soft": "#DBE4F1",
     destructive: "#B3141C",
-    "destructive-soft": "#FBE2E0",
+    "destructive-soft": "#FCDFDD",
   },
   dark: {
     success: "#6CCBC2",
@@ -30,6 +30,28 @@ const signal = {
     "destructive-soft": "#4A1F22",
   },
 } as const;
+/**
+ * The grounds of the signals where a style needs its own: its hovered or chosen row is so near the shared one that a badge would
+ * lose its shape. Same hue, a little deeper in light and lighter in dark. tests/apart.test.ts says how near is too near.
+ */
+type Soft = "success-soft" | "warning-soft" | "info-soft" | "destructive-soft";
+const SOFT: Partial<Record<StyleId, Partial<Record<Mode, Partial<Record<Soft, string>>>>>> = {
+  steel: { light: { "success-soft": "#D2E8E3", "info-soft": "#D7DFEB" } },
+  pop: { dark: { "info-soft": "#1E3251" } },
+  console: {
+    light: {
+      "success-soft": "#CCE8E1",
+      "warning-soft": "#F9DCC2",
+      "info-soft": "#D3DEEC",
+      "destructive-soft": "#F6D6D4",
+    },
+  },
+  space: { light: { "destructive-soft": "#FAD9D7" } },
+  foundry: {
+    light: { "success-soft": "#CBEAE3", "info-soft": "#CDD7E5", "destructive-soft": "#F8D8D5" },
+  },
+  brand: { light: { "warning-soft": "#FEE6D0" } },
+};
 const chart = {
   light: {
     "chart-1": "#22426F",
@@ -55,6 +77,8 @@ type Ground = {
   muted: string;
   "muted-foreground": string;
   accent: string;
+  /** A neutral badge. Apart from every ground a row can have, also under the pointer and when it is chosen. */
+  tag: string;
   secondary: string;
   "secondary-foreground": string;
   border: string;
@@ -77,6 +101,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#F5ECDC",
       "muted-foreground": "#5B616B",
       accent: "#F7EEDD",
+      tag: "#E7DDCC",
       secondary: "#22426F",
       "secondary-foreground": "#FFFFFF",
       border: "#E6DCC9",
@@ -97,6 +122,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#2A303B",
       "muted-foreground": "#B4BAC3",
       accent: "#343B47",
+      tag: "#414957",
       secondary: "#33527F",
       "secondary-foreground": "#FFFFFF",
       border: "#343B47",
@@ -119,6 +145,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#E6E9ED",
       "muted-foreground": "#525963",
       accent: "#E3E9F2",
+      tag: "#D4D8DC",
       secondary: "#DDE1E7",
       "secondary-foreground": "#1B2530",
       border: "#CBD0D7",
@@ -139,6 +166,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#222830",
       "muted-foreground": "#A6AEB9",
       accent: "#29313C",
+      tag: "#363E48",
       secondary: "#2D343F",
       "secondary-foreground": "#E8EBEF",
       border: "#2E353F",
@@ -161,7 +189,8 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#F6F4EF",
       "muted-foreground": "#5B616B",
       accent: "#F3F1EB",
-      secondary: "#FFFFFF",
+      tag: "#DEDCD6",
+      secondary: "#E3E0D8",
       "secondary-foreground": INK,
       border: "#DEDCD6",
       input: "#767C86",
@@ -181,7 +210,8 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#1C2027",
       "muted-foreground": "#AEB4BD",
       accent: "#22272F",
-      secondary: "#111317",
+      tag: "#2F343D",
+      secondary: "#2C323C",
       "secondary-foreground": CREAM,
       border: "#30353E",
       input: "#7F8794",
@@ -203,6 +233,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#F9F1DF",
       "muted-foreground": "#50565F",
       accent: "#FFE88A",
+      tag: "#E8E0CC",
       secondary: "#F5C400",
       "secondary-foreground": INK,
       border: INK,
@@ -223,6 +254,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#313A4F",
       "muted-foreground": "#C2C8D3",
       accent: "#36405A",
+      tag: "#434E68",
       secondary: "#F5C400",
       "secondary-foreground": INK,
       border: "#CFC9BB",
@@ -245,6 +277,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#E1DACD",
       "muted-foreground": "#575048",
       accent: "#E6DFD2",
+      tag: "#D5CEC0",
       secondary: "#3D3832",
       "secondary-foreground": "#F8F5EF",
       border: "#D8D0C2",
@@ -265,6 +298,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#100E0C",
       "muted-foreground": "#B8AEA2",
       accent: "#3D3731",
+      tag: "#100E0C",
       secondary: "#544C43",
       "secondary-foreground": "#F8F5EF",
       border: "#38332D",
@@ -287,6 +321,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#F3ECE7",
       "muted-foreground": "#5B514B",
       accent: "#EFE5DF",
+      tag: "#DDD5CF",
       secondary: "#EBE0D9",
       "secondary-foreground": "#211A17",
       border: "#E2D6CE",
@@ -307,6 +342,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#282220",
       "muted-foreground": "#B8ADA7",
       accent: "#302926",
+      tag: "#3E3634",
       secondary: "#332B28",
       "secondary-foreground": "#F6F1EE",
       border: "#362E2B",
@@ -329,6 +365,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#DDE3E7",
       "muted-foreground": "#475159",
       accent: "#DAE0E4",
+      tag: "#C8CFD3",
       secondary: "#CFD7DC",
       "secondary-foreground": "#11161B",
       border: "#BFC8CE",
@@ -349,6 +386,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#20262C",
       "muted-foreground": "#A9B1B7",
       accent: "#262C33",
+      tag: "#323A41",
       secondary: "#262C33",
       "secondary-foreground": "#EEF1F2",
       border: "#2E353D",
@@ -371,6 +409,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#F3E9D6",
       "muted-foreground": "#5B616B",
       accent: "#EDE0C8",
+      tag: "#DBCFB9",
       secondary: "#22426F",
       "secondary-foreground": "#FFFFFF",
       border: "#E0D5C0",
@@ -391,6 +430,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       muted: "#2A2F39",
       "muted-foreground": "#AEB4BD",
       accent: "#323845",
+      tag: "#3F4653",
       secondary: "#2D4D7B",
       "secondary-foreground": "#FFFFFF",
       border: "#3A404C",
@@ -454,6 +494,7 @@ export function styleColours(id: StyleId, mode: Mode): Colours {
     "sidebar-accent-foreground": id === "pop" && mode === "light" ? INK : g["sidebar-foreground"],
     "sidebar-ring": g["sidebar-foreground"],
     ...signal[mode],
+    ...SOFT[id]?.[mode],
     ...chart[mode],
   };
 }
@@ -468,6 +509,7 @@ const PAIRS: readonly (readonly [front: string, back: string, least: number])[] 
   ["primary-foreground", "primary", 4.5],
   ["primary-foreground", "primary-hover", 4.5],
   ["secondary-foreground", "secondary", 4.5],
+  ["foreground", "tag", 4.5],
   ["sidebar-foreground", "sidebar", 4.5],
   ["sidebar-primary-foreground", "sidebar-primary", 4.5],
   ["sidebar-accent-foreground", "sidebar-accent", 4.5],

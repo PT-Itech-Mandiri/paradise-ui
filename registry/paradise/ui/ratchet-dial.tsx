@@ -203,7 +203,7 @@ export function RatchetDial({
               <line {...line} className="stroke-(--body-dim)" />
               <line
                 {...line}
-                className="stroke-foreground transition-opacity duration-100 motion-reduce:transition-none"
+                className="stroke-foreground transition-opacity duration-(--m-fast) motion-reduce:transition-none"
                 opacity={v <= value ? 1 : 0}
               />
             </g>

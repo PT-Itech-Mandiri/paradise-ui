@@ -83,13 +83,13 @@ export function PipeProgress({
         {/* Main steel pipe barrel with cutaway sight glass */}
         <div className="relative z-1 flex h-8 flex-1 items-center overflow-hidden bg-[#9aa0a8] px-1.5 shadow-[inset_0_-5px_0_#7d7b91]">
           {/* Recessed dark glass channel */}
-          <div className="relative h-5 w-full overflow-hidden rounded-full bg-[#2f2a44] shadow-[inset_0_3px_0_#1e1932]">
+          <div className="relative h-5 w-full overflow-hidden rounded-full bg-[#2f2a44] ">
             {value === null ? (
               <span
                 aria-hidden
                 className="absolute inset-y-0 left-0 w-2/5 animate-[paradise-slide_1.5s_ease-in-out_infinite] rounded-full motion-reduce:w-full motion-reduce:animate-none"
                 style={{ background: paint.base, boxShadow: `inset 0 -3px 0 ${paint.shade}` }}
-              ></span>
+              />
             ) : (
               <span
                 ref={fill}
@@ -100,7 +100,7 @@ export function PipeProgress({
                   boxShadow: `inset 0 -3px 0 ${paint.shade}`,
                   transform: `translate3d(${((ratio - 1) * 100).toFixed(2)}%, 0, 0)`,
                 }}
-              ></span>
+              />
             )}
             {/* Sight-glass scale ticks */}
             <div aria-hidden className="pointer-events-none absolute inset-0 flex justify-evenly">

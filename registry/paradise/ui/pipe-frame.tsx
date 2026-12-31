@@ -3,7 +3,7 @@ import { cn } from "cn";
 import * as React from "react";
 
 type Paint = { base: string; shade: string; joint: string; jointShade: string; nut: string };
-/** Painted pipes of the yard. One light from the upper left, one shade that leans to violet, no outline. */
+/** Painted pipes of the yard: one flat colour and one shade that leans to violet. No light on them, no outline. */
 const PIPE = {
   steel: {
     base: "#9aa0a8",

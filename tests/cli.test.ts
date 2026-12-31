@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { afterAll, beforeEach, expect, test } from "vite-plus/test";
 import { audit } from "../cli/audit";
 import { create, dress, framework, frameworkAt, official } from "../cli/create";
-import { valuesOf } from "../cli/css";
+import { themeCss, valuesOf } from "../cli/css";
 import { FIRST, type Look } from "../cli/data";
 import { ALL_FRAMEWORKS, FRAMEWORK_GROUPS, FRAMEWORKS, startWords } from "../cli/frameworks";
 import { llms, llmsFull } from "../cli/llms";
@@ -16,7 +16,9 @@ import { setupReact } from "../cli/react";
 import { context } from "../cli/starter";
 import { project } from "../cli/project";
 import { PROMPTS, promptFor, promptForPart, wordsFor } from "../cli/prompts";
-import { WORDS } from "../docs/words";
+import { ITEMS } from "../docs/items";
+import { OTHER_LETTERS, PART_IDS, WORDS } from "../docs/words";
+import { CORE_CSS } from "../themes/css";
 import { data } from "../tools/cli";
 
 const DATA = data();
@@ -524,6 +526,16 @@ test("the prompts name only parts and commands that exist, in plain words", () =
     expect(llmsFull(DATA, DATA.examples)).toContain(`Part \`${a}\``);
   expect(llms(DATA)).toMatch(/^# Paradise UI\n\n> /);
 });
+test("fonts, sizes and colours can be asked for by name, and the licence of the fonts comes along", () => {
+  const p = project(shop());
+  const c = init(p, DATA, {}).changes;
+  const r = add(p, DATA, ["foundations"], c);
+  expect(c.get("public/licences/fonts.txt")).toContain("SIL OPEN FONT LICENSE");
+  expect(r.npm.filter((n) => n.startsWith("@fontsource-variable/"))).toHaveLength(4);
+  const css = c.get("src/paradise.css") ?? "";
+  for (const one of ["--color-pd-red-600:", "--text-6xl:", "--spacing:", "@utility type-title"])
+    expect(css).toContain(one);
+});
 test("the showcase gives the same prompts as the command", () => {
   for (const k of PROMPTS)
     expect(promptFor(k, WORDS, LOOK)).toBe(promptFor(k, wordsFor(DATA), LOOK));
@@ -533,10 +545,24 @@ test("the showcase gives the same prompts as the command", () => {
   expect(one).toContain("add dialog");
   expect(one).toContain("`size`");
 });
+test("the showcase and the command read one list of parts, and letters in place of the usual ones are in neither", () => {
+  expect(Object.keys(DATA.parts)).toEqual(PART_IDS);
+  expect(WORDS.parts.map((p) => p.id)).toEqual(PART_IDS);
+  expect([...PART_IDS, ...OTHER_LETTERS].sort()).toEqual(Object.keys(ITEMS).sort());
+  expect(OTHER_LETTERS).toEqual(["font-geist", "font-bricolage"]);
+  for (const id of ["fonts", "font", "font-heading", "font-mono", "font-serif"])
+    expect(PART_IDS).toContain(id);
+});
+test("a theme file has every movement of the registry, and less of them for who asked for that", () => {
+  const css = themeCss(DATA, LOOK);
+  for (const rule of Object.keys(CORE_CSS)) expect(css).toContain(`${rule} {`);
+  expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s+:root \{\s+--travel: 0;/);
+});
 test("every prompt offers all styles, by the name people read", () => {
   for (const id of PROMPTS) {
     const text = promptFor(id, wordsFor(DATA), { ...FIRST, style: "space" });
-    for (const s of DATA.styles) expect(text, `${id} ${s.id}`).toContain(`\`${s.name.toLowerCase()}\`: ${s.about}`);
+    for (const s of DATA.styles)
+      expect(text, `${id} ${s.id}`).toContain(`\`${s.name.toLowerCase()}\`: ${s.about}`);
     expect(text).toContain("--style linen");
   }
 });

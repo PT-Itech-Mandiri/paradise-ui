@@ -7,6 +7,8 @@ import { useDrag, useValue } from "@/registry/paradise/lib/drag";
 import { cap, hand, housing, paint, ring, slot, TONE } from "@/registry/paradise/lib/paint";
 import { SPRINGS, useSpring } from "@/registry/paradise/lib/spring";
 
+const RIB = "h-4 w-[3px] rounded-full bg-(--wall) shadow-[1px_0_0_var(--rim)]";
+
 type SwitchTone = "teal" | "red" | "navy" | "yellow";
 /** How far the cap goes. */
 const WAY = 36;
@@ -108,12 +110,12 @@ export function ToggleSwitch3D({
             TONE.cream,
             paint,
             cap,
-            "absolute top-[3px] left-[3px] flex h-[33px] w-[38px] items-center justify-center gap-[4px] rounded-[max(3px,min(var(--r-control),11px))] [--depth:4px] will-change-transform *:h-4 *:w-[3px] *:rounded-full *:bg-(--wall) *:shadow-[1px_0_0_var(--rim)]",
+            "absolute top-[3px] left-[3px] flex h-[33px] w-[38px] items-center justify-center gap-[4px] rounded-[max(3px,min(var(--r-control),11px))] [--depth:4px] will-change-transform",
           )}
         >
-          <span />
-          <span />
-          <span />
+          <span className={RIB} />
+          <span className={RIB} />
+          <span className={RIB} />
         </span>
       </Switch.Root>
       {label && (

@@ -6,6 +6,8 @@ import { useValue } from "@/registry/paradise/lib/drag";
 import { cap, housing, paint, slot, TONE, type Tone } from "@/registry/paradise/lib/paint";
 import { calm, SPRINGS, useSpring } from "@/registry/paradise/lib/spring";
 
+const RIB = "h-4 w-[3px] rounded-full bg-(--wall) shadow-[1px_0_0_var(--rim)]";
+
 /**
  * A slider with a loose cap: it leans against its way as a real one does on its pin, and the number hangs on it in a sign
  * that swings behind. The browser's own range field lies over it, so keys, touch and screen readers work as everywhere.
@@ -141,18 +143,18 @@ export function BubbleSlider({
                 TONE.cream,
                 paint,
                 cap,
-                "absolute inset-0 flex origin-[50%_90%] items-center justify-center gap-[4px] rounded-[max(4px,min(var(--r-control)*1.1,13px))] [--depth:6px] will-change-transform *:h-4 *:w-[3px] *:rounded-full *:bg-(--wall) *:shadow-[1px_0_0_var(--rim)]",
+                "absolute inset-0 flex origin-[50%_90%] items-center justify-center gap-[4px] rounded-[max(4px,min(var(--r-control)*1.1,13px))] [--depth:6px] will-change-transform",
               )}
             >
-              <span />
-              <span />
-              <span />
+              <span className={RIB} />
+              <span className={RIB} />
+              <span className={RIB} />
             </span>
           </span>
           <span className="absolute -top-9 left-0 flex w-10 justify-center">
             <span
               className={cn(
-                "origin-bottom transition-[scale,opacity] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                "origin-bottom transition-[scale,opacity] duration-(--m-fast) ease-(--ease) motion-reduce:transition-none",
                 !open && "scale-60 opacity-0",
               )}
             >
