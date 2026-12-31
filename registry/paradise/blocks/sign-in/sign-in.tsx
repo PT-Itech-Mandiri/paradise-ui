@@ -8,7 +8,7 @@ import {
   IconTruckDelivery,
 } from "@tabler/icons-react";
 import * as React from "react";
-import { flange, mark, valve, warehouse } from "@/registry/paradise/lib/glyphs";
+import { flange, pipestack, valve, warehouse } from "@/registry/paradise/lib/glyphs";
 import { Turn } from "@/registry/paradise/lib/motion";
 import { wave } from "@/registry/paradise/lib/pipo-poses";
 import { Button } from "@/registry/paradise/ui/button";
@@ -36,11 +36,16 @@ import { Separator } from "@/registry/paradise/ui/separator";
 /** `onSignIn` gets the mail and, in the second step, the code. Give back a text when something is wrong. */
 export function SignIn({
   onSignIn,
+  logo = <Glyph icon={pipestack} filled className="size-7 text-primary" />,
+  name = "Example Pipe Co.",
 }: {
   onSignIn?: (
     step: "password" | "code",
     values: Record<string, unknown>,
   ) => Promise<string | undefined>;
+  /** Your logo, 28 pixels high, and the name beside it. */
+  logo?: React.ReactNode;
+  name?: string;
 }) {
   const [step, setStep] = React.useState<"password" | "code">("password");
   const [seen, setSeen] = React.useState(false);
@@ -67,8 +72,8 @@ export function SignIn({
       <div className="flex flex-col px-5 py-4 sm:px-10">
         <header className="flex items-center gap-4">
           <span className="flex items-center gap-2 font-heading font-(weight:--w-title)">
-            <Glyph icon={mark} filled className="size-7 text-[#ed1c24]" />
-            <span className="max-sm:sr-only">Example Pipe Co.</span>
+            {logo}
+            <span className="max-sm:sr-only">{name}</span>
           </span>
           <NavigationMenu className="ml-auto" aria-label="Site">
             <NavigationMenuItem label="Goods">

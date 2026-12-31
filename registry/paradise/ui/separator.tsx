@@ -14,7 +14,7 @@ export function Separator({
       className={cn(
         "shrink-0 bg-border",
         orientation === "horizontal" ? "h-px w-full" : "w-px self-stretch",
-        !label && className,
+        label ? "flex-1" : className,
       )}
       {...props}
     />
@@ -23,7 +23,7 @@ export function Separator({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 text-(length:--fs-small) text-muted-foreground *:data-[slot=separator]:flex-1",
+        "flex items-center gap-3 text-(length:--fs-small) text-muted-foreground",
         className,
       )}
     >

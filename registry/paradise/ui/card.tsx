@@ -22,7 +22,7 @@ export function CardHeader({ className, ...props }: React.ComponentProps<"header
     <header
       data-slot="card-header"
       className={cn(
-        "grid min-h-[calc(var(--h-sm)+var(--pad-box)*0.9)] grid-cols-[1fr_auto] items-center gap-x-3 rounded-t-[inherit] border-b-(length:--box-head-line) border-edge bg-(--box-head) px-(--box-x) py-[calc(var(--pad-box)*0.45)] has-[>[data-slot=card-text]]:*:data-[slot=card-action]:row-end-3 [&>[data-slot=card-text]]:col-start-1",
+        "grid min-h-[calc(var(--h-sm)+var(--pad-box)*0.9)] grid-cols-[1fr_auto] items-center gap-x-3 rounded-t-[inherit] border-b-(length:--box-head-line) border-edge bg-(--box-head) px-(--box-x) py-[calc(var(--pad-box)*0.45)] [&:has(>[data-slot=card-text])>[data-slot=card-action]]:row-end-3 [&>[data-slot=card-text]]:col-start-1",
         className,
       )}
       {...props}

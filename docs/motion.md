@@ -63,6 +63,27 @@ const save = useWork(() => api.save(order));
 </Button>;
 ```
 
+## What is open can be seen
+
+Base UI opens a popup in two steps. It mounts it with `data-starting-style` and takes that away in the next frame. Parts used to be transparent for as long as it was there. When the browser gives the page no frame, because the computer is busy or the tab is behind another one, the second step does not come, and an open menu stays invisible until it does.
+
+So nothing that must be seen waits for a script:
+
+- It enters with `@starting-style` (`starting:` in Tailwind). That belongs to the browser. Without it, or in a browser that does not know it, the popup is simply there.
+- It leaves with `data-closed:`. Open again half way, and the attribute is gone, so the popup goes back to full from where it is.
+- Base UI writes `transition: none` on the element for the first step. That is why the transition in `popup` has its `!`, and why its time is a value of its own, `--pop-time`.
+- In `lib/motion.tsx` everything a run holds is let go when the run ends and also when it is cancelled.
+
+The tick in a list and what folds (accordion, collapsible) still use `data-starting-style`. With `@starting-style` they would move when the page loads. A tick that comes late is no harm: the line is marked as chosen all the same.
+
+## The first picture
+
+What a press costs before anything is seen counts more than the frames after it. Three rules keep it low:
+
+- Nothing is measured right after React has written to the page. `Room` and `Glide` let a `ResizeObserver` tell them, `useOrder` reads the old places before the change.
+- No class that ends in "any child": `*:`, `space-*`, `divide-*`. The browser tries such a rule on every element of the page whenever a style changes. Put the class on the elements themselves, or name them: `[&>a]:`. A test looks for them.
+- A list too long to glide is not measured at all.
+
 ## Every part
 
 "Before" is what it did at the start of this work. "Nothing" means that it changed from one frame to the next.
@@ -105,21 +126,21 @@ const save = useWork(() => api.save(order));
 
 ### Folding, growing, changing
 
-| Part                             | Before                                | Now                                                                                                                                                       |
-| -------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| accordion, collapsible           | text slid, everything under it jumped | the height glides both ways                                                                                                                               |
-| tree                             | arrow turned, branches jumped         | branches fold and unfold                                                                                                                                  |
-| sidebar                          | jumped                                | one layout change, then the page slides to its place; the mark goes to the current page                                                                   |
-| data-table                       | nothing                               | up to 12 rows glide to their place after sorting; a longer table, or a page of other rows, fades in as one; the arrow turns; `detail` unfolds under a row |
-| tag, file lists, quotation lines | nothing                               | a new one makes room, a removed one closes its gap                                                                                                        |
-| tabs, content                    | nothing                               | comes from the side of its tab, the box glides to its height                                                                                              |
-| stepper                          | nothing                               | the line fills, the tick pops                                                                                                                             |
-| calendar                         | nothing                               | the month comes from its side                                                                                                                             |
-| field, form                      | errors pushed the form down           | the error makes room and fades in; wrong fields shake once on submit                                                                                      |
-| file-upload, file-item           | colour                                | colour and arrow while something hangs over it, without flicker; the end of a file turns in                                                               |
-| stat, badge                      | nothing                               | the figure turns up when it grew, down when it shrank                                                                                                     |
-| progress, meter, pipe-progress   | 300 ms in every style                 | in the time of the style; an unknown length is an even block that goes along                                                                              |
-| skeleton                         | pulse                                 | quiet pulse of tone, no light passing through                                                                                                             |
+| Part                             | Before                                | Now                                                                                                                                                                                                    |
+| -------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| accordion, collapsible           | text slid, everything under it jumped | the height glides both ways                                                                                                                                                                            |
+| tree                             | arrow turned, branches jumped         | branches fold and unfold                                                                                                                                                                               |
+| sidebar                          | jumped                                | one layout change, then the page slides to its place; the mark goes to the current page                                                                                                                |
+| data-table                       | nothing                               | up to 12 rows glide to their place after sorting; a longer table, or a page of other rows, fades in as one, and so does a table that gets other columns; the arrow turns; `detail` unfolds under a row |
+| tag, file lists, quotation lines | nothing                               | a new one makes room, a removed one closes its gap                                                                                                                                                     |
+| tabs, content                    | nothing                               | comes from the side of its tab, the box glides to its height                                                                                                                                           |
+| stepper                          | nothing                               | the line fills, the tick pops                                                                                                                                                                          |
+| calendar                         | nothing                               | the month comes from its side                                                                                                                                                                          |
+| field, form                      | errors pushed the form down           | the error makes room and fades in; wrong fields shake once on submit                                                                                                                                   |
+| file-upload, file-item           | colour                                | colour and arrow while something hangs over it, without flicker; the end of a file turns in                                                                                                            |
+| stat, badge                      | nothing                               | the figure turns up when it grew, down when it shrank                                                                                                                                                  |
+| progress, meter, pipe-progress   | 300 ms in every style                 | in the time of the style; an unknown length is an even block that goes along                                                                                                                           |
+| skeleton                         | pulse                                 | quiet pulse of tone, no light passing through                                                                                                                                                          |
 
 ### The controls you feel
 
@@ -137,16 +158,16 @@ What the finger holds stays without delay, and so do the figures beside it (rota
 
 ### Screens
 
-| Screen       | Now                                                                                                               |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- |
-| dashboard    | a dismissed notice closes its gap; months and days come from their side; counting stock fades over to the figures |
-| orders       | sorting and filtering glide, the panel comes in from the right, approving shows its work in the button            |
-| inbox        | a sent message fades in, the mark goes to the open conversation, loading fades over to the list                   |
-| product      | tabs from their side; from the front view to the side view as well                                                |
-| quotation    | lines and files make room and close up, totals turn                                                               |
-| settings     | tabs from their side, saving tells you in a toast                                                                 |
-| sign-in      | from step to step, the focus goes along                                                                           |
-| the showcase | pages fade; another style, accent or mode fades over the whole page at once                                       |
+| Screen       | Now                                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| dashboard    | a dismissed notice closes its gap; months and days come from their side; counting stock fades over to the figures                                |
+| orders       | sorting and filtering glide, the panel comes in from the right and the table fades over to its new width, approving shows its work in the button |
+| inbox        | a sent message fades in, the mark goes to the open conversation, loading fades over to the list                                                  |
+| product      | tabs from their side; from the front view to the side view as well                                                                               |
+| quotation    | lines and files make room and close up, totals turn                                                                                              |
+| settings     | tabs from their side, saving tells you in a toast                                                                                                |
+| sign-in      | from step to step, the focus goes along                                                                                                          |
+| the showcase | pages fade; another style, accent or mode fades over the whole page at once                                                                      |
 
 ## What stays still, and why
 
@@ -167,6 +188,8 @@ What the finger holds stays without delay, and so do the figures beside it (rota
 - Size and place of the navigation-menu's box, for the same reason.
 - Colours and shadows on hover and press.
 
+The table in Orders takes its new width at once when the panel opens, and a short fade covers the jump. Gliding there would lay out every cell in every frame.
+
 The sidebar does not change its width frame by frame. It takes its new width once and the page slides there. When it has arrived, the browser works out the page once more; nothing moves by then.
 
 ## No gloss
@@ -182,6 +205,11 @@ node tools/motion.mjs lobby,steel dialog,tabs  # sixty frames a second, however 
 node tools/spam.mjs lobby light                # opens, closes half way, turns round, hammers; focus, scroll, leftovers, axe
 node tools/pace.mjs steel                      # length of the frames with the processor four times slower
 node tools/worst.mjs                           # the longest and emptiest data at 1440 and 360 pixels (#/worst)
+node tools/reverse.mjs lobby menubar,dialog    # turns round at every moment, goes to the neighbour, gets no frames at all; then: is it seen?
+node tools/first.mjs dist lobby                 # what the page works before the first picture; TOP=1 names it, RULES=1 the slow styles
+node tools/same.mjs <old dist> <new dist>      # every part in two builds, pixel by pixel
 ```
+
+`PART=1/6` runs a sixth of `reverse.mjs`, which takes about a minute.
 
 A new scene for the film goes into `tools/scenes.mjs`.

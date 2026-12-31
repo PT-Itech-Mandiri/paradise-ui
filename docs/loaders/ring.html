@@ -1,0 +1,24 @@
+<!-- Ring loader, Paradise UI. Colour: that of the text. Size: width and height. Speed: --l-speed, 2 is twice as fast.
+     To show how far it is: data-value and style="--l-value: .4", from 0 to 1.
+     In colours: style="--l-1: var(--muted-foreground); --l-2: var(--primary); --l-3: var(--muted-foreground)". -->
+<style>
+.pd-loader-ring .m{transform-origin:0 0;will-change:transform,opacity}
+.pd-loader-ring .a1{stroke-dashoffset:.4;animation:pd-loader-ring-1 calc(2.2s/var(--l-speed,1)) linear infinite}
+.pd-loader-ring .a2{transform:rotate(0deg);animation:pd-loader-ring-2 calc(2.2s/var(--l-speed,1)) linear infinite}
+@keyframes pd-loader-ring-1{0%{stroke-dashoffset:.98;animation-timing-function:cubic-bezier(.65,0,.35,1)}50%{stroke-dashoffset:0;animation-timing-function:cubic-bezier(.65,0,.35,1)}58%{stroke-dashoffset:0;animation-timing-function:cubic-bezier(.65,0,.35,1)}100%{stroke-dashoffset:.98}}
+@keyframes pd-loader-ring-2{0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}50%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}58%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.pd-loader-ring .m{animation:none}}
+.pd-loader-ring[data-value] .m{animation:none;transform:none}.pd-loader-ring[data-value] .fill{stroke-dashoffset:calc(1 - var(--l-value));transition:stroke-dashoffset .4s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce) {
+  .pd-loader-ring:not([data-value]) { animation: pd-loader-calm 3s ease-in-out infinite; }
+}
+@keyframes pd-loader-calm { 50% { opacity: 0.55; } }
+</style>
+<svg class="pd-loader-ring" viewBox="-50 -50 100 100" width="40" height="40" fill="var(--l-1, currentColor)" role="img" aria-label="Loading">
+  <g opacity=".28">
+  <path d="M0-39L0-39A39 39 0 0 1 33.78 19.49A39 39 0 0 1-33.77 19.51A39 39 0 0 1-.03-39" fill="none" stroke="var(--l-1,currentColor)" stroke-width="15" stroke-linejoin="round"/>
+  </g>
+  <g class="m a2 spin">
+  <path d="M0-39L0-39A39 39 0 0 1 33.78 19.49A39 39 0 0 1-33.77 19.51A39 39 0 0 1-.03-39" fill="none" stroke="var(--l-2,currentColor)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" class="m a1 fill"/>
+  </g>
+</svg>

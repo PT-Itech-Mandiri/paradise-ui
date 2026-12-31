@@ -355,9 +355,12 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
                   <Button size="sm">Invite</Button>
                 </CardAction>
               </CardHeader>
-              <CardBody className="divide-y divide-border">
+              <CardBody>
                 {TEAM.map((t) => (
-                  <div key={t.name} className="flex items-center gap-3 py-2.5">
+                  <div
+                    key={t.name}
+                    className="flex items-center gap-3 border-border py-2.5 not-last:border-b"
+                  >
                     <Avatar name={t.name} status={t.role === "stock" ? "away" : "online"} />
                     <div className="min-w-0 flex-1 text-(length:--fs-control)">
                       <p className="truncate font-semibold">

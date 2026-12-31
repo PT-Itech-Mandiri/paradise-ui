@@ -9,7 +9,7 @@
   padding: 0 0.65em;
   border: 1px solid var(--fill-line);
   border-radius: var(--r-tag);
-  background: var(--muted);
+  background: var(--tag);
   color: var(--foreground);
   font-size: var(--fs-small);
   font-weight: 600;

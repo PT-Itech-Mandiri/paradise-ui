@@ -23,7 +23,17 @@ const POSES = {
   carry: "On its way",
   reject: "Something went wrong",
 };
-const less = (svg) => svg.replace(/(\d+\.\d)\d+/g, "$1").replace(/ width="600" height="640"/, "");
+/** Pipo wears the mark of the house on the helmet. What people install gets the end of a pipe there. */
+const MARK = /M-1\.5 -0\.7L0 -1\.3L1\.5 -0\.7[^"]*/g;
+const PIPE_END =
+  "M-1.3 0A1.3 1.3 0 1 0 1.3 0A1.3 1.3 0 1 0 -1.3 0ZM-0.7 0A0.7 0.7 0 1 0 0.7 0A0.7 0.7 0 1 0 -0.7 0Z";
+const less = (svg) =>
+  svg
+    .replace(/(\d+\.\d)\d+/g, "$1")
+    .replace(/ width="600" height="640"/, "")
+    .replace(MARK, PIPE_END)
+    // A gleam on the helmet that the rounding above has made invisible. Nothing here shines.
+    .replace(/<path [^>]*fill-opacity="0\.0"[^>]*\/>/g, "");
 const lines = [
   "/** Pipo as SVG text, one constant a pose, so a bundle holds only those it uses. Written by tools/art.mjs. */",
 ];
@@ -48,8 +58,10 @@ for (const who of ["pipo", "flo", "flavo"]) {
   mascotLines.push("  },");
 }
 mascotLines.push("};");
-for (const to of [LIB, OUT]) writeFileSync(resolve(to, "mascot-poses.ts"), `${mascotLines.join("\n")}\n`);
-const icons = await p.evaluate(() => icons());
+for (const to of [LIB, OUT])
+  writeFileSync(resolve(to, "mascot-poses.ts"), `${mascotLines.join("\n")}\n`);
+// The mark of the house stays out: people install these.
+const icons = (await p.evaluate(() => icons())).filter((i) => i.id !== "mark");
 const word = (id) => (["map", "switch", "delete", "import", "in"].includes(id) ? `${id}Icon` : id);
 const text = [
   "/** The Paradise icons: what we sell, and what an office and a yard need. Two drawings each, on a grid of 104 from -52. Written by tools/art.mjs. */",

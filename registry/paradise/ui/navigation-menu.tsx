@@ -25,7 +25,7 @@ export function NavigationMenu({ className, children, ...props }: Primitive.Root
             data-slot="navigation-menu-popup"
             className={cn(
               popup,
-              "h-(--popup-height) w-(--popup-width) overflow-hidden transition-[opacity,translate,scale,width,height] duration-[var(--m-pop),var(--m-pop),var(--m-pop),var(--m-glide),var(--m-glide)] ease-(--ease-glide)",
+              "[--pop-time:var(--m-pop)] h-(--popup-height) w-(--popup-width) overflow-hidden transition-[opacity,translate,scale,width,height]! duration-[var(--pop-time),var(--pop-time),var(--pop-time),var(--m-glide),var(--m-glide)]! ease-(--ease-glide)!",
             )}
           >
             <Primitive.Viewport className="relative size-full overflow-hidden" />
@@ -50,7 +50,7 @@ export function NavigationMenuItem({
           <IconChevronDown aria-hidden className="size-4 text-muted-foreground" />
         </Primitive.Icon>
       </Primitive.Trigger>
-      <Primitive.Content className="w-[min(34rem,calc(100vw-2rem))] p-2 transition-[opacity,translate] duration-(--m-pop) ease-(--ease-glide) data-ending-style:opacity-0 data-ending-style:duration-(--m-out) data-starting-style:opacity-0 data-starting-style:data-[activation-direction=left]:-translate-x-(--m-slide) data-starting-style:data-[activation-direction=right]:translate-x-(--m-slide) data-ending-style:data-[activation-direction=left]:translate-x-(--m-slide) data-ending-style:data-[activation-direction=right]:-translate-x-(--m-slide)">
+      <Primitive.Content className="w-[min(34rem,calc(100vw-2rem))] p-2 transition-[opacity,translate] duration-(--m-pop) ease-(--ease-glide) data-closed:opacity-0 data-closed:duration-(--m-out) starting:opacity-0 starting:data-[activation-direction=left]:-translate-x-(--m-slide) starting:data-[activation-direction=right]:translate-x-(--m-slide) data-closed:data-[activation-direction=left]:translate-x-(--m-slide) data-closed:data-[activation-direction=right]:-translate-x-(--m-slide)">
         <ul className="m-0 grid list-none gap-1 p-0 sm:grid-cols-2">{children}</ul>
       </Primitive.Content>
     </Primitive.Item>

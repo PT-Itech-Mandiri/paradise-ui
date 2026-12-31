@@ -9,7 +9,11 @@ export default function Demo() {
       showBadge
       title="No shipments in bay 3"
       description="All pipe bundles from this morning have already cleared the weighbridge."
-      action={<PushButton size="sm" tone="navy">Schedule load</PushButton>}
+      action={
+        <PushButton size="sm" tone="navy">
+          Schedule load
+        </PushButton>
+      }
       className="w-full max-w-sm"
     />
   );

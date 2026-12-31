@@ -8,7 +8,7 @@ import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 
 /** Copies on an address without https as well, where the clipboard of the browser is closed. */
-async function copy(text: string) {
+export async function copy(text: string) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {

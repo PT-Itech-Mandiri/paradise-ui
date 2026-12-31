@@ -11,7 +11,9 @@ export default function Demo() {
         </Badge>
       </div>
       <p className="mt-2 font-heading text-base font-extrabold">12 in Seamless SCH 80</p>
-      <p className="mt-1 text-sm text-muted-foreground">18 lengths ready at west rack for afternoon loading.</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        18 lengths ready at west rack for afternoon loading.
+      </p>
     </TactileCard>
   );
 }

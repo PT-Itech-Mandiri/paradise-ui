@@ -62,7 +62,8 @@ export function SlideUnlock({
     // Told to a screen reader without drawing the part again. Once it is open that is 100, wherever the bolt still is.
     if (t !== tooth.current && at >= 0 && at <= 1) {
       tooth.current = t;
-      if (!open.current) track.current?.setAttribute("aria-valuenow", String(Math.round((t / TEETH) * 100)));
+      if (!open.current)
+        track.current?.setAttribute("aria-valuenow", String(Math.round((t / TEETH) * 100)));
       if (!calm()) play("notch", { at: at * 0.8, loud: 0.75 });
     }
   });
@@ -148,13 +149,10 @@ export function SlideUnlock({
         <span ref={fill} className="absolute inset-0 bg-(--cap) opacity-55 will-change-transform" />
       </span>
       {/* The teeth of the rail */}
-      <span
-        aria-hidden
-        className="absolute inset-x-[34px] bottom-[9px] flex justify-between *:h-[5px] *:w-[2px] *:rounded-full *:bg-(--on-slot) *:opacity-35"
-      >
+      <span aria-hidden className="absolute inset-x-[34px] bottom-[9px] flex justify-between">
         {Array.from({ length: TEETH + 1 }, (_, i) => (
           // oxlint-disable-next-line react/no-array-index-key
-          <span key={i} />
+          <span key={i} className="h-[5px] w-[2px] rounded-full bg-(--on-slot) opacity-35" />
         ))}
       </span>
       <span

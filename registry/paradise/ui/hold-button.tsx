@@ -159,19 +159,25 @@ export function HoldButton({
         }
       >
         {/* What it says now and what it says at the end lie on each other, so it keeps its width. */}
-        <span className="relative grid place-items-center *:col-start-1 *:row-start-1">
-          <span aria-hidden={state !== "idle"} className={cn(state !== "idle" && "invisible")}>
+        <span className="relative grid place-items-center">
+          <span
+            aria-hidden={state !== "idle"}
+            className={cn("col-start-1 row-start-1", state !== "idle" && "invisible")}
+          >
             {children}
           </span>
           <span
             aria-hidden={state !== "done"}
-            className={cn("flex items-center gap-2", state !== "done" && "invisible")}
+            className={cn(
+              "col-start-1 row-start-1 flex items-center gap-2",
+              state !== "done" && "invisible",
+            )}
           >
             <DrawnTick on={state === "done"} className="size-[1.4em]" />
             {done}
           </span>
           {state === "asked" && (
-            <span className="absolute -inset-x-3 text-center text-xs leading-[1.15] whitespace-normal">
+            <span className="absolute -inset-x-3 col-start-1 row-start-1 text-center text-xs leading-[1.15] whitespace-normal">
               {again}
             </span>
           )}

@@ -46,7 +46,7 @@ impl RenderOnce for Badge {
         let (c, s) = (&t.colours, &t.shape);
         let (ground, ink) = match self.variant {
             BadgeVariant::Primary => (c.primary, c.primary_foreground),
-            BadgeVariant::Neutral => (c.muted, c.foreground),
+            BadgeVariant::Neutral => (c.tag, c.foreground),
             BadgeVariant::Outline => (c.card.opacity(0.), c.foreground),
             BadgeVariant::Success => (c.success_soft, c.success),
             BadgeVariant::Warning => (c.warning_soft, c.warning),
