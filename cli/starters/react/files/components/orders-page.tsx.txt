@@ -38,11 +38,44 @@ const SHOW = [
   ...Object.entries(STATE).map(([value, s]) => ({ value, label: s.label })),
 ];
 const day = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const dueOn = (o: Order) => day.format(new Date(o.due));
+/** On a phone the weight and the date stand under the customer, so the table fits. */
 const COLUMNS: Column<Order>[] = [
-  { id: "id", head: "Order", cell: (o) => <b>{o.id}</b>, sort: (o) => o.id },
-  { id: "customer", head: "Customer", cell: (o) => o.customer, sort: (o) => o.customer },
-  { id: "tons", head: "Tons", cell: (o) => o.tons.toFixed(1), sort: (o) => o.tons, align: "end" },
-  { id: "due", head: "Due", cell: (o) => day.format(new Date(o.due)), sort: (o) => o.due },
+  {
+    id: "id",
+    head: "Order",
+    cell: (o) => <b>{o.id}</b>,
+    sort: (o) => o.id,
+    className: "whitespace-nowrap",
+  },
+  {
+    id: "customer",
+    head: "Customer",
+    cell: (o) => (
+      <>
+        <span className="block">{o.customer}</span>
+        <span className="block text-sm text-muted-foreground sm:hidden">
+          {o.tons.toFixed(1)} t, {dueOn(o)}
+        </span>
+      </>
+    ),
+    sort: (o) => o.customer,
+  },
+  {
+    id: "tons",
+    head: "Tons",
+    cell: (o) => o.tons.toFixed(1),
+    sort: (o) => o.tons,
+    align: "end",
+    className: "max-sm:hidden",
+  },
+  {
+    id: "due",
+    head: "Due",
+    cell: dueOn,
+    sort: (o) => o.due,
+    className: "whitespace-nowrap max-sm:hidden",
+  },
   {
     id: "state",
     head: "State",
@@ -84,7 +117,7 @@ export function OrdersPage() {
       </PageHeader>
       <Card>
         <div className="flex flex-wrap gap-3 p-(--pad-box)">
-          <InputGroup className="min-w-56 flex-1">
+          <InputGroup className="min-w-56 flex-1 max-sm:basis-full">
             <InputGroupAddon>
               <IconSearch />
             </InputGroupAddon>
@@ -97,7 +130,7 @@ export function OrdersPage() {
           </InputGroup>
           <SelectField
             aria-label="State"
-            className="w-40 max-sm:flex-1"
+            className="w-40 max-sm:w-full"
             options={SHOW}
             value={state}
             onValueChange={(v) => setState(v ?? "all")}

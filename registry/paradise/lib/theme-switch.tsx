@@ -26,17 +26,21 @@ export function LookProvider({
   children,
   first,
   remember = "paradise-look",
+  onChange,
 }: {
   children: React.ReactNode;
   first?: Partial<Look>;
   remember?: string | null;
+  /** When somebody chooses, not when the page opens. */
+  onChange?: (look: Look) => void;
 }) {
   // The first render is the one a server made. What was remembered comes in before anything is painted.
   const [look, set] = React.useState<Look>({ ...FIRST_LOOK, ...first });
   const [asked, setAsked] = React.useState(false);
   React.useLayoutEffect(() => {
     try {
-      const kept = remember && (JSON.parse(localStorage.getItem(remember) ?? "null") as Look | null);
+      const kept =
+        remember && (JSON.parse(localStorage.getItem(remember) ?? "null") as Look | null);
       if (kept) set((l) => ({ ...l, ...kept }));
     } catch {
       // Nothing readable is remembered.
@@ -53,8 +57,14 @@ export function LookProvider({
     }
   }, [asked, look, remember]);
   const value = React.useMemo(
-    () => ({ look, setLook: (next: Partial<Look>) => set((l) => ({ ...l, ...next })) }),
-    [look],
+    () => ({
+      look,
+      setLook: (next: Partial<Look>) => {
+        set((l) => ({ ...l, ...next }));
+        onChange?.({ ...look, ...next });
+      },
+    }),
+    [look, onChange],
   );
   return <Context value={value}>{children}</Context>;
 }

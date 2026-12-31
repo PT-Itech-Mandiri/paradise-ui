@@ -24,7 +24,7 @@ export type Framework = {
    * How it is made: the framework's own command, so it never goes stale. `npm` runs with pnpm dlx, npx or bunx. `own` means
    * that there is no such command and all files come from `starters/<id>/files/`. {name} is the folder, {pm} the package manager.
    */
-  made: { by: "npm" | "composer" | "own"; args: string[] };
+  made: { by: "npm" | "composer" | "own"; args: string[]; env?: Record<string, string> };
   /** What `init` does in a project that is there, and `add` after it, in one or two sentences. */
   added: string;
   /** Starts it. {run} is `pnpm`, `npm run` or `bun run`. */
@@ -72,13 +72,13 @@ const REACT: Framework[] = [
     group: "react",
     about: "The same app with one tool for checking, testing and building.",
     language: "TypeScript",
-    ready: false,
+    ready: true,
     needs: [],
     made: {
       by: "npm",
       args: [
         "create-vite-plus@latest",
-        "vite",
+        "vite:application",
         "--directory",
         "{name}",
         "--package-manager",
@@ -99,7 +99,7 @@ const REACT: Framework[] = [
     parts: "react",
     find: { deps: ["vite-plus"] },
     works: ["Every part", "Changing the look while the app runs"],
-    not: [],
+    not: ["Pages made on a server."],
     docs: "https://viteplus.dev/guide/",
   },
   {
@@ -108,7 +108,7 @@ const REACT: Framework[] = [
     group: "react",
     about: "React with pages made on the server.",
     language: "TypeScript",
-    ready: false,
+    ready: true,
     needs: [],
     made: {
       by: "npm",
@@ -133,7 +133,7 @@ const REACT: Framework[] = [
     parts: "react",
     find: { deps: ["next"] },
     works: ["Every part", "Server components round our parts"],
-    not: [],
+    not: ["The older pages folder. Ours is made for the app folder."],
     docs: "https://nextjs.org/docs",
   },
   {
@@ -142,7 +142,7 @@ const REACT: Framework[] = [
     group: "react",
     about: "React with typed routes and server functions.",
     language: "TypeScript",
-    ready: false,
+    ready: true,
     needs: [],
     made: {
       by: "npm",
@@ -177,7 +177,7 @@ const REACT: Framework[] = [
     group: "react",
     about: "React with routes, loaders and forms, made on the server.",
     language: "TypeScript",
-    ready: false,
+    ready: true,
     needs: [],
     made: {
       by: "npm",
@@ -196,7 +196,7 @@ const REACT: Framework[] = [
     parts: "react",
     find: { deps: ["@react-router/dev"] },
     works: ["Every part"],
-    not: [],
+    not: ["The mode without a server build. Take Vite for that."],
     docs: "https://reactrouter.com/start/framework/installation",
   },
   {
@@ -205,7 +205,7 @@ const REACT: Framework[] = [
     group: "react",
     about: "Mostly still pages, with our React parts where something moves.",
     language: "TypeScript",
-    ready: false,
+    ready: true,
     needs: [],
     made: {
       by: "npm",
@@ -235,11 +235,19 @@ const REACT: Framework[] = [
     group: "react",
     about: "Laravel behind, React in front, with sign-in ready.",
     language: "PHP and TypeScript",
-    ready: false,
+    ready: true,
     needs: ["PHP 8.4", "Composer"],
     made: {
       by: "composer",
-      args: ["create-project", "laravel/react-starter-kit", "{name}", "--no-interaction"],
+      args: [
+        "create-project",
+        "laravel/react-starter-kit",
+        "{name}",
+        "--stability=dev",
+        "--no-interaction",
+      ],
+      // We install after our own files are in, with the package manager that was asked for.
+      env: { LARAVEL_INSTALLER_NO_NODE: "1" },
     },
     added: REACT_ADDED,
     run: "composer run dev",
@@ -247,7 +255,9 @@ const REACT: Framework[] = [
     parts: "react",
     find: { deps: ["@inertiajs/react"] },
     works: ["Every part"],
-    not: [],
+    not: [
+      "Sign-in, registration and settings are pages of Laravel's own kit. They wear our colours and keep their own parts.",
+    ],
     docs: "https://laravel.com/docs/starter-kits",
   },
 ];
@@ -258,6 +268,9 @@ const NATIVE: Framework[] = [];
 
 export const ALL_FRAMEWORKS: Framework[] = [...REACT, ...HTML, ...NATIVE];
 export const FRAMEWORKS: Framework[] = ALL_FRAMEWORKS.filter((f) => f.ready);
+/** How an app is started, in the words of the package manager. */
+export const startWords = (f: Framework, pm: string) =>
+  f.run.replace("{run}", pm === "npm" || pm === "bun" ? `${pm} run` : pm);
 /** Special ones first: a project with Next.js, Astro or Vite+ in it may have `vite` as well. */
 export function frameworkOf(
   deps: Record<string, string>,

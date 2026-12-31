@@ -34,7 +34,7 @@ export function sortRows<Row>(
   const by = sort && columns.find((c) => c.id === sort.id)?.sort;
   if (!by) return [...rows];
   const turn = sort.down ? -1 : 1;
-  return rows.toSorted((a, b) => {
+  return [...rows].sort((a, b) => {
     const [x, y] = [by(a), by(b)];
     return (
       turn *

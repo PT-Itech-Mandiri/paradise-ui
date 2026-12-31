@@ -633,95 +633,198 @@ export const ITEMS: Record<string, ItemDoc> = {
     [["defaultSize, minSize", "string | number", "", "On ResizablePanel"]],
   ),
   // Controls you feel
-  "push-button": item("feel", "Push button", "A button with a depth. It goes down under the finger and comes up on a spring.", [
-    ["tone", "red | navy | teal | yellow | cream | ink", "red", "The paint"],
-    ["size", "sm | md | lg", "md", ""],
-    ["square", "boolean", "false", "Only an icon"],
-    ["onClick", "() => void | Promise", "", "A promise keeps it down while the wheel turns, then it shows a tick"],
-    ["state", "idle | busy | done", "", "When you keep it yourself"],
+  "push-button": item(
+    "feel",
+    "Push button",
+    "A button with a depth. It goes down under the finger and comes up on a spring.",
+    [
+      ["tone", "red | navy | teal | yellow | cream | ink", "red", "The paint"],
+      ["size", "sm | md | lg", "md", ""],
+      ["square", "boolean", "false", "Only an icon"],
+      [
+        "onClick",
+        "() => void | Promise",
+        "",
+        "A promise keeps it down while the wheel turns, then it shows a tick",
+      ],
+      ["state", "idle | busy | done", "", "When you keep it yourself"],
+    ],
+  ),
+  "hold-button": item(
+    "feel",
+    "Hold to confirm",
+    "For what cannot be undone. Let go early and it runs empty.",
+    [
+      ["onConfirm", "() => void", "", ""],
+      ["time", "number", "1100", "Milliseconds"],
+      [
+        "done, again",
+        "string",
+        "Done, Press again to confirm",
+        "What it says after, and to those who cannot hold",
+      ],
+    ],
+  ),
+  "roll-stepper": item(
+    "feel",
+    "Counter",
+    "The rolling numbers of a water meter. Hold a button and it runs.",
+    [
+      ["value, onValueChange", "", "", ""],
+      ["min, max", "number", "0, 999", "max also sets how many wheels there are"],
+    ],
+  ),
+  "bubble-slider": item(
+    "feel",
+    "Slider with a sign",
+    "The knob is squeezed by its speed, the number swings behind it.",
+    [
+      ["value, onValueChange", "", "", ""],
+      ["min, max, step", "number", "0, 100, 1", ""],
+      ["format", "(n) => string", "", "What the sign says"],
+    ],
+  ),
+  "press-checkbox": item(
+    "feel",
+    "Key checkbox",
+    "A key that goes in and stays in, with a tick drawn on it.",
+    [["label", "string", "", ""]],
+  ),
+  "ratchet-dial": item(
+    "feel",
+    "Valve dial",
+    "A lobby-art valve handwheel with notches that snaps into each step.",
+    [
+      ["value, onValueChange", "", "", ""],
+      ["min, max, step", "number", "0, 10, 1", "A notch for every step"],
+      ["unit", "string", "", ""],
+      ["tone", "red | navy | yellow | teal", "red", "Paint of the valve wheel"],
+    ],
+  ),
+  "drawn-tick": item("feel", "Drawn tick", "A tick that is drawn from left to right.", [
+    ["on", "boolean", "", ""],
   ]),
-  "hold-button": item("feel", "Hold to confirm", "For what cannot be undone. Let go early and it runs empty.", [
-    ["onConfirm", "() => void", "", ""],
-    ["time", "number", "1100", "Milliseconds"],
-    ["done, again", "string", "Done, Press again to confirm", "What it says after, and to those who cannot hold"],
-  ]),
-  "roll-stepper": item("feel", "Counter", "The rolling numbers of a water meter. Hold a button and it runs.", [
-    ["value, onValueChange", "", "", ""],
-    ["min, max", "number", "0, 999", "max also sets how many wheels there are"],
-  ]),
-  "bubble-slider": item("feel", "Slider with a sign", "The knob is squeezed by its speed, the number swings behind it.", [
-    ["value, onValueChange", "", "", ""],
-    ["min, max, step", "number", "0, 100, 1", ""],
-    ["format", "(n) => string", "", "What the sign says"],
-  ]),
-  "press-checkbox": item("feel", "Key checkbox", "A key that goes in and stays in, with a tick drawn on it.", [["label", "string", "", ""]]),
-  "ratchet-dial": item("feel", "Valve dial", "A lobby-art valve handwheel with notches that snaps into each step.", [
-    ["value, onValueChange", "", "", ""],
-    ["min, max, step", "number", "0, 10, 1", "A notch for every step"],
-    ["unit", "string", "", ""],
-    ["tone", "red | navy | yellow | teal", "red", "Paint of the valve wheel"],
-  ]),
-  "drawn-tick": item("feel", "Drawn tick", "A tick that is drawn from left to right.", [["on", "boolean", "", ""]]),
-  "slide-unlock": item("feel", "Slide to unlock", "Drag the 3D handle across the recessed steel track to confirm an action.", [
-    ["label, done", "string", "Slide to dispatch, Dispatched", "Track caption before and after"],
-    ["tone", "red | navy | teal | yellow | cream | ink", "red", "Handle paint"],
-    ["onUnlock", "() => void", "", "Called when slid all the way"],
-    ["resetAfter", "number", "2200", "Milliseconds before resetting, 0 stays unlocked"],
-  ]),
-  "download-morph-button": item("feel", "Download morph button", "A 3D download cap that morphs into a recessed progress channel and ticks when saved.", [
-    ["tone", "red | navy | teal | yellow | cream | ink", "navy", "Cap paint"],
-    ["onDownload", "(report) => Promise", "", "Call report(0..100) while downloading"],
-    ["done", "string", "Saved", "Label shown with the drawn tick"],
-  ]),
-  "toggle-switch-3d": item("feel", "Toggle switch 3D", "A physical rocker toggle with LED pips and a spring-snapping cap.", [
-    ["checked, defaultChecked, onCheckedChange", "", "", ""],
-    ["tone", "teal | red | navy | yellow", "teal", "Active track paint"],
-    ["label", "string", "", ""],
-  ]),
-  "spring-tabs": item("feel", "Spring tabs", "Segmented tabs with a chunky 3D indicator pill that overshoots on a spring.", [
-    ["options", "{ value, label, icon?, badge? }[]", "", ""],
-    ["value, onValueChange", "", "", ""],
-    ["tone", "navy | red | teal | yellow", "navy", "Active pill paint"],
-  ]),
-  "magnetic-pill": item("feel", "Magnetic pill", "A 3D pill chip that magnetically leans toward the cursor and depresses on click.", [
-    ["selected", "boolean", "false", "Switches to painted cap with a drawn tick"],
-    ["tone", "red | navy | teal | yellow | cream | ink", "navy", "Selected paint"],
-    ["size", "sm | md", "md", ""],
-  ]),
-  "pressure-gauge": item("feel", "Pressure gauge", "An interactive lobby-art analog valve meter with safe, caution and danger bands.", [
-    ["value, defaultValue, onValueChange", "", "", ""],
-    ["min, max, step", "number", "0, 12, 0.5", ""],
-    ["unit", "string", "bar", ""],
-    ["interactive", "boolean", "true", "Drag or use keys when true, read-only meter when false"],
-  ]),
-  "tactile-card": item("feel", "Tactile card", "A 3D press and tilt card with spring-damped pointer lean.", [
-    ["tone", "cream | navy | red | teal | yellow", "navy", "Top bar and pedestal paint"],
-    ["onClick", "() => void", "", "Makes the card interactive and keyboard focusable"],
-  ]),
+  "slide-unlock": item(
+    "feel",
+    "Slide to unlock",
+    "Drag the 3D handle across the recessed steel track to confirm an action.",
+    [
+      ["label, done", "string", "Slide to dispatch, Dispatched", "Track caption before and after"],
+      ["tone", "red | navy | teal | yellow | cream | ink", "red", "Handle paint"],
+      ["onUnlock", "() => void", "", "Called when slid all the way"],
+      ["resetAfter", "number", "2200", "Milliseconds before resetting, 0 stays unlocked"],
+    ],
+  ),
+  "download-morph-button": item(
+    "feel",
+    "Download morph button",
+    "A 3D download cap that morphs into a recessed progress channel and ticks when saved.",
+    [
+      ["tone", "red | navy | teal | yellow | cream | ink", "navy", "Cap paint"],
+      ["onDownload", "(report) => Promise", "", "Call report(0..100) while downloading"],
+      ["done", "string", "Saved", "Label shown with the drawn tick"],
+    ],
+  ),
+  "toggle-switch-3d": item(
+    "feel",
+    "Toggle switch 3D",
+    "A physical rocker toggle with LED pips and a spring-snapping cap.",
+    [
+      ["checked, defaultChecked, onCheckedChange", "", "", ""],
+      ["tone", "teal | red | navy | yellow", "teal", "Active track paint"],
+      ["label", "string", "", ""],
+    ],
+  ),
+  "spring-tabs": item(
+    "feel",
+    "Spring tabs",
+    "Segmented tabs with a chunky 3D indicator pill that overshoots on a spring.",
+    [
+      ["options", "{ value, label, icon?, badge? }[]", "", ""],
+      ["value, onValueChange", "", "", ""],
+      ["tone", "navy | red | teal | yellow", "navy", "Active pill paint"],
+    ],
+  ),
+  "magnetic-pill": item(
+    "feel",
+    "Magnetic pill",
+    "A 3D pill chip that magnetically leans toward the cursor and depresses on click.",
+    [
+      ["selected", "boolean", "false", "Switches to painted cap with a drawn tick"],
+      ["tone", "red | navy | teal | yellow | cream | ink", "navy", "Selected paint"],
+      ["size", "sm | md", "md", ""],
+    ],
+  ),
+  "pressure-gauge": item(
+    "feel",
+    "Pressure gauge",
+    "An interactive lobby-art analog valve meter with safe, caution and danger bands.",
+    [
+      ["value, defaultValue, onValueChange", "", "", ""],
+      ["min, max, step", "number", "0, 12, 0.5", ""],
+      ["unit", "string", "bar", ""],
+      ["interactive", "boolean", "true", "Drag or use keys when true, read-only meter when false"],
+    ],
+  ),
+  "tactile-card": item(
+    "feel",
+    "Tactile card",
+    "A 3D press and tilt card with spring-damped pointer lean.",
+    [
+      ["tone", "cream | navy | red | teal | yellow", "navy", "Top bar and pedestal paint"],
+      ["onClick", "() => void", "", "Makes the card interactive and keyboard focusable"],
+    ],
+  ),
   spring: item("code", "Spring", "A number on a spring that can change its mind on the way."),
-  "click-sound": item("code", "Click sounds", "Small knocks for the controls, off until you turn them on.", [["sound", "boolean", "false", "On FeelProvider"]]),
+  "click-sound": item(
+    "code",
+    "Click sounds",
+    "Small knocks for the controls, off until you turn them on.",
+    [["sound", "boolean", "false", "On FeelProvider"]],
+  ),
   // Lobby art
-  "pipe-frame": item("lobby", "Pipe frame", "A panel in a frame of welded pipe, drawn from the size it has.", [
-    ["title", "string", "", "On an enamel sign that hangs on the pipe"],
-    ["tone", "steel | yellow | red | blue", "steel", ""],
-    ["perch", "ReactNode", "", "Who sits on the top pipe"],
-  ]),
-  "pipe-progress": item("lobby", "Pipe progress", "A bolted steel pipe with a sight glass that fills smoothly as work progresses.", [
-    ["value", "number | null", "", "null shows a continuous indeterminate flow"],
-    ["max", "number", "100", ""],
-    ["tone", "teal | red | yellow | navy", "teal", "Liquid paint"],
-    ["unit", "string", "%", ""],
-  ]),
-  "shutter-dialog": item("lobby", "Shutter dialog", "A warehouse rolling shutter door dialog with overhead lintel hood and guide rails.", [
-    ["bay", "string", "BAY 04", "Stencil label on the hood"],
-    ["tone", "navy | red | yellow | steel", "navy", "Hood paint"],
-  ], "dialog"),
-  "mascot-empty": item("lobby", "Mascot empty state", "Pipo, Flo or Flavo standing on a cel-shaded plinth for empty and error states.", [
-    ["mascot", "pipo | flo | flavo", "pipo", "Which Pipe-Bot appears"],
-    ["pose", "wave | think | cheer | coffee | sleep | reject", "think", ""],
-    ["title, description, action", "", "", ""],
-    ["showBadge", "boolean", "false", "Shows the mascot name tag"],
-  ]),
+  "pipe-frame": item(
+    "lobby",
+    "Pipe frame",
+    "A panel in a frame of welded pipe, drawn from the size it has.",
+    [
+      ["title", "string", "", "On an enamel sign that hangs on the pipe"],
+      ["tone", "steel | yellow | red | blue", "steel", ""],
+      ["perch", "ReactNode", "", "Who sits on the top pipe"],
+    ],
+  ),
+  "pipe-progress": item(
+    "lobby",
+    "Pipe progress",
+    "A bolted steel pipe with a sight glass that fills smoothly as work progresses.",
+    [
+      ["value", "number | null", "", "null shows a continuous indeterminate flow"],
+      ["max", "number", "100", ""],
+      ["tone", "teal | red | yellow | navy", "teal", "Liquid paint"],
+      ["unit", "string", "%", ""],
+    ],
+  ),
+  "shutter-dialog": item(
+    "lobby",
+    "Shutter dialog",
+    "A warehouse rolling shutter door dialog with overhead lintel hood and guide rails.",
+    [
+      ["bay", "string", "BAY 04", "Stencil label on the hood"],
+      ["tone", "navy | red | yellow | steel", "navy", "Hood paint"],
+    ],
+    "dialog",
+  ),
+  "mascot-empty": item(
+    "lobby",
+    "Mascot empty state",
+    "Pipo, Flo or Flavo standing on a cel-shaded plinth for empty and error states.",
+    [
+      ["mascot", "pipo | flo | flavo", "pipo", "Which Pipe-Bot appears"],
+      ["pose", "wave | think | cheer | coffee | sleep | reject", "think", ""],
+      ["title, description, action", "", "", ""],
+      ["showBadge", "boolean", "false", "Shows the mascot name tag"],
+    ],
+  ),
   // Screens
   dashboard: item(
     "blocks",
@@ -734,7 +837,19 @@ export const ITEMS: Record<string, ItemDoc> = {
   settings: item("blocks", "Settings", "Profile, notices, looks and who may do what."),
   inbox: item("blocks", "Inbox", "Conversations and the one that is open."),
   "sign-in": item("blocks", "Sign in", "Mail and password, then a code."),
-  "work-item-row": item("blocks", "Work item row", "Space-matched work item list with status cycling, priority badges and tags."),
-  "pipe-spec-card": item("blocks", "Pipe spec card", "Foundry-matched steel pipe specification card with blueprint section and mass calculator."),
-  "wallpaper-card": item("blocks", "Wallpaper card", "Brand-matched wallpaper picker with colour pairs, resolution switch and live preview."),
+  "work-item-row": item(
+    "blocks",
+    "Work item row",
+    "A work item list with status cycling, priority badges and tags.",
+  ),
+  "pipe-spec-card": item(
+    "blocks",
+    "Pipe spec card",
+    "Foundry-matched steel pipe specification card with blueprint section and mass calculator.",
+  ),
+  "wallpaper-card": item(
+    "blocks",
+    "Wallpaper card",
+    "Brand-matched wallpaper picker with colour pairs, resolution switch and live preview.",
+  ),
 };

@@ -97,7 +97,8 @@ export function look(data: Data, l: Look): { light: Vars; dark: Vars } {
 export function themeCss(data: Data, l: Look, dark = ".dark", variant = true) {
   const v = look(data, l);
   const of = `${l.style}, ${l.accent}${l.density ? `, ${l.density}` : ""}`;
-  return `/* Paradise UI: ${of}. Written by paradise-ui. "paradise-ui init --style <name>" writes it anew. */
+  return `/* Paradise UI: ${of}. Written by paradise-ui. "paradise-ui init --style <name>" writes it anew.
+   Free to use and change: ${data.address}/#/licence */
 ${Object.keys(data.fonts)
   .map((f) => `@import "${f}";\n`)
   .join("")}

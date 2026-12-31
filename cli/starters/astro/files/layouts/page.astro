@@ -1,0 +1,21 @@
+---
+import { LOOK_ATTRIBUTES, LOOK_SCRIPT } from "@/registry/paradise/lib/first-look";
+import "../styles/global.css";
+
+const { title } = Astro.props;
+const { className, ...look } = LOOK_ATTRIBUTES;
+---
+
+<!doctype html>
+<html lang="en" class={className} {...look}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · {{title}}</title>
+    <script is:inline set:html={LOOK_SCRIPT} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
