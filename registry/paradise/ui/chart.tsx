@@ -153,7 +153,7 @@ function Frame({
       <div
         aria-hidden
         style={{ height: height ?? 240 }}
-        className="min-w-0 text-(length:--fs-small) [&_*:focus]:outline-none [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground"
+        className="min-w-0 text-(length:--fs-small) [&_*:focus]:outline-none"
       >
         <ResponsiveContainer
           width="100%"
@@ -190,6 +190,7 @@ const axes = (p: Common, stacked = false) => [
   <XAxis
     key="x"
     dataKey={p.x}
+    tick={{ fill: "var(--muted-foreground)" }}
     tickLine={false}
     axisLine={{ stroke: "var(--input)" }}
     tickMargin={8}
@@ -197,6 +198,7 @@ const axes = (p: Common, stacked = false) => [
   />,
   <YAxis
     key="y"
+    tick={{ fill: "var(--muted-foreground)" }}
     tickLine={false}
     axisLine={false}
     tickMargin={6}

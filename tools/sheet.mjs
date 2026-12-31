@@ -21,7 +21,7 @@ figure{margin:0}img{width:100%;display:block;border-radius:10px;box-shadow:0 8px
 ${list
   .map((l) => {
     const at = l.indexOf("=");
-    return `<figure><figcaption>${l.slice(at + 1)}</figcaption><img src="data:image/png;base64,${readFileSync(resolve(DIR, l.slice(0, at))).toString("base64")}"></figure>`;
+    return `<figure><figcaption>${l.slice(at + 1).replaceAll("_", " ")}</figcaption><img src="data:image/png;base64,${readFileSync(resolve(DIR, l.slice(0, at))).toString("base64")}"></figure>`;
   })
   .join("")}`);
 await p.evaluate(() =>

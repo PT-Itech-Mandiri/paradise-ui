@@ -21,6 +21,11 @@ export function Calendar({
       data-slot="calendar"
       showOutsideDays={showOutsideDays}
       weekStartsOn={1}
+      labels={{
+        // The number stands in the name as it stands on the button, so someone who speaks to the computer can say it.
+        labelDayButton: (day, { today, selected }) =>
+          `${today ? "Today, " : ""}${day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}${selected ? ", selected" : ""}`,
+      }}
       className={cn(
         "w-fit text-(length:--fs-control) [--day:calc(var(--h-sm)+4px)] pointer-coarse:[--day:2.75rem]",
         className,
@@ -47,7 +52,7 @@ export function Calendar({
         range_start: "rounded-l-(--r-control) bg-accent",
         range_end: "rounded-r-(--r-control) bg-accent",
         range_middle:
-          "bg-accent [&>button]:rounded-none [&>button]:bg-transparent! [&>button]:font-medium! [&>button]:text-foreground!",
+          "bg-accent [&&>button]:rounded-none [&&>button]:bg-transparent! [&&>button]:font-medium! [&&>button]:text-foreground!",
         outside: "text-muted-foreground",
         hidden: "invisible",
         disabled: "",

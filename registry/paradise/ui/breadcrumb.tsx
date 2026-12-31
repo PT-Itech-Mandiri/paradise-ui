@@ -27,7 +27,15 @@ export function Breadcrumb({
               at < items.length - 2 && "max-sm:hidden",
             )}
           >
-            {at > 0 && <IconChevronRight aria-hidden className="size-3.5 shrink-0 opacity-60" />}
+            {at > 0 && (
+              <IconChevronRight
+                aria-hidden
+                className={cn(
+                  "size-3.5 shrink-0 opacity-60",
+                  at === items.length - 2 && "max-sm:hidden",
+                )}
+              />
+            )}
             {at === items.length - 1 ? (
               <span aria-current="page" className="truncate font-semibold text-foreground">
                 {i.label}

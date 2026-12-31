@@ -23,7 +23,7 @@ export default function Board() {
     <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-10">
       <PageHeader
         title="All components"
-        note={`${Object.keys(DEMOS).length} of them, in the look you wear`}
+        note={`${Object.keys(DEMOS).length} of them, in the look at the top`}
       />
       {(Object.keys(GROUPS) as GroupId[]).map((g) => {
         const list = Object.entries(ITEMS).filter(([id, i]) => i.group === g && DEMOS[id]);

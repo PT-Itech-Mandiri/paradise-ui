@@ -61,7 +61,7 @@ const COLUMNS: Column<Order>[] = [
     head: "Goods",
     cell: (o) => <span className="text-muted-foreground">{o.goods}</span>,
     sort: (o) => o.goods,
-    className: "min-w-52 max-sm:hidden",
+    className: "min-w-46 max-sm:hidden",
   },
   {
     id: "day",
@@ -90,6 +90,8 @@ const COLUMNS: Column<Order>[] = [
     sort: (o) => STATES.indexOf(o.state),
   },
 ];
+/** Without the day while an order is open beside the table: it says the day itself. */
+const BESIDE = COLUMNS.filter((c) => c.id !== "day");
 const ANY = "any";
 
 export function Orders() {
@@ -133,7 +135,7 @@ export function Orders() {
           label="Orders"
           noun="orders"
           rows={rows}
-          columns={COLUMNS}
+          columns={order ? BESIDE : COLUMNS}
           rowId={(o) => o.id}
           size={25}
           selected={chosen}

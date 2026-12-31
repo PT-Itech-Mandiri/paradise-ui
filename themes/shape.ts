@@ -145,7 +145,7 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "r-box": "0px",
     "r-pop": "0px",
     "r-tag": "999px",
-    "r-check": "999px",
+    "r-check": "0px",
     "bw-field": "0 0 1px",
     "bw-box": "1px 0 0",
     "sh-box": "0 0 #0000",
