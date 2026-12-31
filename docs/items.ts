@@ -166,6 +166,8 @@ export const ITEMS: Record<string, ItemDoc> = {
     [
       ["page", "string", "", "Which line of the sidebar is lit"],
       ["crumbs", "{ label, href? }[]", "[]", "The way to this page"],
+      ["logo", "ReactNode", "", "Your logo, 32 pixels high"],
+      ["name", "string", "", "The name beside it"],
     ],
   ),
   // Buttons and links
@@ -1132,7 +1134,11 @@ export const ITEMS: Record<string, ItemDoc> = {
   ),
   settings: item("blocks", "Settings", "Profile, notices, looks and who may do what."),
   inbox: item("blocks", "Inbox", "Conversations and the one that is open."),
-  "sign-in": item("blocks", "Sign in", "Mail and password, then a code."),
+  "sign-in": item("blocks", "Sign in", "Mail and password, then a code.", [
+    ["onSignIn", "(step, values) => Promise<string | undefined>", "", "Gives back what is wrong"],
+    ["logo", "ReactNode", "", "Your logo, 28 pixels high"],
+    ["name", "string", "", "The name beside it"],
+  ]),
   "work-item-row": item(
     "blocks",
     "Work item row",

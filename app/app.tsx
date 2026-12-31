@@ -16,7 +16,6 @@ import {
 } from "@tabler/icons-react";
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
-import { mark } from "@/registry/paradise/lib/glyphs";
 import { Turn } from "@/registry/paradise/lib/motion";
 import { FeelProvider } from "@/registry/paradise/lib/click-sound";
 import { Button } from "@/registry/paradise/ui/button";
@@ -38,6 +37,7 @@ import { TopBar, TopBarSpace } from "@/registry/paradise/ui/top-bar";
 import { TooltipProvider } from "@/registry/paradise/ui/tooltip";
 import { ToolProvider } from "./code";
 import { Look, LookBar } from "./look";
+import { mark } from "./mark";
 import { SCREENS } from "./screens";
 
 const Home = React.lazy(() => import("./pages/home"));
