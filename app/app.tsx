@@ -13,6 +13,7 @@ import {
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
 import { mark } from "@/registry/paradise/lib/glyphs";
+import { FeelProvider } from "@/registry/paradise/lib/click-sound";
 import { Button } from "@/registry/paradise/ui/button";
 import { CommandPalette } from "@/registry/paradise/ui/command";
 import { Glyph } from "@/registry/paradise/ui/glyph";
@@ -83,12 +84,14 @@ export function App() {
     );
   return (
     <Look>
-      <TooltipProvider>
-        <ToolProvider>
-          <Shell area={area || "home"} id={id} />
-          <Toaster />
-        </ToolProvider>
-      </TooltipProvider>
+      <FeelProvider everywhere>
+        <TooltipProvider>
+          <ToolProvider>
+            <Shell area={area || "home"} id={id} />
+            <Toaster />
+          </ToolProvider>
+        </TooltipProvider>
+      </FeelProvider>
     </Look>
   );
 }
@@ -222,7 +225,9 @@ function Shell({ area, id }: { area: string; id: string }) {
           <LookBar />
         </TopBar>
         <main className="flex min-w-0 flex-1 flex-col px-4 py-6 sm:px-8 sm:py-9">
-          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>{page}</React.Suspense>
+          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>
+            {page}
+          </React.Suspense>
         </main>
       </div>
       <CommandPalette

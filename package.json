@@ -2,7 +2,7 @@
   "name": "paradise-ui",
   "version": "1.0.0",
   "private": true,
-  "description": "Paradise UI: React components on Base UI in four styles, served as a shadcn registry",
+  "description": "Paradise UI: React components on Base UI in five styles, served as a shadcn registry",
   "type": "module",
   "scripts": {
     "dev": "node tools/registry.ts && vp dev",
