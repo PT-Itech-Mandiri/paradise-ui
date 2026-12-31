@@ -1,0 +1,61 @@
+import * as React from "react";
+
+/** Invented. Ask your server for the real ones and keep the shape. */
+export type State = "open" | "packed" | "sent" | "late";
+export type Order = {
+  id: string;
+  customer: string;
+  goods: string;
+  tons: number;
+  /** As 2027-01-14. */
+  due: string;
+  state: State;
+};
+
+const CUSTOMERS = ["Acme Refinery", "Contoso Water", "Fabrikam Power", "Northwind Foods", "Tailspin Yard"];
+const GOODS = ["Seamless pipe 6 in", "Gate valves 2 in", "Flanges 4 in", "Elbows 8 in"];
+const STATES: State[] = ["open", "packed", "sent", "late", "open", "sent"];
+let orders: readonly Order[] = Array.from({ length: 47 }, (_, i) => ({
+  id: `SO-${1042 - i}`,
+  customer: CUSTOMERS[(i * 3) % CUSTOMERS.length] ?? "",
+  goods: GOODS[(i * 3) % GOODS.length] ?? "",
+  tons: ((i * 37) % 190) / 10 + 0.4,
+  due: new Date(Date.UTC(2027, 0, 4 + ((i * 5) % 40))).toISOString().slice(0, 10),
+  state: STATES[(i * 5) % STATES.length] ?? "open",
+}));
+let last = 1042;
+const listeners = new Set<() => void>();
+const set = (next: readonly Order[]) => {
+  orders = next;
+  for (const l of listeners) l();
+};
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+const now = () => orders;
+export const useOrders = () => React.useSyncExternalStore(subscribe, now, now);
+export const useOrder = (id: string) => useOrders().find((o) => o.id === id);
+
+export function addOrder(order: Pick<Order, "customer" | "goods" | "tons">) {
+  last += 1;
+  const due = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+  const made: Order = { ...order, id: `SO-${last}`, due, state: "open" };
+  set([made, ...orders]);
+  return made;
+}
+export const changeOrder = (id: string, change: Partial<Order>) =>
+  set(orders.map((o) => (o.id === id ? { ...o, ...change } : o)));
+/** Gives back what puts it in its old place, for the button Undo. */
+export function deleteOrder(id: string) {
+  const before = orders;
+  set(orders.filter((o) => o.id !== id));
+  return () => set(before);
+}
+
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+/** 14 Jan 2027, the same on every phone. */
+export function day(iso: string) {
+  const [year, month, date] = iso.split("-").map(Number);
+  return `${date} ${MONTHS[(month ?? 1) - 1]} ${year}`;
+}

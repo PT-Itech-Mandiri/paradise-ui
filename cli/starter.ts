@@ -59,8 +59,8 @@ export async function starterOf(id: string): Promise<Starter> {
   return ((await import(at.href)) as { default: Starter }).default;
 }
 /**
- * The files of a starter by the name they get. A leading _ becomes a dot, because npm leaves such files out of a package, and a
- * last .txt goes, so the tools of this repository let them be. {{name}} and the like are filled in.
+ * The files of a starter by the name they get. A leading _ becomes a dot, because npm leaves such files out of a package, two
+ * become one, and a last .txt goes, so the tools of this repository let them be. {{name}} and the like are filled in.
  */
 export function filesOf(from: string, words: Record<string, string>): Map<string, string> {
   const root = new URL(`./starters/${from.replace(/\/?$/, "/")}`, import.meta.url);
@@ -70,7 +70,9 @@ export function filesOf(from: string, words: Record<string, string>): Map<string
       if (f.isDirectory()) walk(`${dir}${f.name}/`);
       else
         out.set(
-          `${dir}${f.name}`.replaceAll(/(^|\/)_(?!_)/g, "$1.").replace(/\.txt$/, ""),
+          `${dir}${f.name}`
+            .replaceAll(/(^|\/)(__?)/g, (_, a: string, b: string) => a + (b === "_" ? "." : "_"))
+            .replace(/\.txt$/, ""),
           readFileSync(new URL(dir + f.name, root), "utf8").replaceAll(
             /\{\{(\w+)\}\}/g,
             (all, k: string) => words[k] ?? all,

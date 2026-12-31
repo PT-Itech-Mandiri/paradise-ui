@@ -1,0 +1,93 @@
+import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import * as React from "react";
+import { View } from "react-native";
+import { Frame } from "@/components/frame";
+import { useOrders } from "@/data/orders";
+import { IconBox, IconSettings } from "@/registry/paradise/lib/icons";
+import { useTheme } from "@/registry/paradise/lib/theme";
+import { TabBar, TabBarItem } from "@/registry/paradise/ui/tab-bar";
+import { NewOrderScreen } from "@/screens/new-order";
+import { OrderScreen } from "@/screens/order";
+import { OrdersScreen } from "@/screens/orders";
+import { SettingsScreen } from "@/screens/settings";
+
+type Screens = { home: undefined; order: { id: string }; new: undefined };
+const Stack = createNativeStackNavigator<Screens>();
+
+/** Two places with a bar at the foot. Both stay as they were while the other one is open. */
+function Home({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: () => void }) {
+  const [at, setAt] = React.useState("orders");
+  const late = useOrders().filter((o) => o.state === "late").length;
+  const place = (name: string) => ({ flex: 1, display: at === name ? "flex" : "none" }) as const;
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={place("orders")}>
+        <OrdersScreen onOpen={onOpen} onNew={onNew} />
+      </View>
+      <View style={place("settings")}>
+        <SettingsScreen />
+      </View>
+      <TabBar label="Places" value={at} onValueChange={setAt}>
+        <TabBarItem value="orders" icon={<IconBox />} count={late} countLabel="late">
+          Orders
+        </TabBarItem>
+        <TabBarItem value="settings" icon={<IconSettings />}>
+          Settings
+        </TabBarItem>
+      </TabBar>
+    </View>
+  );
+}
+function Routes() {
+  const t = useTheme();
+  const theme = React.useMemo(
+    () => ({
+      ...DefaultTheme,
+      dark: t.mode === "dark",
+      colors: {
+        primary: t.colors.link,
+        background: t.colors.background,
+        card: t.colors.card,
+        text: t.colors.foreground,
+        border: t.colors.border,
+        notification: t.colors.primary,
+      },
+    }),
+    [t],
+  );
+  return (
+    <NavigationContainer theme={theme}>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="home">
+          {({ navigation }) => (
+            <Home
+              onOpen={(id) => navigation.navigate("order", { id })}
+              onNew={() => navigation.navigate("new")}
+            />
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="order">
+          {({ navigation, route }) => (
+            <OrderScreen id={route.params.id} onBack={() => navigation.goBack()} />
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="new">
+          {({ navigation }) => (
+            <NewOrderScreen
+              onBack={() => navigation.goBack()}
+              onSaved={(id) => navigation.replace("order", { id })}
+            />
+          )}
+        </Stack.Screen>
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+export default function App() {
+  return (
+    <Frame>
+      <Routes />
+    </Frame>
+  );
+}
