@@ -1,5 +1,4 @@
 use crate::theme::Theme;
-use gpui::prelude::*;
 use gpui::{Corners, Div, Edges, Hsla, Pixels, Styled, div, px};
 
 /// Lines and corners that differ from side to side, which GPUI's own helpers cannot take in one go.

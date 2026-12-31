@@ -13,7 +13,7 @@
 //! fn main() {
 //!     gpui_platform::application().run(|cx| {
 //!         ui::init(Look::default(), cx).expect("the fonts of Paradise UI");
-//!         ui::open(WindowOptions::default(), cx, |_, cx| cx.new(|_| Hello)).expect("a window");
+//!         ui::open(WindowOptions::default(), cx, |_, cx| cx.new(|_| Hello)).detach_and_log_err(cx);
 //!     });
 //! }
 //! ```

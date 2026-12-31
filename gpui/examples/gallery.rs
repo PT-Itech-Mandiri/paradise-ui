@@ -62,7 +62,7 @@ fn main() {
             let board = cx.new(|cx| Board::new(window, cx));
             cx.new(|_| Gallery { board })
         })
-        .expect("a window");
+        .detach_and_log_err(cx);
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit()

@@ -1,7 +1,7 @@
 use crate::Theme;
 use crate::theme::follow;
 use gpui::prelude::*;
-use gpui::{AnyView, App, Context, Entity, FontWeight, Render, Window, WindowHandle, WindowOptions, div};
+use gpui::{AnyView, App, Context, Entity, FontWeight, Render, Task, Window, WindowHandle, WindowOptions, div};
 use gpui_base::Root;
 
 /// Under everything in a window: the colour of the page and our letters, which all that is inside takes over.
@@ -22,12 +22,13 @@ impl Render for Ground {
             .child(self.view.clone())
     }
 }
-/// Opens a window with your view on the ground of the look. Tab goes from one control to the next in it.
+/// Opens a window with your view on the ground of the look. Tab goes from one control to the next in it. Keep the task or
+/// call `detach_and_log_err(cx)` on it: a task that is dropped opens nothing.
 pub fn open<V: Render>(
     options: WindowOptions,
     cx: &mut App,
-    view: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
-) -> gpui::Result<WindowHandle<Root>> {
+    view: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
+) -> Task<gpui::Result<WindowHandle<Root>>> {
     cx.open_window(options, |window, cx| root(view, window, cx))
 }
 /// The same for a window you open yourself.
