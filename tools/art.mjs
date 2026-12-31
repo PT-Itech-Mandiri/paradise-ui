@@ -27,7 +27,13 @@ const POSES = {
 const MARK = /M-1\.5 -0\.7L0 -1\.3L1\.5 -0\.7[^"]*/g;
 const PIPE_END =
   "M-1.3 0A1.3 1.3 0 1 0 1.3 0A1.3 1.3 0 1 0 -1.3 0ZM-0.7 0A0.7 0.7 0 1 0 0.7 0A0.7 0.7 0 1 0 -0.7 0Z";
-const less = (svg) => svg.replace(/(\d+\.\d)\d+/g, "$1").replace(/ width="600" height="640"/, "").replace(MARK, PIPE_END);
+const less = (svg) =>
+  svg
+    .replace(/(\d+\.\d)\d+/g, "$1")
+    .replace(/ width="600" height="640"/, "")
+    .replace(MARK, PIPE_END)
+    // A gleam on the helmet that the rounding above has made invisible. Nothing here shines.
+    .replace(/<path [^>]*fill-opacity="0\.0"[^>]*\/>/g, "");
 const lines = [
   "/** Pipo as SVG text, one constant a pose, so a bundle holds only those it uses. Written by tools/art.mjs. */",
 ];
@@ -52,7 +58,8 @@ for (const who of ["pipo", "flo", "flavo"]) {
   mascotLines.push("  },");
 }
 mascotLines.push("};");
-for (const to of [LIB, OUT]) writeFileSync(resolve(to, "mascot-poses.ts"), `${mascotLines.join("\n")}\n`);
+for (const to of [LIB, OUT])
+  writeFileSync(resolve(to, "mascot-poses.ts"), `${mascotLines.join("\n")}\n`);
 // The mark of the house stays out: people install these.
 const icons = (await p.evaluate(() => icons())).filter((i) => i.id !== "mark");
 const word = (id) => (["map", "switch", "delete", "import", "in"].includes(id) ? `${id}Icon` : id);
