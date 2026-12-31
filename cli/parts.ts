@@ -3,11 +3,17 @@ import { Stop } from "./data.ts";
 import { files, folder, place, type Project } from "./project.ts";
 import { type Import, scan } from "./scan.ts";
 
-/** What will be written: a path from the root and its text. Null takes the file away. Nothing touches the disk before it. */
-export type Changes = Map<string, string | null>;
-/** Reads through the changes. */
-export const now = (p: Project, c: Changes, file: string): string | null =>
-  c.has(file) ? (c.get(file) ?? null) : p.has(file) ? p.read(file) : null;
+/**
+ * What will be written: a path from the root and its text, or its bytes when it is a font or a picture. Null takes the file away.
+ * Nothing touches the disk before it.
+ */
+export type Changes = Map<string, string | Uint8Array | null>;
+/** Reads through the changes. Bytes read as nothing: the file is there, and no text is in it. */
+export function now(p: Project, c: Changes, file: string): string | null {
+  const noted = c.get(file);
+  if (noted instanceof Uint8Array) return "";
+  return noted !== undefined ? noted : p.has(file) ? p.read(file) : null;
+}
 
 /** The parts asked for, with everything they need. */
 export function closure(data: Data, names: Iterable<string>): string[] {

@@ -27,7 +27,8 @@ export type Context = {
   has: (file: string) => boolean;
   /** Reads through what is noted. Stops when the file is not there. */
   read: (file: string) => string;
-  put: (file: string, text: string) => void;
+  /** Text, or the bytes of a font or a picture. */
+  put: (file: string, text: string | Uint8Array) => void;
   /** Changes a file of the framework. Stops with the file's name when `change` alters nothing: its command has moved on. */
   edit: (file: string, change: (text: string) => string) => void;
   remove: (file: string) => void;
@@ -60,22 +61,28 @@ export async function starterOf(id: string): Promise<Starter> {
 }
 /**
  * The files of a starter by the name they get. A leading _ becomes a dot, because npm leaves such files out of a package, and a
- * last .txt goes, so the tools of this repository let them be. {{name}} and the like are filled in.
+ * last .txt goes, so the tools of this repository let them be. {{name}} and the like are filled in. Fonts and pictures stay bytes.
  */
-export function filesOf(from: string, words: Record<string, string>): Map<string, string> {
+export function filesOf(
+  from: string,
+  words: Record<string, string>,
+): Map<string, string | Uint8Array> {
   const root = new URL(`./starters/${from.replace(/\/?$/, "/")}`, import.meta.url);
-  const out = new Map<string, string>();
+  const out = new Map<string, string | Uint8Array>();
   const walk = (dir: string) => {
     for (const f of readdirSync(new URL(dir || ".", root), { withFileTypes: true }))
       if (f.isDirectory()) walk(`${dir}${f.name}/`);
-      else
+      else {
+        const bytes = readFileSync(new URL(dir + f.name, root));
         out.set(
           `${dir}${f.name}`.replaceAll(/(^|\/)_(?!_)/g, "$1.").replace(/\.txt$/, ""),
-          readFileSync(new URL(dir + f.name, root), "utf8").replaceAll(
-            /\{\{(\w+)\}\}/g,
-            (all, k: string) => words[k] ?? all,
-          ),
+          bytes.includes(0)
+            ? bytes
+            : bytes
+                .toString("utf8")
+                .replaceAll(/\{\{(\w+)\}\}/g, (all, k: string) => words[k] ?? all),
         );
+      }
   };
   walk("");
   return out;
@@ -128,10 +135,11 @@ export function context(
     read(f: string) {
       const noted = changes.get(f);
       if (typeof noted === "string") return noted;
+      if (noted) throw new Stop(`${f} is not text.`);
       if (noted === null || !disk(f)) throw new Stop(`${f} is not there, and it was expected.`);
       return readFileSync(join(base.root, f), "utf8");
     },
-    put: (f: string, text: string) => void changes.set(f, text),
+    put: (f: string, text: string | Uint8Array) => void changes.set(f, text),
     edit(f: string, change: (text: string) => string) {
       const was = c.read(f);
       const next = change(was);

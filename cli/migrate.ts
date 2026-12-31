@@ -24,7 +24,14 @@ export type Plan = {
 };
 /** Forgets what would be written the way it already is. */
 export function settle(p: Project, c: Changes) {
-  for (const [f, t] of c) if (t === null ? !p.has(f) : p.has(f) && p.read(f) === t) c.delete(f);
+  for (const [f, t] of c)
+    if (
+      t === null
+        ? !p.has(f)
+        : p.has(f) &&
+          (typeof t === "string" ? p.read(f) === t : readFileSync(join(p.root, f)).equals(t))
+    )
+      c.delete(f);
 }
 /** The theme, the address of the registry and the core. */
 export function init(
@@ -491,7 +498,7 @@ export function plan(
       if (!why.length) {
         const note = trial.get("\0notes");
         trial.delete("\0notes");
-        if (note)
+        if (typeof note === "string")
           r.left.push({
             what: "Buttons without a type",
             where: note.split("\n"),
@@ -539,11 +546,13 @@ export function diff(p: Project, c: Changes) {
     const fresh: string[] = [];
     for (const [f, t] of [...c].sort(([a], [b]) => (a < b ? -1 : 1))) {
       if (t !== null && !p.has(f)) {
-        fresh.push(`new file ${f}, ${t.split("\n").length} lines`);
+        fresh.push(
+          `new file ${f}, ${typeof t === "string" ? `${t.split("\n").length} lines` : `${Math.ceil(t.length / 1024)} kB`}`,
+        );
         continue;
       }
       for (const [side, text] of [
-        ["a", p.has(f) ? p.read(f) : ""],
+        ["a", p.has(f) ? readFileSync(join(p.root, f)) : ""],
         ["b", t ?? ""],
       ] as const) {
         mkdirSync(join(dir, side, dirname(f)), { recursive: true });
