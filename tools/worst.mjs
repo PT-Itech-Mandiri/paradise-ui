@@ -67,6 +67,23 @@ for (const style of styles.split(","))
               .map((n) => `${n.html.slice(0, 160)} ${(n.any[0]?.message ?? "").slice(0, 120)}`)
               .join("; ")}`,
           );
+      // A coloured last row must not lie over the round corner of its card.
+      out.push(
+        ...(await p.evaluate(() =>
+          [...document.querySelectorAll("[data-slot=card]:has([data-slot=table-box])")].flatMap(
+            (card) => {
+              card.scrollIntoView({ block: "end" });
+              const [r, t] = [card, card.querySelector("[data-slot=table-box]")].map((e) =>
+                e.getBoundingClientRect(),
+              );
+              const round = Number.parseFloat(getComputedStyle(card).borderBottomLeftRadius);
+              if (round < 8 || r.bottom - t.bottom > 3) return [];
+              const at = document.elementFromPoint(r.left + 2, r.bottom - 2);
+              return card.contains(at) ? [`the table covers the corner of ${card.dataset.worst}`] : [];
+            },
+          ),
+        )),
+      );
       if (width === 360)
         for (const [name, what] of [
           ["Long menu", "[role=menu]"],

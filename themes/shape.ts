@@ -98,6 +98,8 @@ export const CORE = {
   "row-alt": "transparent",
   // Cards
   "box-x": "var(--pad-box)",
+  // Whether a card with a table in it cuts at its corners. Not where words and buttons stand at the very edge.
+  "box-clip": "clip",
   "box-head": "transparent",
   "box-head-line": "0px",
   // Motion. `t-` is a time, `ease-` a curve. A style changes these; a component reads only the `m-` ones under them.
@@ -267,6 +269,7 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "tab-mark-h": "2px",
     "tab-mark-sh": "0 0 #0000",
     "box-x": "0px",
+    "box-clip": "visible",
     // Motion: one long calm line.
     "t-press": "60ms",
     "t-out": "130ms",

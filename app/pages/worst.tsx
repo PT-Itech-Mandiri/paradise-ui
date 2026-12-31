@@ -471,6 +471,30 @@ export default function Worst() {
           <Pagination page={1} total={1} size={10} onPageChange={() => undefined} />
         </CardBody>
       </Card>
+      <Card data-worst="table in tabs in a card">
+        <Tabs defaultValue="a">
+          <div className="px-(--box-x) pt-3">
+            <TabsList aria-label="Table in tabs">
+              <Tab value="a">Prices</Tab>
+              <Tab value="b">Stock</Tab>
+            </TabsList>
+          </div>
+          <TabPanels>
+            <TabPanel value="a">
+              <div>
+                <DataTable
+                  label="Prices"
+                  rows={ROWS.slice(0, 2)}
+                  columns={COLUMNS.slice(0, 2)}
+                  rowId={(r) => r.id}
+                  selected={new Set(ROWS.slice(0, 2).map((r) => r.id))}
+                />
+              </div>
+            </TabPanel>
+            <TabPanel value="b">{GOODS}</TabPanel>
+          </TabPanels>
+        </Tabs>
+      </Card>
       <Card data-worst="empty table">
         <DataTable
           label="No orders"

@@ -1,13 +1,16 @@
 import { cn } from "cn";
 import type * as React from "react";
 
-/** One subject on its own ground. Put rows and lines inside it, not another card. */
+/**
+ * One subject on its own ground. Put rows and lines inside it, not another card. With a table somewhere in it the card cuts at
+ * its own corners, so a coloured row follows them however many boxes (tabs, a panel) lie between.
+ */
 export function Card({ className, ...props }: React.ComponentProps<"section">) {
   return (
     <section
       data-slot="card"
       className={cn(
-        "flex min-w-0 flex-col rounded-(--r-box) border-(length:--bw-box) border-solid border-edge bg-card text-card-foreground shadow-(--sh-box)",
+        "flex min-w-0 flex-col rounded-(--r-box) border-(length:--bw-box) border-solid border-edge bg-card text-card-foreground shadow-(--sh-box) has-[[data-slot=table-box]]:[overflow:var(--box-clip)]",
         className,
       )}
       {...props}

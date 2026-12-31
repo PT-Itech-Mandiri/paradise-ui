@@ -16,7 +16,7 @@ export function Table({
       tabIndex={0}
       data-slot="table-box"
       className={cn(
-        "relative w-full overflow-auto first:rounded-t-[inherit] last:rounded-b-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        "relative w-full overflow-auto first:rounded-t-[inherit] last:rounded-b-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
         boxClassName,
       )}
     >
