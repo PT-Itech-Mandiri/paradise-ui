@@ -1,11 +1,12 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vite-plus/test";
+import { initials } from "@/registry/paradise/ui/avatar";
 import { Button } from "@/registry/paradise/ui/button";
 import { type Column, DataTable, sortRows } from "@/registry/paradise/ui/data-table";
 import { FileUpload, sortFiles } from "@/registry/paradise/ui/file-upload";
 import { List, ListRow } from "@/registry/paradise/ui/list-row";
-import { pageList } from "@/registry/paradise/ui/pagination";
+import { pageList, Pagination } from "@/registry/paradise/ui/pagination";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 import { Switch } from "@/registry/paradise/ui/switch";
 import { Tag } from "@/registry/paradise/ui/tag";
@@ -186,4 +187,22 @@ test("a row of a list is a button, a link, or the label of its switch", async ()
   await user.click(screen.getByText("Late orders"));
   expect(flip).toHaveBeenCalledOnce();
   expect(screen.getByRole("switch", { name: "Late orders" })).toBeTruthy();
+});
+test("the letters of a face are whole ones", () => {
+  expect(
+    ["Aleksandra Wiśniewska-Kowalczyk", "🚚 Truck seven", "Jo", "ท่อเหล็ก", "Élodie", "🚚", ""].map(
+      initials,
+    ),
+  ).toEqual(["AW", "TS", "J", "ท่", "É", "?", "?"]);
+});
+test("one row is a row", () => {
+  const { rerender } = render(
+    <Pagination page={1} total={1} size={10} onPageChange={() => undefined} />,
+  );
+  const says = () => screen.getByText(/row/).textContent;
+  expect(says()).toBe("1–1 of 1 row");
+  rerender(<Pagination page={1} total={0} size={10} onPageChange={() => undefined} />);
+  expect(says()).toBe("No rows");
+  rerender(<Pagination page={2} total={1204} size={10} onPageChange={() => undefined} />);
+  expect(says()).toBe("11–20 of 1,204 rows");
 });

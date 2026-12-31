@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type * as React from "react";
+import * as React from "react";
 
 /** The box scrolls, not the page. Give it a height and the head stays. `label` names it for a screen reader. */
 export function Table({
@@ -9,27 +9,37 @@ export function Table({
   ...props
 }: React.ComponentProps<"table"> & { label: string; boxClassName?: string }) {
   return (
-    // A box that scrolls has to be reachable with the keys.
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <section
-      aria-label={label}
-      tabIndex={0}
-      data-slot="table-box"
+    <div
+      data-slot="table-frame"
       className={cn(
-        "relative w-full overflow-auto first:rounded-t-[inherit] last:rounded-b-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        "relative isolate flex w-full min-w-0 flex-col first:rounded-t-[inherit] last:rounded-b-[inherit]",
         boxClassName,
       )}
     >
-      <table
-        data-slot="table"
+      {/* A box that scrolls has to be reachable with the keys. */}
+      <section
         aria-label={label}
-        className={cn(
-          "w-full border-separate border-spacing-0 text-(length:--fs-control) tabular-nums",
-          className,
-        )}
-        {...props}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        data-slot="table-box"
+        className="peer min-h-0 w-full grow overflow-auto rounded-[inherit] outline-none"
+      >
+        <table
+          data-slot="table"
+          aria-label={label}
+          className={cn(
+            "w-full border-separate border-spacing-0 text-(length:--fs-control) tabular-nums",
+            className,
+          )}
+          {...props}
+        />
+      </section>
+      {/* The line of the keyboard lies over the head, which stays in place and would cover it. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-11 rounded-[inherit] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-ring"
       />
-    </section>
+    </div>
   );
 }
 export function TableHead({ className, ...props }: React.ComponentProps<"thead">) {
@@ -40,7 +50,7 @@ export function TableBody({ className, ...props }: React.ComponentProps<"tbody">
     <tbody
       data-slot="table-body"
       className={cn(
-        "[&>tr:nth-child(even)]:bg-(--row-alt) [&>tr:last-child>td]:border-b-0 [&>tr[data-selected]]:bg-[color-mix(in_oklab,var(--link)_9%,var(--card))] [&>tr:hover]:bg-accent",
+        "[&>tr:where(:nth-child(even_of_:not([data-detail])))]:bg-(--row-alt) [&>tr:last-child>td]:border-b-0 [&>tr[data-selected]]:bg-[color-mix(in_oklab,var(--link)_9%,var(--card))] [&>tr:hover]:bg-accent",
         className,
       )}
       {...props}
@@ -56,7 +66,7 @@ export function TableRow({
     <tr
       data-slot="table-row"
       data-selected={selected ? "" : undefined}
-      className={cn("transition-colors duration-(--t-fast) has-focus-visible:bg-accent", className)}
+      className={cn("transition-colors duration-(--m-fast) has-focus-visible:bg-accent", className)}
       {...props}
     />
   );
@@ -84,24 +94,46 @@ export function TableHeader({
     />
   );
 }
+const words = (node: React.ReactNode): string =>
+  typeof node === "string" || typeof node === "number"
+    ? String(node)
+    : Array.isArray(node)
+      ? node.map(words).join("")
+      : React.isValidElement<{ children?: React.ReactNode }>(node)
+        ? words(node.props.children)
+        : "";
+/** A number, a date or a code such as SO-1034: it is read as one piece and never goes on in a second line. */
+export function onePiece(node: React.ReactNode): boolean {
+  const text = words(node).trim();
+  return /\d/.test(text) && text.length <= (/\s/.test(text) ? 16 : 32);
+}
 export function TableCell({
   className,
   align = "start",
+  children,
   ...props
 }: Omit<React.ComponentProps<"td">, "align"> & Align) {
   return (
     <td
       data-slot="table-cell"
-      className={cn(cell, "h-(--h-row) border-b py-1", ALIGN[align], className)}
+      className={cn(
+        cell,
+        "h-(--h-row) border-b py-1",
+        ALIGN[align],
+        onePiece(children) && "whitespace-nowrap",
+        className,
+      )}
       {...props}
-    />
+    >
+      {children}
+    </td>
   );
 }
 export function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("font-semibold *:*:border-t *:*:border-border", className)}
+      className={cn("font-semibold [&_td]:border-t [&_th]:border-t", className)}
       {...props}
     />
   );

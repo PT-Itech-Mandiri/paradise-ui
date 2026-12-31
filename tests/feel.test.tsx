@@ -111,7 +111,9 @@ test("keys count, turn and tick", async () => {
 test("slide unlock completes from keyboard and reports unlocked state", async () => {
   const user = userEvent.setup();
   const unlocked = vi.fn();
-  render(<SlideUnlock label="Slide to dispatch" done="Dispatched" onUnlock={unlocked} resetAfter={0} />);
+  render(
+    <SlideUnlock label="Slide to dispatch" done="Dispatched" onUnlock={unlocked} resetAfter={0} />,
+  );
   const slider = screen.getByRole("slider", { name: "Slide to dispatch" });
   slider.focus();
   await user.keyboard("{Enter}");
@@ -191,9 +193,22 @@ test("pressure gauge, pipe progress, mascot empty and shutter dialog expose clea
   const onGauge = vi.fn();
   render(
     <>
-      <PressureGauge label="Main gauge" defaultValue={6} min={0} max={12} step={1} onValueChange={onGauge} />
+      <PressureGauge
+        label="Main gauge"
+        defaultValue={6}
+        min={0}
+        max={12}
+        step={1}
+        onValueChange={onGauge}
+      />
       <PipeProgress label="Fill" value={64} />
-      <MascotEmpty mascot="flavo" pose="wave" title="All clear" description="No open alerts" showBadge />
+      <MascotEmpty
+        mascot="flavo"
+        pose="wave"
+        title="All clear"
+        description="No open alerts"
+        showBadge
+      />
       <ShutterDialog>
         <ShutterDialogTrigger>Open bay</ShutterDialogTrigger>
         <ShutterDialogContent bay="BAY 04">

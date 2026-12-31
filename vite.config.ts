@@ -3,7 +3,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  base: "/ui/",
+  // On its own address it stands at the root: tools/cloud-ui.sh.
+  base: process.env.PARADISE_BASE ?? "/ui/",
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": import.meta.dirname } },
   // The registry JSON lies in dist/r and is written before the site.
@@ -15,6 +16,9 @@ export default defineConfig({
       "registry/paradise/lib/paradise-themes.css",
       "tools/schema",
       "tokens",
+      "docs/loaders",
+      "registry/paradise/ui/loader-*.tsx",
+      "registry/paradise/blocks/loading-*",
       "registry/paradise/assets",
       "cli/starters/*/files",
     ],

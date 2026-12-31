@@ -1,19 +1,26 @@
 import {
   IconBrandCss3,
   IconBriefcase,
+  IconColorSwatch,
+  IconComponents,
   IconDeviceDesktop,
   IconDeviceMobile,
   IconHandClick,
   IconLayoutDashboard,
   IconLayoutGrid,
+  IconLicense,
+  IconLoader,
   IconPalette,
   IconRocket,
+  IconRuler2,
   IconSearch,
+  IconTypography,
+  IconWaveSine,
 } from "@tabler/icons-react";
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
 import { PARTS as NATIVE } from "@/native/docs/items";
-import { mark } from "@/registry/paradise/lib/glyphs";
+import { Turn } from "@/registry/paradise/lib/motion";
 import { FeelProvider } from "@/registry/paradise/lib/click-sound";
 import { Button } from "@/registry/paradise/ui/button";
 import { CommandPalette } from "@/registry/paradise/ui/command";
@@ -34,26 +41,36 @@ import { TopBar, TopBarSpace } from "@/registry/paradise/ui/top-bar";
 import { TooltipProvider } from "@/registry/paradise/ui/tooltip";
 import { ToolProvider } from "./code";
 import { Look, LookBar } from "./look";
+import { mark } from "./mark";
 import { SCREENS } from "./screens";
 
 const Home = React.lazy(() => import("./pages/home"));
 const Start = React.lazy(() => import("./pages/start"));
+const Colours = React.lazy(() => import("./pages/colours"));
+const Type = React.lazy(() => import("./pages/type"));
+const Loading = React.lazy(() => import("./pages/loading"));
+const Motion = React.lazy(() => import("./pages/motion"));
+const Sizes = React.lazy(() => import("./pages/sizes"));
+const System = React.lazy(() => import("./pages/system"));
+const LoadingDemo = React.lazy(() => import("./pages/loading-demo"));
+const Licence = React.lazy(() => import("./pages/licence"));
 const Themes = React.lazy(() => import("./pages/themes"));
 const Native = React.lazy(() => import("./pages/native"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
 const Products = React.lazy(() => import("./pages/products"));
+const Worst = React.lazy(() => import("./pages/worst"));
 const View = React.lazy(() => import("./pages/view"));
 const ComponentPage = React.lazy(() => import("./pages/component"));
 
 function usePath() {
-  const hash = React.useSyncExternalStore(
-    (tell) => {
-      addEventListener("hashchange", tell);
-      return () => removeEventListener("hashchange", tell);
-    },
-    () => location.hash,
-  );
+  const [hash, setHash] = React.useState(() => location.hash);
+  // The page that is there stays until the next one is loaded, so no grey block flashes between them.
+  React.useEffect(() => {
+    const go = () => React.startTransition(() => setHash(location.hash));
+    addEventListener("hashchange", go);
+    return () => removeEventListener("hashchange", go);
+  }, []);
   return hash.replace(/^#\//, "").split("/");
 }
 const PARTS = (Object.keys(GROUPS) as GroupId[])
@@ -73,16 +90,35 @@ const PAGES = [
   { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
   { path: "native", label: "Expo and React Native", icon: <IconDeviceMobile /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
+  { path: "licence", label: "Licence", icon: <IconLicense /> },
+];
+
+const FOUNDATIONS = [
+  { path: "system", label: "Design system", icon: <IconComponents /> },
+  { path: "colours", label: "Colours", icon: <IconColorSwatch /> },
+  { path: "type", label: "Type", icon: <IconTypography /> },
+  { path: "sizes", label: "Sizes", icon: <IconRuler2 /> },
+  { path: "motion", label: "Motion", icon: <IconWaveSine /> },
+  { path: "loading", label: "Loading", icon: <IconLoader /> },
 ];
 
 export function App() {
-  const [area = "", id = ""] = usePath();
+  const [area = "", id = "", hold = ""] = usePath();
   // A screen alone, as an app would show it. The page `view` puts it in a frame.
   const Screen = area === "screens" ? SCREENS[id]?.Screen : undefined;
   if (Screen)
     return (
       <Look>
         <Screen key={id} />
+      </Look>
+    );
+  // A loading screen over a page, for the frame on the page "Loading". `/hold` keeps it there.
+  if (area === "starts")
+    return (
+      <Look>
+        <React.Suspense>
+          <LoadingDemo id={id} hold={hold === "hold"} />
+        </React.Suspense>
       </Look>
     );
   return (
@@ -107,7 +143,12 @@ function Shell({ area, id }: { area: string; id: string }) {
     return [
       {
         label: "Pages",
-        items: PAGES.map((p) => ({ id: p.path, label: p.label, icon: p.icon, run: go(p.path) })),
+        items: [...PAGES, ...FOUNDATIONS].map((p) => ({
+          id: p.path,
+          label: p.label,
+          icon: p.icon,
+          run: go(p.path),
+        })),
       },
       {
         label: "Screens",
@@ -147,7 +188,7 @@ function Shell({ area, id }: { area: string; id: string }) {
           ? SCREENS[id]?.label
           : area === "native" && NATIVE[id]
             ? `${NATIVE[id].title} for React Native`
-            : PAGES.find((p) => p.path === area)?.label;
+            : [...PAGES, ...FOUNDATIONS].find((p) => p.path === area)?.label;
     document.title = title ? `${title} · Paradise UI` : "Paradise UI";
   }, [area, id]);
   const page =
@@ -157,6 +198,20 @@ function Shell({ area, id }: { area: string; id: string }) {
       <View key={id} id={id} />
     ) : area === "start" ? (
       <Start />
+    ) : area === "colours" ? (
+      <Colours />
+    ) : area === "type" ? (
+      <Type />
+    ) : area === "system" ? (
+      <System />
+    ) : area === "sizes" ? (
+      <Sizes />
+    ) : area === "motion" ? (
+      <Motion />
+    ) : area === "loading" ? (
+      <Loading />
+    ) : area === "licence" ? (
+      <Licence />
     ) : area === "themes" ? (
       <Themes />
     ) : area === "products" ? (
@@ -167,6 +222,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Feel />
     ) : area === "board" ? (
       <Board />
+    ) : area === "worst" ? (
+      <Worst />
     ) : (
       <Home />
     );
@@ -181,6 +238,13 @@ function Shell({ area, id }: { area: string; id: string }) {
         </SidebarHeader>
         <SidebarGroup>
           {PAGES.map((p) => (
+            <SidebarItem key={p.path} href={`#/${p.path}`} icon={p.icon} active={area === p.path}>
+              {p.label}
+            </SidebarItem>
+          ))}
+        </SidebarGroup>
+        <SidebarGroup label="Foundations">
+          {FOUNDATIONS.map((p) => (
             <SidebarItem key={p.path} href={`#/${p.path}`} icon={p.icon} active={area === p.path}>
               {p.label}
             </SidebarItem>
@@ -242,7 +306,9 @@ function Shell({ area, id }: { area: string; id: string }) {
         </TopBar>
         <main className="flex min-w-0 flex-1 flex-col px-4 py-6 sm:px-8 sm:py-9">
           <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>
-            {page}
+            <Turn as="div" way="fade" on={`${area}/${id}`} className="flex min-w-0 flex-1 flex-col">
+              {page}
+            </Turn>
           </React.Suspense>
         </main>
       </div>

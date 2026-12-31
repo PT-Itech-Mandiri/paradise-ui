@@ -21,9 +21,9 @@ export default function Demo() {
         variant="outline"
         onClick={() =>
           void toast.promise(work(), {
-            loading: "Booking a truck",
+            loading: { title: "Booking a truck" },
             success: (id) => ({ title: `Truck booked for ${id}`, type: "success" }),
-            error: "No truck is free",
+            error: { title: "No truck is free", type: "error" },
           })
         }
       >

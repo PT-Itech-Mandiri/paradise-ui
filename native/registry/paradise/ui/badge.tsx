@@ -13,7 +13,7 @@ export type BadgeVariant =
   | "destructive";
 const PAINT: Record<BadgeVariant, readonly [back: Colour | null, ink: Colour]> = {
   default: ["primary", "primaryForeground"],
-  neutral: ["muted", "foreground"],
+  neutral: ["tag", "foreground"],
   outline: [null, "foreground"],
   success: ["successSoft", "success"],
   warning: ["warningSoft", "warning"],

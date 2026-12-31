@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
+import { Presence, Turn } from "@/registry/paradise/lib/motion";
 import { Alert } from "@/registry/paradise/ui/alert";
 import { Badge, type BadgeVariant } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
@@ -87,12 +88,19 @@ export function Dashboard() {
           New quotation
         </Button>
       </PageHeader>
-      {warned && (
-        <Alert tone="warning" title="Rack B is nearly full" onClose={() => setWarned(false)}>
-          41 tons of 6 inch pipe arrive on Friday.{" "}
-          <Link href="#/screens/product">Find room for them</Link>
-        </Alert>
-      )}
+      <Presence>
+        {warned && (
+          <Alert
+            key="rack"
+            tone="warning"
+            title="Rack B is nearly full"
+            onClose={() => setWarned(false)}
+          >
+            41 tons of 6 inch pipe arrive on Friday.{" "}
+            <Link href="#/screens/product">Find room for them</Link>
+          </Alert>
+        )}
+      </Presence>
       <div className="grid grid-cols-2 gap-(--gap-box) lg:grid-cols-4">
         <Stat label="Sold in December" value="1,084" unit="t" change={8} note="on November">
           <Sparkline
@@ -144,28 +152,30 @@ export function Dashboard() {
             </CardAction>
           </CardHeader>
           <CardBody className="min-h-76">
-            {view === "months" ? (
-              <BarChartView
-                label="Tons sold in each month by group"
-                stacked
-                data={MONTHS}
-                x="month"
-                format={tons}
-                series={[
-                  { key: "pipe", label: "Pipe" },
-                  { key: "fittings", label: "Fittings" },
-                  { key: "valves", label: "Valves" },
-                ]}
-              />
-            ) : (
-              <DonutChart
-                label="Tons sold in December by group"
-                parts={GROUPS}
-                format={tons}
-                totalLabel="in December"
-                className="pt-6"
-              />
-            )}
+            <Turn as="div" way="side" on={view === "months" ? 0 : 1}>
+              {view === "months" ? (
+                <BarChartView
+                  label="Tons sold in each month by group"
+                  stacked
+                  data={MONTHS}
+                  x="month"
+                  format={tons}
+                  series={[
+                    { key: "pipe", label: "Pipe" },
+                    { key: "fittings", label: "Fittings" },
+                    { key: "valves", label: "Valves" },
+                  ]}
+                />
+              ) : (
+                <DonutChart
+                  label="Tons sold in December by group"
+                  parts={GROUPS}
+                  format={tons}
+                  totalLabel="in December"
+                  className="pt-6"
+                />
+              )}
+            </Turn>
           </CardBody>
         </Card>
         <Card>
@@ -178,13 +188,15 @@ export function Dashboard() {
             </CardAction>
           </CardHeader>
           <CardBody className="flex flex-col gap-4">
-            {RACKS.map((r) =>
-              counting ? (
-                <Skeleton key={r.label} className="h-9" />
-              ) : (
-                <Meter key={r.label} label={r.label} value={r.value} tone={r.tone} />
-              ),
-            )}
+            <Turn as="div" way="fade" on={counting} className="flex flex-col gap-4">
+              {RACKS.map((r) =>
+                counting ? (
+                  <Skeleton key={r.label} className="h-9" />
+                ) : (
+                  <Meter key={r.label} label={r.label} value={r.value} tone={r.tone} />
+                ),
+              )}
+            </Turn>
             <Progress
               label="Year count, 312 of 480 shelves"
               value={65}

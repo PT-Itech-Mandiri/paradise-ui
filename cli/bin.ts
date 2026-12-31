@@ -4,10 +4,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
+import { pathed } from "./alias.ts";
 import { audit, markdown, type Report, summary } from "./audit.ts";
-import { create, framework, frameworkAt, runWords } from "./create.ts";
+import { create, framework, frameworkAt } from "./create.ts";
 import { type Data, FIRST, load, type Look, Stop } from "./data.ts";
-import { FRAMEWORK_GROUPS, FRAMEWORKS } from "./frameworks.ts";
+import { FRAMEWORK_GROUPS, FRAMEWORKS, startWords } from "./frameworks.ts";
 import { about } from "./llms.ts";
 import {
   clean,
@@ -23,7 +24,15 @@ import {
 import { add, type Changes, depend } from "./parts.ts";
 import { type Project, project, quiet, ready, slash } from "./project.ts";
 import { listNative, showNative } from "./native.ts";
-import { PROMPTS, promptFor, type PromptId, runner, type Tool, wordsFor } from "./prompts.ts";
+import {
+  PROMPTS,
+  promptFor,
+  type PromptId,
+  runner,
+  styleWord,
+  type Tool,
+  wordsFor,
+} from "./prompts.ts";
 import { context, starterOf } from "./starter.ts";
 
 const say = (s = "") => process.stdout.write(`${s}\n`);
@@ -42,7 +51,7 @@ const HELP = (d: Data) => `Paradise UI ${d.version}
   prompt <kind>       a prompt for a coding agent: ${PROMPTS.join(", ")}
   list, show <part>   all parts; props and an example of one
 
-The look       --style ${d.styles.map((s) => s.id).join("|")}
+The look       --style ${d.styles.map((s) => styleWord(d.styles, s.id)).join("|")}
                --accent ${d.accents.map((a) => a.id).join("|")}   --density ${d.densities.map((a) => a.id).join("|")}   --mode light|dark
 new            --framework ${FRAMEWORKS.map((f) => f.id).join("|")}
                --yes no questions   --pm pnpm|npm|yarn|bun   --no-install
@@ -92,22 +101,25 @@ async function fresh(d: Data) {
     });
     if (!done.error) process.exit(done.status ?? 1);
   } catch {
-    // Outside the tailnet the copy that is here still works.
+    // Without a connection the copy that is here still works.
   }
 }
 function lookFrom(
   d: Data,
   o: { style?: string; accent?: string; density?: string; mode?: string },
 ): Partial<Look> {
-  const one = (what: string, value: string | undefined, all: string[]) => {
+  const one = (what: string, value: string | undefined, all: string[], names = all) => {
     if (value !== undefined && !all.includes(value))
-      throw new Stop(`--${what} ${value} is not there. There are: ${all.join(", ")}.`);
+      throw new Stop(`--${what} ${value} is not there. There are: ${names.join(", ")}.`);
     return value;
   };
+  // By the name people read as well: --style linen.
+  const named = d.styles.find((s) => s.name.toLowerCase() === o.style?.toLowerCase());
   const style = one(
     "style",
-    o.style,
+    named?.id ?? o.style,
     d.styles.map((s) => s.id),
+    d.styles.map((s) => styleWord(d.styles, s.id)),
   );
   const accent = one(
     "accent",
@@ -235,7 +247,7 @@ async function main() {
   await fresh(d);
   const look = lookFrom(d, o);
   const doInstall = !o["no-install"];
-  const here = (folder = o.cwd ?? ".") => project(folder);
+  const here = (folder = o.cwd ?? ".") => pathed(project(folder));
 
   if (command === "new") {
     const to = rest[0];
@@ -258,11 +270,12 @@ async function main() {
     const node = existsSync(join(made.root, "package.json"));
     if (doInstall && node) {
       say(`Installing with ${pm}`);
-      install(made.root, pm);
+      const more = install(made.root, pm);
+      if (more) say(more);
     }
     const at = relative(process.cwd(), made.root) || ".";
     return say(
-      `\n  cd ${at}\n${doInstall || !node ? "" : `  ${installWords(pm)}\n`}  ${runWords(fw, pm)}\n\n${[...made.lines, "README.md says where everything is, and AGENTS.md tells a coding agent how the parts are used."].join("\n")}`,
+      `\n  cd ${at}\n${doInstall || !node ? "" : `  ${installWords(pm)}\n`}  ${startWords(fw, pm)}\n\n${[...made.lines, "README.md says where everything is, and AGENTS.md tells a coding agent how the parts are used."].join("\n")}`,
     );
   }
   if (
@@ -291,10 +304,13 @@ async function main() {
     const kind = rest[0] as PromptId | undefined;
     if (!kind || !PROMPTS.includes(kind))
       throw new Stop(`Say which one: paradise-ui prompt ${PROMPTS.join("|")}`);
-    return process.stdout.write(promptFor(kind, wordsFor(d), { ...FIRST, ...look }, tool()));
+    const fw = framework(o.framework ?? o.template ?? "vite");
+    return process.stdout.write(
+      promptFor(kind, wordsFor(d), { ...FIRST, ...look }, { tool: tool(), fw }),
+    );
   }
   if (command === "audit") {
-    const p = here(rest[0]);
+    const p = project(rest[0] ?? o.cwd ?? ".");
     const only = o.only && slash(p.root, resolve(p.root, o.only));
     const r = audit(p, d, new Map(), only);
     if (only && !r.files) throw new Stop(`There is no code under ${only} in ${p.root}.`);
@@ -347,17 +363,24 @@ async function main() {
       if (command === "init") await starter.setup?.(c);
       else if (starter.add) await starter.add(c, rest);
       else throw new Stop(`Parts cannot be added one by one with ${known.name}. ${known.added}`);
-      const p = { root: at, has: (f: string) => existsSync(join(at, f)), read: (f: string) => readFileSync(join(at, f), "utf8") } as Project;
+      const p = {
+        root: at,
+        has: (f: string) => existsSync(join(at, f)),
+        read: (f: string) => readFileSync(join(at, f), "utf8"),
+      } as Project;
       settle(p, c.changes);
       for (const l of c.lines) say(`- ${l}`);
       if (o["dry-run"])
-        return say(c.changes.size ? `\n${diff(p, c.changes)}\nNothing was written.` : "\nNothing to do.");
+        return say(
+          c.changes.size ? `\n${diff(p, c.changes)}\nNothing was written.` : "\nNothing to do.",
+        );
       if (!c.changes.size) return say("Nothing to do: it is all there.");
       write(p, c.changes);
       say(`Written: ${[...c.changes.keys()].sort().join(", ")}`);
       if (c.added.length && doInstall) {
         say(`Installing with ${c.pm}`);
-        install(at, c.pm);
+        const more = install(at, c.pm);
+        if (more) say(more);
       } else if (c.added.length) say(`Then: ${installWords(c.pm)}`);
       return;
     }
@@ -383,6 +406,7 @@ async function main() {
         stop = true;
         lines.push(
           `NOT replaced, because they are yours or were changed here: ${a.kept.join(", ")}`,
+          `${a.wrote.length ? "What came in now is made for ours of these and may not fit yours. " : ""}Run it again with one of these:`,
           "  --aside       moves a file of yours to ui/old/, with those who import it, and puts ours in its place",
           "  --take <part> replaces it, and your changes to it are gone",
         );
@@ -401,7 +425,8 @@ async function main() {
     write(p, c);
     if (added.length && doInstall) {
       say(`Installing with ${p.pm}`);
-      install(p.root, p.pm);
+      const more = install(p.root, p.pm);
+      if (more) say(more);
     } else if (added.length) say(`Then: ${installWords(p.pm)}`);
     if (stop) process.exitCode = 2;
     return;

@@ -2,6 +2,7 @@
 import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
+import { Turn } from "@/registry/paradise/lib/motion";
 import { housing, paint, TONE, type Tone } from "@/registry/paradise/lib/paint";
 import { useSpring } from "@/registry/paradise/lib/spring";
 
@@ -149,12 +150,18 @@ export function BoltRing({
       </svg>
       <span aria-hidden className="relative flex flex-col items-center leading-none">
         <span className="text-[1.45rem] font-extrabold tabular-nums">
-          {value}
+          <Turn on={value} className="inline-block">
+            {value}
+          </Turn>
           <span className="text-sm font-bold text-muted-foreground">/{max}</span>
         </span>
-        <span className="mt-1 max-w-15 text-center text-[11px] leading-tight font-semibold text-muted-foreground">
+        <Turn
+          on={all}
+          way="fade"
+          className="mt-1 max-w-15 text-center text-[11px] leading-tight font-semibold text-muted-foreground"
+        >
           {all ? done : label}
-        </span>
+        </Turn>
       </span>
     </div>
   );

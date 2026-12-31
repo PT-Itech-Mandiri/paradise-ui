@@ -172,7 +172,7 @@ export function RotaryKnob({
                   strokeLinecap="round"
                   strokeWidth={big ? 3 : 2}
                   className={cn(
-                    "transition-[stroke] duration-100 motion-reduce:transition-none",
+                    "transition-[stroke] duration-(--m-fast) motion-reduce:transition-none",
                     v <= value + 1e-6 ? "stroke-foreground" : "stroke-(--tray)",
                   )}
                 />

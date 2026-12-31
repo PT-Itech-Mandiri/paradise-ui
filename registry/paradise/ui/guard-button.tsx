@@ -8,6 +8,10 @@ import { hand, housing, paint, plate, ring, slot, TONE } from "@/registry/paradi
 import { useSpring } from "@/registry/paradise/lib/spring";
 import { PushButton } from "@/registry/paradise/ui/push-button";
 
+const RIB = "h-[3px] rounded-full bg-(--foot)";
+const PIN =
+  "h-full w-9 rounded-[3px] bg-[#6d7078] shadow-[inset_0_-3px_0_#52555c,0_2px_2px_rgb(0_0_0/0.25)]";
+
 /** The hatched edge says that this one is different. */
 const HATCH = "repeating-linear-gradient(-45deg, #d9a900 0 7px, #26241f 7px 14px)";
 const OPEN = 118;
@@ -164,20 +168,20 @@ export function GuardButton({
           <span
             ref={inside}
             aria-hidden
-            className="absolute inset-0 flex flex-col justify-evenly rounded-[max(3px,min(var(--r-control),10px))] bg-(--wall) px-3 opacity-0 *:h-[3px] *:rounded-full *:bg-(--foot)"
+            className="absolute inset-0 flex flex-col justify-evenly rounded-[max(3px,min(var(--r-control),10px))] bg-(--wall) px-3 opacity-0"
           >
-            <span />
-            <span />
-            <span />
+            <span className={RIB} />
+            <span className={RIB} />
+            <span className={RIB} />
           </span>
         </button>
         {/* The hinge */}
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-x-5 -top-[3px] flex h-[11px] justify-between *:h-full *:w-9 *:rounded-[3px] *:bg-[#6d7078] *:shadow-[inset_0_-3px_0_#52555c,0_2px_2px_rgb(0_0_0/0.25)]"
+          className="pointer-events-none absolute inset-x-5 -top-[3px] flex h-[11px] justify-between"
         >
-          <span />
-          <span />
+          <span className={PIN} />
+          <span className={PIN} />
         </span>
       </div>
       <span role="status" className="sr-only">

@@ -9,9 +9,13 @@ import {
   focus,
   focusWithin,
   item,
+  itemBox,
+  itemGround,
   itemLabel,
+  itemTick,
   popup,
 } from "@/registry/paradise/lib/look";
+import { Glide, useOrder } from "@/registry/paradise/lib/motion";
 import { Spinner } from "@/registry/paradise/ui/spinner";
 
 /** A list you can type in. `multiple` keeps the choices as chips. For a server, give new `items` and `filter={null}`. */
@@ -58,20 +62,32 @@ export function ComboboxInput({
     </Primitive.InputGroup>
   );
 }
+type ChipsProps<Value> = {
+  className?: string;
+  "aria-label"?: string;
+  placeholder?: string;
+  label?: (value: Value) => string;
+  id?: string;
+};
 /** The field of a `multiple` combobox: chips, and room to type behind them. */
-export function ComboboxChips<Value>({
+export function ComboboxChips<Value>(props: ChipsProps<Value>) {
+  return (
+    <Primitive.Value>{(value: Value[]) => <Chips value={value} {...props} />}</Primitive.Value>
+  );
+}
+/** The chips behind one that goes away close up, unless a key took it. */
+function Chips<Value>({
+  value,
   className,
   placeholder,
   label = (v) => String(v),
   id,
-}: {
-  className?: string;
-  placeholder?: string;
-  label?: (value: Value) => string;
-  id?: string;
-}) {
+  "aria-label": name,
+}: ChipsProps<Value> & { value: Value[] }) {
+  const box = useOrder<HTMLDivElement>(value);
   return (
     <Primitive.Chips
+      ref={box}
       data-slot="combobox-chips"
       className={cn(
         field,
@@ -81,36 +97,31 @@ export function ComboboxChips<Value>({
         className,
       )}
     >
-      <Primitive.Value>
-        {(value: Value[]) => (
-          <>
-            {value.map((v) => (
-              <Primitive.Chip
-                key={label(v)}
-                aria-label={label(v)}
-                className={cn(
-                  "flex h-[calc(var(--h-sm)*0.85)] items-center gap-1 rounded-(--r-tag) pointer-coarse:h-8 bg-muted pr-1 pl-2.5 text-(length:--fs-small) font-semibold data-highlighted:bg-accent",
-                  focus,
-                )}
-              >
-                {label(v)}
-                <Primitive.ChipRemove
-                  aria-label={`Remove ${label(v)}`}
-                  className="flex size-4.5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-foreground pointer-coarse:size-8 [&_svg]:size-3.5"
-                >
-                  <IconX aria-hidden />
-                </Primitive.ChipRemove>
-              </Primitive.Chip>
-            ))}
-            <Primitive.Input
-              id={id}
-              data-control=""
-              placeholder={value.length ? "" : placeholder}
-              className="h-[calc(var(--h-sm)*0.85)] min-w-16 flex-1 bg-transparent px-1 outline-none placeholder:text-muted-foreground"
-            />
-          </>
-        )}
-      </Primitive.Value>
+      {value.map((v) => (
+        <Primitive.Chip
+          key={label(v)}
+          aria-label={label(v)}
+          className={cn(
+            "flex min-h-[calc(var(--h-sm)*0.85)] min-w-0 items-center gap-1 rounded-[min(var(--r-tag),12px)] bg-muted py-0.5 pr-1 pl-2.5 leading-tight wrap-anywhere pointer-coarse:min-h-8 text-(length:--fs-small) font-semibold data-highlighted:bg-accent",
+            focus,
+          )}
+        >
+          {label(v)}
+          <Primitive.ChipRemove
+            aria-label={`Remove ${label(v)}`}
+            className="flex size-4.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-foreground pointer-coarse:size-8 [&_svg]:size-3.5"
+          >
+            <IconX aria-hidden />
+          </Primitive.ChipRemove>
+        </Primitive.Chip>
+      ))}
+      <Primitive.Input
+        id={id}
+        aria-label={name}
+        data-control=""
+        placeholder={value.length ? "" : placeholder}
+        className="h-[calc(var(--h-sm)*0.85)] min-w-16 flex-1 bg-transparent px-1 outline-none placeholder:text-muted-foreground"
+      />
     </Primitive.Chips>
   );
 }
@@ -147,8 +158,18 @@ export function ComboboxContent<Item>({
           <Primitive.Empty className="text-(length:--fs-control) text-muted-foreground">
             {!loading && !status && <span className="block px-3.5 py-3">{empty}</span>}
           </Primitive.Empty>
-          <Primitive.List className="max-h-[min(var(--available-height),18rem)] scroll-py-1 overflow-y-auto overscroll-contain p-1 empty:p-0">
-            {children}
+          <Primitive.List
+            className={cn(
+              itemBox,
+              "max-h-[min(var(--available-height),18rem)] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
+            )}
+          >
+            {typeof children === "function" ? (
+              <Primitive.Collection>{children}</Primitive.Collection>
+            ) : (
+              children
+            )}
+            <Glide list to="[data-highlighted]" className={itemGround} />
           </Primitive.List>
         </Primitive.Popup>
       </Primitive.Positioner>
@@ -165,7 +186,7 @@ export function ComboboxItem({
     <Primitive.Item data-slot="combobox-item" className={cn(item, "pr-9", className)} {...props}>
       <span className="flex min-w-0 flex-1 items-center gap-2.5 truncate">{children}</span>
       {note && <span className="text-(length:--fs-small) text-muted-foreground">{note}</span>}
-      <Primitive.ItemIndicator className="absolute right-2.5 flex text-link">
+      <Primitive.ItemIndicator className={cn("absolute right-2.5 flex text-link", itemTick)}>
         <IconCheck stroke={2.6} />
       </Primitive.ItemIndicator>
     </Primitive.Item>

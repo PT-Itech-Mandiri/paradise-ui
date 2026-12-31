@@ -4,7 +4,12 @@ import { Pipo } from "@/registry/paradise/ui/pipo";
 
 export default function Demo() {
   return (
-    <PipeFrame title="Pump house" tone="yellow" perch={<Pipo pose={sit} className="h-32" />} className="w-full max-w-lg">
+    <PipeFrame
+      title="Pump house"
+      tone="yellow"
+      perch={<Pipo pose={sit} className="h-32" />}
+      className="w-full max-w-lg"
+    >
       Line 2 runs at 6 bar. Nobody has to come.
     </PipeFrame>
   );

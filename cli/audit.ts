@@ -122,12 +122,7 @@ function sizeName(value: string) {
 }
 
 /** `only` is the start of a path: one screen, or one folder. The theme and the copies are then left out of the count. */
-export function audit(
-  p: Project,
-  data: Data,
-  changes: Changes = new Map(),
-  only?: string,
-): Report {
+export function audit(p: Project, data: Data, changes: Changes = new Map(), only?: string): Report {
   const counts = (file: string) => !only || file.startsWith(only);
   const findings: Finding[] = [];
   const count = Object.fromEntries(
@@ -610,6 +605,7 @@ export function audit(
       for (const k of found) values(k, t.line, s.file);
       pairs(found, t.line, s.file);
     }
+    for (const e of s.elements) grounded(e, s.file);
     for (const st of s.styles) {
       const rgb = /color|background|border|fill|stroke/i.test(st.name) ? parse(st.value) : null;
       if (rgb && st.value !== "transparent")
@@ -716,7 +712,7 @@ export function audit(
         });
       else if (/^(xs|sm|base|lg|\d?xl)$/.test(k.value) || k.value.startsWith("("))
         count.shape.good++;
-    } else if (k.util.startsWith('rounded')) {
+    } else if (k.util.startsWith("rounded")) {
       if (/^\[(?!inherit)(?!.*var\()/.test(k.value))
         bad({
           area: "shape",
@@ -754,6 +750,34 @@ export function audit(
         });
     }
   }
+  /**
+   * Words whose ground is set further out: on a panel in the colour of the sidebar, which is dark in some styles while the page
+   * is light. Only within one file, and not through a component that may bring a ground of its own.
+   */
+  function grounded(e: Element, file: string) {
+    const plain = (x: Element, util: string) =>
+      tokens(x.classes).filter((t) => t.util === util && !t.variants.length && colourOf(t, data));
+    const ground = (x: Element) =>
+      plain(x, "bg")[0] ??
+      (/^Sidebar(Content|Header|Footer|Group|GroupLabel|Menu|MenuItem)?$/.test(x.name)
+        ? tokens("bg-sidebar")[0]
+        : undefined);
+    const own = plain(e, "text");
+    const bg = ground(e);
+    if (bg && own.length) return;
+    // A panel that says nothing about its words gives them those of the page.
+    if (bg?.whole === "bg-sidebar" && e.classes) {
+      if (!within(e, (u) => plain(u, "text").length > 0))
+        pairs([...tokens("text-foreground"), bg], e.line, file);
+      return;
+    }
+    if (!own.length) return;
+    for (let u = e.up; u; u = u.up) {
+      const g = ground(u);
+      if (g) return pairs([...own, g], e.line, file);
+      if (/^[A-Z]/.test(u.name)) return;
+    }
+  }
   function pairs(list: Token[], line: number, file: string) {
     for (const [mode, vars] of [
       ["light", light],
@@ -777,7 +801,9 @@ export function audit(
           : c.kind === "theme" || c.kind === "variable"
             ? resolve(vars, c.name)
             : c.rgb;
-        const o = Number(/^\/(\d+)$/.exec(t.opacity)?.[1] ?? 100) / 100;
+        // /10, /[0.07] and /[7%]
+        const [, n = "", unit] = /^\/\[?([\d.]+)(%?)\]?$/.exec(t.opacity) ?? [];
+        const o = n === "" ? 1 : Number(n) / (t.opacity.includes("[") && !unit ? 1 : 100);
         return v && [v[0], v[1], v[2], v[3] * o];
       };
       const page = resolve(vars, "background") ?? (mode === "dark" ? [0, 0, 0, 1] : [1, 1, 1, 1]);
@@ -794,7 +820,10 @@ export function audit(
           file,
           line,
           now: `${f.whole} on ${b.whole}, ${mode}: ${(Math.floor(r * 100) / 100).toFixed(2)} (${hexOf(over(x, ground))} on ${hexOf(ground)})`,
-          use: "a pair of the theme, such as primary-foreground on primary or success on success-soft",
+          use:
+            f.value === "primary"
+              ? "text-link: the same colour, dark enough for words"
+              : "a pair of the theme, such as primary-foreground on primary or success on success-soft",
           sure: "likely",
         });
     }
@@ -802,7 +831,7 @@ export function audit(
   // Style sheets: colours that are not the value of a name, and outlines taken away.
   for (const s of sheets.filter((x) => counts(x.file))) {
     const own = valuesOf(s.text);
-    if (s.text.startsWith('/* Paradise UI: ') || isOurs(s.text)) continue;
+    if (s.text.startsWith("/* Paradise UI: ") || isOurs(s.text)) continue;
     const text = s.text.replaceAll(/\/\*[\s\S]*?\*\//g, (m) => m.replaceAll(/[^\n]/g, " "));
     const lineOf = (i: number) => text.slice(0, i).split("\n").length;
     for (const m of text.matchAll(

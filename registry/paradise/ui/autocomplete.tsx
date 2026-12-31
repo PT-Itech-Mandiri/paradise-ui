@@ -3,7 +3,17 @@ import { Autocomplete as Primitive } from "@base-ui/react/autocomplete";
 import { IconX } from "@tabler/icons-react";
 import { cn } from "cn";
 import type * as React from "react";
-import { field, fieldText, focus, focusWithin, item, popup } from "@/registry/paradise/lib/look";
+import {
+  field,
+  fieldText,
+  focus,
+  focusWithin,
+  item,
+  itemBox,
+  itemGround,
+  popup,
+} from "@/registry/paradise/lib/look";
+import { Glide } from "@/registry/paradise/lib/motion";
 
 /** Free text with help: what is typed counts, the list only suggests. */
 export const Autocomplete = Primitive.Root;
@@ -60,8 +70,18 @@ export function AutocompleteContent<Item>({
           )}
           {...props}
         >
-          <Primitive.List className="max-h-[min(var(--available-height),18rem)] scroll-py-1 overflow-y-auto overscroll-contain p-1">
-            {children}
+          <Primitive.List
+            className={cn(
+              itemBox,
+              "max-h-[min(var(--available-height),18rem)] scroll-py-1 overflow-y-auto overscroll-contain p-1",
+            )}
+          >
+            {typeof children === "function" ? (
+              <Primitive.Collection>{children}</Primitive.Collection>
+            ) : (
+              children
+            )}
+            <Glide list to="[data-highlighted]" className={itemGround} />
           </Primitive.List>
         </Primitive.Popup>
       </Primitive.Positioner>

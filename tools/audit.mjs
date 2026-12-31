@@ -27,7 +27,22 @@ const check = (ok, what) => {
 if (want("axe"))
   for (const style of styles)
     for (const mode of ["light", "dark"])
-      for (const path of [...SCREENS, "board", "start", "themes", "feel", "products"]) {
+      for (const path of [
+        ...SCREENS,
+        "board",
+        "start",
+        "licence",
+        "themes",
+        "feel",
+        "products",
+        "colours",
+        "type",
+        "loading",
+        "sizes",
+        "motion",
+        "system",
+        "starts/loading-bar-steps/hold",
+      ]) {
         const p = await go(path, { style, mode }, { width: 1440, height: 900 }, { wait: 900 });
         await p.evaluate(axe);
         const r = await p.evaluate(() => axe.run(document, { resultTypes: ["violations"] }));
@@ -52,12 +67,20 @@ if (want("narrow"))
       "board",
       "home",
       "start",
+      "licence",
       "themes",
+      "colours",
+      "type",
+      "loading",
+      "sizes",
+      "motion",
+      "system",
       "feel",
       "view/phones",
       "components/data-table",
     ]) {
-      const p = await go(path, { style }, { width: 360, height: 740 }, { wait: 700, touch: true });
+      const wait = path === "view/phones" ? 3000 : 700;
+      const p = await go(path, { style }, { width: 360, height: 740 }, { wait, touch: true });
       const wide = await p.evaluate(() => {
         const w = document.documentElement.scrollWidth;
         return w <= 360

@@ -1,4 +1,5 @@
 import { Button } from "@/registry/paradise/ui/button";
+import { Link } from "@/registry/paradise/ui/link";
 import {
   Popover,
   PopoverContent,
@@ -14,6 +15,7 @@ export default function Demo() {
       <PopoverContent>
         <PopoverTitle>Schedule 40</PopoverTitle>
         <PopoverText>How thick the wall of a pipe is. For 6 inch it is 7.1 mm.</PopoverText>
+        <Link href="#/components/table">All sizes</Link>
       </PopoverContent>
     </Popover>
   );

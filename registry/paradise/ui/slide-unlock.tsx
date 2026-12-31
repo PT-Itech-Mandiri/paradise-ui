@@ -48,6 +48,7 @@ export function SlideUnlock({
   const words = React.useRef<HTMLSpanElement>(null);
   const tooth = React.useRef(0);
   const [unlocked, setUnlocked] = React.useState(false);
+  const open = React.useRef(false);
   const back = React.useRef(0);
   const play = useFeel();
   const way = () => Math.max(1, (track.current?.clientWidth ?? 268) - HANDLE - 10);
@@ -58,15 +59,17 @@ export function SlideUnlock({
       fill.current.style.transform = `translate3d(calc(-100% + ${(x + HANDLE / 2).toFixed(2)}px), 0, 0)`;
     if (words.current) words.current.style.opacity = Math.max(0, 1 - at * 1.6).toFixed(3);
     const t = Math.floor(at * TEETH + 0.02);
-    // Told to a screen reader without drawing the part again.
+    // Told to a screen reader without drawing the part again. Once it is open that is 100, wherever the bolt still is.
     if (t !== tooth.current && at >= 0 && at <= 1) {
       tooth.current = t;
-      track.current?.setAttribute("aria-valuenow", String(Math.round((t / TEETH) * 100)));
+      if (!open.current)
+        track.current?.setAttribute("aria-valuenow", String(Math.round((t / TEETH) * 100)));
       if (!calm()) play("notch", { at: at * 0.8, loud: 0.75 });
     }
   });
   React.useEffect(() => () => clearTimeout(back.current), []);
   const finish = () => {
+    open.current = true;
     setUnlocked(true);
     spring.to(1, { set: SPRINGS.press });
     play("lever");
@@ -74,6 +77,7 @@ export function SlideUnlock({
     if (resetAfter <= 0) return;
     clearTimeout(back.current);
     back.current = window.setTimeout(() => {
+      open.current = false;
       setUnlocked(false);
       spring.to(0, { set: SPRINGS.follow });
     }, resetAfter);
@@ -145,13 +149,10 @@ export function SlideUnlock({
         <span ref={fill} className="absolute inset-0 bg-(--cap) opacity-55 will-change-transform" />
       </span>
       {/* The teeth of the rail */}
-      <span
-        aria-hidden
-        className="absolute inset-x-[34px] bottom-[9px] flex justify-between *:h-[5px] *:w-[2px] *:rounded-full *:bg-(--on-slot) *:opacity-35"
-      >
+      <span aria-hidden className="absolute inset-x-[34px] bottom-[9px] flex justify-between">
         {Array.from({ length: TEETH + 1 }, (_, i) => (
           // oxlint-disable-next-line react/no-array-index-key
-          <span key={i} />
+          <span key={i} className="h-[5px] w-[2px] rounded-full bg-(--on-slot) opacity-35" />
         ))}
       </span>
       <span
@@ -168,7 +169,7 @@ export function SlideUnlock({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 pr-14 text-sm font-bold text-white transition-opacity duration-160 motion-reduce:transition-none",
+          "pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 pr-14 text-sm font-bold text-white transition-opacity duration-(--m-fast) motion-reduce:transition-none",
           !unlocked && "opacity-0",
         )}
       >

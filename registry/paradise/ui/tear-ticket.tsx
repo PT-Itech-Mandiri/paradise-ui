@@ -4,6 +4,7 @@ import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
 import { useDrag } from "@/registry/paradise/lib/drag";
+import { play as move } from "@/registry/paradise/lib/motion";
 import { hand, ring } from "@/registry/paradise/lib/paint";
 import { calm, useSpring } from "@/registry/paradise/lib/spring";
 
@@ -78,11 +79,12 @@ export function TearTicket({
       setTorn(false);
       crackle.current = 0;
       rip.to(0, { now: true });
-      if (!calm() && stub.current)
-        stub.current.animate?.([{ transform: `translateY(-${STUB}px)` }, { transform: "none" }], {
-          duration: 260,
-          easing: "cubic-bezier(0.2,0.8,0.3,1)",
-        });
+      if (stub.current && !calm())
+        move(
+          stub.current,
+          [{ transform: `translateY(-${STUB}px)` }, { transform: "none" }],
+          "--m-box",
+        );
       play("paper");
     }, resetAfter);
   };
@@ -114,7 +116,7 @@ export function TearTicket({
         <span
           aria-hidden
           className={cn(
-            "absolute right-4 bottom-4 flex -rotate-8 items-center gap-1 rounded-[5px] border-[2.5px] border-success px-2 py-0.5 text-sm font-extrabold text-success transition-[opacity,scale] duration-160 ease-[cubic-bezier(0.2,1.3,0.4,1)] motion-reduce:transition-none",
+            "absolute right-4 bottom-4 flex -rotate-8 items-center gap-1 rounded-[5px] border-[2.5px] border-success px-2 py-0.5 text-sm font-extrabold text-success transition-[opacity,scale] duration-(--m-fast) ease-[cubic-bezier(0.2,1.3,0.4,1)] motion-reduce:transition-none",
             !torn && "scale-150 opacity-0",
           )}
         >

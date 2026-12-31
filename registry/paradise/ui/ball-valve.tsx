@@ -7,6 +7,9 @@ import { useDrag, useValue } from "@/registry/paradise/lib/drag";
 import { hand, housing, paint, ring, TONE, type Tone } from "@/registry/paradise/lib/paint";
 import { calm, useSpring } from "@/registry/paradise/lib/spring";
 
+/** Both words lie on each other, so the longer one keeps the room. */
+const HINT = "col-start-1 row-start-1 text-center transition-opacity duration-(--m-fast)";
+
 const TURN = { stiffness: 300, damping: 21 };
 const HELD = { stiffness: 1500, damping: 70 };
 const round = (a: number, b: number) => ((b - a + 540) % 360) - 180;
@@ -201,12 +204,9 @@ export function BallValve({
       >
         <span className="text-sm font-bold">{label}</span>
       </label>
-      <span
-        aria-hidden
-        className="grid text-xs font-semibold text-foreground/75 *:col-start-1 *:row-start-1 *:text-center"
-      >
-        <span className={cn(open && "invisible")}>{hint[0]}</span>
-        <span className={cn(!open && "invisible")}>{hint[1]}</span>
+      <span aria-hidden className="grid text-xs font-semibold text-foreground/75">
+        <span className={cn(HINT, open && "opacity-0")}>{hint[0]}</span>
+        <span className={cn(HINT, !open && "opacity-0")}>{hint[1]}</span>
       </span>
     </div>
   );

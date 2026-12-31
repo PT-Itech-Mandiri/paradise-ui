@@ -8,7 +8,8 @@ import {
   IconTruckDelivery,
 } from "@tabler/icons-react";
 import * as React from "react";
-import { flange, mark, valve, warehouse } from "@/registry/paradise/lib/glyphs";
+import { flange, pipestack, valve, warehouse } from "@/registry/paradise/lib/glyphs";
+import { Turn } from "@/registry/paradise/lib/motion";
 import { wave } from "@/registry/paradise/lib/pipo-poses";
 import { Button } from "@/registry/paradise/ui/button";
 import { Checkbox } from "@/registry/paradise/ui/checkbox";
@@ -35,16 +36,28 @@ import { Separator } from "@/registry/paradise/ui/separator";
 /** `onSignIn` gets the mail and, in the second step, the code. Give back a text when something is wrong. */
 export function SignIn({
   onSignIn,
+  logo = <Glyph icon={pipestack} filled className="size-7 text-primary" />,
+  name = "Example Pipe Co.",
 }: {
   onSignIn?: (
     step: "password" | "code",
     values: Record<string, unknown>,
   ) => Promise<string | undefined>;
+  /** Your logo, 28 pixels high, and the name beside it. */
+  logo?: React.ReactNode;
+  name?: string;
 }) {
   const [step, setStep] = React.useState<"password" | "code">("password");
   const [seen, setSeen] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [wrong, setWrong] = React.useState<Record<string, string>>({});
+  const main = React.useRef<HTMLElement>(null);
+  const first = React.useRef(true);
+  // The keys go on in the step that came, not at the top of the page.
+  React.useEffect(() => {
+    if (!first.current) main.current?.querySelector("input")?.focus();
+    first.current = false;
+  }, [step]);
   const send = async (values: Record<string, unknown>) => {
     setBusy(true);
     const error = await (onSignIn?.(step, values) ??
@@ -59,8 +72,8 @@ export function SignIn({
       <div className="flex flex-col px-5 py-4 sm:px-10">
         <header className="flex items-center gap-4">
           <span className="flex items-center gap-2 font-heading font-(weight:--w-title)">
-            <Glyph icon={mark} filled className="size-7 text-[#ed1c24]" />
-            <span className="max-sm:sr-only">Example Pipe Co.</span>
+            {logo}
+            <span className="max-sm:sr-only">{name}</span>
           </span>
           <NavigationMenu className="ml-auto" aria-label="Site">
             <NavigationMenuItem label="Goods">
@@ -100,98 +113,108 @@ export function SignIn({
             </NavigationMenuLink>
           </NavigationMenu>
         </header>
-        <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
-          {step === "password" ? (
-            <Form errors={wrong} onFormSubmit={(v) => void send(v)} className="gap-5">
-              <div>
-                <h1 className="text-3xl font-heading font-(weight:--w-title) tracking-(--track-title)">
-                  Sign in
-                </h1>
-                <p className="mt-1 text-muted-foreground">Welcome back to the yard.</p>
-              </div>
-              <Field name="mail">
-                <FieldLabel>Mail</FieldLabel>
-                <InputGroup>
-                  <InputGroupAddon>
-                    <IconMail />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    type="email"
-                    required
-                    autoComplete="username"
-                    placeholder="name@example.com"
-                    defaultValue="mira@example.com"
-                  />
-                </InputGroup>
-                <FieldError match="valueMissing">Your mail address is missing</FieldError>
-                <FieldError match="typeMismatch">That is not a mail address</FieldError>
-              </Field>
-              <Field name="password">
-                <div className="flex items-baseline justify-between">
-                  <FieldLabel>Password</FieldLabel>
-                  <Link href="#/screens/sign-in" className="text-(length:--fs-small) font-semibold">
-                    Forgotten?
-                  </Link>
+        <main
+          ref={main}
+          className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10"
+        >
+          <Turn as="div" way="side" on={step === "code" ? 1 : 0}>
+            {step === "password" ? (
+              <Form errors={wrong} onFormSubmit={(v) => void send(v)} className="gap-5">
+                <div>
+                  <h1 className="text-3xl font-heading font-(weight:--w-title) tracking-(--track-title)">
+                    Sign in
+                  </h1>
+                  <p className="mt-1 text-muted-foreground">Welcome back to the yard.</p>
                 </div>
-                <InputGroup>
-                  <InputGroupAddon>
-                    <IconLock />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    type={seen ? "text" : "password"}
-                    required
-                    minLength={8}
-                    autoComplete="current-password"
-                    defaultValue="not a real one"
-                  />
-                  <InputGroupButton
-                    aria-label={seen ? "Hide the password" : "Show the password"}
-                    aria-pressed={seen}
-                    onClick={() => setSeen(!seen)}
-                  >
-                    {seen ? <IconEyeOff /> : <IconEye />}
-                  </InputGroupButton>
-                </InputGroup>
-                <FieldError />
-              </Field>
-              <FieldItem>
-                <Checkbox name="stay" defaultChecked />
-                <FieldLabel>Stay signed in on this computer</FieldLabel>
-              </FieldItem>
-              <Button type="submit" size="lg" loading={busy}>
-                Sign in
-              </Button>
-              <Separator label="or" />
-              <Button variant="outline" size="lg">
-                <IconMail />
-                Send me a link
-              </Button>
-            </Form>
-          ) : (
-            <Form errors={wrong} onFormSubmit={(v) => void send(v)} className="gap-5">
-              <div>
-                <h1 className="text-3xl font-heading font-(weight:--w-title) tracking-(--track-title)">
-                  Your code
-                </h1>
-                <p className="mt-1 text-muted-foreground">
-                  We sent six numbers to mira@example.com.
-                </p>
-              </div>
-              <Field name="code">
-                <FieldLabel>Code</FieldLabel>
-                <OtpField split={3} required autoSubmit />
-                <FieldHelp>It works for ten minutes.</FieldHelp>
-                <FieldError />
-              </Field>
-              <Button type="submit" size="lg" loading={busy}>
-                Go on
-              </Button>
-              <Button variant="ghost" onClick={() => setStep("password")}>
-                <IconArrowLeft />
-                Another address
-              </Button>
-            </Form>
-          )}
+                <Field name="mail">
+                  <FieldLabel>Mail</FieldLabel>
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <IconMail />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      type="email"
+                      required
+                      autoComplete="username"
+                      placeholder="name@example.com"
+                      defaultValue="mira@example.com"
+                    />
+                  </InputGroup>
+                  <FieldError match="valueMissing">Your mail address is missing</FieldError>
+                  <FieldError match="typeMismatch">That is not a mail address</FieldError>
+                </Field>
+                <Field name="password">
+                  <div className="flex items-baseline justify-between">
+                    <FieldLabel>Password</FieldLabel>
+                    <Link
+                      href="#/screens/sign-in"
+                      className="text-(length:--fs-small) font-semibold"
+                    >
+                      Forgotten?
+                    </Link>
+                  </div>
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <IconLock />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      type={seen ? "text" : "password"}
+                      required
+                      minLength={8}
+                      autoComplete="current-password"
+                      defaultValue="not a real one"
+                    />
+                    <InputGroupButton
+                      aria-label={seen ? "Hide the password" : "Show the password"}
+                      aria-pressed={seen}
+                      onClick={() => setSeen(!seen)}
+                    >
+                      <Turn on={seen} way="pop" className="flex">
+                        {seen ? <IconEyeOff /> : <IconEye />}
+                      </Turn>
+                    </InputGroupButton>
+                  </InputGroup>
+                  <FieldError />
+                </Field>
+                <FieldItem>
+                  <Checkbox name="stay" defaultChecked />
+                  <FieldLabel>Stay signed in on this computer</FieldLabel>
+                </FieldItem>
+                <Button type="submit" size="lg" loading={busy}>
+                  Sign in
+                </Button>
+                <Separator label="or" />
+                <Button variant="outline" size="lg">
+                  <IconMail />
+                  Send me a link
+                </Button>
+              </Form>
+            ) : (
+              <Form errors={wrong} onFormSubmit={(v) => void send(v)} className="gap-5">
+                <div>
+                  <h1 className="text-3xl font-heading font-(weight:--w-title) tracking-(--track-title)">
+                    Your code
+                  </h1>
+                  <p className="mt-1 text-muted-foreground">
+                    We sent six numbers to mira@example.com.
+                  </p>
+                </div>
+                <Field name="code">
+                  <FieldLabel>Code</FieldLabel>
+                  <OtpField split={3} required autoSubmit />
+                  <FieldHelp>It works for ten minutes.</FieldHelp>
+                  <FieldError />
+                </Field>
+                <Button type="submit" size="lg" loading={busy}>
+                  Go on
+                </Button>
+                <Button variant="ghost" onClick={() => setStep("password")}>
+                  <IconArrowLeft />
+                  Another address
+                </Button>
+              </Form>
+            )}
+          </Turn>
         </main>
       </div>
       <aside aria-hidden className="relative hidden overflow-hidden bg-[#f5c400] lg:block">

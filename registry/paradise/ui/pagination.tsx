@@ -1,6 +1,7 @@
 "use client";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { cn } from "cn";
+import { Glide } from "@/registry/paradise/lib/motion";
 import { Button } from "@/registry/paradise/ui/button";
 import { SelectField } from "@/registry/paradise/ui/select";
 
@@ -31,7 +32,7 @@ export function Pagination({
   className?: string;
 }) {
   const pages = Math.max(1, Math.ceil(total / size));
-  const from = total ? (page - 1) * size + 1 : 0;
+  const from = (page - 1) * size + 1;
   return (
     <div
       data-slot="pagination"
@@ -41,8 +42,10 @@ export function Pagination({
       )}
     >
       <div className="flex items-center gap-3">
-        <span aria-live="polite" className="tabular-nums">
-          {from}–{Math.min(page * size, total)} of {total.toLocaleString("en")} {noun}
+        <span aria-live="polite" className="whitespace-nowrap tabular-nums">
+          {total
+            ? `${from.toLocaleString("en")}–${Math.min(page * size, total).toLocaleString("en")} of ${total.toLocaleString("en")} ${total === 1 ? noun.replace(/s$/, "") : noun}`
+            : `No ${noun}`}
         </span>
         {onSizeChange && (
           <SelectField
@@ -57,12 +60,20 @@ export function Pagination({
           />
         )}
       </div>
-      <nav aria-label="Pages" className="flex items-center gap-1">
+      <nav
+        aria-label="Pages"
+        className="relative isolate flex items-center gap-1 data-glides:[&_[aria-current=page]]:border-transparent data-glides:[&_[aria-current=page]]:bg-transparent data-glides:[&_[aria-current=page]]:shadow-none"
+      >
+        <Glide
+          to="[aria-current=page]"
+          className="rounded-(--r-control) border-(length:--bw-control) border-edge bg-secondary"
+        />
         <Button
           variant="ghost"
           size="icon-sm"
           aria-label="Previous page"
           disabled={page <= 1}
+          focusableWhenDisabled
           onClick={() => onPageChange(page - 1)}
         >
           <IconChevronLeft aria-hidden />
@@ -96,6 +107,7 @@ export function Pagination({
           size="icon-sm"
           aria-label="Next page"
           disabled={page >= pages}
+          focusableWhenDisabled
           onClick={() => onPageChange(page + 1)}
         >
           <IconChevronRight aria-hidden />

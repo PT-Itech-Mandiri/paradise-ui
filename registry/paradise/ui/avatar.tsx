@@ -9,14 +9,16 @@ const TONES = [
   "bg-warning-soft text-warning",
   "bg-destructive-soft text-destructive",
 ];
-const initials = (name: string) =>
+/** Letters and figures only, whole ones: a name may begin with a picture or an accent of its own. */
+export const initials = (name: string) =>
   name
     .split(/\s+/)
+    .map((w) => w.match(/[\p{L}\p{N}]\p{M}*/u)?.[0] ?? "")
     .filter(Boolean)
-    .map((w) => w[0])
     .slice(0, 2)
     .join("")
-    .toUpperCase();
+    .toUpperCase() || "?";
+const short = new Intl.NumberFormat("en", { notation: "compact" });
 const SIZE = {
   sm: "size-7 text-[11px]",
   md: "size-9 text-xs",
@@ -86,22 +88,19 @@ export function AvatarGroup({
 }) {
   const more = names.length - max;
   return (
-    <div
-      data-slot="avatar-group"
-      className={cn("flex -space-x-2 *:ring-2 *:ring-card", className)}
-      {...props}
-    >
+    <div data-slot="avatar-group" className={cn("flex", className)} {...props}>
       {names.slice(0, max).map((n) => (
-        <Avatar key={n} name={n} size={size} />
+        <Avatar key={n} name={n} size={size} className="not-first:-ms-2 ring-2 ring-card" />
       ))}
       {more > 0 && (
         <span
           className={cn(
-            "flex items-center justify-center rounded-full bg-muted font-bold",
+            "-ms-2 flex items-center justify-center rounded-full bg-muted font-bold tabular-nums ring-2 ring-card",
             SIZE[size],
+            more > 99 && "w-auto pr-2 pl-3",
           )}
         >
-          <span aria-hidden>+{more}</span>
+          <span aria-hidden>+{short.format(more)}</span>
           <span className="sr-only">{`and ${more} more`}</span>
         </span>
       )}
