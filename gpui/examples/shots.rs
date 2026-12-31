@@ -89,7 +89,7 @@ fn main() {
     cx.update(|cx| ui::init(Look { mode: Mode::Light, ..Look::default() }, cx)).expect("the fonts");
     let mut board: Option<Entity<Board>> = None;
     let window = cx
-        .open_window(size(px(1060.), px(600.)), |window, cx| {
+        .open_window(size(px(1140.), px(600.)), |window, cx| {
             ui::root(
                 |window, cx| {
                     let one = cx.new(|cx| Board::new(window, cx));

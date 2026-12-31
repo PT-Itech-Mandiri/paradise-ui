@@ -17,7 +17,7 @@ try {
   for (const style of styles.split(","))
     for (const mode of ["light", "dark"]) {
       const p = await b.newPage({
-        viewport: { width: 1060, height: 600 },
+        viewport: { width: 1140, height: 600 },
         deviceScaleFactor: 2,
         reducedMotion: "reduce",
       });
