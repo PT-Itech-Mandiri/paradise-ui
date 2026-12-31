@@ -13,7 +13,7 @@ export function ToggleGroup<Value extends string>({
     <Primitive
       data-slot="toggle-group"
       className={cn(
-        "relative isolate inline-flex w-fit max-w-full items-center gap-0.5 rounded-[calc(var(--r-control)+3px)] border-(length:--bw-control) border-edge bg-card p-0.5 data-[orientation=vertical]:flex-col data-glides:[&_[data-pressed]]:border-transparent data-glides:[&_[data-pressed]]:bg-transparent",
+        "relative isolate inline-flex w-fit max-w-full items-center gap-0.5 rounded-[calc(var(--r-control)+3px)] border-(length:--bw-control) border-edge bg-card p-0.5 data-[orientation=vertical]:flex-col data-glides:[&_[data-pressed]]:border-transparent data-glides:[&_[data-pressed]]:bg-transparent data-glides:[&_[data-pressed]]:shadow-none",
         className,
       )}
       {...props}
@@ -21,7 +21,7 @@ export function ToggleGroup<Value extends string>({
       {children}
       <Glide
         to="[data-pressed]"
-        className="rounded-(--r-control) border-(length:--bw-control) border-link bg-accent"
+        className="rounded-(--r-control) border-(length:--bw-control) border-link bg-accent shadow-(--sh-well)"
       />
     </Primitive>
   );

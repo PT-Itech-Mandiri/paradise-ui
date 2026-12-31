@@ -19,14 +19,14 @@ Each style has its own times, distances and curves at the end of its block in [`
 | `slide`, `shake`        | `--m-slide`, `--m-shake`        | steps and tabs from the side, "no"                         |
 | `press-tone`            | `--press-tone`                  | how much darker a press is                                 |
 
-|                       | lobby | steel | outline | pop | space | foundry | brand |
-| --------------------- | ----- | ----- | ------- | --- | ----- | ------- | ----- |
-| menu opens, ms        | 180   | 90    | 180     | 190 | 170   | 150     | 180   |
-| anything closes, ms   | 120   | 60    | 130     | 100 | 100   | 80      | 120   |
-| dialog opens, ms      | 260   | 130   | 260     | 280 | 200   | 190     | 240   |
-| mark or row moves, ms | 240   | 110   | 240     | 260 | 180   | 170     | 220   |
+|                       | lobby | steel | outline | pop | space | foundry | brand | console |
+| --------------------- | ----- | ----- | ------- | --- | ----- | ------- | ----- | ------- |
+| menu opens, ms        | 180   | 90    | 180     | 190 | 170   | 150     | 180   | 190     |
+| anything closes, ms   | 120   | 60    | 130     | 100 | 100   | 80      | 120   | 90      |
+| dialog opens, ms      | 260   | 130   | 260     | 280 | 200   | 190     | 240   | 210     |
+| mark or row moves, ms | 240   | 110   | 240     | 260 | 180   | 170     | 220   | 190     |
 
-Pop is the loudest and Steel hardly moves.
+Pop is the loudest and Steel hardly moves. In Console a key goes down at once and stops hard at the end of its way.
 
 ### Turning it down
 
@@ -120,6 +120,20 @@ const save = useWork(() => api.save(order));
 | stat, badge                      | nothing                               | the figure turns up when it grew, down when it shrank                                                                                                     |
 | progress, meter, pipe-progress   | 300 ms in every style                 | in the time of the style; an unknown length is an even block that goes along                                                                              |
 | skeleton                         | pulse                                 | quiet pulse of tone, no light passing through                                                                                                             |
+
+### The controls you feel
+
+Their springs, drags and mechanisms were there already. What came with the merge:
+
+| Part                                                     | Before                                      | Now                                                                                     |
+| -------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------- |
+| all of them                                              | times of their own, deaf to `--motion`      | fades use the times of the style; `--motion` makes the springs quicker or stops them    |
+| paper-tray                                               | a sheet taken out was gone, the rest jumped | it is lifted out, the others settle, the names close up, the focus goes to the next one |
+| code-lock, pull-cord, ball-valve, breaker-panel          | words blinked                               | words fade over in their place                                                          |
+| bolt-ring, sound-key                                     | number and icon blinked                     | the number turns up with each bolt, the loudspeaker pops                                |
+| key-bank, stamp-pad, throttle-lever, breaker-panel lamps | changed at once                             | fade                                                                                    |
+
+What the finger holds stays without delay, and so do the figures beside it (rotary-knob, range-faders, throttle-lever).
 
 ### Screens
 

@@ -56,7 +56,7 @@ export function SidebarProvider({
     run.current = a;
     if (!a) return;
     // Written on the two elements themselves. A mark on the root that styles what is under it would make the browser work out
-    // the styles of the whole page again, twice.
+    // the styles of the whole page again, twice. A page that is moved lies over the sidebar already, so it only needs a ground.
     const floor = under.current;
     floor.style.width = `${Math.max(now, now + by)}px`;
     floor.hidden = false;
@@ -74,7 +74,7 @@ export function SidebarProvider({
         ref={box}
         data-slot="sidebar-provider"
         className={cn(
-          "relative isolate flex min-h-dvh w-full overflow-x-clip *:data-moving:relative *:data-moving:z-1 *:data-moving:bg-background *:data-moving:outline *:data-moving:outline-sidebar-border",
+          "relative isolate flex min-h-dvh w-full overflow-x-clip *:data-moving:bg-background *:data-moving:outline *:data-moving:outline-sidebar-border",
           className,
         )}
         {...props}
