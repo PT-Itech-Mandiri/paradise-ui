@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# at-check.sh [install] [step...]: runs steps beside each other on the build machine, each with its own log in out/native.
+# at-check.sh [install] [step...]: runs the steps on the build machine, two at a time, each with its own log in out/native.
 # Steps: types test web android ios doctor site
 cd "$(dirname "$0")/.." || exit 1
 out=../../out/native; mkdir -p $out
@@ -20,6 +20,7 @@ if [ "$1" = install ]; then
   wait
 fi
 for s in "$@"; do
+  while [ "$(jobs -rp | wc -l)" -ge 2 ]; do wait -n; done
   (SECONDS=0; step "$s" > "$out/$s.log" 2>&1; echo "$s: exit $? in ${SECONDS}s") &
 done
 wait
