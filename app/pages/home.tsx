@@ -11,7 +11,7 @@ import { Input } from "@/registry/paradise/ui/input";
 import { Pipo } from "@/registry/paradise/ui/pipo";
 import { Switch } from "@/registry/paradise/ui/switch";
 import { Tab, TabPanel, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
-import { STYLE_IDS, type StyleId } from "@/themes/colours";
+import { BASE_STYLE_IDS, type StyleId } from "@/themes/colours";
 import { STYLES } from "@/themes/shape";
 import { Command } from "../code";
 
@@ -106,7 +106,7 @@ export default function Home() {
         <Pipo pose={wave} className="h-64 max-lg:hidden" />
       </header>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        {STYLE_IDS.map((id) => (
+        {BASE_STYLE_IDS.map((id) => (
           <Piece key={id} id={id} />
         ))}
       </div>
