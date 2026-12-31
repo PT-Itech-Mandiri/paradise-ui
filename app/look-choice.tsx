@@ -31,7 +31,7 @@ function Set({ legend, children }: { legend: string; children: React.ReactNode }
   );
 }
 /** A radio button that is a tile. The browser does the arrows. */
-function Tile({
+export function Tile({
   name,
   checked,
   onChoose,
@@ -182,7 +182,7 @@ export function LookPreview() {
           <CardBody className="grid gap-(--gap-box)">
             <Field>
               <FieldLabel>Deliver to</FieldLabel>
-              <Input defaultValue="Gate 3, Cilegon" />
+              <Input defaultValue="Gate 3, Port Example" />
             </Field>
             <FieldItem>
               <Switch defaultChecked />

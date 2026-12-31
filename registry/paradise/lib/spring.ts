@@ -10,7 +10,13 @@ export const SPRINGS = {
   follow: { stiffness: 520, damping: 34 },
 } as const satisfies Record<string, SpringSet>;
 /** One step of a spring. Short steps keep a stiff one from blowing up when a frame is late. */
-export function step(at: number, speed: number, target: number, dt: number, { stiffness = 400, damping = 30, mass = 1 }: SpringSet) {
+export function step(
+  at: number,
+  speed: number,
+  target: number,
+  dt: number,
+  { stiffness = 400, damping = 30, mass = 1 }: SpringSet,
+) {
   let [x, v] = [at, speed];
   const n = Math.max(1, Math.ceil(dt / 0.002));
   const h = dt / n;
@@ -20,7 +26,8 @@ export function step(at: number, speed: number, target: number, dt: number, { st
   }
   return [x, v] as const;
 }
-export const calm = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const calm = () =>
+  typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /**
  * A number that goes to its target like something on a spring. A new target on the way keeps the speed, so nothing jumps
  * when a finger changes its mind. It draws through `paint` and not through React.
@@ -28,18 +35,21 @@ export const calm = () => typeof matchMedia !== "undefined" && matchMedia("(pref
 export class Spring {
   at: number;
   target: number;
+  set: SpringSet;
+  readonly paint: (at: number, speed: number) => void;
   speed = 0;
   #frame = 0;
   #last = 0;
-  constructor(
-    start: number,
-    public set: SpringSet,
-    readonly paint: (at: number, speed: number) => void,
-  ) {
+  constructor(start: number, set: SpringSet, paint: (at: number, speed: number) => void) {
+    this.set = set;
+    this.paint = paint;
     this.at = this.target = start;
   }
   /** `set` changes the spring from here on, `kick` gives it a push, `now` skips the way. */
-  to(target: number, { now = false, kick = 0, set }: { now?: boolean; kick?: number; set?: SpringSet } = {}) {
+  to(
+    target: number,
+    { now = false, kick = 0, set }: { now?: boolean; kick?: number; set?: SpringSet } = {},
+  ) {
     this.target = target;
     if (set) this.set = set;
     if (now || calm()) {
@@ -73,12 +83,18 @@ export class Spring {
   };
 }
 /** A spring that lives as long as the component. `paint` may change from draw to draw. */
-export function useSpring(start: number, set: SpringSet, paint: (at: number, speed: number) => void) {
+export function useSpring(
+  start: number,
+  set: SpringSet,
+  paint: (at: number, speed: number) => void,
+) {
   const latest = React.useRef(paint);
   React.useLayoutEffect(() => {
     latest.current = paint;
   });
-  const [spring] = React.useState(() => new Spring(start, set, (at, speed) => latest.current(at, speed)));
+  const [spring] = React.useState(
+    () => new Spring(start, set, (at, speed) => latest.current(at, speed)),
+  );
   React.useLayoutEffect(() => {
     latest.current(spring.at, 0);
     return () => spring.stop();

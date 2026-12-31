@@ -39,7 +39,7 @@ function Trigger({
         field,
         fieldText,
         focus,
-        "flex h-(--h-md) w-full min-w-0 cursor-pointer items-center gap-2 px-(--pad-field) text-left whitespace-nowrap tabular-nums data-popup-open:border-foreground/70",
+        "flex h-(--h-md) w-full min-w-0 cursor-pointer items-center gap-2 px-(--pad-field) text-left [--field:var(--pick)] shadow-(--sh-pick) whitespace-nowrap tabular-nums data-popup-open:border-foreground/70",
         className,
       )}
     >

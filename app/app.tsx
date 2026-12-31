@@ -6,6 +6,7 @@ import {
   IconHandClick,
   IconLayoutDashboard,
   IconLayoutGrid,
+  IconLicense,
   IconPalette,
   IconPlayCard,
   IconRocket,
@@ -14,6 +15,7 @@ import {
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
 import { mark } from "@/registry/paradise/lib/glyphs";
+import { FeelProvider } from "@/registry/paradise/lib/click-sound";
 import { Button } from "@/registry/paradise/ui/button";
 import { CommandPalette } from "@/registry/paradise/ui/command";
 import { Glyph } from "@/registry/paradise/ui/glyph";
@@ -37,6 +39,7 @@ import { SCREENS } from "./screens";
 
 const Home = React.lazy(() => import("./pages/home"));
 const Start = React.lazy(() => import("./pages/start"));
+const Licence = React.lazy(() => import("./pages/licence"));
 const Themes = React.lazy(() => import("./pages/themes"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
@@ -72,6 +75,7 @@ const PAGES = [
   { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
   { path: "showpieces", label: "Showpieces", icon: <IconPlayCard /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
+  { path: "licence", label: "Licence", icon: <IconLicense /> },
 ];
 
 export function App() {
@@ -86,12 +90,14 @@ export function App() {
     );
   return (
     <Look>
-      <TooltipProvider>
-        <ToolProvider>
-          <Shell area={area || "home"} id={id} />
-          <Toaster />
-        </ToolProvider>
-      </TooltipProvider>
+      <FeelProvider everywhere>
+        <TooltipProvider>
+          <ToolProvider>
+            <Shell area={area || "home"} id={id} />
+            <Toaster />
+          </ToolProvider>
+        </TooltipProvider>
+      </FeelProvider>
     </Look>
   );
 }
@@ -143,6 +149,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <View key={id} id={id} />
     ) : area === "start" ? (
       <Start />
+    ) : area === "licence" ? (
+      <Licence />
     ) : area === "themes" ? (
       <Themes />
     ) : area === "products" ? (
@@ -227,7 +235,9 @@ function Shell({ area, id }: { area: string; id: string }) {
           <LookBar />
         </TopBar>
         <main className="flex min-w-0 flex-1 flex-col px-4 py-6 sm:px-8 sm:py-9">
-          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>{page}</React.Suspense>
+          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>
+            {page}
+          </React.Suspense>
         </main>
       </div>
       <CommandPalette

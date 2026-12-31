@@ -4,6 +4,6 @@
  */
 export const ADDRESS =
   (typeof process === "undefined" ? undefined : process.env.PARADISE_UI) ??
-  "https://cmmhero-dev.tail4d586b.ts.net:8456";
+  "https://ui.paradiseperkasa.com";
 export const NAMESPACE = "@paradise";
 export const ITEM_URL = `${ADDRESS}/r/{name}.json`;

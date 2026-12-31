@@ -13,7 +13,7 @@ export const touch =
   "relative pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 pointer-coarse:after:-translate-1/2";
 /** What a button does under the hand. */
 export const press =
-  "transition-[background-color,border-color,color,box-shadow,transform,translate,scale,opacity] duration-(--t-fast) ease-(--ease) active:not-data-disabled:translate-(--press-shift) active:not-data-disabled:scale-(--press-scale) motion-reduce:transform-none motion-reduce:transition-none motion-reduce:translate-0! motion-reduce:scale-100!";
+  "transition-[background-color,border-color,color,box-shadow,transform,translate,scale,opacity] duration-(--t-fast) ease-(--ease) active:not-data-disabled:translate-(--press-shift) active:not-data-disabled:translate-y-(--press-drop) active:not-data-disabled:scale-(--press-scale) motion-reduce:transform-none motion-reduce:transition-none motion-reduce:translate-0! motion-reduce:scale-100!";
 /** A box to type or choose in. */
 export const field =
   "border-solid border-input bg-(--field,var(--card)) text-foreground rounded-(--r-field) border-(length:--bw-field) pointer-coarse:min-h-10 shadow-(--sh-field) transition-colors duration-(--t-fast) placeholder:text-muted-foreground hover:not-data-disabled:border-foreground/70 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-destructive aria-invalid:border-destructive data-readonly:bg-muted [&:is(input,textarea):read-only]:bg-muted";

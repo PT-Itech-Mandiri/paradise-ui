@@ -1,0 +1,94 @@
+// @vitest-environment node
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { expect, it } from "vite-plus/test";
+import { check, found, headers, serve, untar } from "../../tools/cloud-ui.mjs";
+
+it("finds what may not go out to everybody", () => {
+  for (const s of [
+    "https://box.tail0000.ts.net:8456/r",
+    "http://192.168.1.20/",
+    "8.8.8.8",
+    "/home/someone/code",
+    "ssh cmmhero-main",
+    "https://space.paradiseperkasa.com",
+    "someone@paradiseperkasa.com",
+    "as in Paradise Plaza",
+    "Matched to paradise-space",
+    "the rows of Space",
+    "a Space preset",
+    "copied from pm-asset",
+    "the files of Atrium",
+    "Rp 12.500.000",
+    "PT Maju Jaya",
+    `sk-${"a".repeat(24)}`,
+  ])
+    expect(found("a.md", s), s).toHaveLength(1);
+  for (const s of [
+    "https://ui.paradiseperkasa.com/r/button.json",
+    "PT Paradise Perkasa",
+    "http://127.0.0.1:5173",
+    "version 1.10.0",
+    '<path d="M10.1.2.3 4"/>',
+    "disk-abcdefghijklmnopqrstuvwxyz",
+    "a list with space for more",
+    "between Enter and Space or a click",
+    "--style space",
+    "for space between two rows",
+  ])
+    expect(found("a.md", s), s).toEqual([]);
+  expect(found("a.md", "Order by Ana Example.", ["Ana Example"])).toHaveLength(1);
+  expect(found("a.md", "Banana Examples", ["Ana Example"])).toEqual([]);
+});
+it("looks into the command's package as well", () => {
+  const head = Buffer.alloc(512);
+  head.write("package/a.js", 0);
+  head.write("00000000005", 124);
+  head.write("0", 156);
+  const body = Buffer.alloc(512);
+  body.write("hello");
+  const files = [...untar(gzipSync(Buffer.concat([head, body, Buffer.alloc(1024)])))];
+  expect(files.map(([n, b]) => [n, b.toString()])).toEqual([["package/a.js", "hello"]]);
+});
+it("stops a folder that is not whole", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cloud-ui-"));
+  writeFileSync(join(dir, "index.html"), "PT Maju Jaya");
+  const { bad } = check(dir, []);
+  expect(bad.join("\n")).toMatch(/_headers is not there[\s\S]*a real company: PT Maju Jaya/);
+  rmSync(dir, { recursive: true });
+});
+it("sends the headers as Pages would", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "cloud-ui-"));
+  const html = "<script>go()</script>";
+  mkdirSync(join(dir, "r"));
+  for (const [f, t] of [
+    ["index.html", html],
+    ["404.html", "lost"],
+    ["_headers", headers(html)],
+    ["r/button.json", "{}"],
+    ["r/paradise-ui.tgz", ""],
+    ["r/paradise-ui-1a2b.tgz", ""],
+  ] as const)
+    writeFileSync(join(dir, f), t);
+  const s = await serve(dir, 0);
+  const at = s.address();
+  if (!at || typeof at === "string") throw new Error("no port");
+  const get = (p: string) => fetch(`http://127.0.0.1:${at.port}/${p}`);
+  const home = await get("");
+  expect(home.headers.get("content-security-policy")).toMatch(
+    /script-src 'self' 'sha256-[\w+/=]+';/,
+  );
+  expect(home.headers.get("access-control-allow-origin")).toBeNull();
+  const part = await get("r/button.json");
+  expect(part.headers.get("access-control-allow-origin")).toBe("*");
+  expect(part.headers.get("cache-control")).toBe("public, max-age=300");
+  // A fresh name may be kept for ever, the one everybody types may not.
+  expect((await get("r/paradise-ui-1a2b.tgz")).headers.get("cache-control")).toMatch(/immutable$/);
+  expect((await get("r/paradise-ui.tgz")).headers.get("cache-control")).toBe("public, max-age=300");
+  expect((await get("no/such")).status).toBe(404);
+  expect((await get("_headers")).status).toBe(404);
+  s.close();
+  rmSync(dir, { recursive: true });
+});

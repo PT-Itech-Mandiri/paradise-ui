@@ -12,7 +12,11 @@ type ShutterTone = "navy" | "red" | "yellow" | "steel";
 const HOOD: Record<ShutterTone, { hood: string; shade: string; text: string }> = {
   navy: { hood: "bg-[#22426f]", shade: "shadow-[inset_0_-4px_0_#182d52]", text: "text-white" },
   red: { hood: "bg-[#dc1920]", shade: "shadow-[inset_0_-4px_0_#9b1533]", text: "text-white" },
-  yellow: { hood: "bg-[#f5c400]", shade: "shadow-[inset_0_-4px_0_#bd8f10]", text: "text-[#15181e]" },
+  yellow: {
+    hood: "bg-[#f5c400]",
+    shade: "shadow-[inset_0_-4px_0_#bd8f10]",
+    text: "text-[#15181e]",
+  },
   steel: { hood: "bg-[#8d939d]", shade: "shadow-[inset_0_-4px_0_#6c6a80]", text: "text-white" },
 };
 
@@ -69,8 +73,7 @@ export function ShutterDialogContent({
               aria-hidden
               className="hidden h-3 w-14 rounded-full sm:block"
               style={{
-                background:
-                  "repeating-linear-gradient(-45deg, #f5c400 0 6px, #15181e 6px 12px)",
+                background: "repeating-linear-gradient(-45deg, #f5c400 0 6px, #15181e 6px 12px)",
               }}
             />
             {showClose && (
@@ -104,7 +107,7 @@ export function ShutterDialogContent({
         {/* Bottom weighted shutter rail with pull T-handle */}
         <div
           aria-hidden
-          className="relative z-2 mx-1 flex h-6 items-center justify-center rounded-b-[12px] bg-[#9aa0a8] shadow-[inset_0_2px_0_#cdd0d5,inset_0_-4px_0_#76748b,0_6px_14px_rgb(44_30_82/0.25)]"
+          className="relative z-2 mx-1 flex h-6 items-center justify-center rounded-b-[12px] bg-[#9aa0a8] shadow-[inset_0_-4px_0_#76748b,0_6px_14px_rgb(44_30_82/0.25)]"
         >
           <span className="h-2.5 w-16 rounded-full bg-[#3a3452] shadow-[inset_0_2px_0_#201a36]" />
         </div>
@@ -114,13 +117,22 @@ export function ShutterDialogContent({
 }
 
 const Bolt = () => (
-  <span aria-hidden className="inline-flex size-3 items-center justify-center rounded-full bg-[#d6d9de] shadow-[0_1px_0_rgb(20_16_38/0.4)]">
+  <span
+    aria-hidden
+    className="inline-flex size-3 items-center justify-center rounded-full bg-[#aeb2ba] shadow-[0_1px_0_rgb(20_16_38/0.4)]"
+  >
     <span className="h-[1.5px] w-2 -rotate-45 bg-[#6d6a86]" />
   </span>
 );
 
 export function ShutterDialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="shutter-dialog-header" className={cn("flex flex-col gap-1 px-6 pt-5 pb-2", className)} {...props} />;
+  return (
+    <div
+      data-slot="shutter-dialog-header"
+      className={cn("flex flex-col gap-1 px-6 pt-5 pb-2", className)}
+      {...props}
+    />
+  );
 }
 
 export function ShutterDialogTitle({ className, ...props }: Primitive.Title.Props) {
@@ -151,7 +163,10 @@ export function ShutterDialogFooter({ className, ...props }: React.ComponentProp
   return (
     <div
       data-slot="shutter-dialog-footer"
-      className={cn("flex flex-col-reverse gap-2.5 px-6 pt-3 pb-5 sm:flex-row sm:justify-end", className)}
+      className={cn(
+        "flex flex-col-reverse gap-2.5 px-6 pt-3 pb-5 sm:flex-row sm:justify-end",
+        className,
+      )}
       {...props}
     />
   );

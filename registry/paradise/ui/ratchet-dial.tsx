@@ -2,6 +2,7 @@
 import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
+import { housing, paint, ring, TONE } from "@/registry/paradise/lib/paint";
 import { useSpring } from "@/registry/paradise/lib/spring";
 
 const SWEEP = 270;
@@ -10,12 +11,6 @@ const rad = (deg: number) => ((deg - 90) * Math.PI) / 180;
 export const turned = (a: number, b: number) => ((b - a + 540) % 360) - 180;
 
 type ValveTone = "red" | "navy" | "yellow" | "teal";
-const VALVE: Record<ValveTone, { face: string; side: string; light: string; spoke: string; tick: string }> = {
-  red: { face: "#dc1920", side: "#8e1635", light: "#f27e82", spoke: "#b91628", tick: "#dc1920" },
-  navy: { face: "#2a4f84", side: "#1b2f57", light: "#779ed4", spoke: "#213e6d", tick: "#22426f" },
-  yellow: { face: "#f5c400", side: "#a67d14", light: "#fde47a", spoke: "#d4a408", tick: "#9a3f06" },
-  teal: { face: "#1f7672", side: "#184c56", light: "#6ccbc2", spoke: "#1a5e60", tick: "#1f6f6c" },
-};
 
 /** Scalloped handwheel outer rim with 5 finger notches, like a cast steel valve wheel. */
 const wheelRim = (n: number, r: number, deep: number) => {
@@ -33,8 +28,7 @@ const RIM = wheelRim(5, 63, 4.5);
 const SPOKE_ANGLES = [0, 72, 144, 216, 288];
 
 /**
- * A lobby-art valve wheel dial with notches. It resists slightly before each notch and snaps cleanly into place.
- * The highlight stays fixed to the upper-left light while the handwheel spokes turn beneath it.
+ * A cast handwheel on a flange. It holds back before each notch and drops into the next, and it knocks at both ends.
  */
 export function RatchetDial({
   label,
@@ -74,7 +68,8 @@ export function RatchetDial({
   const side = React.useRef<SVGGElement>(null);
   const play = useFeel();
   const spring = useSpring(angle(value), { stiffness: 900, damping: 30 }, (at) => {
-    for (const el of [knob.current, side.current]) if (el) el.style.transform = `rotate(${at.toFixed(2)}deg)`;
+    for (const el of [knob.current, side.current])
+      if (el) el.style.transform = `rotate(${at.toFixed(2)}deg)`;
   });
   const drag = React.useRef<{ last: number; sum: number } | null>(null);
   React.useEffect(() => {
@@ -84,25 +79,28 @@ export function RatchetDial({
     const next = Math.max(min, Math.min(max, Math.round((to - min) / step) * step + min));
     if (next === latest.current) return;
     latest.current = next;
-    play("notch");
+    play(next === min || next === max ? "stop" : "notch", { at: (next - min) / (max - min) });
     setOwn(next);
     onValueChange?.(next);
   };
   const point = (e: React.PointerEvent) => {
     const r = e.currentTarget.getBoundingClientRect();
-    return (Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180) / Math.PI;
+    return (
+      (Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180) /
+      Math.PI
+    );
   };
   const end = () => {
     if (!drag.current) return;
     drag.current = null;
     spring.to(angle(latest.current));
   };
-  const paint = VALVE[tone];
   const id = React.useId();
 
   return (
     <div
       data-slot="ratchet-dial"
+      data-feel=""
       role="slider"
       tabIndex={disabled ? -1 : 0}
       aria-label={label}
@@ -120,7 +118,10 @@ export function RatchetDial({
         const d = drag.current;
         if (!d) return;
         const now = point(e);
-        d.sum = Math.max(-SWEEP / 2 - one * 0.6, Math.min(SWEEP / 2 + one * 0.6, d.sum + turned(d.last, now)));
+        d.sum = Math.max(
+          -SWEEP / 2 - one * 0.6,
+          Math.min(SWEEP / 2 + one * 0.6, d.sum + turned(d.last, now)),
+        );
         d.last = now;
         set(((d.sum + SWEEP / 2) / SWEEP) * (max - min) + min);
         spring.to(angle(latest.current) + (d.sum - angle(latest.current)) * 0.34);
@@ -136,13 +137,24 @@ export function RatchetDial({
           PageUp: step * 3,
           PageDown: -step * 3,
         }[e.key];
-        const to = e.key === "Home" ? min : e.key === "End" ? max : by === undefined ? undefined : value + by;
+        const to =
+          e.key === "Home"
+            ? min
+            : e.key === "End"
+              ? max
+              : by === undefined
+                ? undefined
+                : value + by;
         if (to === undefined || disabled) return;
         e.preventDefault();
         set(to);
       }}
       className={cn(
-        "relative size-44 cursor-grab touch-none rounded-full outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+        housing,
+        TONE[tone],
+        paint,
+        ring,
+        "relative size-44 cursor-grab touch-none rounded-full select-none active:cursor-grabbing aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
         className,
       )}
     >
@@ -155,17 +167,25 @@ export function RatchetDial({
             <circle r={47} fill="black" />
             <circle r={35} fill="white" />
             {SPOKE_ANGLES.map((deg) => (
-              <rect key={deg} x={-5} y={-50} width={10} height={20} rx={3} fill="white" transform={`rotate(${deg})`} />
+              <rect
+                key={deg}
+                x={-5}
+                y={-50}
+                width={10}
+                height={20}
+                rx={3}
+                fill="white"
+                transform={`rotate(${deg})`}
+              />
             ))}
           </mask>
         </defs>
-        {/* Cast flange backing plate with tick scale */}
-        <circle cy={5} r={93} fill="#2c1e52" opacity={0.2} />
-        <circle r={92} fill="#878899" />
-        <circle cy={-3} r={90} fill="#c8cbd0" />
-        <circle cy={-1} r={82} fill="#ece6db" />
-        {/* Recessed dial shadow well behind wheel cutouts */}
-        <circle cy={1} r={54} fill="#dcd5c9" />
+        {/* The flange it stands on, and the well under the wheel */}
+        <circle cy={5} r={92} fill="#000" opacity={0.16} />
+        <circle cy={2} r={92} className="fill-(--body-dim)" />
+        <circle cy={-1} r={91} className="fill-(--body)" />
+        <circle r={56} className="fill-(--tray)" />
+        <path d="M-56 0a56 56 0 0 1 112 0a56 52 0 0 0 -112 0z" fill="#000" opacity={0.16} />
         {Array.from({ length: notches + 1 }, (_, i) => {
           const a = rad(-SWEEP / 2 + i * one);
           const v = min + i * step;
@@ -180,55 +200,49 @@ export function RatchetDial({
           };
           return (
             <g key={v}>
-              <line {...line} stroke="#b6b0ae" />
+              <line {...line} className="stroke-(--body-dim)" />
               <line
                 {...line}
-                stroke={paint.tick}
-                className="transition-opacity duration-100 motion-reduce:transition-none"
+                className="stroke-foreground transition-opacity duration-100 motion-reduce:transition-none"
                 opacity={v <= value ? 1 : 0}
               />
             </g>
           );
         })}
-        {/* Cast valve handwheel: drop shadow, extruded side, painted top face */}
-        <circle cx={2} cy={12} r={61} fill="#2c1e52" opacity={0.2} />
+        <ellipse cy={13} rx={60} ry={58} fill="#000" opacity={0.2} />
         <g transform="translate(0 7)">
           <g ref={side}>
             <g mask={`url(#${id}-wheel)`}>
-              <rect x="-70" y="-70" width="140" height="140" fill={paint.side} />
+              <rect x="-70" y="-70" width="140" height="140" className="fill-(--wall)" />
             </g>
           </g>
         </g>
         <g transform="translate(0 -3)">
           <g ref={knob}>
             <g mask={`url(#${id}-wheel)`}>
-              <rect x="-70" y="-70" width="140" height="140" fill={paint.face} />
-              <circle r={47.5} fill="none" stroke={paint.spoke} strokeWidth={2.5} />
+              <rect x="-70" y="-70" width="140" height="140" className="fill-(--cap)" />
+              <circle r={47.5} fill="none" className="stroke-(--dim)" strokeWidth={3} />
+              <circle r={62.4} fill="none" className="stroke-(--rim)" strokeWidth={1.2} />
             </g>
-            {/* Pointer notch on the handwheel rim */}
-            <path d="M-4.5 -61h9a1.5 1.5 0 0 1 1.5 1.5v11.5a6 6 0 0 1-12 0v-11.5a1.5 1.5 0 0 1 1.5-1.5z" fill="#fbf6ec" />
-            <circle cy={-55.5} r={2.2} fill={paint.side} />
+            {/* The mark that points at the scale */}
+            <path d="M-3.2 -60.5h6.4v11a3.2 3.2 0 0 1 -6.4 0z" className="fill-(--on)" />
           </g>
-          {/* Fixed upper-left rim highlight (lamp stays still while wheel turns) */}
-          <path d="M-48 -24A54 54 0 0 1 -22 -49.5" fill="none" stroke={paint.light} strokeWidth={4.5} strokeLinecap="round" />
-          <circle cx={-13.5} cy={-52.5} r={2.4} fill={paint.light} />
-          {/* Bolted center hub readout */}
-          <circle r={34} fill={paint.side} />
-          <circle cy={-1.5} r={31.5} fill="#fbf6ec" />
-          <path d="M-31.5 -1.5a31.5 31.5 0 0 0 63 0a31.5 28.5 0 0 1-63 0z" fill="#dfd5cb" />
-          {/* 4 tiny hub rivets */}
-          {[45, 135, 225, 315].map((deg) => {
-            const r = (deg * Math.PI) / 180;
-            return <circle key={deg} cx={Math.cos(r) * 25.5} cy={Math.sin(r) * 25.5 - 1.5} r={2} fill="#b6b0ae" />;
-          })}
+          {/* The hub, which stands still with the value on it */}
+          <circle cy={2} r={34} className="fill-(--foot)" />
+          <circle r={33} className="fill-card" />
+          <path
+            d="M-33 0a33 33 0 0 0 66 0a33 30.5 0 0 1 -66 0z"
+            className="fill-foreground"
+            opacity={0.12}
+          />
         </g>
       </svg>
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 -mt-[4%] flex flex-col items-center justify-center leading-none text-[#15181e]"
+        className="pointer-events-none absolute inset-0 -mt-[4%] flex flex-col items-center justify-center leading-none text-card-foreground"
       >
         <span className="text-[1.55rem] font-extrabold tabular-nums">{value}</span>
-        {unit && <span className="mt-0.5 text-[11px] font-bold text-[#5b5968]">{unit}</span>}
+        {unit && <span className="mt-0.5 text-[11px] font-bold text-muted-foreground">{unit}</span>}
       </span>
     </div>
   );

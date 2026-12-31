@@ -1,0 +1,7 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { LookPage } from "@/registry/paradise/components/look-page";
+
+export const Route = createFileRoute("/look")({
+  head: () => ({ meta: [{ title: "Look · {{title}}" }] }),
+  component: LookPage,
+});

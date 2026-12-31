@@ -9,12 +9,10 @@ export const WORDS: Words = {
   address: ADDRESS,
   namespace: NAMESPACE,
   groups: GROUPS,
-  parts: Object.entries(ITEMS).map(([id, { title, about, group }]) => ({
-    id,
-    title,
-    about,
-    group,
-  })),
+  // The fonts come from npm with the theme, so there is nothing to add by name.
+  parts: Object.entries(ITEMS)
+    .filter(([id]) => !/^font(-|$)/.test(id))
+    .map(([id, { title, about, group }]) => ({ id, title, about, group })),
   styles: STYLE_IDS.map((id) => ({ id, name: STYLES[id].name, about: STYLES[id].about })),
   accents: ACCENT_IDS,
   densities: DENSITY_IDS,
