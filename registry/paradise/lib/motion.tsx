@@ -23,6 +23,7 @@ function pace(el: Element, time = "--m-glide", curve = "--ease-glide", more = 1)
     ? { duration, easing: styleOf(el).getPropertyValue(curve).trim() || "ease-out" }
     : null;
 }
+type Pace = ReturnType<typeof pace>;
 /** Plays frames with a time and a curve of the style. Null when nothing should move. */
 export function play(
   el: Element,
@@ -33,6 +34,14 @@ export function play(
 ) {
   const how = pace(el, time, curve, more);
   return how && el.animate(frames, how);
+}
+/**
+ * Runs `then` when a movement is over, however it ended: played to the end, or cancelled by whoever. What a movement leaves on an
+ * element for as long as it lasts is taken away here, so nothing stays behind.
+ */
+export function over(a: Animation, then: () => void) {
+  a.onfinish = then;
+  a.oncancel = then;
 }
 /** Whether the last thing someone touched was a key. Lists answer keys at once and follow the mouse. */
 let byKey = false;
@@ -93,7 +102,6 @@ export function Glide({
       box.dataset.glides = "";
       seen = true;
     };
-    go(true);
     const names = [...to.matchAll(/\[([\w-]+)/g)].map((m) => m[1] ?? "");
     const change = new MutationObserver((list) => {
       if (list.some((m) => m.target !== mark && m.target !== box)) go();
@@ -106,7 +114,9 @@ export function Glide({
       attributeFilter: names,
     });
     const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => go(true));
-    size?.observe(box);
+    // The observer calls once by itself, after the layout and before the picture. Asking here would cost a layout of its own.
+    if (size) size.observe(box);
+    else go(true);
     return () => {
       change.disconnect();
       size?.disconnect();
@@ -132,7 +142,8 @@ export function Room({ clip = true }: { clip?: boolean }) {
   React.useEffect(() => {
     const box = ref.current?.parentElement;
     if (!box || typeof ResizeObserver === "undefined") return;
-    let [w, h] = [box.offsetWidth, box.offsetHeight];
+    // The observer tells the first size with the next picture. To ask for it here would cost a layout on the way to that picture.
+    let [w, h] = [0, 0];
     let run: Animation | null = null;
     let watched = true;
     const typing = () =>
@@ -145,8 +156,13 @@ export function Room({ clip = true }: { clip?: boolean }) {
       if (!watched) size.observe(box);
       watched = true;
     };
+    const stop = () => {
+      const a = run;
+      run = null;
+      a?.cancel();
+    };
     const go = (from: number) => {
-      run?.cancel();
+      stop();
       // What it wants to be, now that nothing holds it.
       [w, h] = [box.offsetWidth, box.offsetHeight];
       if (Math.abs(from - h) < 2 || !h) return end();
@@ -158,7 +174,7 @@ export function Room({ clip = true }: { clip?: boolean }) {
       watched = false;
       if (clip) box.dataset.moving = "";
       inside.observe(box, { childList: true, subtree: true, characterData: true });
-      next.onfinish = () => run === next && end();
+      over(next, () => run === next && end());
     };
     const inside = new MutationObserver(() =>
       go(
@@ -174,9 +190,10 @@ export function Room({ clip = true }: { clip?: boolean }) {
     });
     size.observe(box);
     return () => {
-      run?.cancel();
+      stop();
       inside.disconnect();
       size.disconnect();
+      delete box.dataset.moving;
     };
   }, [clip]);
   return <span ref={ref} hidden data-slot="room" />;
@@ -346,8 +363,19 @@ function Guest({
     const fresh = !drawn.current;
     drawn.current = true;
     if (!here) handOn(el);
-    if (still.current) {
+    const stop = () => {
+      const a = run.current;
+      run.current = null;
+      a?.cancel();
+    };
+    const end = () => {
+      run.current = null;
+      el.style.overflow = "";
       if (!here) leave.current();
+    };
+    if (still.current) {
+      stop();
+      end();
       return;
     }
     const size = row ? "width" : "height";
@@ -360,26 +388,17 @@ function Guest({
     const from = fresh
       ? shut
       : { [size]: `${el.getBoundingClientRect()[size]}px`, [gap]: at[gap], opacity: at.opacity };
-    run.current?.cancel();
+    stop();
     const full = { [size]: `${el.getBoundingClientRect()[size]}px`, [gap]: "0px", opacity: 1 };
     el.style.overflow = "clip";
     const a = play(el, [from, here ? full : shut], "--m-glide", "--ease-glide", here ? 1 : 0.75);
-    run.current = a;
-    const end = () => {
-      el.style.overflow = "";
-      if (!here) leave.current();
-    };
-    if (!a) {
-      // Without movement it only fades, or goes at once.
-      const fade = here ? null : play(el, [{ opacity: 1 }, { opacity: 0 }], "--m-out");
-      if (fade) fade.onfinish = end;
-      else end();
-      return;
-    }
-    a.onfinish = () => {
-      if (run.current === a) end();
-    };
-    if (!here) a.effect?.updateTiming({ fill: "forwards" });
+    // Without movement it only fades, or goes at once.
+    const goes = a ?? (here ? null : play(el, [{ opacity: 1 }, { opacity: 0 }], "--m-out"));
+    if (!goes) return end();
+    run.current = goes;
+    over(goes, () => run.current === goes && end());
+    // Until React has taken it out of the page. What comes back cancels this first.
+    if (!here) goes.effect?.updateTiming({ fill: "forwards" });
   }, [here, row, still]);
   return (
     <div
@@ -403,15 +422,21 @@ export function useOrder<T extends HTMLElement>(on: unknown, { most = 60, still 
   const was = React.useRef(new Map<Element, readonly [number, number] | null>());
   const run = React.useRef(new Map<Element, Animation>());
   const last = React.useRef(on);
+  const how = React.useRef<{ glide: Pace; fade: Pace }>({ glide: null, fade: null });
   const places = () => {
     const all = [...(box.current?.children ?? [])].filter(
       (e): e is HTMLElement => e instanceof HTMLElement && e.dataset.slot !== "glide",
     );
+    // Too many to follow: then where they are is not asked for, as an answer costs a layout of the page.
+    if (all.length > most) return new Map(all.map((e) => [e, null] as const));
     const round = box.current?.offsetParent ?? document.body;
-    return new Map(all.map((e) => [e, all.length > most ? null : placeIn(e, round)] as const));
+    return new Map(all.map((e) => [e, placeIn(e, round)] as const));
   };
   // Looked up while the page still stands as it was: that costs nothing, and only when the order is about to change.
-  if (!Object.is(last.current, on)) was.current = places();
+  if (!Object.is(last.current, on) && box.current) {
+    was.current = places();
+    how.current = { glide: pace(box.current), fade: pace(box.current, "--m-pop", "--ease") };
+  }
   React.useLayoutEffect(() => {
     if (Object.is(last.current, on)) return;
     last.current = on;
@@ -420,8 +445,7 @@ export function useOrder<T extends HTMLElement>(on: unknown, { most = 60, still 
     const typing = byKey && document.activeElement?.matches("input,textarea");
     if (!old.size || still || typing || !box.current) return;
     // First everything is read, then everything moves. In turns the browser would work out the page again for every row.
-    const glide = pace(box.current);
-    const fade = pace(box.current, "--m-pop", "--ease");
+    const { glide, fade } = how.current;
     const now = [...places()];
     const other = now.filter(([e]) => !old.has(e)).length;
     const begins = now[0]?.[0] === old.keys().next().value;
@@ -447,7 +471,7 @@ export function useOrder<T extends HTMLElement>(on: unknown, { most = 60, still 
         : fade && e.animate([{ opacity: 0.35 }, { opacity: 1 }], fade);
       if (!a) continue;
       run.current.set(e, a);
-      a.onfinish = () => run.current.get(e) === a && run.current.delete(e);
+      over(a, () => run.current.get(e) === a && run.current.delete(e));
     }
   });
   return box;

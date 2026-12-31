@@ -11,10 +11,10 @@ export const Dialog = Primitive.Root;
 export const DialogTrigger = Primitive.Trigger;
 export const DialogClose = Primitive.Close;
 export const backdrop =
-  "fixed inset-0 z-50 min-h-dvh bg-[rgb(20_18_30/0.5)] transition-opacity duration-(--m-box) ease-(--ease-glide) data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-(--m-out) data-starting-style:opacity-0";
+  "fixed inset-0 z-50 min-h-dvh bg-[rgb(20_18_30/0.5)] transition-opacity duration-(--m-box) ease-(--ease-glide) data-closed:pointer-events-none data-closed:opacity-0 data-closed:duration-(--m-out) starting:opacity-0";
 /** One over the other: the one behind steps back and gets darker. */
 export const modal =
-  "fixed z-50 flex max-h-[calc(100dvh-2rem)] flex-col rounded-(--r-box) border-(length:--bw-pop) border-solid border-edge bg-popover text-popover-foreground shadow-(--sh-pop) outline-none transition-[opacity,scale,translate,filter] duration-[calc(var(--m-box)*0.5),var(--m-box),var(--m-box),var(--m-box)] ease-(--ease) data-starting-style:scale-(--m-box-scale) data-starting-style:opacity-0 data-ending-style:scale-(--m-box-scale) data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-(--m-out) data-moving:overflow-clip data-nested-dialog-open:scale-[calc(1-0.05*var(--nested-dialogs)*var(--m-stay))] data-nested-dialog-open:brightness-90";
+  "fixed z-50 flex max-h-[calc(100dvh-2rem)] flex-col rounded-(--r-box) border-(length:--bw-pop) border-solid border-edge bg-popover text-popover-foreground shadow-(--sh-pop) outline-none transition-[opacity,scale,translate,filter] duration-[calc(var(--m-box)*0.5),var(--m-box),var(--m-box),var(--m-box)] ease-(--ease) starting:scale-(--m-box-scale) starting:opacity-0 data-closed:scale-(--m-box-scale) data-closed:pointer-events-none data-closed:opacity-0 data-closed:duration-(--m-out) data-moving:overflow-clip data-nested-dialog-open:scale-[calc(1-0.05*var(--nested-dialogs)*var(--m-stay))] data-nested-dialog-open:brightness-90";
 const SIZE = { sm: "sm:max-w-sm", default: "sm:max-w-lg", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl" };
 
 export function DialogContent({
@@ -32,7 +32,7 @@ export function DialogContent({
         data-slot="dialog-content"
         className={cn(
           modal,
-          "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2 data-starting-style:-translate-y-[calc(50%-var(--m-box-shift))]",
+          "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2 starting:-translate-y-[calc(50%-var(--m-box-shift))]",
           SIZE[size],
           className,
         )}

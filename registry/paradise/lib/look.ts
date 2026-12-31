@@ -25,12 +25,16 @@ export const fieldText = "text-(length:--fs-control) pointer-coarse:text-base";
 /**
  * What opens over the page. It grows from what opened it and goes the same way, quicker. From the keyboard it is there at once,
  * and closing always fades from where it is.
+ *
+ * The browser moves it, no script does: `starting:` is where it comes from and `data-closed` where it goes, so what is open rests in
+ * full view even when the page is too busy to run a line. Base UI holds a popup at `data-starting-style` until its next frame, with
+ * `transition: none` on the element. Hence no `data-starting-style` here, and the `!`.
  */
 export const popup =
-  "border-solid border-edge bg-popover text-popover-foreground rounded-(--r-pop) border-(length:--bw-pop) shadow-(--sh-pop) outline-none origin-(--transform-origin) transition-[opacity,translate,scale] duration-(--m-pop) ease-(--ease) data-starting-style:opacity-0 data-starting-style:scale-(--m-pop-scale) data-[side=bottom]:data-starting-style:-translate-y-(--m-pop-shift) data-[side=top]:data-starting-style:translate-y-(--m-pop-shift) data-[side=right]:data-starting-style:-translate-x-(--m-pop-shift) data-[side=left]:data-starting-style:translate-x-(--m-pop-shift) data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:scale-(--m-pop-scale) data-ending-style:duration-(--m-out) data-open:data-instant:duration-0 data-[instant=group]:duration-0!";
+  "border-solid border-edge bg-popover text-popover-foreground rounded-(--r-pop) border-(length:--bw-pop) shadow-(--sh-pop) outline-none origin-(--transform-origin) transition-[opacity,translate,scale]! duration-(--pop-time)! ease-(--ease)! [--pop-time:var(--m-pop)] starting:opacity-0 starting:scale-(--m-pop-scale) starting:data-[side=bottom]:-translate-y-(--m-pop-shift) starting:data-[side=top]:translate-y-(--m-pop-shift) starting:data-[side=right]:-translate-x-(--m-pop-shift) starting:data-[side=left]:translate-x-(--m-pop-shift) data-closed:pointer-events-none data-closed:opacity-0 data-closed:scale-(--m-pop-scale) data-closed:[--pop-time:var(--m-out)] data-open:data-instant:[--pop-time:0ms] data-[instant=group]:[--pop-time:0ms]!";
 /** What is inside a dialog or a drawer comes a moment after its box. */
 export const beat =
-  "transition-[opacity,translate] duration-(--m-box) delay-(--m-beat) ease-(--ease-glide) in-data-starting-style:translate-y-[calc(var(--m-box-shift)*0.6)] in-data-starting-style:opacity-0";
+  "transition-[opacity,translate] duration-(--m-box) delay-(--m-beat) ease-(--ease-glide) starting:translate-y-[calc(var(--m-box-shift)*0.6)] starting:opacity-0";
 /** A line in a menu or a list. In a box with a `Glide` the box draws the ground and sets `--row` to nothing. */
 export const item =
   "relative flex min-h-(--h-item) cursor-default items-center gap-2.5 rounded-(--r-item) px-2.5 py-1 text-(length:--fs-control) outline-none select-none pointer-coarse:min-h-11 data-highlighted:bg-(--row,var(--accent)) data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5";

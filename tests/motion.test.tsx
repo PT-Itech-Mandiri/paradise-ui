@@ -220,6 +220,37 @@ test("no part writes a time of its own", async () => {
   expect(own).toEqual([]);
 });
 
+const written = async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const dir = `${import.meta.dirname}/../registry/paradise`;
+  return readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.tsx?$/.test(f))
+    .map((f) => [f, readFileSync(`${dir}/${f}`, "utf8")] as const);
+};
+test("nothing waits for a frame of a script to be seen", async () => {
+  // Base UI takes `data-starting-style` away in a frame, and a busy computer gives none. Only ticks and folds may use it: they
+  // would otherwise move on the first page as well.
+  const wait = (await written()).flatMap(([f, text]) =>
+    [...text.matchAll(/[^\s"`]*starting-style:[^\s"`]*/g)].map((m) => `${f}: ${m[0]}`),
+  );
+  expect(
+    wait.filter(
+      (w) => !/^lib\/look.ts: data-starting-style:(?:scale-\(--m-tick\)|opacity-0|h-0)$/.test(w),
+    ),
+  ).toEqual([]);
+});
+test("no class makes the browser try a rule on every element of the page", async () => {
+  // `*:`, `space-y-*` and `divide-*` end in `> *`. Fifty of them made every change of a table take twice as long.
+  const any = (await written()).flatMap(([f, text]) =>
+    [
+      ...text.matchAll(
+        /(?<=[\s"`])(?:[a-z0-9-]+:)*(?:\*{1,2}:(?=[a-z[-])|-?space-[xy]-|divide-(?:[xy]|[a-z]+)\b)[^\s"`]*/g,
+      ),
+    ].map((m) => `${f}: ${m[0]}`),
+  );
+  expect(any).toEqual([]);
+});
+
 test("a spring is as quick as the app says, and stands at once when it wants none", () => {
   const frames: FrameRequestCallback[] = [];
   vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((f) => frames.push(f));

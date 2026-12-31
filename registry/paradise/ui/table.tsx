@@ -101,7 +101,7 @@ export function TableFooter({ className, ...props }: React.ComponentProps<"tfoot
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("font-semibold *:*:border-t *:*:border-border", className)}
+      className={cn("font-semibold [&_td]:border-t [&_th]:border-t", className)}
       {...props}
     />
   );
