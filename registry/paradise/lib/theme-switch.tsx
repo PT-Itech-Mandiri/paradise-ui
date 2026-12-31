@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { flushSync } from "react-dom";
 import "./paradise-themes.css";
 
 export type Look = {
@@ -20,6 +21,14 @@ export function wear(look: Look, root: HTMLElement = document.documentElement) {
   else delete root.dataset.density;
   root.classList.toggle("dark", look.mode === "dark");
   root.style.colorScheme = look.mode;
+}
+/** One look fades into the next as a whole. Without it a page changes its colours in ten small steps. */
+function fade(change: () => void) {
+  if (typeof document === "undefined" || !document.startViewTransition || document.hidden)
+    return change();
+  const t = document.startViewTransition(() => flushSync(change));
+  // A second choice in the middle of the first ends it. That is no mistake.
+  for (const p of [t.ready, t.finished]) p.catch(() => undefined);
 }
 /** Only for an app that lets people choose. An app with one style needs the theme and not this. */
 export function LookProvider({
@@ -51,7 +60,7 @@ export function LookProvider({
     }
   }, [look, remember]);
   const value = React.useMemo(
-    () => ({ look, setLook: (next: Partial<Look>) => set((l) => ({ ...l, ...next })) }),
+    () => ({ look, setLook: (next: Partial<Look>) => fade(() => set((l) => ({ ...l, ...next }))) }),
     [look],
   );
   return <Context value={value}>{children}</Context>;
