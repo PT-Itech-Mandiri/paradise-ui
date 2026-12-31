@@ -14,6 +14,7 @@ export default defineConfig({
       "registry.json",
       "registry/paradise/lib/paradise-themes.css",
       "tools/schema",
+      "tokens",
       "registry/paradise/assets",
       "cli/starters/*/files",
     ],
