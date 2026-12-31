@@ -1,9 +1,13 @@
+use crate::colour::CLEAR;
 use crate::skin::Skin as _;
 use crate::{Icon, Theme};
 use gpui::prelude::*;
 use gpui::{App, Bounds, ElementId, FontWeight, Pixels, SharedString, Window, div, px};
 use gpui_base::{ElementExt as _, transition};
 use std::rc::Rc;
+
+/// The line round a tab that has the keys. It is there without colour the rest of the time, so nothing moves.
+const RING: Pixels = px(2.);
 
 /// One of the tabs: what it is called in your code, and on the screen.
 #[derive(Clone)]
@@ -66,11 +70,11 @@ impl RenderOnce for Tabs {
         let height = m.h_md - s.tab_pad * 2.;
         let (_, line) = crate::theme::visible(px(1.), c.edge);
 
-        // Inside the padding and the line of the list, which is where an absolute child counts from.
+        // Both are measured inside their line. A tab always has one, for the keys, and the mark lies under it.
         let place = at.and_then(|i| {
             let p = places.read(cx);
             let b = p.tabs.get(i).copied().filter(|b| b.size.width > px(0.))?;
-            Some((b.left() - p.list.left() - s.tab_line.left, b.size.width))
+            Some((b.left() - p.list.left() - RING, b.size.width + RING * 2.))
         });
         let mark = place.map(|(left, wide)| {
             let left = transition((self.id.clone(), "mark"), left, t.slow(), window, cx);
@@ -83,7 +87,19 @@ impl RenderOnce for Tabs {
                 .corners(&s.tab_mark_r)
                 .line(s.tab_mark_line, c.edge)
                 .bg(s.tab_mark)
-                .shadow(s.tab_mark_sh.clone())
+                // A shadow inside counts from the inside of the line in CSS, and from its outside here.
+                .shadow(
+                    s.tab_mark_sh
+                        .iter()
+                        .map(|one| {
+                            let mut one = one.clone();
+                            if one.inset {
+                                one.spread_radius += s.tab_mark_line;
+                            }
+                            one
+                        })
+                        .collect::<Vec<_>>(),
+                )
         });
         let measure = |index: Option<usize>| {
             let places = places.clone();
@@ -122,7 +138,8 @@ impl RenderOnce for Tabs {
                     .flex_none()
                     .gap(px(8.))
                     .h(height)
-                    .px(m.pad_control)
+                    .px(m.pad_control - RING)
+                    .line(RING, CLEAR)
                     .corners(&s.tab_mark_r)
                     .text_size(m.fs_control)
                     .font_weight(FontWeight::SEMIBOLD)
@@ -130,7 +147,7 @@ impl RenderOnce for Tabs {
                     .map(|d| if tab.disabled { d.opacity(0.45).cursor_not_allowed() } else { d.cursor_pointer() })
                     .when(!on && !tab.disabled, |d| d.hover(move |d| d.text_color(hover)))
                     // The ring lies inside, or the list would cut it off.
-                    .focus_visible(|d| d.border_2().border_color(c.ring))
+                    .focus_visible(|d| d.border_color(c.ring))
                     .on_click(move |_, window, cx| {
                         if let Some(then) = &then {
                             then(&value, window, cx)

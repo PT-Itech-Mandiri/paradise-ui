@@ -1,10 +1,10 @@
-use crate::colour::{CLEAR, between, blend_shadows, mix};
+use crate::colour::{CLEAR, between, blend_shadows, faded, mix};
 use crate::feel::Feel;
 use crate::skin::{Skin as _, ring};
 use crate::theme::visible;
 use crate::{Icon, Theme};
 use gpui::prelude::*;
-use gpui::{App, ClickEvent, ElementId, FontWeight, Hsla, SharedString, Window, div, px};
+use gpui::{App, ClickEvent, Edges, ElementId, FontWeight, Hsla, SharedString, Window, div, px, relative};
 use std::rc::Rc;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -173,8 +173,11 @@ impl RenderOnce for Button {
         };
         let (ground, over, ink, line, raised) = colours(self.variant, &t);
         let (width, line) = visible(s.bw_control, line);
+        let off = |colour| if self.disabled { faded(colour, 0.5, t.colours.card) } else { colour };
+        let (ink, line) = (off(ink), off(line));
+        // The ground alone can let the page through as in CSS. Under it nothing else is drawn then.
+        let ground = if self.disabled { ground.opacity(0.5) } else { ground };
         let shadows = if !raised || self.disabled {
-            // GPUI draws a shadow under the ground as well, so it would show through a control that is half see-through.
             vec![]
         } else {
             blend_shadows(&blend_shadows(&s.sh_control, &s.sh_lift, feel.hover), &[], feel.press)
@@ -189,9 +192,7 @@ impl RenderOnce for Button {
             .bottom(sink.height)
             .left(sink.width)
             .right(sink.width)
-            .rounded(s.r_control)
-            .bg(mix(ground, over, feel.hover))
-            .line(width, line)
+            .plate(&Edges::all(width), line, s.r_control, mix(ground, over, feel.hover))
             .shadow(shadows);
         let sized = |i: Icon| i.size(icon).colour(ink);
         let body = div()
@@ -217,8 +218,12 @@ impl RenderOnce for Button {
                         d.child(
                             div()
                                 .whitespace_nowrap()
+                                // The line of the letters themselves cannot be moved down, and it would cut through g and y.
                                 .when(link, |d| {
-                                    d.underline().when(feel.hover > 0.5, |d| d.text_decoration_2())
+                                    let thick = px(if feel.hover > 0.5 { 2. } else { 1. });
+                                    d.relative().child(
+                                        div().absolute().left_0().right_0().top(relative(0.5)).mt(letters * 0.7).h(thick).bg(ink),
+                                    )
                                 })
                                 .child(self.label.clone()),
                         )
@@ -251,7 +256,6 @@ impl RenderOnce for Button {
             .text_size(letters)
             .text_color(ink)
             .map(|b| if live { b.cursor_pointer() } else { b.cursor_not_allowed() })
-            .when(self.disabled, |b| b.opacity(0.5))
             .when_some(self.on_click, |b, then| b.on_click(move |e, window, cx| then(e, window, cx)))
             .child(body);
         feel.wire(button)

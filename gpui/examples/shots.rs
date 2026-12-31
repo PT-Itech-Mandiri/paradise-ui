@@ -6,7 +6,7 @@ mod board;
 use board::Board;
 use gpui::prelude::*;
 use gpui::{
-    AnyWindowHandle, Entity, Focusable as _, HeadlessAppContext, Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
+    AnyWindowHandle, Entity, Focusable as _, HeadlessAppContext, KeyUpEvent, Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, Pixels, PlatformInput, Point, point, px, size,
 };
 use paradise_gpui::{self as ui, Look, Mode, StyleId};
@@ -60,13 +60,15 @@ impl Shots {
             click_count: 1,
         }));
     }
+    /// Down and up again: a control is pressed when the key comes up.
     fn keys(&mut self, keys: &'static str) {
         for key in keys.split(' ') {
             let key = Keystroke::parse(key).expect("a key");
             self.cx
-                .update_window(self.window, |_, window, cx| window.dispatch_keystroke(key, cx))
+                .update_window(self.window, |_, window, cx| window.dispatch_keystroke(key.clone(), cx))
                 .expect("the window");
             self.cx.run_until_parked();
+            self.send(PlatformInput::KeyUp(KeyUpEvent { keystroke: key }));
         }
     }
     fn save(&mut self, name: &str) {

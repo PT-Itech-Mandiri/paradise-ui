@@ -1,4 +1,5 @@
 use crate::theme::Theme;
+use gpui::prelude::*;
 use gpui::{Corners, Div, Edges, Hsla, Pixels, Styled, div, px};
 
 /// Lines and corners that differ from side to side, which GPUI's own helpers cannot take in one go.
@@ -21,6 +22,19 @@ pub(crate) trait Skin: Styled + Sized {
         to.bottom_right = Some(r.bottom_right.into());
         to.bottom_left = Some(r.bottom_left.into());
         self
+    }
+    /// Ground and line together. GPUI draws the two on their own, and at a round corner a hair of the ground would show
+    /// outside the line. So the line lies under all of it and the ground on top, inside the line.
+    fn plate(self, w: &Edges<Pixels>, line: Hsla, r: Pixels, ground: Hsla) -> Self
+    where
+        Self: ParentElement,
+    {
+        let even = w.top > px(0.) && [w.right, w.bottom, w.left].iter().all(|one| *one == w.top);
+        let one = self.rounded(r).lines(w, line);
+        if !even || line.a < 1. || ground.a < 1. || r <= w.top {
+            return one.bg(ground);
+        }
+        one.bg(line).child(div().absolute().inset_0().rounded(r - w.top).bg(ground))
     }
 }
 impl<T: Styled> Skin for T {}

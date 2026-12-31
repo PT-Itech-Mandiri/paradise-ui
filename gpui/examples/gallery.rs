@@ -1,5 +1,6 @@
 //! The parts in a window, with the look to change while it runs: `cargo run --example gallery`.
 #[path = "support/board.rs"]
+#[allow(dead_code)]
 mod board;
 
 use board::Board;

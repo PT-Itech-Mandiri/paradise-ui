@@ -5,11 +5,12 @@ pub(crate) const CLEAR: Hsla = Hsla { h: 0., s: 0., l: 0., a: 0. };
 pub(crate) fn hex(value: u32) -> Hsla {
     gpui::rgb(value).into()
 }
+/// A shadow with the numbers of CSS. GPUI wants the deviation of the blur, which in CSS is half of the number.
 pub(crate) fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
     BoxShadow {
         color,
         offset: point(px(x), px(y)),
-        blur_radius: px(blur),
+        blur_radius: px(blur / 2.),
         spread_radius: px(spread),
         inset,
     }
@@ -62,6 +63,17 @@ pub fn mix(from: Hsla, to: Hsla, amount: f32) -> Hsla {
     rgba([one(0), one(1), one(2)], alpha).into()
 }
 
+/// What `opacity` gives in CSS: the finished colour over what is behind it. GPUI fades every layer by itself instead, so
+/// the words of a faded button would fade a second time on their ground.
+pub(crate) fn faded(colour: Hsla, keep: f32, behind: Hsla) -> Hsla {
+    if colour.a == 0. {
+        return colour;
+    }
+    let (a, b) = (Rgba::from(colour), Rgba::from(behind));
+    let one = |a: f32, b: f32| a * keep + b * (1. - keep);
+    Rgba { r: one(a.r, b.r), g: one(a.g, b.g), b: one(a.b, b.b), a: colour.a }.into()
+}
+
 pub(crate) fn between(from: Pixels, to: Pixels, amount: f32) -> Pixels {
     from + (to - from) * amount
 }
@@ -108,6 +120,11 @@ mod tests {
     #[test]
     fn middle_is_taken_in_oklab() {
         assert_eq!(bytes(mix(hex(0x000000), hex(0xFFFFFF), 0.5)), [0x63; 3]);
+    }
+    #[test]
+    fn faded_is_opacity_over_what_is_behind() {
+        assert_eq!(bytes(faded(hex(0x000000), 0.5, hex(0xFFFFFF))), [0x80; 3]);
+        assert_eq!(faded(CLEAR, 0.5, hex(0xFFFFFF)), CLEAR);
     }
     #[test]
     fn a_shadow_goes_to_nothing() {

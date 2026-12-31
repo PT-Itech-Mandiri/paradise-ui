@@ -197,7 +197,8 @@ impl RenderOnce for List {
             .min_h_0()
             .rounded(t.shape.r_item)
             .child(lines)
-            .when(ringed, |d| d.child(ring(&t, t.shape.r_item, px(0.))))
+            // The line with the keys has a ring of its own. Only an empty list needs one round all of it.
+            .when(ringed && count == 0, |d| d.child(ring(&t, t.shape.r_item, px(0.))))
     }
 }
 fn row(
@@ -223,7 +224,8 @@ fn row(
         .gap(px(10.))
         .w_full()
         .h(m.h_item)
-        .px(px(10.))
+        // The line for the keys takes two of the ten.
+        .px(px(8.))
         .rounded(s.r_item)
         .text_size(m.fs_control)
         .line_height(m.fs_control * 1.4)
