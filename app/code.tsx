@@ -1,6 +1,9 @@
 import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
+import { ADDRESS } from "@/address";
+import { runner } from "@/cli/prompts";
+import { Button } from "@/registry/paradise/ui/button";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 
@@ -16,21 +19,40 @@ async function copy(text: string) {
     t.remove();
   }
 }
-export function Copy({ text, label = "Copy" }: { text: string; label?: string }) {
+function useCopy(text: string) {
   const [done, setDone] = React.useState(false);
+  const run = () =>
+    void copy(text).then(() => {
+      setDone(true);
+      setTimeout(() => setDone(false), 1400);
+    });
+  return [done, run] as const;
+}
+export function Copy({ text, label = "Copy" }: { text: string; label?: string }) {
+  const [done, run] = useCopy(text);
   return (
-    <IconButton
-      size="icon-sm"
-      label={done ? "Copied" : label}
-      onClick={() => {
-        void copy(text).then(() => {
-          setDone(true);
-          setTimeout(() => setDone(false), 1400);
-        });
-      }}
-    >
+    <IconButton size="icon-sm" label={done ? "Copied" : label} onClick={run}>
       {done ? <IconCheck className="text-success" /> : <IconCopy />}
     </IconButton>
+  );
+}
+/** With words on it. It is as wide with "Copied", so nothing beside it moves. */
+export function CopyButton({
+  text,
+  children,
+  ...props
+}: { text: string; children: string } & Omit<React.ComponentProps<typeof Button>, "onClick">) {
+  const [done, run] = useCopy(text);
+  return (
+    <Button data-copy={text} {...props} onClick={run}>
+      {done ? <IconCheck /> : <IconCopy />}
+      <span className="grid text-left">
+        <span className={cn("[grid-area:1/1]", done && "invisible")}>{children}</span>
+        <span aria-live="polite" className="[grid-area:1/1]">
+          {done && "Copied"}
+        </span>
+      </span>
+    </Button>
   );
 }
 const WORDS =
@@ -135,20 +157,21 @@ export function ToolPicker() {
     />
   );
 }
-/** A command of shadcn for the tool someone uses. `run` is what comes after `shadcn@latest`, `bare` leaves the picker out. */
-export function Command({ run, bare = false }: { run: string; bare?: boolean }) {
-  const [tool] = React.use(Context);
-  const line = `${RUN[tool]} ${run}`;
+export function useTool() {
+  return React.use(Context)[0];
+}
+/** One line of a terminal, with its copy button. */
+export function Line({ line, before }: { line: string; before?: React.ReactNode }) {
   return (
     <div
       data-command={line}
       className="flex flex-wrap items-center gap-x-2 rounded-[min(var(--r-box),14px)] border border-edge bg-card p-1.5"
     >
-      {!bare && <ToolPicker />}
+      {before}
       <code
         className={cn(
           "min-w-0 flex-1 px-2 py-1.5 font-mono text-[13px] leading-snug wrap-anywhere",
-          !bare && "max-sm:order-1 max-sm:basis-full",
+          before && "max-sm:order-1 max-sm:basis-full",
         )}
       >
         {line}
@@ -156,4 +179,12 @@ export function Command({ run, bare = false }: { run: string; bare?: boolean }) 
       <Copy text={line} label="Copy the command" />
     </div>
   );
+}
+/** A command of shadcn for the tool someone uses. `run` is what comes after `shadcn@latest`, `bare` leaves the picker out. */
+export function Command({ run, bare = false }: { run: string; bare?: boolean }) {
+  return <Line line={`${RUN[useTool()]} ${run}`} before={!bare && <ToolPicker />} />;
+}
+/** The same for our own command. */
+export function Ours({ run }: { run: string }) {
+  return <Line line={`${runner(ADDRESS, useTool())} ${run}`} />;
 }

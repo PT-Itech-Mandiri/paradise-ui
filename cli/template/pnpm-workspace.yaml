@@ -1,0 +1,4 @@
+# Packages that may run a script of their own while installing.
+allowBuilds:
+  esbuild: true
+  "@tailwindcss/oxide": true

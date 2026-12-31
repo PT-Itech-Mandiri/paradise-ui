@@ -227,7 +227,8 @@ if (process.argv[2] === "check") {
   ajv.addSchema(item, "https://ui.shadcn.com/schema/registry-item.json");
   const okItem = ajv.compile(item);
   const okList = ajv.compile(list);
-  const built = new Set(readdirSync(OUT));
+  // The command, its prompts and the lists for agents lie beside the parts; tools/cli.ts writes them.
+  const built = new Set(readdirSync(OUT).filter((f) => f.endsWith(".json") && f !== "cli.json"));
   const wrong: string[] = [];
   for (const f of built) {
     const data = JSON.parse(readFileSync(join(OUT, f), "utf8"));

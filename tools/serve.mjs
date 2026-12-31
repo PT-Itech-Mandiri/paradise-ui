@@ -12,6 +12,9 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
   ".png": "image/png",
+  ".md": "text/markdown; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".tgz": "application/gzip",
 };
 export const serve = (port) =>
   new Promise((ready) => {

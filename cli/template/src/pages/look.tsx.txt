@@ -1,0 +1,77 @@
+import { type Look as Choice, useLook } from "@/components/theme-switch";
+import { Card, CardBody, CardHeader, CardText, CardTitle } from "@/components/ui/card";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SelectField } from "@/components/ui/select";
+import { Field, FieldGroup, FieldHelp, FieldLabel } from "@/components/ui/field";
+import { PageHeader } from "@/components/ui/top-bar";
+
+const STYLES: { value: Choice["style"]; label: string; note: string }[] = [
+{{styles}}
+];
+const ACCENTS: { value: Choice["accent"]; label: string }[] = [
+{{accents}}
+];
+const DENSITIES: { value: NonNullable<Choice["density"]> | "own"; label: string }[] = [
+  { value: "own", label: "Of the style" },
+{{densities}}
+];
+const MODES: { value: Choice["mode"]; label: string }[] = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+export function Look() {
+  const { look, setLook } = useLook();
+  const style = STYLES.find((s) => s.value === look.style);
+  return (
+    <>
+      <PageHeader title="Look" note="It stays in this browser" />
+      <Card className="max-w-3xl">
+        <CardHeader>
+          <CardTitle>How this app looks</CardTitle>
+          <CardText>Every page follows at once</CardText>
+        </CardHeader>
+        <CardBody>
+          <FieldGroup>
+            <Field>
+              <FieldLabel>Style</FieldLabel>
+              <SelectField
+                options={STYLES.map(({ value, label }) => ({ value, label }))}
+                value={look.style}
+                onValueChange={(v) => v && setLook({ style: v })}
+              />
+              <FieldHelp>{style?.note}</FieldHelp>
+            </Field>
+            <Field>
+              <FieldLabel>Lead colour</FieldLabel>
+              <SelectField
+                options={ACCENTS}
+                value={look.accent}
+                onValueChange={(v) => v && setLook({ accent: v })}
+              />
+            </Field>
+            <Field>
+              <FieldLabel>Density</FieldLabel>
+              <SelectField
+                options={DENSITIES}
+                value={look.density ?? "own"}
+                onValueChange={(v) => v && setLook({ density: v === "own" ? null : v })}
+              />
+            </Field>
+            <div className="flex flex-col gap-1.5">
+              <span aria-hidden className="text-(length:--fs-control) font-semibold">
+                Light or dark
+              </span>
+              <SegmentedControl
+                label="Light or dark"
+                options={MODES}
+                value={look.mode}
+                onValueChange={(mode) => setLook({ mode })}
+              />
+            </div>
+          </FieldGroup>
+        </CardBody>
+      </Card>
+    </>
+  );
+}

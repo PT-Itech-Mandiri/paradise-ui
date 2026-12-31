@@ -1,5 +1,6 @@
 import * as React from "react";
-import { NAMESPACE } from "@/address";
+import { ADDRESS, NAMESPACE } from "@/address";
+import { promptForPart } from "@/cli/prompts";
 import { DEMOS } from "@/docs/demos";
 import { ITEMS } from "@/docs/items";
 import { Card } from "@/registry/paradise/ui/card";
@@ -12,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/registry/paradise/ui/table";
-import { Code, Command } from "../code";
+import { Code, Command, CopyButton, useTool } from "../code";
 
 const SOURCE = import.meta.glob<string>("../../registry/paradise/ui/*.tsx", {
   query: "?raw",
@@ -40,7 +41,11 @@ export default function ComponentPage({ id }: { id: string }) {
   React.useEffect(() => {
     void SOURCE[`../../registry/paradise/ui/${id}.tsx`]?.().then(setSource);
   }, [id]);
+  const tool = useTool();
   if (!item) return null;
+  const example = (DEMOS[id]?.code ?? "")
+    .replaceAll("@/registry/paradise/", "@/components/")
+    .replaceAll("@/components/lib/", "@/lib/");
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-col gap-4">
       <header>
@@ -57,12 +62,20 @@ export default function ComponentPage({ id }: { id: string }) {
       </div>
       <Heading>Install</Heading>
       <Command run={`add ${NAMESPACE}/${id}`} />
+      <div className="flex flex-wrap items-center gap-3">
+        <CopyButton
+          size="sm"
+          variant="outline"
+          text={promptForPart({ address: ADDRESS }, { id, ...item, example }, tool)}
+        >
+          Copy prompt
+        </CopyButton>
+        <span className="text-sm text-muted-foreground">
+          The same for a coding agent, with the props and the example
+        </span>
+      </div>
       <Heading>Use</Heading>
-      <Code
-        code={(DEMOS[id]?.code ?? "")
-          .replaceAll("@/registry/paradise/", "@/components/")
-          .replaceAll("@/components/lib/", "@/lib/")}
-      />
+      <Code code={example} />
       {item.props && item.props.length > 0 && (
         <>
           <Heading>Props</Heading>

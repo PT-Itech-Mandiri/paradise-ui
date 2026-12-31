@@ -1,36 +1,28 @@
-import type * as React from "react";
+import { IconFolderPlus, IconReplace } from "@tabler/icons-react";
+import * as React from "react";
 import { ADDRESS, NAMESPACE } from "@/address";
+import { flags, type PromptId, promptFor, runner } from "@/cli/prompts";
 import { CONFIG, START } from "@/docs/start";
-import { Alert } from "@/registry/paradise/ui/alert";
+import { WORDS } from "@/docs/words";
+import { useLook } from "@/registry/paradise/lib/theme-switch";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/registry/paradise/ui/accordion";
+import { Card, CardBody, CardHeader, CardText, CardTitle } from "@/registry/paradise/ui/card";
+import { Field, FieldError, FieldLabel } from "@/registry/paradise/ui/field";
+import { Input } from "@/registry/paradise/ui/input";
 import { Link } from "@/registry/paradise/ui/link";
-import { Code, Command, ToolPicker } from "../code";
+import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
+import { Code, Command, CopyButton, Line, Ours, ToolPicker, useTool } from "../code";
+import { LookChoice, LookPreview } from "../look-choice";
 
-function Step({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3">
-      <h2 className="font-heading text-xl font-(weight:--w-title) tracking-(--track-title)">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-const P = (props: React.ComponentProps<"p">) => (
-  <p className="max-w-[68ch] leading-relaxed text-muted-foreground" {...props} />
-);
-const APP = `import { Button } from "@/components/ui/button"
-import { Toaster, toast } from "@/components/ui/toast"
-
-export default function App() {
-  return (
-    <>
-      <Button onClick={() => toast.add({ title: "It works", type: "success" })}>
-        Try it
-      </Button>
-      <Toaster />
-    </>
-  )
-}`;
+const APPS = [
+  { value: "new", label: "New app", icon: <IconFolderPlus /> },
+  { value: "old", label: "Existing app", icon: <IconReplace /> },
+] as const;
 const SWITCH = `import { LookProvider, useLook } from "@/components/theme-switch"
 
 function Dark() {
@@ -42,100 +34,239 @@ export const App = () => (
     <Dark />
   </LookProvider>
 )`;
+const H2 = ({ children }: { children: React.ReactNode }) => (
+  <h2 className="m-0 font-heading text-xl font-(weight:--w-title) tracking-(--track-title)">
+    {children}
+  </h2>
+);
+const P = (props: React.ComponentProps<"p">) => (
+  <p className="m-0 max-w-[68ch] leading-relaxed text-muted-foreground" {...props} />
+);
+const Step = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <li className="flex flex-col gap-1.5">
+    <span className="text-sm font-semibold">{title}</span>
+    {children}
+  </li>
+);
+const Steps = (props: React.ComponentProps<"ol">) => (
+  <ol className="m-0 flex list-none flex-col gap-4 p-0" {...props} />
+);
+
+function NewApp({ look }: { look: string }) {
+  const run = runner(ADDRESS, useTool());
+  const [name, setName] = React.useState("my-app");
+  const ok = /^[a-z0-9][a-z0-9._-]*$/.test(name);
+  const folder = ok ? name : "my-app";
+  return (
+    <>
+      <Field invalid={!ok}>
+        <FieldLabel>Name of the folder</FieldLabel>
+        <Input value={name} spellCheck={false} onChange={(e) => setName(e.target.value)} />
+        <FieldError reserve match={!ok}>
+          Small letters, numbers and dashes
+        </FieldError>
+      </Field>
+      <Steps>
+        <Step title="Make it">
+          <Line line={`${run} new ${folder} ${look} --yes`} />
+        </Step>
+        <Step title="Open it">
+          <Line line={`cd ${folder} && pnpm dev`} />
+        </Step>
+      </Steps>
+      <P>Vite, React and Tailwind, with a sidebar, one example screen and the theme switch.</P>
+    </>
+  );
+}
+const OldApp = ({ look }: { look: string }) => (
+  <>
+    <Steps>
+      <Step title="See how far it is. Changes nothing">
+        <Ours run="audit --save before" />
+      </Step>
+      <Step title="See what would change. Changes nothing">
+        <Ours run={`migrate ${look} --dry-run`} />
+      </Step>
+      <Step title="Do the safe part, on a branch of its own">
+        <Ours run={`migrate ${look}`} />
+      </Step>
+      <Step title="Measure again">
+        <Ours run="audit --compare before" />
+      </Step>
+    </Steps>
+    <P>
+      It never replaces a part you changed. What it is not sure of comes back as a list, with file,
+      line and reason: that is the work for an agent.
+    </P>
+  </>
+);
 
 export default function Start() {
+  const { look } = useLook();
+  const tool = useTool();
+  const [app, setApp] = React.useState<"new" | "old">("new");
+  const [job, setJob] = React.useState<"migrate" | "audit">("migrate");
+  const kind: PromptId = app === "new" ? "new" : job;
+  const prompt = promptFor(kind, WORDS, look, tool);
   return (
-    <article className="mx-auto flex w-full max-w-3xl flex-col gap-10">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-3xl font-(weight:--w-title) tracking-(--track-title)">
-          How to start
-        </h1>
-        <P>
-          The registry is at <code className="font-mono text-sm text-foreground">{ADDRESS}</code>{" "}
-          and answers only inside the tailnet, so your computer has to be on it.
-        </P>
-        <div className="mt-2 flex items-center gap-3">
-          <span className="text-sm font-semibold">Commands for</span>
-          <ToolPicker />
+    <article className="mx-auto flex w-full max-w-5xl flex-col gap-8">
+      <header className="flex flex-col gap-4">
+        <div>
+          <h1 className="m-0 font-heading text-3xl font-(weight:--w-title) tracking-(--track-title)">
+            How to start
+          </h1>
+          <P className="mt-1 mb-0 text-lg text-muted-foreground">
+            With one command, or with a prompt for your coding agent.
+          </P>
         </div>
+        <SegmentedControl
+          label="Which app"
+          value={app}
+          onValueChange={setApp}
+          options={APPS}
+          className="w-fit"
+        />
       </header>
-      <Step title="A new project from zero">
-        <P>
-          This makes a project with Vite, React, Tailwind and shadcn, and puts the style in it:
-          colours, letters, the core and the address of the registry.
-        </P>
-        <Command bare run={START.create} />
-        <P>
-          For another style write{" "}
-          <code className="font-mono text-sm text-foreground">start-steel</code>,{" "}
-          <code className="font-mono text-sm text-foreground">start-outline</code> or{" "}
-          <code className="font-mono text-sm text-foreground">start-pop</code>.
-        </P>
-        <P>
-          Go into the folder and add what you need. The new project has a button of shadcn, which
-          ours takes the place of.
-        </P>
-        <Command bare run={START.first} />
-        <Code title="src/App.tsx" code={APP} />
-      </Step>
-      <Step title="A project that already has shadcn">
-        <P>Give it the address once. This writes the block below into components.json.</P>
-        <Command bare run={START.namespace} />
-        <Code title="components.json" code={CONFIG} />
-        <P>
-          Now add what you need. Your own colours and corners stay: without one of our styles a
-          component takes yours. When a file of that name is already there, the command asks before
-          it writes.
-        </P>
-        <Command bare run={START.parts} />
-      </Step>
-      <Step title="A style, an accent, a density">
-        <P>
-          A style replaces the colours of the project. An accent and a density only change those
-          values, so they come after it.
-        </P>
-        <Command bare run={START.theme} />
-        <Command bare run={START.accent} />
-        <P>
-          Dark mode is the class <code className="font-mono text-sm text-foreground">dark</code> on
-          the html element. To let people choose the look themselves, add{" "}
-          <Link href="#/themes">the theme switch</Link>:
-        </P>
-        <Command bare run={`add ${NAMESPACE}/theme-switch`} />
-        <Code title="src/App.tsx" code={SWITCH} />
-      </Step>
-      <Step title="A whole screen">
-        <P>
-          Each of the screens can be installed. It comes with invented data in a file of its own and
-          with every component it needs.
-        </P>
-        <Command bare run={START.block} />
-        <Alert tone="info" title="The screens bring a lot of parts">
-          The dashboard installs about forty files. Look first at what would be written with
-          --dry-run. In a project with a card or a table of its own, take ours as well: the screens
-          use parts that others do not have.
-        </Alert>
-      </Step>
-      <Step title="Keep up with changes">
-        <P>
-          See what is there, see what is different from yours, and take it over. Overwriting drops
-          your own changes to that file, so look at the difference first.
-        </P>
-        <Command bare run={START.list} />
-        <Command bare run={START.diff} />
-        <Command bare run={START.update} />
-      </Step>
-      <Step title="Icons">
-        <P>
-          The components use{" "}
-          <Link external href="https://tabler.io/icons">
-            Tabler
-          </Link>
-          : more than six thousand icons, MIT licence, one import for each, and a line that fits our
-          own. What Tabler does not have, such as a weld neck flange, is in our own set:
-        </P>
-        <Command bare run={`add ${NAMESPACE}/glyph ${NAMESPACE}/pipo`} />
-      </Step>
+      <section aria-label="The look" className="grid gap-6 lg:grid-cols-2">
+        <LookChoice />
+        <LookPreview />
+      </section>
+      <section aria-label="Two ways" className="grid items-stretch gap-5 lg:grid-cols-2">
+        <Card data-way="command">
+          <CardHeader>
+            <CardTitle>Command</CardTitle>
+            <CardText>In a terminal{app === "old" && ", in the folder of the app"}</CardText>
+          </CardHeader>
+          <CardBody className="flex flex-col gap-5">
+            <ToolPicker />
+            {app === "new" ? <NewApp look={flags(look)} /> : <OldApp look={flags(look)} />}
+          </CardBody>
+        </Card>
+        <Card data-way="prompt">
+          <CardHeader>
+            <CardTitle>Prompt for an agent</CardTitle>
+            <CardText>For Claude Code, Codex, Cursor and others</CardText>
+          </CardHeader>
+          <CardBody className="flex flex-1 flex-col gap-5">
+            {app === "old" && (
+              <SegmentedControl
+                size="sm"
+                label="What it should do"
+                value={job}
+                onValueChange={setJob}
+                options={[
+                  { value: "migrate", label: "Move the app" },
+                  { value: "audit", label: "Only audit it" },
+                ]}
+                className="w-fit"
+              />
+            )}
+            <P>
+              {kind === "new"
+                ? "Paste it in an empty folder and say what the app is for. It asks for the screens before it builds."
+                : kind === "migrate"
+                  ? "Paste it in the folder of the app. Only the look and the parts change: what it does, its routes and its texts stay."
+                  : "Paste it in the folder of the app. It writes a report and changes nothing."}
+            </P>
+            <CopyButton text={prompt} className="w-fit">
+              Copy prompt
+            </CopyButton>
+            {/* A box that scrolls has to be reachable with the keys. */}
+            {/* oxlint-disable jsx-a11y/no-noninteractive-tabindex */}
+            <section
+              aria-label="The prompt"
+              tabIndex={0}
+              className="h-72 overflow-auto rounded-(--r-item) bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground outline-ring focus-visible:outline-2 lg:h-auto lg:min-h-60 lg:flex-[1_1_0]"
+            >
+              {prompt}
+            </section>
+            {/* oxlint-enable jsx-a11y/no-noninteractive-tabindex */}
+          </CardBody>
+        </Card>
+      </section>
+      <P>
+        Both take everything from{" "}
+        <code className="font-mono text-sm text-foreground">{ADDRESS}</code>, which answers only
+        inside the tailnet.
+      </P>
+      <section className="flex flex-col gap-3">
+        <H2>Later</H2>
+        <Accordion>
+          <AccordionItem value="part">
+            <AccordionTrigger>Add a part</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <P>
+                With what it needs. A file of yours that stands in the way is kept, and the command
+                says so.
+              </P>
+              <Ours run="add button dialog data-table" />
+              <Ours run="list" />
+              <Ours run="show data-table" />
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="switch">
+            <AccordionTrigger>Let people choose the look</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <P>
+                A new app has this already. Dark mode is the class{" "}
+                <code className="font-mono text-sm text-foreground">dark</code> on the html element.
+              </P>
+              <Ours run="add theme-switch" />
+              <Code title="src/App.tsx" code={SWITCH} />
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="screen">
+            <AccordionTrigger>Begin with a whole screen</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <P>
+                Each screen comes with invented data in a file of its own and with every part it
+                needs. The dashboard is about forty files.
+              </P>
+              <Ours run="add dashboard" />
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="shadcn">
+            <AccordionTrigger>Use the shadcn command</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <P>
+                Paradise UI is a registry of shadcn, so its own command works as well. It makes an
+                app, or you give yours the address once.
+              </P>
+              <Command bare run={START.create} />
+              <Command bare run={START.namespace} />
+              <Code title="components.json" code={CONFIG} />
+              <Command bare run={START.first} />
+              <P>A style takes the place of your colours. Accent and density come after it.</P>
+              <Command bare run={START.theme} />
+              <Command bare run={START.accent} />
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="update">
+            <AccordionTrigger>Take over what is new</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <P>
+                See what differs from yours first: taking it over drops your own changes to that
+                file.
+              </P>
+              <Command bare run={START.diff} />
+              <Command bare run={START.update} />
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="icons">
+            <AccordionTrigger>Icons</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <P>
+                The parts use{" "}
+                <Link external href="https://tabler.io/icons">
+                  Tabler
+                </Link>
+                . What it does not have, such as a weld neck flange, is in our own set.
+              </P>
+              <Command bare run={`add ${NAMESPACE}/glyph ${NAMESPACE}/pipo`} />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </section>
     </article>
   );
 }

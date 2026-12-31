@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/registry.ts && vp dev",
-    "build": "node tools/registry.ts && tsc && vp build && node tools/registry.ts check",
+    "build": "node tools/registry.ts && node tools/cli.ts && tsc && vp build && node tools/registry.ts check",
     "registry": "node tools/registry.ts",
+    "cli": "node tools/cli.ts",
     "check": "vp check",
     "test": "vp test",
     "preview": "node tools/serve.mjs 4470"
@@ -29,6 +30,7 @@
     "recharts": "^3.11.3"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.21",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",

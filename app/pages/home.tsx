@@ -1,6 +1,5 @@
 import { IconArrowRight } from "@tabler/icons-react";
 import { ITEMS } from "@/docs/items";
-import { START } from "@/docs/start";
 import { wave } from "@/registry/paradise/lib/pipo-poses";
 import { useLook } from "@/registry/paradise/lib/theme-switch";
 import { Badge } from "@/registry/paradise/ui/badge";
@@ -13,7 +12,7 @@ import { Switch } from "@/registry/paradise/ui/switch";
 import { Tab, TabPanel, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { BASE_STYLE_IDS, type StyleId } from "@/themes/colours";
 import { STYLES } from "@/themes/shape";
-import { Command } from "../code";
+import { Ours } from "../code";
 
 /** A style on a piece of a page, whatever the rest of the page wears. */
 export function Piece({ id }: { id: StyleId }) {
@@ -92,7 +91,7 @@ export default function Home() {
             {COUNT} React components on Base UI in the colours of the brand. One command copies them
             into a project, and from then on the code is yours.
           </p>
-          <Command run={START.create} />
+          <Ours run="new my-app" />
           <div className="flex flex-wrap gap-3">
             <Button render={<a href="#/start" />} nativeButton={false}>
               How to start

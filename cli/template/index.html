@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"{{dark}} data-style="{{style}}" data-accent="{{accent}}"{{densityAttr}}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{{title}}</title>
+    <script>
+      // The look somebody chose, before the first paint, so nothing flashes.
+      try {
+        const look = JSON.parse(localStorage.getItem("paradise-look") ?? "null");
+        if (look) {
+          const page = document.documentElement;
+          page.dataset.style = look.style;
+          page.dataset.accent = look.accent;
+          if (look.density) page.dataset.density = look.density;
+          else delete page.dataset.density;
+          page.classList.toggle("dark", look.mode === "dark");
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

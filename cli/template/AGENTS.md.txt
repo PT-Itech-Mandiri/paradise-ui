@@ -1,0 +1,11 @@
+# For coding agents
+
+This app is built from Paradise UI, the company's component library on Base UI. The parts are in `src/components/ui/` as source.
+
+- Take a part before you write one: `{{run}} list`, `show <part>` for props and an example, `add <part>` to put it in.
+- Colours, corners, shadows and heights come from the theme: `bg-primary`, `text-muted-foreground`, `rounded-(--r-control)`, `shadow-(--sh-box)`, `h-(--h-md)`. No #hex, no Tailwind shades, no `dark:` colours. className on a part is for place and width.
+- Parts take `render`, not `asChild`. A button that sends a form needs `type="submit"`.
+- Every field has a label, every picture button too. Dialogs give the focus back.
+- Lists come in numbered pages, never "Show more". Nothing jumps while it loads.
+- No emojis and no em dashes. Everything works at 360 pixels and with the keyboard alone.
+- Before you say it is done: `pnpm build`, and look at it at 1440 and 360 pixels in light and dark.

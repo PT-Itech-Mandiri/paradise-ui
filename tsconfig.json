@@ -14,5 +14,6 @@
     "types": ["vite/client", "node"],
     "paths": { "@/*": ["./*"] }
   },
-  "include": ["registry", "themes", "docs", "app", "tests", "tools", "address.ts"]
+  "include": ["registry", "themes", "docs", "app", "tests", "tools", "cli", "address.ts"],
+  "exclude": ["cli/template"]
 }

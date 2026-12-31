@@ -1,0 +1,171 @@
+import { IconPlus, IconSearch, IconX } from "@tabler/icons-react";
+import * as React from "react";
+import { Badge, type BadgeVariant } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { type Column, DataTable } from "@/components/ui/data-table";
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Empty } from "@/components/ui/empty";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { NumberField } from "@/components/ui/number-field";
+import { SelectField } from "@/components/ui/select";
+import { toast } from "@/components/ui/toast";
+import { PageHeader } from "@/components/ui/top-bar";
+import { ORDERS, type Order, type State } from "@/data/orders";
+
+const STATE: Record<State, { label: string; variant: BadgeVariant }> = {
+  open: { label: "Open", variant: "info" },
+  packed: { label: "Packed", variant: "warning" },
+  sent: { label: "Sent", variant: "success" },
+  late: { label: "Late", variant: "destructive" },
+};
+const SHOW = [
+  { value: "all", label: "All orders" },
+  ...Object.entries(STATE).map(([value, s]) => ({ value, label: s.label })),
+];
+const day = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const COLUMNS: Column<Order>[] = [
+  { id: "id", head: "Order", cell: (o) => <b>{o.id}</b>, sort: (o) => o.id },
+  { id: "customer", head: "Customer", cell: (o) => o.customer, sort: (o) => o.customer },
+  { id: "tons", head: "Tons", cell: (o) => o.tons.toFixed(1), sort: (o) => o.tons, align: "end" },
+  { id: "due", head: "Due", cell: (o) => day.format(new Date(o.due)), sort: (o) => o.due },
+  {
+    id: "state",
+    head: "State",
+    cell: (o) => (
+      <Badge dot variant={STATE[o.state].variant}>
+        {STATE[o.state].label}
+      </Badge>
+    ),
+    sort: (o) => o.state,
+  },
+];
+
+export function Orders() {
+  const [orders, setOrders] = React.useState(ORDERS);
+  const [words, setWords] = React.useState("");
+  const [state, setState] = React.useState("all");
+  const rows = React.useMemo(() => {
+    const w = words.trim().toLowerCase();
+    return orders.filter(
+      (o) =>
+        (state === "all" || o.state === state) && `${o.id} ${o.customer}`.toLowerCase().includes(w),
+    );
+  }, [orders, words, state]);
+  const clear = () => {
+    setWords("");
+    setState("all");
+  };
+  return (
+    <>
+      <PageHeader title="Orders" note={`${orders.length} orders, invented for this example`}>
+        <NewOrder
+          onSave={(customer, tons) => {
+            const id = `SO-${1043 + orders.length - ORDERS.length}`;
+            const due = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+            setOrders([{ id, customer, tons, due, state: "open" }, ...orders]);
+            toast.add({ title: `${id} is in the list`, type: "success" });
+          }}
+        />
+      </PageHeader>
+      <Card>
+        <div className="flex flex-wrap gap-3 p-(--pad-box)">
+          <InputGroup className="min-w-56 flex-1">
+            <InputGroupAddon>
+              <IconSearch />
+            </InputGroupAddon>
+            <InputGroupInput
+              aria-label="Search orders"
+              placeholder="Number or customer"
+              value={words}
+              onChange={(e) => setWords(e.target.value)}
+            />
+          </InputGroup>
+          <SelectField
+            aria-label="State"
+            className="w-40 max-sm:flex-1"
+            options={SHOW}
+            value={state}
+            onValueChange={(v) => setState(v ?? "all")}
+          />
+        </div>
+        <DataTable
+          label="Orders"
+          noun="orders"
+          rows={rows}
+          columns={COLUMNS}
+          rowId={(o) => o.id}
+          empty={
+            <Empty
+              title="No order fits"
+              action={
+                <Button variant="outline" onClick={clear}>
+                  <IconX />
+                  Clear the search
+                </Button>
+              }
+            >
+              Try another word or another state.
+            </Empty>
+          }
+        />
+      </Card>
+    </>
+  );
+}
+function NewOrder({ onSave }: { onSave: (customer: string, tons: number) => void }) {
+  const [open, setOpen] = React.useState(false);
+  const [tons, setTons] = React.useState<number | null>(1);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button />}>
+        <IconPlus />
+        New order
+      </DialogTrigger>
+      <DialogContent>
+        <Form
+          className="contents"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const customer = String(new FormData(e.currentTarget).get("customer")).trim();
+            onSave(customer, tons ?? 1);
+            setOpen(false);
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>New order</DialogTitle>
+            <DialogDescription>It is due in two weeks. You can change that later.</DialogDescription>
+          </DialogHeader>
+          <DialogBody className="flex flex-col gap-3">
+            <Field name="customer">
+              <FieldLabel>Customer</FieldLabel>
+              <Input required pattern=".*\S.*" autoComplete="off" />
+              <FieldError reserve>Write who it is for</FieldError>
+            </Field>
+            <Field>
+              <FieldLabel>Weight</FieldLabel>
+              <NumberField value={tons} onValueChange={setTons} min={0.1} max={500} step={0.1} unit="t" />
+            </Field>
+          </DialogBody>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <Button type="submit">Save order</Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

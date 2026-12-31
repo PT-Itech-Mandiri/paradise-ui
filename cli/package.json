@@ -1,0 +1,13 @@
+{
+  "name": "paradise-ui",
+  "version": "1.0.0",
+  "description": "Starts an app with Paradise UI, or moves an app to it",
+  "type": "module",
+  "bin": {
+    "paradise-ui": "bin.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "license": "UNLICENSED"
+}

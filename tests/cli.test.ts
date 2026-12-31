@@ -1,0 +1,316 @@
+// @vitest-environment node
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterAll, beforeEach, expect, test } from "vite-plus/test";
+import { audit } from "../cli/audit";
+import { app, create } from "../cli/create";
+import { valuesOf } from "../cli/css";
+import { FIRST, type Look } from "../cli/data";
+import { llms, llmsFull } from "../cli/llms";
+import { diff, init, migrate, plan, write } from "../cli/migrate";
+import { add, type Changes } from "../cli/parts";
+import { project } from "../cli/project";
+import { PROMPTS, promptFor, promptForPart, wordsFor } from "../cli/prompts";
+import { WORDS } from "../docs/words";
+import { data } from "../tools/cli";
+
+const DATA = data();
+const LOOK: Look = { style: "steel", accent: "navy", density: null, mode: "light" };
+const made: string[] = [];
+afterAll(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+const BUTTON = `import { Slot } from "@radix-ui/react-slot"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "@/lib/utils"
+
+const buttonVariants = cva("inline-flex rounded-md", {
+  variants: {
+    variant: { default: "bg-primary", outline: "border", ghost: "", secondary: "", destructive: "", link: "" },
+    size: { default: "h-9", sm: "h-8", lg: "h-10", icon: "size-9" },
+  },
+  defaultVariants: { variant: "default", size: "default" },
+})
+function Button({ className, variant, size, asChild = false, ...props }: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot : "button"
+  return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
+}
+export { Button, buttonVariants }
+`;
+const DIALOG = `import * as Primitive from "@radix-ui/react-dialog"
+export const Dialog = Primitive.Root
+export const DialogContent = Primitive.Content
+export const DialogTitle = Primitive.Title
+`;
+const FILES: Record<string, string> = {
+  "package.json": JSON.stringify({
+    name: "shop",
+    dependencies: { react: "^19.2.0", "react-dom": "^19.2.0", "@radix-ui/react-slot": "^1.2.0" },
+    devDependencies: { tailwindcss: "^4.1.0", typescript: "^5.9.0" },
+  }),
+  "tsconfig.json": `{
+  // A remark, as they stand in real ones.
+  "compilerOptions": { "jsx": "react-jsx", "strict": true, "paths": { "@/*": ["./src/*"] } },
+}`,
+  "src/index.css": `@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+:root { --primary: #123456; --paper: #fff; }
+.dark { --primary: #abcdef; }
+@theme inline { --color-primary: var(--primary); --color-paper: var(--paper); }
+`,
+  "src/lib/utils.ts": "export const cn = (...a: unknown[]) => a.filter(Boolean).join(' ')\n",
+  "src/components/ui/button.tsx": BUTTON,
+  "src/components/ui/dialog.tsx": DIALOG,
+  "src/app.tsx": `import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+
+export function App() {
+  return (
+    <main className="bg-[#123456] text-white">
+      <form onSubmit={(e) => e.preventDefault()}>
+        <input placeholder="Name" />
+        <Button variant="outline">Save</Button>
+        <Button type="button" onClick={() => alert("no")}>Cancel</Button>
+      </form>
+      <Button asChild variant="ghost"><a href="/list">All orders</a></Button>
+      <Dialog><DialogContent><DialogTitle>Sure?</DialogTitle></DialogContent></Dialog>
+    </main>
+  )
+}
+`,
+};
+const git = (root: string, ...a: string[]) =>
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...a], {
+    cwd: root,
+    encoding: "utf8",
+  }).trim();
+function shop(over: Record<string, string | null> = {}, commit = true) {
+  const root = mkdtempSync(join(tmpdir(), "paradise-shop-"));
+  made.push(root);
+  for (const [f, text] of Object.entries({ ...FILES, ...over })) {
+    if (text === null) continue;
+    mkdirSync(dirname(join(root, f)), { recursive: true });
+    writeFileSync(join(root, f), text);
+  }
+  git(root, "init", "-q", "-b", "main");
+  if (commit) {
+    git(root, "add", "-A");
+    git(root, "commit", "-qm", "start");
+  }
+  return root;
+}
+const read = (root: string, f: string) => readFileSync(join(root, f), "utf8");
+const go = (root: string, take: string[] = [], branch = "paradise-ui") =>
+  migrate(project(root), DATA, LOOK, {
+    take: new Set(take),
+    branch,
+    install: false,
+    say: () => undefined,
+  });
+beforeEach(() => {
+  for (const [k, v] of Object.entries({
+    GIT_AUTHOR_NAME: "t",
+    GIT_AUTHOR_EMAIL: "t@example.com",
+    GIT_COMMITTER_NAME: "t",
+    GIT_COMMITTER_EMAIL: "t@example.com",
+  }))
+    process.env[k] = v;
+});
+
+test("moves only from a clean tree, and from one that has a commit", () => {
+  const root = shop();
+  writeFileSync(join(root, "src/new.ts"), "export {}\n");
+  expect(() => go(root)).toThrow(/not committed[\s\S]*Nothing was changed/);
+  expect(git(root, "branch", "--show-current")).toBe("main");
+  expect(git(root, "branch", "--list", "paradise-ui")).toBe("");
+  expect(() => go(shop({}, false))).toThrow(/no commit yet/);
+});
+test("looking first changes nothing", () => {
+  const root = shop();
+  const r = plan(project(root), DATA, LOOK, { take: new Set(), types: false });
+  expect(diff(project(root), r.changes)).toContain("src/paradise.css");
+  audit(project(root), DATA);
+  expect(git(root, "status", "--porcelain")).toBe("");
+  expect(git(root, "branch", "--list")).toBe("* main");
+});
+test("does the safe part on a branch, and a second run finds nothing more", () => {
+  const root = shop();
+  const r = go(root);
+  expect(r.committed).toBe(true);
+  expect(r.swapped).toContain("button");
+  expect(git(root, "branch", "--show-current")).toBe("paradise-ui");
+  expect(git(root, "status", "--porcelain")).toBe("");
+  const code = read(root, "src/app.tsx");
+  // A plain button in a form sends it, ours only when told.
+  expect(code).toContain('<Button type="submit" variant="outline">Save');
+  expect(code).toMatch(/<Button type="button" onClick/);
+  expect(code).toMatch(
+    /<a href="\/list" className=\{buttonVariants\(\{ variant: "ghost" \}\)\}>|<a className=\{buttonVariants\(\{ variant: "ghost" \}\)\} href="\/list">/,
+  );
+  expect(code).not.toContain("asChild");
+  // The names differ, so this one is left, with the reason.
+  expect(read(root, "src/components/ui/dialog.tsx")).toBe(DIALOG);
+  const css = read(root, "src/index.css");
+  expect(css).toContain("--paper: #fff");
+  expect(css).not.toContain("--primary: #123456");
+  const head = git(root, "rev-parse", "HEAD");
+  const again = go(root);
+  expect(again.changes.size).toBe(0);
+  expect(git(root, "rev-parse", "HEAD")).toBe(head);
+  git(root, "switch", "-q", "main");
+  expect(read(root, "src/components/ui/button.tsx")).toBe(BUTTON);
+  expect(() => go(root)).toThrow(/paradise-ui is there already/);
+});
+test("keeps a part that was changed here, and says so; takes it when asked", () => {
+  const root = shop();
+  const mine = BUTTON.replace('link: "" }', 'link: "", calendar: "size-11" }');
+  writeFileSync(join(root, "src/components/ui/button.tsx"), mine);
+  git(root, "commit", "-qam", "a button for the calendar");
+  const r = go(root);
+  expect(r.swapped).not.toContain("button");
+  expect(read(root, "src/components/ui/button.tsx")).toBe(mine);
+  expect(r.left.find((l) => l.what.startsWith("Button"))?.why).toMatch(/calendar/);
+  const taken = go(root, ["button"]);
+  expect(taken.swapped).toContain("button");
+  expect(read(root, "src/components/ui/button.tsx")).not.toBe(mine);
+});
+test("a button in use with a word ours does not have is never swapped", () => {
+  const root = shop({
+    "src/other.tsx": `import { Button } from "@/components/ui/button"\nexport const B = () => <Button variant="calendar">3</Button>\n`,
+    "src/components/ui/button.tsx": BUTTON.replace('link: "" }', 'link: "", calendar: "" }'),
+  });
+  const r = go(root, ["button"]);
+  expect(r.swapped).not.toContain("button");
+  expect(r.left.map((l) => l.why).join()).toContain('variant="calendar"');
+});
+test("a link in a button keeps what the button gave it", () => {
+  const root = shop({
+    "src/links.tsx": `import { Button } from "@/components/ui/button"
+export const L = ({ busy }: { busy: boolean }) => (
+  <>
+    <Button asChild size="icon" aria-label="Back"><a href="/">x</a></Button>
+    <Button asChild disabled={busy}><button type="submit" data-test="go">Go</button></Button>
+  </>
+)
+`,
+  });
+  expect(go(root).swapped).toContain("button");
+  const code = read(root, "src/links.tsx");
+  expect(code).toMatch(/<a aria-label="Back" className=\{buttonVariants\(\{ size: "icon" \}\)\} href="\/">/);
+  expect(code).toMatch(/<button disabled=\{busy\} className=\{buttonVariants\(\)\} type="submit" data-test="go">/);
+});
+test("puts a part in, and moves the old one aside with everybody who uses it", () => {
+  const root = shop();
+  go(root);
+  const kept: Changes = new Map();
+  expect(add(project(root), DATA, ["dialog"], kept).kept).toEqual(["src/components/ui/dialog.tsx"]);
+  expect(kept.has("src/components/ui/dialog.tsx")).toBe(false);
+  const c: Changes = new Map();
+  add(project(root), DATA, ["alert-dialog", "dialog"], c, { aside: true });
+  write(project(root), c);
+  expect(read(root, "src/components/ui/old/dialog.tsx")).toBe(DIALOG);
+  expect(read(root, "src/app.tsx")).toContain('from "@/components/ui/old/dialog"');
+  expect(read(root, "src/components/ui/dialog.tsx")).toContain("DialogBody");
+  // Ours do not follow the old one, though it is they who import it.
+  expect(read(root, "src/components/ui/alert-dialog.tsx")).toContain('"@/components/ui/dialog"');
+});
+test("stops with a reason where it cannot help", () => {
+  const none = mkdtempSync(join(tmpdir(), "paradise-none-"));
+  made.push(none);
+  expect(() => project(none)).toThrow(/no package.json/);
+  const pkg = (o: object) => ({ "package.json": JSON.stringify({ name: "x", ...o }) });
+  const stops = (root: string) => {
+    expect(() => init(project(root), DATA, LOOK)).toThrow(/./);
+    try {
+      go(root);
+    } catch (e) {
+      expect(git(root, "status", "--porcelain")).toBe("");
+      expect(git(root, "branch", "--list")).toBe("* main");
+      return (e as Error).message;
+    }
+    return "";
+  };
+  expect(stops(shop(pkg({ dependencies: { vue: "^3" } })))).toMatch(/no React/);
+  const v = (react: string, tailwindcss?: string) =>
+    pkg({
+      dependencies: { react },
+      devDependencies: { typescript: "^5", ...(tailwindcss && { tailwindcss }) },
+    });
+  expect(stops(shop(v("^18.3.0", "^4.1.0")))).toMatch(/React 18/);
+  expect(stops(shop(v("^19.0.0", "^3.4.0")))).toMatch(/Tailwind( CSS)? 3/);
+  expect(stops(shop({ ...v("^19.0.0"), "src/index.css": "body{}" }))).toMatch(/Tailwind/);
+});
+test("the audit names what is there, where, and what takes its place", () => {
+  const root = shop();
+  const before = audit(project(root), DATA);
+  const has = (rule: RegExp, now: RegExp) =>
+    before.findings.find((f) => rule.test(f.rule) && now.test(f.now) && f.line > 0);
+  expect(before.copies.map((c) => c.part)).toEqual(expect.arrayContaining(["button", "dialog"]));
+  expect(has(/colour/, /bg-\[#123456\]/)?.file).toBe("src/app.tsx");
+  expect(has(/pop-up/, /alert\(\)/)?.part).toBe("toast");
+  expect(before.findings.some((f) => f.area === "labels")).toBe(true);
+  const one = audit(project(root), DATA, new Map(), "src/app.tsx");
+  expect(one.files).toBe(1);
+  expect(new Set(one.findings.map((f) => f.file))).toEqual(new Set(["src/app.tsx"]));
+  go(root);
+  const after = audit(project(root), DATA);
+  expect(after.score).toBeGreaterThan(before.score);
+  expect(after.areas.parts.score).toBeGreaterThan(before.areas.parts.score ?? 0);
+});
+test("a new app is one that the audit has nothing to say about", () => {
+  for (const style of DATA.styles.map((s) => s.id)) {
+    const root = mkdtempSync(join(tmpdir(), "paradise-new-"));
+    made.push(root);
+    create(DATA, join(root, "app"), { ...LOOK, style, mode: style === "pop" ? "dark" : "light" });
+    const r = audit(project(join(root, "app")), DATA);
+    expect(
+      r.findings.filter((f) => f.sure !== "look").map((f) => `${f.file}:${f.line} ${f.now}`),
+      style,
+    ).toEqual([]);
+    expect(r.score).toBe(100);
+  }
+  const files = app(DATA, "x", LOOK);
+  expect([...files.values()].filter((t) => /\{\{\w+\}\}/.test(t))).toEqual([]);
+  expect(() => create(DATA, shop(), LOOK)).toThrow(/not empty/);
+});
+test("the theme gives every value the style has, once", () => {
+  const root = shop();
+  const r = init(project(root), DATA, LOOK);
+  const css = r.changes.get("src/paradise.css") ?? "";
+  const names = new Set(valuesOf(css).map((v) => v.name));
+  const steel = DATA.styles.find((s) => s.id === "steel");
+  expect(
+    Object.keys(steel?.light ?? {}).filter((n) => !names.has(n) && !names.has(`--${n}`)),
+  ).toEqual([]);
+});
+test("the prompts name only parts and commands that exist, in plain words", () => {
+  const words = wordsFor(DATA);
+  const known = new Set(Object.keys(DATA.parts));
+  for (const k of PROMPTS) {
+    const text = promptFor(k, words, FIRST);
+    expect(text, k).not.toMatch(/[\u2013\u2014]|\p{Extended_Pictographic}/u);
+    expect(text).not.toMatch(/undefined|\[object|\/home\//);
+    for (const [, run = ""] of text.matchAll(/paradise-ui\.tgz (\S+)/g))
+      expect(["new", "init", "add", "audit", "migrate", "list", "show", "prompt"]).toContain(run);
+    const when = text.split("## Which part for what")[1]?.split("## All parts")[0] ?? "";
+    const names = [...when.matchAll(/`([a-z][a-z-]*)`/g)].map((m) => m[1] ?? "");
+    expect(names.length).toBeGreaterThan(20);
+    expect(names.filter((n) => !known.has(n))).toEqual([]);
+    // Every part of the library stands in the list, so a new one is there by itself.
+    for (const [id, p] of Object.entries(DATA.parts))
+      if (id !== "core" && p.group !== "code") expect(text, id).toContain(`- \`${id}\`: `);
+  }
+  for (const a of DATA.examples ? Object.keys(DATA.examples) : [])
+    expect(llmsFull(DATA, DATA.examples)).toContain(`Part \`${a}\``);
+  expect(llms(DATA)).toMatch(/^# Paradise UI\n\n> /);
+});
+test("the showcase gives the same prompts as the command", () => {
+  for (const k of PROMPTS)
+    expect(promptFor(k, WORDS, LOOK)).toBe(promptFor(k, wordsFor(DATA), LOOK));
+  const p = DATA.parts.dialog;
+  if (!p) throw new Error("no dialog");
+  const one = promptForPart(WORDS, { id: "dialog", ...p, example: DATA.examples.dialog ?? "" });
+  expect(one).toContain("add dialog");
+  expect(one).toContain("`size`");
+});
