@@ -6,6 +6,7 @@ import {
   IconHandClick,
   IconLayoutDashboard,
   IconLayoutGrid,
+  IconLicense,
   IconPalette,
   IconRocket,
   IconSearch,
@@ -36,6 +37,7 @@ import { SCREENS } from "./screens";
 
 const Home = React.lazy(() => import("./pages/home"));
 const Start = React.lazy(() => import("./pages/start"));
+const Licence = React.lazy(() => import("./pages/licence"));
 const Themes = React.lazy(() => import("./pages/themes"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
@@ -69,6 +71,7 @@ const PAGES = [
   { path: "products", label: "Product presets", icon: <IconBriefcase /> },
   { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
+  { path: "licence", label: "Licence", icon: <IconLicense /> },
 ];
 
 export function App() {
@@ -140,6 +143,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <View key={id} id={id} />
     ) : area === "start" ? (
       <Start />
+    ) : area === "licence" ? (
+      <Licence />
     ) : area === "themes" ? (
       <Themes />
     ) : area === "products" ? (
@@ -222,7 +227,9 @@ function Shell({ area, id }: { area: string; id: string }) {
           <LookBar />
         </TopBar>
         <main className="flex min-w-0 flex-1 flex-col px-4 py-6 sm:px-8 sm:py-9">
-          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>{page}</React.Suspense>
+          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>
+            {page}
+          </React.Suspense>
         </main>
       </div>
       <CommandPalette

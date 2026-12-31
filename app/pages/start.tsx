@@ -1,10 +1,18 @@
 import { IconFolderPlus, IconReplace } from "@tabler/icons-react";
 import * as React from "react";
 import { ADDRESS, NAMESPACE } from "@/address";
-import { dev, flags, made, type PromptId, promptFor, runner } from "@/cli/prompts";
+import {
+  type Framework,
+  FRAMEWORK_GROUPS,
+  FRAMEWORKS,
+  type Group,
+  startWords,
+} from "@/cli/frameworks";
+import { flags, made, type PromptId, promptFor, runner } from "@/cli/prompts";
 import { CONFIG, START } from "@/docs/start";
 import { WORDS } from "@/docs/words";
 import { useLook } from "@/registry/paradise/lib/theme-switch";
+import { cn } from "@/registry/paradise/lib/utils";
 import {
   Accordion,
   AccordionContent,
@@ -17,10 +25,8 @@ import { Input } from "@/registry/paradise/ui/input";
 import { Link } from "@/registry/paradise/ui/link";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 import { Code, Command, CopyButton, Line, Ours, ToolPicker, useTool } from "../code";
-import { LookChoice, LookPreview } from "../look-choice";
+import { LookChoice, LookPreview, Tile } from "../look-choice";
 
-/** The copy on Cloudflare has another address, behind a sign-in. Its build refuses the plain name of the tailnet. */
-const OUTSIDE = /^https:/.test(ADDRESS) && !/[.]ts[.]net/.test(ADDRESS);
 const APPS = [
   { value: "new", label: "New app", icon: <IconFolderPlus /> },
   { value: "old", label: "Existing app", icon: <IconReplace /> },
@@ -54,7 +60,80 @@ const Steps = (props: React.ComponentProps<"ol">) => (
   <ol className="m-0 flex list-none flex-col gap-4 p-0" {...props} />
 );
 
-function NewApp({ look }: { look: string }) {
+const GROUPS = Object.entries(FRAMEWORK_GROUPS)
+  .map(([value, label]) => ({ value: value as Group, label }))
+  .filter((g) => FRAMEWORKS.some((f) => f.group === g.value));
+const About = ({ fw, shown }: { fw: Framework; shown: boolean }) => (
+  <div
+    data-shown={shown || undefined}
+    className={cn("col-start-1 row-start-1 flex min-w-0 flex-col gap-3", !shown && "invisible")}
+  >
+    <p className="m-0 text-base font-semibold">{fw.about}</p>
+    <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+      <dt className="text-muted-foreground">Written in</dt>
+      <dd className="m-0">{fw.language}</dd>
+      <dt className="text-muted-foreground">You need</dt>
+      <dd className="m-0">{["Node.js", ...fw.needs].join(", ")}</dd>
+      <dt className="text-muted-foreground">Works</dt>
+      <dd className="m-0">{fw.works.join(". ")}</dd>
+      {fw.not.length > 0 && (
+        <>
+          <dt className="text-muted-foreground">Does not</dt>
+          <dd className="m-0">{fw.not.join(" ")}</dd>
+        </>
+      )}
+    </dl>
+    <p className="mt-auto mb-0">
+      <Link href={fw.docs}>About {fw.name}</Link>
+    </p>
+  </div>
+);
+/** Everything in here comes from cli/frameworks.ts, so a new one shows up by itself. */
+function MadeWith({ fw, onChoose }: { fw: Framework; onChoose: (f: Framework) => void }) {
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-4">
+        {GROUPS.length > 1 && (
+          <SegmentedControl
+            label="Kind of app"
+            value={fw.group}
+            onValueChange={(g) => {
+              const first = FRAMEWORKS.find((f) => f.group === g);
+              if (first) onChoose(first);
+            }}
+            options={GROUPS}
+            className="w-fit max-w-full"
+          />
+        )}
+        <fieldset className="m-0 grid min-w-0 grid-cols-2 gap-2 border-0 p-0 sm:grid-cols-3">
+          <legend className="sr-only">Made with</legend>
+          {FRAMEWORKS.filter((f) => f.group === fw.group).map((f) => (
+            <Tile
+              key={f.id}
+              name="framework"
+              checked={f.id === fw.id}
+              onChoose={() => onChoose(f)}
+              className="min-h-11 px-3"
+            >
+              {f.name}
+            </Tile>
+          ))}
+        </fieldset>
+      </div>
+      <section
+        aria-label="What you get"
+        aria-live="polite"
+        className="grid min-h-64 min-w-0 rounded-(--r-box) bg-muted p-(--pad-box) text-sm"
+      >
+        {/* All of them lie on one another, so the longest sets the height and nothing below moves. */}
+        {FRAMEWORKS.filter((f) => f.group === fw.group).map((f) => (
+          <About key={f.id} fw={f} shown={f.id === fw.id} />
+        ))}
+      </section>
+    </div>
+  );
+}
+function NewApp({ look, fw }: { look: string; fw: Framework }) {
   const tool = useTool();
   const [name, setName] = React.useState("my-app");
   const ok = /^[a-z0-9][a-z0-9._-]*$/.test(name);
@@ -70,13 +149,17 @@ function NewApp({ look }: { look: string }) {
       </Field>
       <Steps>
         <Step title="Make it">
-          <Line line={`${runner(ADDRESS, tool)} new ${folder} ${look}${made(tool)} --yes`} />
+          <Line
+            line={`${runner(ADDRESS, tool)} new ${folder} --framework ${fw.id} ${look}${made(tool)} --yes`}
+          />
         </Step>
         <Step title="Open it">
-          <Line line={`cd ${folder} && ${dev(tool)}`} />
+          <Line line={`cd ${folder} && ${startWords(fw, tool)}`} />
         </Step>
       </Steps>
-      <P>Vite, React and Tailwind, with a sidebar, one example screen and the theme switch.</P>
+      <P>
+        It asks nothing. Leave out what stands after the name, and it asks you one thing at a time.
+      </P>
     </>
   );
 }
@@ -108,8 +191,9 @@ export default function Start() {
   const tool = useTool();
   const [app, setApp] = React.useState<"new" | "old">("new");
   const [job, setJob] = React.useState<"migrate" | "audit">("migrate");
+  const [fw, setFw] = React.useState(FRAMEWORKS[0] as Framework);
   const kind: PromptId = app === "new" ? "new" : job;
-  const prompt = promptFor(kind, WORDS, look, tool);
+  const prompt = promptFor(kind, WORDS, look, { tool, fw });
   return (
     <article className="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <header className="flex flex-col gap-4">
@@ -129,73 +213,101 @@ export default function Start() {
           className="w-fit"
         />
       </header>
-      <section aria-label="The look" className="grid gap-6 lg:grid-cols-2">
-        <LookChoice />
-        <LookPreview />
+      {app === "new" && (
+        <section className="flex flex-col gap-4">
+          <H2>Made with</H2>
+          <MadeWith fw={fw} onChoose={setFw} />
+        </section>
+      )}
+      <section className="flex flex-col gap-4">
+        <H2>The look</H2>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <LookChoice />
+          <LookPreview />
+        </div>
       </section>
-      <section aria-label="Two ways" className="grid items-stretch gap-5 lg:grid-cols-2">
-        <Card data-way="command">
-          <CardHeader>
-            <CardTitle>Command</CardTitle>
-            <CardText>In a terminal{app === "old" && ", in the folder of the app"}</CardText>
-          </CardHeader>
-          <CardBody className="flex flex-col gap-5">
-            <ToolPicker />
-            {app === "new" ? <NewApp look={flags(look)} /> : <OldApp look={flags(look)} />}
-          </CardBody>
-        </Card>
-        <Card data-way="prompt">
-          <CardHeader>
-            <CardTitle>Prompt for an agent</CardTitle>
-            <CardText>For Claude Code, Codex, Cursor and others</CardText>
-          </CardHeader>
-          <CardBody className="flex flex-1 flex-col gap-5">
-            {app === "old" && (
-              <SegmentedControl
-                size="sm"
-                label="What it should do"
-                value={job}
-                onValueChange={setJob}
-                options={[
-                  { value: "migrate", label: "Move the app" },
-                  { value: "audit", label: "Only audit it" },
-                ]}
-                className="w-fit"
-              />
-            )}
-            <P>
-              {kind === "new"
-                ? "Paste it in an empty folder and say what the app is for. It asks for the screens before it builds."
-                : kind === "migrate"
-                  ? "Paste it in the folder of the app. Only the look and the parts change: what it does, its routes and its texts stay."
-                  : "Paste it in the folder of the app. It writes a report and changes nothing."}
-            </P>
-            <CopyButton text={prompt} className="w-fit">
-              Copy prompt
-            </CopyButton>
-            {/* A box that scrolls has to be reachable with the keys. */}
-            {/* oxlint-disable jsx-a11y/no-noninteractive-tabindex */}
-            <section
-              aria-label="The prompt"
-              tabIndex={0}
-              className="h-72 overflow-auto rounded-(--r-item) bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground outline-ring focus-visible:outline-2 lg:h-auto lg:min-h-60 lg:flex-[1_1_0]"
-            >
-              {prompt}
-            </section>
-            {/* oxlint-enable jsx-a11y/no-noninteractive-tabindex */}
-          </CardBody>
-        </Card>
+      <section className="flex flex-col gap-4">
+        <H2>{app === "new" ? "Make it" : "Move it over"}</H2>
+        <div className="grid items-stretch gap-5 lg:grid-cols-2">
+          <Card data-way="command">
+            <CardHeader>
+              <CardTitle>Command</CardTitle>
+              <CardText>In a terminal{app === "old" && ", in the folder of the app"}</CardText>
+            </CardHeader>
+            <CardBody className="flex flex-col gap-5">
+              <ToolPicker />
+              {app === "new" ? (
+                <NewApp look={flags(look)} fw={fw} />
+              ) : (
+                <OldApp look={flags(look)} />
+              )}
+            </CardBody>
+          </Card>
+          <Card data-way="prompt">
+            <CardHeader>
+              <CardTitle>Prompt for an agent</CardTitle>
+              <CardText>For Claude Code, Codex, Cursor and others</CardText>
+            </CardHeader>
+            <CardBody className="flex flex-1 flex-col gap-5">
+              {app === "old" && (
+                <SegmentedControl
+                  size="sm"
+                  label="What it should do"
+                  value={job}
+                  onValueChange={setJob}
+                  options={[
+                    { value: "migrate", label: "Move the app" },
+                    { value: "audit", label: "Only audit it" },
+                  ]}
+                  className="w-fit"
+                />
+              )}
+              <P>
+                {kind === "new"
+                  ? "Paste it in an empty folder and say what the app is for. It asks for the screens before it builds."
+                  : kind === "migrate"
+                    ? "Paste it in the folder of the app. Only the look and the parts change: what it does, its routes and its texts stay."
+                    : "Paste it in the folder of the app. It writes a report and changes nothing."}
+              </P>
+              <CopyButton text={prompt} className="w-fit">
+                Copy prompt
+              </CopyButton>
+              {/* A box that scrolls has to be reachable with the keys. */}
+              {/* oxlint-disable jsx-a11y/no-noninteractive-tabindex */}
+              <section
+                aria-label="The prompt"
+                tabIndex={0}
+                className="h-72 overflow-auto rounded-(--r-item) bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground outline-ring focus-visible:outline-2 lg:h-auto lg:min-h-60 lg:flex-[1_1_0]"
+              >
+                {prompt}
+              </section>
+              {/* oxlint-enable jsx-a11y/no-noninteractive-tabindex */}
+            </CardBody>
+          </Card>
+        </div>
+        <P>
+          Both take everything from{" "}
+          <code className="font-mono text-sm text-foreground">{ADDRESS}</code>. There is nothing to
+          sign up for. What you make is yours: <Link href="#/licence">see the licence</Link>.
+        </P>
       </section>
-      <P>
-        Both take everything from{" "}
-        <code className="font-mono text-sm text-foreground">{ADDRESS}</code>
-        {OUTSIDE
-          ? ". A terminal cannot pass the sign-in of this copy: open this page on the tailnet and copy there."
-          : ", which answers only inside the tailnet."}
-      </P>
       <section className="flex flex-col gap-3">
         <H2>Later</H2>
         <Accordion>
+          <AccordionItem value="init">
+            <AccordionTrigger>Use it in a project without moving it</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <P>
+                Puts in the theme and the address of the parts. Your own parts stay as they are. It
+                knows{" "}
+                {FRAMEWORKS.filter((f) => f.parts === "react")
+                  .map((f) => f.name)
+                  .join(", ")}
+                , with React 19 and Tailwind 4 in place.
+              </P>
+              <Ours run={`init ${flags(look)}`} />
+            </AccordionContent>
+          </AccordionItem>
           <AccordionItem value="part">
             <AccordionTrigger>Add a part</AccordionTrigger>
             <AccordionContent className="flex flex-col gap-3">

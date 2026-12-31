@@ -26,7 +26,7 @@ const check = (ok, what) => {
 if (want("axe"))
   for (const style of styles)
     for (const mode of ["light", "dark"])
-      for (const path of [...SCREENS, "board", "start", "themes", "feel", "products"]) {
+      for (const path of [...SCREENS, "board", "start", "licence", "themes", "feel", "products"]) {
         const p = await go(path, { style, mode }, { width: 1440, height: 900 }, { wait: 900 });
         await p.evaluate(axe);
         const r = await p.evaluate(() => axe.run(document, { resultTypes: ["violations"] }));
@@ -51,6 +51,7 @@ if (want("narrow"))
       "board",
       "home",
       "start",
+      "licence",
       "themes",
       "view/phones",
       "components/data-table",

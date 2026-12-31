@@ -22,15 +22,15 @@ const PRODUCTS: ProductPreset[] = [
   {
     id: "space",
     accent: "red",
-    product: "Paradise Space",
+    product: "Work items",
     blockId: "work-item-row",
-    summary: "Bara warm-tinted neutral scale, 6px controls, compact issue density.",
+    summary: "Warm tinted neutrals, crisp 6px controls and tight rows.",
     render: () => <WorkItemList />,
   },
   {
     id: "foundry",
     accent: "orange",
-    product: "3D Landing Page",
+    product: "Product sheets",
     blockId: "pipe-spec-card",
     summary: "Mill-scale dark slate and daylight grey, zero radius, cap orange lead.",
     render: () => <PipeSpecCard />,
@@ -38,7 +38,7 @@ const PRODUCTS: ProductPreset[] = [
   {
     id: "brand",
     accent: "red",
-    product: "Brand Site",
+    product: "Pictures",
     blockId: "wallpaper-card",
     summary: "Marble cream and reception paper, bold tight headings, pill buttons.",
     render: () => <WallpaperCard />,
@@ -47,14 +47,14 @@ const PRODUCTS: ProductPreset[] = [
 
 const SWATCH_KEYS = ["background", "card", "muted", "primary", "secondary", "sidebar"] as const;
 
-/** Product-matched styles and ready-made blocks for Space, the 3D landing page, and the Brand site. */
+/** Three styles, each with a block that shows what it is good at. */
 export default function Products() {
   const { look, setLook } = useLook();
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
       <PageHeader
         title="Product presets"
-        note="Three presets matched to Space, the 3D landing page and the brand site, each with a ready-made block."
+        note="Three styles, each with a ready-made block that shows what it is good at."
       />
       <div className="flex flex-col gap-8">
         {PRODUCTS.map((p) => {
