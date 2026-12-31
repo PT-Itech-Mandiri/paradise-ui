@@ -3,15 +3,18 @@ import { Dialog as Primitive } from "@base-ui/react/dialog";
 import { IconX } from "@tabler/icons-react";
 import { cn } from "cn";
 import type * as React from "react";
+import { actions, beat, more } from "@/registry/paradise/lib/look";
+import { Room, Turn } from "@/registry/paradise/lib/motion";
 import { Button } from "@/registry/paradise/ui/button";
 
 export const Dialog = Primitive.Root;
 export const DialogTrigger = Primitive.Trigger;
 export const DialogClose = Primitive.Close;
 export const backdrop =
-  "fixed inset-0 z-50 min-h-dvh bg-[rgb(20_18_30/0.5)] transition-opacity duration-(--t-pop) data-ending-style:opacity-0 data-starting-style:opacity-0";
+  "fixed inset-0 z-50 min-h-dvh bg-[rgb(20_18_30/0.5)] transition-opacity duration-(--m-box) ease-(--ease-glide) data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-(--m-out) data-starting-style:opacity-0";
+/** One over the other: the one behind steps back and gets darker. */
 export const modal =
-  "fixed z-50 flex max-h-[calc(100dvh-2rem)] flex-col rounded-(--r-box) border-(length:--bw-pop) border-solid border-edge bg-popover text-popover-foreground shadow-(--sh-pop) outline-none transition-[opacity,scale,translate] duration-(--t-pop) ease-(--ease) data-ending-style:opacity-0 data-starting-style:scale-(--pop-scale) data-starting-style:opacity-0 motion-reduce:scale-100!";
+  "fixed z-50 flex max-h-[calc(100dvh-2rem)] flex-col rounded-(--r-box) border-(length:--bw-pop) border-solid border-edge bg-popover text-popover-foreground shadow-(--sh-pop) outline-none transition-[opacity,scale,translate,filter] duration-[calc(var(--m-box)*0.5),var(--m-box),var(--m-box),var(--m-box)] ease-(--ease) data-starting-style:scale-(--m-box-scale) data-starting-style:opacity-0 data-ending-style:scale-(--m-box-scale) data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-(--m-out) data-moving:overflow-clip data-nested-dialog-open:scale-[calc(1-0.05*var(--nested-dialogs)*var(--m-stay))] data-nested-dialog-open:brightness-90";
 const SIZE = { sm: "sm:max-w-sm", default: "sm:max-w-lg", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl" };
 
 export function DialogContent({
@@ -29,7 +32,7 @@ export function DialogContent({
         data-slot="dialog-content"
         className={cn(
           modal,
-          "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2",
+          "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2 data-starting-style:-translate-y-[calc(50%-var(--m-box-shift))]",
           SIZE[size],
           className,
         )}
@@ -45,6 +48,7 @@ export function DialogContent({
             <IconX aria-hidden />
           </Primitive.Close>
         )}
+        <Room />
       </Primitive.Popup>
     </Primitive.Portal>
   );
@@ -53,7 +57,7 @@ export function DialogHeader({ className, ...props }: React.ComponentProps<"div"
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-1 p-6 pr-14 pb-3", className)}
+      className={cn("flex flex-col gap-1 p-6 pr-14 pb-3", beat, className)}
       {...props}
     />
   );
@@ -84,7 +88,12 @@ export function DialogBody({ className, ...props }: React.ComponentProps<"div">)
   return (
     <div
       data-slot="dialog-body"
-      className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-2", className)}
+      className={cn(
+        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-2 in-data-moving:overflow-hidden",
+        more,
+        beat,
+        className,
+      )}
       {...props}
     />
   );
@@ -93,8 +102,18 @@ export function DialogFooter({ className, ...props }: React.ComponentProps<"div"
   return (
     <div
       data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse gap-2 p-6 pt-4 sm:flex-row sm:justify-end", className)}
+      className={cn(actions, "p-6 pt-4", beat, "delay-[calc(var(--m-beat)*2)]", className)}
       {...props}
     />
+  );
+}
+/** What changes from step to step. `at` counts them: the next one comes from the right, the one before from the left. */
+export function DialogStep({
+  at,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & { at: number }) {
+  return (
+    <Turn as="div" way="side" on={at} data-slot="dialog-step" className={className} {...props} />
   );
 }

@@ -1,6 +1,7 @@
 import { NAMESPACE } from "@/address";
 import { useLook } from "@/registry/paradise/lib/theme-switch";
 import { Card, CardBody, CardHeader, CardText, CardTitle } from "@/registry/paradise/ui/card";
+import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 import {
   Table,
   TableBody,
@@ -18,6 +19,7 @@ import {
 } from "@/themes/colours";
 import { DENSITY, DENSITY_IDS, STYLE_DENSITY, STYLES } from "@/themes/shape";
 import { Command } from "../code";
+import { usePace } from "../look";
 
 const SHOWN = [
   "background",
@@ -43,6 +45,7 @@ const WORST = contrastReport().reduce((a, b) => (b.ratio / b.least < a.ratio / a
 
 export default function Themes() {
   const { look } = useLook();
+  const [pace, setPace] = usePace();
   const colours = {
     ...styleColours(look.style, look.mode),
     ...accentColours(look.accent, look.mode),
@@ -101,6 +104,26 @@ export default function Themes() {
           </TableBody>
         </Table>
       </Card>
+      <section className="flex flex-col gap-3">
+        <h2 className="font-heading text-xl font-(weight:--w-title) tracking-(--track-title)">
+          Movement
+        </h2>
+        <p className="max-w-[66ch] text-muted-foreground">
+          Each style has its own times and curves. An app turns all of them down with one value,
+          --motion on :root. Someone who asks their computer for less movement gets short fades and
+          nothing that travels.
+        </p>
+        <SegmentedControl
+          label="How much movement"
+          value={pace}
+          onValueChange={setPace}
+          options={[
+            { value: "1", label: "As drawn" },
+            { value: "0.5", label: "Twice as quick" },
+            { value: "0", label: "None" },
+          ]}
+        />
+      </section>
       <section className="flex flex-col gap-3">
         <h2 className="font-heading text-xl font-(weight:--w-title) tracking-(--track-title)">
           Install

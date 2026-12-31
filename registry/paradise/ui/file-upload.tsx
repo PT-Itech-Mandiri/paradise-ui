@@ -75,14 +75,17 @@ export function FileUpload({
         e.preventDefault();
         setOver(!disabled);
       }}
-      onDragLeave={() => setOver(false)}
+      onDragLeave={(e) => {
+        // Going over a word in it is not leaving it.
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+      }}
       onDrop={(e) => {
         e.preventDefault();
         setOver(false);
         take(e.dataTransfer.files);
       }}
       className={cn(
-        "group/upload flex cursor-pointer flex-col items-center gap-1 rounded-[min(var(--r-box),16px)] border-2 border-dashed border-input bg-card px-5 py-6 text-center text-(length:--fs-control) transition-colors duration-(--t-fast) hover:border-link hover:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-50 data-over:border-link data-over:bg-accent",
+        "group/upload flex cursor-pointer flex-col items-center gap-1 rounded-[min(var(--r-box),16px)] border-2 border-dashed border-input bg-card px-5 py-6 text-center text-(length:--fs-control) transition-colors duration-(--m-fast) hover:border-link hover:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[input:active]:bg-accent data-over:border-link data-over:bg-accent",
         className,
       )}
     >
@@ -101,7 +104,7 @@ export function FileUpload({
       <IconCloudUpload
         aria-hidden
         stroke={1.6}
-        className="size-8 text-muted-foreground transition-[translate] duration-(--t-pop) ease-(--ease) group-data-over/upload:-translate-y-1 motion-reduce:transition-none"
+        className="size-8 text-muted-foreground transition-[translate] duration-(--m-pop) ease-(--ease-mark) group-data-over/upload:-translate-y-(--m-pop-shift)"
       />
       <span className="font-semibold">{over ? "Let go to add them" : title}</span>
       {note && <span className="text-(length:--fs-small) text-muted-foreground">{note}</span>}

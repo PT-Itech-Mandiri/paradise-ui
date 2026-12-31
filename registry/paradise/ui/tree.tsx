@@ -2,6 +2,7 @@
 import { IconChevronRight, IconFolder, IconFolderOpen } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
+import { Presence } from "@/registry/paradise/lib/motion";
 
 export type TreeNode = {
   id: string;
@@ -106,60 +107,62 @@ export function Tree({
       data-slot="tree"
       className={cn("flex flex-col text-(length:--fs-control)", className)}
     >
-      {lines.map((line) => {
-        const { node, level, at, of } = line;
-        const isOpen = open.has(node.id);
-        const on = selected === node.id;
-        return (
-          <div
-            key={node.id}
-            role="treeitem"
-            data-id={node.id}
-            tabIndex={node.id === tab ? 0 : -1}
-            aria-level={level}
-            aria-posinset={at}
-            aria-setsize={of}
-            aria-selected={on}
-            aria-expanded={node.children ? isOpen : undefined}
-            onKeyDown={(e) => key(e, line)}
-            onFocus={() => setStop(node.id)}
-            onClick={() => {
-              if (node.children) toggle(node.id);
-              onSelect?.(node);
-            }}
-            style={{ paddingLeft: `calc(${(level - 1) * 1.15}rem + 0.4rem)` }}
-            className={cn(
-              "flex min-h-(--h-item) cursor-pointer items-center gap-2 rounded-(--r-item) pr-2.5 select-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11 [&_svg]:size-4.5 [&_svg]:shrink-0",
-              on && "bg-accent font-semibold text-link",
-            )}
-          >
-            {node.children ? (
-              <IconChevronRight
-                aria-hidden
-                className={cn(
-                  "size-4! text-muted-foreground transition-[rotate] duration-(--t-fast) motion-reduce:transition-none",
-                  isOpen && "rotate-90",
-                )}
-              />
-            ) : (
-              <span className="w-4" />
-            )}
-            {node.icon ??
-              (node.children &&
-                (isOpen ? (
-                  <IconFolderOpen aria-hidden className="text-muted-foreground" />
-                ) : (
-                  <IconFolder aria-hidden className="text-muted-foreground" />
-                )))}
-            <span className="min-w-0 flex-1 truncate">{node.label}</span>
-            {node.note && (
-              <span className="text-(length:--fs-small) font-normal text-muted-foreground tabular-nums">
-                {node.note}
-              </span>
-            )}
-          </div>
-        );
-      })}
+      <Presence still={lines.length > 200}>
+        {lines.map((line) => {
+          const { node, level, at, of } = line;
+          const isOpen = open.has(node.id);
+          const on = selected === node.id;
+          return (
+            <div
+              key={node.id}
+              role="treeitem"
+              data-id={node.id}
+              tabIndex={node.id === tab ? 0 : -1}
+              aria-level={level}
+              aria-posinset={at}
+              aria-setsize={of}
+              aria-selected={on}
+              aria-expanded={node.children ? isOpen : undefined}
+              onKeyDown={(e) => key(e, line)}
+              onFocus={() => setStop(node.id)}
+              onClick={() => {
+                if (node.children) toggle(node.id);
+                onSelect?.(node);
+              }}
+              style={{ paddingLeft: `calc(${(level - 1) * 1.15}rem + 0.4rem)` }}
+              className={cn(
+                "flex min-h-(--h-item) cursor-pointer items-center gap-2 rounded-(--r-item) pr-2.5 transition-colors duration-(--m-fast) select-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11 [&_svg]:size-4.5 [&_svg]:shrink-0",
+                on && "bg-accent font-semibold text-link",
+              )}
+            >
+              {node.children ? (
+                <IconChevronRight
+                  aria-hidden
+                  className={cn(
+                    "size-4! text-muted-foreground transition-[rotate] duration-(--m-glide) ease-(--ease-glide)",
+                    isOpen && "rotate-90",
+                  )}
+                />
+              ) : (
+                <span className="w-4" />
+              )}
+              {node.icon ??
+                (node.children &&
+                  (isOpen ? (
+                    <IconFolderOpen aria-hidden className="text-muted-foreground" />
+                  ) : (
+                    <IconFolder aria-hidden className="text-muted-foreground" />
+                  )))}
+              <span className="min-w-0 flex-1 truncate">{node.label}</span>
+              {node.note && (
+                <span className="text-(length:--fs-small) font-normal text-muted-foreground tabular-nums">
+                  {node.note}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </Presence>
     </div>
   );
 }

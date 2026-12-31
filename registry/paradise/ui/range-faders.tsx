@@ -162,7 +162,7 @@ export function RangeFaders({
                   // oxlint-disable-next-line react/no-array-index-key
                   key={i}
                   className={cn(
-                    "flex-1 rounded-t-[2px] bg-foreground transition-opacity duration-120 motion-reduce:transition-none",
+                    "flex-1 rounded-t-[2px] bg-foreground transition-opacity duration-(--m-fast) motion-reduce:transition-none",
                     v >= value[0] && v <= value[1] ? "opacity-80" : "opacity-20",
                   )}
                   style={{ height: `${Math.max(4, (n / most) * 100)}%` }}

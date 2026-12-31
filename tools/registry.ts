@@ -7,7 +7,15 @@ import { Ajv } from "ajv";
 import { ADDRESS, ITEM_URL, NAMESPACE } from "../address.ts";
 import { ITEMS } from "../docs/items.ts";
 import { ACCENT_IDS, accentColours, STYLE_IDS } from "../themes/colours.ts";
-import { coreVars, FONT_VARS, OWN_COLOURS, styleVars, switchCss } from "../themes/css.ts";
+import {
+  CALM,
+  coreVars,
+  FONT_VARS,
+  OWN_COLOURS,
+  SHAKE,
+  styleVars,
+  switchCss,
+} from "../themes/css.ts";
 import { DENSITY, DENSITY_IDS, STYLES } from "../themes/shape.ts";
 import { gloss } from "./gloss.ts";
 
@@ -131,7 +139,9 @@ const themes: Item[] = [
     cssVars: { theme: { ...colourNames, ...FONT_VARS } },
     css: {
       "@layer base": { ":where(:root)": vars(core.light), ":where(.dark)": vars(core.dark) },
+      [CALM]: { ":root": { "--travel": "0" } },
       "@keyframes paradise-slide": { from: { translate: "-110%" }, to: { translate: "330%" } },
+      "@keyframes paradise-shake": SHAKE,
     },
   },
   font("font", "Plus Jakarta Sans", "sans"),

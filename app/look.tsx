@@ -1,5 +1,8 @@
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { IconMoon, IconSun } from "@tabler/icons-react";
 import * as React from "react";
+import { Turn } from "@/registry/paradise/lib/motion";
 import { LookProvider, useLook } from "@/registry/paradise/lib/theme-switch";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { SelectField } from "@/registry/paradise/ui/select";
@@ -14,8 +17,19 @@ const FONTS = [
 ] as const;
 type FontId = (typeof FONTS)[number]["value"];
 const Font = React.createContext<[FontId, (f: FontId) => void]>(["jakarta", () => undefined]);
+/** How much of the movement an app keeps: 1 as drawn, 0.5 twice as quick, 0 none. One value on `:root`. */
+const PACE = `${KEY}-motion`;
+export function usePace() {
+  const [pace, set] = React.useState(() => localStorage.getItem(PACE) ?? "1");
+  React.useLayoutEffect(() => {
+    document.documentElement.style.setProperty("--motion", pace);
+    localStorage.setItem(PACE, pace);
+  }, [pace]);
+  return [pace, set] as const;
+}
 /** The look of the showcase, and its letters. Pages in a frame follow through the storage of the browser. */
 export function Look({ children }: { children: React.ReactNode }) {
+  usePace();
   const [font, set] = React.useState<FontId>(
     () => (localStorage.getItem(`${KEY}-font`) as FontId | null) ?? "jakarta",
   );
@@ -59,27 +73,32 @@ export function LookBar() {
     <div className="flex flex-wrap items-center gap-2">
       <SelectField
         size="sm"
-        className="w-28"
+        className="w-32"
         aria-label="Style"
         value={look.style}
         onValueChange={(style) => style && setLook({ style })}
         options={STYLE_IDS.map((value) => ({ value, label: STYLES[value].name }))}
       />
-      <div role="radiogroup" aria-label="Accent" className="flex items-center gap-1">
+      <RadioGroup
+        aria-label="Accent"
+        value={look.accent}
+        onValueChange={(accent) => setLook({ accent })}
+        className="flex items-center gap-1"
+      >
         {ACCENT_IDS.map((a) => (
-          <button
+          <Radio.Root
             key={a}
-            type="button"
-            role="radio"
-            aria-checked={look.accent === a}
+            value={a}
             aria-label={cap(a)}
-            onClick={() => setLook({ accent: a })}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-full outline-ring focus-visible:outline-2 aria-checked:shadow-[inset_0_0_0_2px_var(--foreground)]"
+            className="group/dot flex size-7 cursor-pointer items-center justify-center rounded-full outline-ring focus-visible:outline-2 aria-checked:shadow-[inset_0_0_0_2px_var(--foreground)]"
           >
-            <span className="size-4 rounded-full" style={{ background: DOT[a] }} />
-          </button>
+            <span
+              className="size-4 rounded-full transition-[scale] duration-(--m-fast) group-active/dot:scale-80"
+              style={{ background: DOT[a] }}
+            />
+          </Radio.Root>
         ))}
-      </div>
+      </RadioGroup>
       <SelectField
         size="sm"
         className="w-30 max-lg:hidden"
@@ -104,7 +123,9 @@ export function LookBar() {
         label={look.mode === "dark" ? "Light" : "Dark"}
         onClick={() => setLook({ mode: look.mode === "dark" ? "light" : "dark" })}
       >
-        {look.mode === "dark" ? <IconSun /> : <IconMoon />}
+        <Turn on={look.mode} way="pop" className="flex">
+          {look.mode === "dark" ? <IconSun /> : <IconMoon />}
+        </Turn>
       </IconButton>
     </div>
   );

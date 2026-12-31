@@ -26,8 +26,17 @@ export function step(
   }
   return [x, v] as const;
 }
+/** What the app says about movement, from `--motion` on `:root`: 1 as drawn, 0.5 twice as quick, 0 none. */
+const tempo = () => {
+  const n = Number.parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue("--motion"),
+  );
+  return Number.isNaN(n) ? 1 : n;
+};
+/** Nothing may travel: the reader asked for it, or the app did. */
 export const calm = () =>
-  typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+  tempo() === 0;
 /**
  * A number that goes to its target like something on a spring. A new target on the way keeps the speed, so nothing jumps
  * when a finger changes its mind. It draws through `paint` and not through React.
@@ -40,6 +49,7 @@ export class Spring {
   speed = 0;
   #frame = 0;
   #last = 0;
+  #tempo = 1;
   constructor(start: number, set: SpringSet, paint: (at: number, speed: number) => void) {
     this.set = set;
     this.paint = paint;
@@ -52,7 +62,9 @@ export class Spring {
   ) {
     this.target = target;
     if (set) this.set = set;
-    if (now || calm()) {
+    // One that runs already keeps what it was told. Asking again at every move of a finger would cost a frame.
+    if (!this.#frame) this.#tempo = calm() ? 0 : tempo();
+    if (now || !this.#tempo) {
       this.stop();
       this.at = target;
       this.speed = 0;
@@ -70,7 +82,7 @@ export class Spring {
   }
   readonly #tick = (now: number) => {
     // A tab that was away does not leap.
-    const dt = Math.min((now - this.#last) / 1000, 0.05) || 1 / 120;
+    const dt = (Math.min((now - this.#last) / 1000, 0.05) || 1 / 120) / this.#tempo;
     this.#last = now;
     [this.at, this.speed] = step(this.at, this.speed, this.target, dt, this.set);
     const still = Math.abs(this.at - this.target) < 0.0008 && Math.abs(this.speed) < 0.004;

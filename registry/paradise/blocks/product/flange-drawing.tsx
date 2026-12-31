@@ -24,15 +24,6 @@ export function FlangeDrawing({
       aria-label={`Weld neck flange ${size.nps}, ${size.od} millimetres across, ${size.holes} holes`}
     >
       <defs>
-        <linearGradient id="steel-face" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#dfe4ea" />
-          <stop offset="0.45" stopColor="#aeb6c0" />
-          <stop offset="1" stopColor="#808995" />
-        </linearGradient>
-        <linearGradient id="steel-hub" x1="1" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#e9edf1" />
-          <stop offset="1" stopColor="#8a939f" />
-        </linearGradient>
         <pattern
           id="cut"
           width="6"
@@ -60,12 +51,12 @@ export function FlangeDrawing({
         </g>
       ) : (
         <g>
-          <circle r={R} fill="url(#steel-face)" stroke="#69727e" />
+          <circle r={R} fill="#a3acb7" stroke="#69727e" />
           <circle r={face} fill="#c6ccd4" stroke="#7b8490" />
           {[0.93, 0.86].map((r) => (
             <circle key={r} r={hub + (face - hub) * r} fill="none" stroke="#a5adb8" />
           ))}
-          <circle r={hub} fill="url(#steel-hub)" stroke="#69727e" />
+          <circle r={hub} fill="#b1b9c3" stroke="#69727e" />
           <circle r={bore} fill="var(--card)" stroke="#69727e" />
           <circle r={circle} {...line} strokeDasharray="9 4 2 4" />
           {Array.from({ length: size.holes }, (_, i) => {

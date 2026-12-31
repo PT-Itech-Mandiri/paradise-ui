@@ -16,7 +16,7 @@ export function Table({
       tabIndex={0}
       data-slot="table-box"
       className={cn(
-        "relative w-full overflow-auto first:rounded-t-[inherit] last:rounded-b-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        "relative w-full overflow-auto first:rounded-t-[inherit] last:rounded-b-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
         boxClassName,
       )}
     >
@@ -40,7 +40,7 @@ export function TableBody({ className, ...props }: React.ComponentProps<"tbody">
     <tbody
       data-slot="table-body"
       className={cn(
-        "[&>tr:nth-child(even)]:bg-(--row-alt) [&>tr:last-child>td]:border-b-0 [&>tr[data-selected]]:bg-[color-mix(in_oklab,var(--link)_9%,var(--card))] [&>tr:hover]:bg-accent",
+        "[&>tr:where(:nth-child(even_of_:not([data-detail])))]:bg-(--row-alt) [&>tr:last-child>td]:border-b-0 [&>tr[data-selected]]:bg-[color-mix(in_oklab,var(--link)_9%,var(--card))] [&>tr:hover]:bg-accent",
         className,
       )}
       {...props}
@@ -56,7 +56,7 @@ export function TableRow({
     <tr
       data-slot="table-row"
       data-selected={selected ? "" : undefined}
-      className={cn("transition-colors duration-(--t-fast) has-focus-visible:bg-accent", className)}
+      className={cn("transition-colors duration-(--m-fast) has-focus-visible:bg-accent", className)}
       {...props}
     />
   );

@@ -50,6 +50,18 @@ export const coreVars = () => ({
     "info-soft": "#1F3250",
   },
 });
+/** A reader who asked their computer for less movement gets fades and no ways. `--motion` stays what the app says. */
+export const CALM = "@media (prefers-reduced-motion: reduce)";
+/** A button that could not do it. */
+export const SHAKE = Object.fromEntries(
+  Object.entries({ "0%, 100%": 0, "20%": -1, "45%": 0.8, "65%": -0.5, "85%": 0.25 }).map(
+    ([at, k]) => [at, { transform: `translateX(calc(var(--m-shake) * ${k}))` }],
+  ),
+);
+/** One look fades into the next, and nothing under it waits for that. */
+export const LOOK_FADE = `::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: calc(160ms * var(--motion, 1)); }
+`;
 /** Colours that are ours, as Tailwind names. The others come with shadcn's own theme. */
 export const OWN_COLOURS = [
   "primary-hover",
@@ -80,5 +92,7 @@ export function switchCss(): string {
       ];
     }),
     ...DENSITY_IDS.map((id) => block(`[data-density="${id}"]`, DENSITY[id])),
+    `${CALM} {\n${block(":root", { travel: "0" })}}\n`,
+    LOOK_FADE,
   ].join("\n");
 }

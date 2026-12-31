@@ -42,7 +42,11 @@ export async function site(PORT = 4471) {
       ...look,
     });
     if (o.before) await p.addInitScript(...o.before);
-    await p.goto(`http://127.0.0.1:${PORT}/ui/#/${path}`, { waitUntil: o.until ?? "networkidle" });
+    await p.goto(`http://127.0.0.1:${PORT}/ui/#/${path}`, {
+      // With frames in it a page never counts as idle here, though it asks for nothing any more.
+      waitUntil: path.startsWith("view/") ? "load" : "networkidle",
+      timeout: 60000,
+    });
     await p
       .waitForFunction(
         () =>
@@ -58,7 +62,7 @@ export async function site(PORT = 4471) {
         ...[...document.images].filter((i) => !i.complete).map((i) => i.decode().catch(() => {})),
       ]),
     );
-    await p.waitForTimeout(o.wait ?? 450);
+    await p.waitForTimeout((o.wait ?? 450) + (path.startsWith("view/") ? 2000 : 0));
     return p;
   };
   return { b, go, end: async () => (await b.close(), server.close()) };

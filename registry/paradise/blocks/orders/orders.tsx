@@ -12,6 +12,7 @@ import {
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { useMedia } from "@/registry/paradise/hooks/use-media";
+import { Presence } from "@/registry/paradise/lib/motion";
 import { think } from "@/registry/paradise/lib/pipo-poses";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
@@ -35,7 +36,7 @@ import {
 import { Pipo } from "@/registry/paradise/ui/pipo";
 import { ResizableGroup, ResizableHandle, ResizablePanel } from "@/registry/paradise/ui/resizable";
 import { SelectField } from "@/registry/paradise/ui/select";
-import { Tag } from "@/registry/paradise/ui/tag";
+import { Tag, TagList } from "@/registry/paradise/ui/tag";
 import { toast } from "@/registry/paradise/ui/toast";
 import { PageHeader } from "@/registry/paradise/ui/top-bar";
 import { day, money, type Order, ORDERS, PEOPLE, STATES, type State } from "./data";
@@ -199,7 +200,11 @@ export function Orders() {
               onValueChange={setText}
             />
             {text && (
-              <InputGroupButton aria-label="Clear the search" onClick={() => setText("")}>
+              <InputGroupButton
+                aria-label="Clear the search"
+                className="starting:scale-(--m-tick) starting:opacity-0"
+                onClick={() => setText("")}
+              >
                 <IconX />
               </InputGroupButton>
             )}
@@ -225,25 +230,37 @@ export function Orders() {
               ...PEOPLE.map((p) => ({ value: p, label: p })),
             ]}
           />
-          {state !== ANY && <Tag onRemove={() => setState(ANY)}>{state}</Tag>}
-          {by !== ANY && <Tag onRemove={() => setBy(ANY)}>{by}</Tag>}
-          <div className="ml-auto flex h-(--h-md) items-center gap-2 text-(length:--fs-control) max-sm:hidden">
-            {chosen.size > 0 && (
-              <>
-                <span className="tabular-nums">{chosen.size} chosen</span>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    toast.add({ title: `${chosen.size} trucks booked`, type: "success" });
-                    setChosen(new Set());
-                  }}
-                >
-                  <IconTruck />
-                  Book trucks
-                </Button>
-              </>
+          <TagList>
+            {state !== ANY && (
+              <Tag key="state" onRemove={() => setState(ANY)}>
+                {state}
+              </Tag>
             )}
+            {by !== ANY && (
+              <Tag key="by" onRemove={() => setBy(ANY)}>
+                {by}
+              </Tag>
+            )}
+          </TagList>
+          <div className="ml-auto flex h-(--h-md) items-center gap-2 text-(length:--fs-control) max-sm:hidden">
+            <Presence row>
+              {chosen.size > 0 && (
+                <div key="chosen" className="flex items-center gap-2 whitespace-nowrap">
+                  <span className="tabular-nums">{chosen.size} chosen</span>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      toast.add({ title: `${chosen.size} trucks booked`, type: "success" });
+                      setChosen(new Set());
+                    }}
+                  >
+                    <IconTruck />
+                    Book trucks
+                  </Button>
+                </div>
+              )}
+            </Presence>
           </div>
         </div>
       </div>
@@ -260,20 +277,23 @@ export function Orders() {
                 minSize="340px"
                 className="flex flex-col bg-background"
               >
-                <OrderPanel
-                  key={order.id}
-                  order={order}
-                  onDelete={remove}
-                  head={
-                    <IconButton
-                      label="Close the order"
-                      size="icon-sm"
-                      onClick={() => setOpen(null)}
-                    >
-                      <IconX />
-                    </IconButton>
-                  }
-                />
+                {/* It comes in from its side once. From order to order it answers at once. */}
+                <div className="flex min-h-0 flex-1 flex-col transition-[opacity,translate] duration-(--m-box) ease-(--ease-glide) starting:translate-x-(--m-slide) starting:opacity-0">
+                  <OrderPanel
+                    key={order.id}
+                    order={order}
+                    onDelete={remove}
+                    head={
+                      <IconButton
+                        label="Close the order"
+                        size="icon-sm"
+                        onClick={() => setOpen(null)}
+                      >
+                        <IconX />
+                      </IconButton>
+                    }
+                  />
+                </div>
               </ResizablePanel>
             </>
           )}

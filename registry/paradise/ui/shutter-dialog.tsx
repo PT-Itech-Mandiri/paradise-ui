@@ -3,6 +3,8 @@ import { Dialog as Primitive } from "@base-ui/react/dialog";
 import { IconX } from "@tabler/icons-react";
 import { cn } from "cn";
 import type * as React from "react";
+import { focus, pressSmall } from "@/registry/paradise/lib/look";
+import { backdrop } from "@/registry/paradise/ui/dialog";
 
 export const ShutterDialog = Primitive.Root;
 export const ShutterDialogTrigger = Primitive.Trigger;
@@ -20,10 +22,10 @@ const HOOD: Record<ShutterTone, { hood: string; shade: string; text: string }> =
   steel: { hood: "bg-[#8d939d]", shade: "shadow-[inset_0_-4px_0_#6c6a80]", text: "text-white" },
 };
 
-/**
- * Warehouse rolling shutter door dialog in lobby-art flat cel style.
- * Rolls cleanly down from its bolted overhead lintel box between steel guide rails.
- */
+/** The door comes out of its hood, and goes back into it quicker. What is written on it comes along. */
+const roller =
+  "transition-[translate] duration-[calc(var(--m-box)*1.25)] ease-(--ease-glide) in-data-starting-style:-translate-y-(--m-away) in-data-ending-style:-translate-y-(--m-away) in-data-ending-style:duration-[calc(var(--m-out)*1.5)]";
+/** A dialog as the rolling door of a warehouse, in the flat colours of the lobby. */
 export function ShutterDialogContent({
   className,
   children,
@@ -42,12 +44,12 @@ export function ShutterDialogContent({
   const h = HOOD[tone];
   return (
     <Primitive.Portal>
-      <Primitive.Backdrop className="fixed inset-0 z-50 min-h-dvh bg-[rgb(20_16_38/0.55)] transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+      <Primitive.Backdrop className={backdrop} />
       <Primitive.Popup
         data-slot="shutter-dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] max-w-lg -translate-1/2 flex-col outline-none",
-          "origin-top transition-[opacity,transform] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] data-ending-style:-translate-y-[54%] data-ending-style:scale-y-90 data-ending-style:opacity-0 data-starting-style:-translate-y-[58%] data-starting-style:scale-y-85 data-starting-style:opacity-0 motion-reduce:transition-none motion-reduce:data-starting-style:scale-y-100 motion-reduce:data-starting-style:-translate-y-1/2",
+          "data-ending-style:pointer-events-none transition-opacity duration-(--m-out) data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:delay-[calc(var(--m-out)*0.8*var(--m-stay))]",
           className,
         )}
         {...props}
@@ -79,7 +81,11 @@ export function ShutterDialogContent({
             {showClose && (
               <Primitive.Close
                 aria-label={closeLabel}
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[8px] bg-black/20 text-current outline-ring transition-colors hover:bg-black/35 focus-visible:outline-2"
+                className={cn(
+                  "inline-flex size-8 cursor-pointer items-center justify-center rounded-[8px] bg-black/20 text-current hover:bg-black/35 focus-visible:outline-current",
+                  focus,
+                  pressSmall,
+                )}
               >
                 <IconX className="size-4.5" aria-hidden />
               </Primitive.Close>
@@ -88,28 +94,32 @@ export function ShutterDialogContent({
           </div>
         </div>
 
-        {/* Twin steel guide rails + corrugated shutter body */}
-        <div className="relative mx-2 flex min-h-0 flex-1 overflow-hidden border-x-[6px] border-[#8b909a] bg-[#fbf6ec] text-[#15181e] shadow-[0_14px_34px_rgb(28_20_56/0.3)] dark:border-[#4b5160] dark:bg-[#222834] dark:text-[#f7f3ea]">
-          {/* Corrugated top slats */}
-          <div className="flex min-h-0 flex-1 flex-col">
+        {/* What is above the edge of the hood is still rolled up in it. The clip leaves room for the shadow. */}
+        <div className="flex min-h-0 flex-1 flex-col [clip-path:inset(0_-3rem_-4rem)]">
+          <div className={cn("flex min-h-0 flex-1 flex-col", roller)}>
+            <div className="relative mx-2 flex min-h-0 flex-1 overflow-hidden border-x-[6px] border-[#8b909a] bg-[#fbf6ec] text-[#15181e] shadow-[0_14px_34px_rgb(28_20_56/0.3)] dark:border-[#4b5160] dark:bg-[#222834] dark:text-[#f7f3ea]">
+              {/* Corrugated top slats */}
+              <div className="flex min-h-0 flex-1 flex-col">
+                <div
+                  aria-hidden
+                  className="h-5 w-full shrink-0 border-b-2 border-[#c7c0b2] bg-[#e7e1d4] dark:border-[#343b49] dark:bg-[#2c3342]"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(180deg, transparent 0 4px, rgb(44 30 82 / 0.14) 4px 6px)",
+                  }}
+                />
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+              </div>
+            </div>
+
+            {/* The heavy rail at its foot, with the handle. */}
             <div
               aria-hidden
-              className="h-5 w-full shrink-0 border-b-2 border-[#c7c0b2] bg-[#e7e1d4] dark:border-[#343b49] dark:bg-[#2c3342]"
-              style={{
-                backgroundImage:
-                  "repeating-linear-gradient(180deg, transparent 0 4px, rgb(44 30 82 / 0.14) 4px 6px)",
-              }}
-            />
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+              className="relative z-2 mx-1 flex h-6 items-center justify-center rounded-b-[12px] bg-[#9aa0a8] shadow-[inset_0_-4px_0_#76748b,0_6px_14px_rgb(44_30_82/0.25)]"
+            >
+              <span className="h-2.5 w-16 rounded-full bg-[#3a3452]" />
+            </div>
           </div>
-        </div>
-
-        {/* Bottom weighted shutter rail with pull T-handle */}
-        <div
-          aria-hidden
-          className="relative z-2 mx-1 flex h-6 items-center justify-center rounded-b-[12px] bg-[#9aa0a8] shadow-[inset_0_-4px_0_#76748b,0_6px_14px_rgb(44_30_82/0.25)]"
-        >
-          <span className="h-2.5 w-16 rounded-full bg-[#3a3452] shadow-[inset_0_2px_0_#201a36]" />
         </div>
       </Primitive.Popup>
     </Primitive.Portal>
