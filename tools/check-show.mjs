@@ -1,0 +1,169 @@
+// check-show.mjs [style,style]: the showpieces by keyboard alone, with calm motion, against axe while they are in use, and
+// 360 pixels wide
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { site } from "./browser.mjs";
+
+const styles = (process.argv[2] ?? "lobby,steel,outline,pop,console").split(",");
+const axe = readFileSync(
+  resolve(import.meta.dirname, "../node_modules/axe-core/axe.min.js"),
+  "utf8",
+);
+const { go, end } = await site(Number(process.env.PORT ?? 4490));
+let bad = 0;
+const check = (ok, what) => {
+  console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
+  if (!ok) bad++;
+};
+const look = async (p, what) => {
+  await p.evaluate(axe);
+  const r = await p.evaluate(() =>
+    axe.run(document.querySelector("main"), { resultTypes: ["violations"] }),
+  );
+  // Which heading a page of the book has is the choice of the page round it (`level`).
+  const v = r.violations.filter(
+    (x) => ["serious", "critical", "moderate"].includes(x.impact) && x.id !== "heading-order",
+  );
+  check(!v.length, `axe ${what}`);
+  for (const x of v)
+    for (const n of x.nodes.slice(0, 3))
+      console.log(
+        `     ${x.id}: ${n.target.join(" ").slice(0, 120)} ${(n.any[0]?.message ?? "").slice(0, 160)}`,
+      );
+};
+const button = (p, name) => p.locator("[data-stage]").getByRole("button", { name, exact: true });
+/** What a pack says at the moment. */
+const says = (p) => p.locator("[data-stage] p [aria-live]").innerText();
+const press = async (p, key, wait = 120) => {
+  await p.keyboard.press(key);
+  await p.waitForTimeout(wait);
+};
+
+for (const motion of [false, true]) {
+  const how = motion ? "with motion" : "calm";
+  const wait = motion ? 1500 : 150;
+  const book = await go("components/flip-book", {}, { width: 1180, height: 900 }, { motion });
+  const stage = book.locator("[data-stage] [role=group][tabindex='0']").first();
+  const name = () => stage.getAttribute("aria-label");
+  await stage.focus();
+  const seen = [await name()];
+  for (const k of ["ArrowRight", "ArrowRight", "End", "Home", "PageDown", "ArrowLeft"]) {
+    await press(book, k, wait);
+    seen.push(await name());
+  }
+  check(
+    seen[1] !== seen[0] &&
+      seen[2] !== seen[1] &&
+      seen[4] === seen[0] &&
+      seen[5] === seen[1] &&
+      seen[6] === seen[0],
+    `book ${how}: arrows, Page Down, Home and End (${seen.map((s) => s.split(", ")[1]).join(" > ")})`,
+  );
+  // By Tab alone: every stop is something one can see.
+  const stops = [];
+  for (let i = 0; i < 8; i++) {
+    await press(book, "Tab", 60);
+    stops.push(
+      await book.evaluate(() => {
+        const e = document.activeElement;
+        const r = e.getBoundingClientRect();
+        const name = e.getAttribute("aria-label") ?? e.textContent.trim().slice(0, 24);
+        return !e.closest("[data-stage]")
+          ? ""
+          : r.width > 0 && !e.closest("[aria-hidden=true]")
+            ? name
+            : `HIDDEN ${name}`;
+      }),
+    );
+  }
+  check(
+    !stops.some((s) => s.startsWith("HIDDEN")),
+    `book ${how}: Tab goes to ${stops.filter(Boolean).join(" | ")}`,
+  );
+  await book.context().close();
+
+  const pack = await go("components/pack-opening", {}, { width: 1180, height: 900 }, { motion });
+  const told = [await says(pack)];
+  await button(pack, "Tear it open").focus();
+  let lost = false;
+  for (let i = 0; i < 24 && !(await button(pack, "Next pack, 2 left").count()); i++) {
+    await press(pack, "Enter", motion ? 900 : 120);
+    told.push(await says(pack));
+    lost ||= await pack.evaluate(() => document.activeElement === document.body);
+  }
+  check(
+    (await button(pack, "Next pack, 2 left").count()) === 1,
+    `pack ${how}: Enter alone opens it: ${[...new Set(told)].join(" > ")}`,
+  );
+  check(!lost, `pack ${how}: the focus is never lost`);
+  check(
+    (await pack.locator("[data-stage] ul li").count()) === 5,
+    `pack ${how}: five cards at the end`,
+  );
+  await press(pack, "Enter", wait);
+  check(
+    /Low tide/.test(await says(pack)),
+    `pack ${how}: on to the next pack (${await says(pack)})`,
+  );
+  await press(pack, "Enter", motion ? 2500 : 200);
+  await button(pack, "Skip to all").click();
+  await pack.waitForTimeout(wait);
+  check(
+    (await pack.locator("[data-stage] ul li").count()) === 4,
+    `pack ${how}: skip lays all four out`,
+  );
+  await pack.context().close();
+
+  const tilt = await go("components/tilt-card", {}, { width: 1180, height: 900 }, { motion });
+  const card = tilt.locator("[data-stage] .aspect-5\\/7").first();
+  const box = await card.boundingBox();
+  const drawn = () =>
+    card.evaluate((e) => [e, ...e.querySelectorAll("*")].map((x) => x.style.transform).join("|"));
+  const flat = await drawn();
+  await tilt.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1);
+  await tilt.waitForTimeout(600);
+  check(
+    motion ? (await drawn()) !== flat : (await drawn()) === flat,
+    `tilt ${how}: ${motion ? "leans" : "stays flat"}`,
+  );
+  await tilt.context().close();
+}
+for (const style of styles)
+  for (const mode of ["light", "dark"]) {
+    const page = await go(
+      "showpieces",
+      { style, mode },
+      { width: 1180, height: 3600 },
+      { wait: 900 },
+    );
+    await look(page, `${style} ${mode} showpieces`);
+    await page.context().close();
+    const book = await go("components/flip-book", { style, mode }, { width: 1180, height: 900 });
+    await button(book, "Page on").click();
+    await book.waitForTimeout(200);
+    await look(book, `${style} ${mode} open book`);
+    await book.context().close();
+    const pack = await go("components/pack-opening", { style, mode }, { width: 1180, height: 900 });
+    await button(pack, "Tear it open").click();
+    await pack.waitForTimeout(200);
+    await look(pack, `${style} ${mode} pack, a card`);
+    await button(pack, "Skip to all").click();
+    await pack.waitForTimeout(250);
+    await look(pack, `${style} ${mode} pack, all cards`);
+    await pack.context().close();
+  }
+for (const style of styles)
+  for (const path of [
+    "showpieces",
+    "components/flip-book",
+    "components/pack-opening",
+    "components/tilt-card",
+  ]) {
+    const p = await go(path, { style }, { width: 360, height: 740 }, { touch: true, wait: 600 });
+    const wide = await p.evaluate(() => document.documentElement.scrollWidth);
+    check(wide <= 360, `360 pixels ${style} ${path} (${wide})`);
+    await p.context().close();
+  }
+await end();
+console.log(bad ? `${bad} wrong` : "all right");
+process.exit(bad ? 1 : 0);

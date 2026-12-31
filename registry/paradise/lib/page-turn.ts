@@ -103,6 +103,7 @@ const MOST = 5;
 const PEEK = 0.052;
 
 export class PageTurner {
+  readonly o: PageTurnerOptions;
   /** The views between which leaves are in the air; one alone when the book lies still. `at` is the one it goes to. */
   #stops: number[];
   #at = 0;
@@ -111,10 +112,8 @@ export class PageTurner {
   #peek: Leaf | null = null;
   #frame = 0;
   #last = 0;
-  constructor(
-    start: number,
-    readonly o: PageTurnerOptions,
-  ) {
+  constructor(start: number, o: PageTurnerOptions) {
+    this.o = o;
     this.#stops = [start];
   }
   get view() {
@@ -129,7 +128,7 @@ export class PageTurner {
   get stops(): readonly number[] {
     return this.#stops;
   }
-  #leaf(from: number, to: number, p: number, corner: number, wait = 0): Leaf {
+  #leaf(from: number, to: number, p: number, corner: number, wait?: number): Leaf {
     const { front, back, rigid = false } = this.o.faces(from, to);
     const [w, h] = [front.offsetWidth, front.offsetHeight];
     const n = rigid ? 1 : (this.o.pieces ?? 11);
@@ -142,12 +141,14 @@ export class PageTurner {
       front,
       back,
       dark: rigid ? 0.34 : 0.5,
+      // The page underneath shows until it is printed, but not under leaves that go one after the other.
+      patient: wait === undefined,
     });
     sheet.el.style.top = `${front.offsetTop}px`;
     sheet.el.style.width = `${w}px`;
     sheet.el.style.height = `${h}px`;
     this.o.onMoment?.("lift");
-    return { sheet, folds: n, w, p, v: 0, curl: 0, curlV: 0, rigid, wait, fresh: true };
+    return { sheet, folds: n, w, p, v: 0, curl: 0, curlV: 0, rigid, wait: wait ?? 0, fresh: true };
   }
   /** Turns to the view beside, from wherever the last leaf is. `corner`: -1 lifts the top, 1 the bottom. */
   turn(dir: 1 | -1, corner = 0.8) {
@@ -172,7 +173,7 @@ export class PageTurner {
   /** Goes through some views to the last of them, a leaf for each, one shortly after the other. */
   riffle(path: readonly number[]) {
     this.land();
-    const all = path.toSorted((a, b) => a - b);
+    const all = [...path].sort((a, b) => a - b);
     const [from, on] = [this.view, (path.at(-1) ?? 0) > this.view];
     const list = on ? [from, ...all] : [...all, from];
     this.#stops = list;
@@ -259,7 +260,7 @@ export class PageTurner {
     this.#last = now;
     this.#leaves.forEach((l, i) => {
       // What it covers goes away in the frame after it was painted.
-      if (l.fresh) l.fresh = false;
+      if (l.fresh) l.fresh = !l.sheet.ready;
       else if (l.wait > 0) l.wait -= ms;
       else this.#step(l, i, ms / 1000);
     });
@@ -325,10 +326,13 @@ export class PageTurner {
       throws(shadows.right, (x + z * 0.34) / l.w + 0.08, high * between(1.25 - l.p, 0, 1));
       throws(shadows.left, (z * 0.1 - x) / l.w + 0.05, high * between(l.p * 1.6 - 0.6, 0, 1));
     });
-    const [a, z] = [this.#leaves[0], this.#leaves.at(-1)];
+    // A leaf that is not printed yet lies on its own page.
+    let [a, z] = [0, last];
+    while (a < last && this.#leaves[a]?.fresh && this.#leaves[a]?.p === 1) a++;
+    while (z > 0 && this.#leaves[z - 1]?.fresh && this.#leaves[z - 1]?.p === 0) z--;
     this.o.show({
-      left: this.#stops[a?.fresh && a.p === 1 ? 1 : 0] ?? 0,
-      right: this.#stops[z?.fresh && z.p === 0 ? last - 1 : last] ?? 0,
+      left: this.#stops[a] ?? 0,
+      right: this.#stops[z] ?? 0,
       stops: this.#stops,
       over: this.#leaves.map((l) => l.p),
       shadows,

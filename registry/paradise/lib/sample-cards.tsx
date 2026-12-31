@@ -550,7 +550,7 @@ export const SAMPLES: readonly Sample[] = [
         {star(120, 234, 5)}
         {star(206, 130, 6)}
         {star(60, 236, 7, C.pink)}
-        {star(92, 26, 4)}
+        {star(132, 40, 4)}
         <path fill={C.red} d="M240-34L240 26 100 196 66 162Z" />
         <path fill={C.gold} d="M240-10v44L108 190 82 162Z" />
         <path fill={C.pink} d="M240 6v22L110 184l-14-14Z" />

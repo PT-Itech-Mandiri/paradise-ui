@@ -42,7 +42,7 @@ export function flow(
   cards: number,
 ): Flow {
   if (did === "again") return { phase: "sealed", at: 0, up: false };
-  if (did === "skip") return s.phase === "cards" ? { phase: "end", at: cards, up: false } : s;
+  if (did === "skip") return s.phase === "cards" ? { ...s, phase: "end", up: false } : s;
   if (did === "open")
     return s.phase === "sealed" ? { phase: cards ? "cards" : "end", at: 0, up: false } : s;
   if (s.phase !== "cards") return s;
@@ -50,7 +50,7 @@ export function flow(
   if (!s.up) return s;
   return s.at + 1 < cards
     ? { phase: "cards", at: s.at + 1, up: false }
-    : { phase: "end", at: cards, up: false };
+    : { ...s, phase: "end", up: false };
 }
 type Seat = { x: number; y: number; scale: number; turn: number };
 /** Rows for the cards at the end: as large as the room allows, the last row in the middle. */
@@ -127,19 +127,19 @@ function outlines(w: number, h: number, tear: number, seed: number) {
       [w, tear - 5] as const,
       [w - 7, tear] as const,
       [w, tear + 5] as const,
-      ...zig(h, -h * 0.012).toReversed(),
+      ...[...zig(h, -h * 0.012)].reverse(),
       [0, tear + 5] as const,
       [7, tear] as const,
       [0, tear - 5] as const,
     ],
-    strip: [...zig(0, h * 0.012), ...ends(-5).toReversed()],
-    body: [...ends(5), ...zig(h, -h * 0.012).toReversed()],
+    strip: [...zig(0, h * 0.012), ...[...ends(-5)].reverse()],
+    body: [...ends(5), ...[...zig(h, -h * 0.012)].reverse()],
   };
 }
 const outline = (p: readonly (readonly [number, number])[]) =>
   `polygon(${p.map(([x, y]) => `${x.toFixed(2)}px ${y.toFixed(2)}px`).join(",")})`;
 const RIDGES =
-  "repeating-linear-gradient(90deg,rgb(0 0 0/0.2) 0 1.5px,rgb(255 255 255/0.14) 1.5px 3px,#0000 3px 5px)";
+  "repeating-linear-gradient(90deg,rgb(0 0 0/0.24) 0 1.5px,rgb(0 0 0/0.08) 1.5px 3px,#0000 3px 5px)";
 
 /** What is printed on the wrapper, with its seals. Matte: light falls on it, nothing shines. */
 function Wrapper({ front }: { front: React.ReactNode }) {
@@ -151,7 +151,7 @@ function Wrapper({ front }: { front: React.ReactNode }) {
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg,rgb(0 0 0/0.26),#0000 7%,rgb(255 255 255/0.07) 24%,#0000 50%,#0000 88%,rgb(0 0 0/0.24)),linear-gradient(180deg,#0000 70%,rgb(0 0 0/0.14))",
+            "linear-gradient(90deg,rgb(0 0 0/0.28),rgb(0 0 0/0.07) 7%,#0000 22%,#0000 52%,rgb(0 0 0/0.06) 86%,rgb(0 0 0/0.26)),linear-gradient(180deg,#0000 70%,rgb(0 0 0/0.14))",
         }}
       />
       {["top-0", "bottom-0"].map((side) => (
@@ -160,7 +160,7 @@ function Wrapper({ front }: { front: React.ReactNode }) {
           aria-hidden
           className={cn("absolute inset-x-0 h-[7%]", side)}
           style={{
-            background: `${RIDGES},rgb(255 255 255/0.12)`,
+            background: `${RIDGES},rgb(0 0 0/0.08)`,
             boxShadow:
               side === "top-0" ? "0 1.5px 0 rgb(0 0 0/0.22)" : "0 -1.5px 0 rgb(0 0 0/0.22)",
           }}
@@ -304,8 +304,7 @@ function Sealed({
       folds: stripFolds(w),
       front: dir > 0 ? face.current : mirrored.current,
       back: inner.current,
-      shape:
-        dir > 0 ? shapes.strip : shapes.strip.map(([x, y]) => [w - x, y] as const).toReversed(),
+      shape: dir > 0 ? shapes.strip : shapes.strip.map(([x, y]) => [w - x, y] as const).reverse(),
       dark: 0.42,
     });
     sheet.bend(curl(0));
@@ -670,7 +669,7 @@ function burst(host: HTMLElement | null, color: string, count: number, reach: nu
   ];
   const inks = [
     color,
-    `color-mix(in oklab,${color} 55%,white)`,
+    `color-mix(in oklab,${color} 55%,#F7ECD8)`,
     "#F7ECD8",
     `color-mix(in oklab,${color} 78%,black)`,
   ];
@@ -693,11 +692,11 @@ function burst(host: HTMLElement | null, color: string, count: number, reach: nu
         {
           transform: `translate3d(${x}px,${y}px,0) rotate(${spin * 0.6}deg)`,
           opacity: 1,
-          offset: 0.42,
-          easing: "cubic-bezier(.5,0,.8,.6)",
+          offset: 0.34,
+          easing: "cubic-bezier(.45,0,.85,.7)",
         },
         {
-          transform: `translate3d(${x * 1.18}px,${y + reach * 0.75}px,0) rotate(${spin}deg)`,
+          transform: `translate3d(${x * 1.2}px,${y + reach * 1.1}px,0) rotate(${spin}deg)`,
           opacity: 0,
         },
       ],
@@ -973,7 +972,8 @@ export function PackOpening({
                     : false
               }
               fade={s.phase === "end"}
-              order={s.phase === "cards" ? (i < s.at ? 40 + n + i : 40 + n - i) : 20 + i}
+              // The pile keeps its order while it is laid out: the card on top stays on top.
+              order={i < s.at ? (s.phase === "end" ? 20 + i : 40 + n + i) : 40 + n - i}
               flipped={
                 s.phase === "end" || (s.phase === "cards" && (i < s.at || (i === s.at && s.up)))
               }

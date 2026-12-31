@@ -109,17 +109,43 @@ export function shade(nx: number, ny: number, nz: number) {
   return Math.min(1, Math.max(0, 1 - light));
 }
 
-/** A copy to show on the paper: no ids twice, nothing to click, pictures there at once. */
-function copyOf(from: HTMLElement): HTMLElement {
+type Box = readonly [left: number, top: number, right: number, bottom: number];
+const APART = "text,foreignObject,defs,clipPath,mask,pattern,symbol,marker,filter";
+/** Where each part of the drawings on a face is, so that a piece takes only those it shows. */
+function drawings(face: HTMLElement): (Box | null)[] {
+  const all = face.querySelectorAll("svg *");
+  if (!all.length) return [];
+  const o = face.getBoundingClientRect();
+  const scale = o.width / (face.offsetWidth || 1) || 1;
+  return Array.from(all, (e) => {
+    const r = e.getBoundingClientRect();
+    // Something without a size is used by another part, and what stands in a text or a pattern belongs together.
+    if ((!r.width && !r.height) || e.parentElement?.closest(APART)) return null;
+    const [x, y] = [(r.left - o.left) / scale, (r.top - o.top) / scale];
+    return [x, y, x + r.width / scale, y + r.height / scale];
+  });
+}
+/** How far a line, a shadow or a little turn of the whole may reach over the box of a drawing. */
+const OVER = 24;
+/** A copy to show on the paper: no ids twice, nothing to click, pictures there at once, no drawing outside `window`. */
+function copyOf(from: HTMLElement, drawn: (Box | null)[], window: Box): HTMLElement {
   const copy = from.cloneNode(true) as HTMLElement;
+  if (drawn.length) {
+    const [l, t, r, b] = window;
+    copy.querySelectorAll("svg *").forEach((e, i) => {
+      const at = drawn[i];
+      if (at && (at[2] < l - OVER || at[0] > r + OVER || at[3] < t - OVER || at[1] > b + OVER))
+        e.remove();
+    });
+  }
   for (const e of [copy, ...copy.querySelectorAll<HTMLElement>("[id]")]) e.removeAttribute("id");
   for (const i of copy.querySelectorAll("img")) {
     i.decoding = "sync";
     i.loading = "eager";
   }
-  const drawn = from.querySelectorAll("canvas");
+  const painted = from.querySelectorAll("canvas");
   copy.querySelectorAll("canvas").forEach((c, i) => {
-    const old = drawn[i];
+    const old = painted[i];
     if (old?.width) c.getContext("2d")?.drawImage(old, 0, 0);
   });
   return copy;
@@ -136,6 +162,8 @@ export type SheetOptions = {
   shape?: Point[];
   /** How dark the side that turns from the light gets. */
   dark?: number;
+  /** Prints the side in front a few pieces at a time as well. Until `ready` the original has to stay where it is. */
+  patient?: boolean;
 };
 type Side = {
   el: HTMLElement;
@@ -152,13 +180,15 @@ type Side = {
  */
 export class Sheet {
   readonly el = document.createElement("div");
+  readonly o: SheetOptions;
   readonly #sides: [front: Side, back: Side][];
   readonly #places: Place[];
   readonly #at: Float64Array;
-  constructor(
-    host: HTMLElement,
-    readonly o: SheetOptions,
-  ) {
+  readonly #drawn: [front: (Box | null)[], back: (Box | null)[]];
+  /** Whether everything that faces the reader is printed. */
+  ready = false;
+  constructor(host: HTMLElement, o: SheetOptions) {
+    this.o = o;
     const { w, h, folds } = o;
     this.el.setAttribute("aria-hidden", "true");
     this.el.inert = true;
@@ -166,6 +196,7 @@ export class Sheet {
       "position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none";
     this.#places = folds.map(() => new Float64Array(12));
     this.#at = new Float64Array(folds.length + 1);
+    this.#drawn = [drawings(o.front), drawings(o.back)];
     // The shading reaches a hair further than the paper: at the soft edge of a piece both are half there, and a light
     // line would show at every fold.
     const shades = pieces(w, h, folds, o.shape, 0.75);
@@ -183,6 +214,7 @@ export class Sheet {
   #side(shape: Point[], shaded: Point[], face: HTMLElement, lean: number, back = false): Side {
     const { w, h, dark = 0.5 } = this.o;
     const xs = shape.map((p) => p[0]);
+    const ys = shape.map((p) => p[1]);
     const from = Math.floor(Math.min(...xs));
     const wide = Math.ceil(Math.max(...xs)) - from;
     const box = (css: string) => {
@@ -199,7 +231,12 @@ export class Sheet {
     );
     const paint = box(`left:0;width:${wide}px;contain:strict;${line(shape)}`);
     const print = () => {
-      const copy = copyOf(face);
+      const copy = copyOf(face, this.#drawn[back ? 1 : 0], [
+        from,
+        Math.min(...ys),
+        from + wide,
+        Math.max(...ys),
+      ]);
       // Not quite 1: it is drawn as one picture and then cut. Cut shape by shape, the paper under a picture would show as
       // a light line at every fold.
       copy.style.cssText += `;position:absolute;left:${-from}px;top:0;width:${w}px;height:${h}px;transform:none;z-index:auto;opacity:0.999;will-change:auto`;
@@ -222,6 +259,8 @@ export class Sheet {
     const places = bend(this.o.folds, angles, this.#places);
     const n = places.length;
     let ahead = 2;
+    let now = this.o.patient ? 4 : Number.POSITIVE_INFINITY;
+    this.ready = true;
     for (const [i, sign] of [
       [0, 1],
       [1, -1],
@@ -237,10 +276,11 @@ export class Sheet {
         // What faces away is not drawn: a phone has no room for both sides of a large page at once. It is there a few
         // frames before anyone can see it.
         const near = m[8]! * sign > -0.4;
-        if (side.print && (near || ahead-- > 0)) {
+        if (side.print && (near ? now-- > 0 : this.ready && ahead-- > 0)) {
           side.print();
           side.print = null;
         }
+        if (near && side.print) this.ready = false;
         if (side.shown !== near) {
           side.shown = near;
           side.el.style.visibility = near ? "" : "hidden";
@@ -255,6 +295,8 @@ export class Sheet {
         side.el.style.transform = `matrix3d(${f(m[0]! * sign)},${f(m[1]! * sign)},${f(m[2]! * sign)},0,${f(m[3]!)},${f(m[4]!)},${f(m[5]!)},0,${f(m[6]! * sign)},${f(m[7]! * sign)},${f(m[8]! * sign)},0,${(m[0]! * x + m[9]!).toFixed(3)},${(m[1]! * x + m[10]!).toFixed(3)},${(m[2]! * x + m[11]!).toFixed(3)},1)`;
       }
     }
+    // Half printed it would stand out in the shadow of another leaf. Not 0: then nothing would be painted ahead.
+    if (this.o.patient) this.el.style.opacity = this.ready ? "" : "0.001";
     return places;
   }
   remove() {

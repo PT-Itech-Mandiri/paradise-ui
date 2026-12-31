@@ -46,7 +46,8 @@ export default function ComponentPage({ id }: { id: string }) {
   if (!item) return null;
   const example = (DEMOS[id]?.code ?? "")
     .replaceAll("@/registry/paradise/", "@/components/")
-    .replaceAll("@/components/lib/", "@/lib/");
+    .replaceAll("@/components/lib/", "@/lib/")
+    .replaceAll("@/components/hooks/", "@/hooks/");
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-col gap-4">
       <header>

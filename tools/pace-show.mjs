@@ -24,8 +24,12 @@ function tasks(all) {
     for (const e of own)
       if (e !== t && e.ts >= t.ts && e.ts < t.ts + t.dur && e.dur > 400)
         parts[e.name] = (parts[e.name] ?? 0) + (e.tdur ?? 0) / 1000;
+    const styled = own.reduce(
+      (n, e) => n + (e.ts >= t.ts && e.ts < t.ts + t.dur ? (e.args?.elementCount ?? 0) : 0),
+      0,
+    );
     console.log(
-      `  ${((t.tdur ?? 0) / 1000).toFixed(0)} ms of work (${(t.dur / 1000).toFixed(0)} ms on the clock) at ${((t.ts - own[0].ts) / 1000).toFixed(0)}:`,
+      `  ${((t.tdur ?? 0) / 1000).toFixed(0)} ms of work (${(t.dur / 1000).toFixed(0)} ms on the clock) at ${((t.ts - own[0].ts) / 1000).toFixed(0)}, ${styled} elements styled:`,
       Object.entries(parts)
         .toSorted((a, b) => b[1] - a[1])
         .slice(0, 9)

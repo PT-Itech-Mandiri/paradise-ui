@@ -85,7 +85,7 @@ function useWidth(ref: React.RefObject<HTMLElement | null>) {
   return width;
 }
 const CLOTH =
-  "repeating-linear-gradient(0deg,rgb(255 255 255/0.05) 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,rgb(0 0 0/0.06) 0 1px,#0000 1px 3px)";
+  "repeating-linear-gradient(0deg,rgb(0 0 0/0.045) 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,rgb(0 0 0/0.06) 0 1px,#0000 1px 3px)";
 const hinge = (deg: number) =>
   `linear-gradient(${deg}deg,rgb(0 0 0/0.2),rgb(0 0 0/0.05) 3.2%,#0000 3.4% 6%,rgb(0 0 0/0.2) 6.5%,rgb(0 0 0/0.02) 7.6%,#0000 8%)`;
 
@@ -169,6 +169,10 @@ export function FlipBook({
   const host = React.useRef<HTMLDivElement>(null);
   const blank = React.useRef<HTMLDivElement>(null);
   const casts = React.useRef<Record<"left" | "right", HTMLSpanElement | null>>({
+    left: null,
+    right: null,
+  });
+  const grounds = React.useRef<Record<"left" | "right", HTMLSpanElement | null>>({
     left: null,
     right: null,
   });
@@ -259,17 +263,22 @@ export function FlipBook({
       if (block)
         block.style.transform = `scaleX(${there ? Math.max(0.12, Math.min(1, part)).toFixed(3) : 0})`;
     }
+    /** Something each view has, between two of them as far as the leaves are. */
+    const between = (of: (view: number) => number) =>
+      move.stops.reduce(
+        (sum, stop, i) =>
+          sum +
+          (i ? (of(stop) - of(move.stops[i - 1] ?? stop)) * (move.over[i - 1] ?? 0) : of(stop)),
+        0,
+      );
     // A closed book stands in the middle, and slides to one side as its cover opens.
-    const shift = (v: number) => (!opened ? 0 : v === 0 ? -wide / 2 : v === p.last ? wide / 2 : 0);
-    const at = move.stops.reduce(
-      (sum, stop, i) =>
-        sum +
-        (i
-          ? (shift(stop) - shift(move.stops[i - 1] ?? stop)) * (move.over[i - 1] ?? 0)
-          : shift(stop)),
-      0,
-    );
+    const at = between((v) => (!opened ? 0 : v === 0 ? -wide / 2 : v === p.last ? wide / 2 : 0));
     e.style.transform = `translateX(${at.toFixed(2)}px)`;
+    const { left: l, right: r } = grounds.current;
+    // Only under a cover that nearly lies: beside it one would see where the shadow is cut.
+    const near = (part: number) => Math.max(0, part * 4 - 3).toFixed(3);
+    if (l) l.style.opacity = near(between((v) => (opened && v === 0 ? 0 : 1)));
+    if (r) r.style.opacity = near(between((v) => (opened && v === p.last ? 0 : 1)));
   }, []);
 
   /** Makes sure that the pages of these views are there before a leaf needs them. */
@@ -574,9 +583,8 @@ export function FlipBook({
     : view === plan.first
       ? "Front cover"
       : "Back cover";
-  const section = sections?.findLast(
-    (s) => s.page <= Math.max(...seen, seen.length ? 0 : view === plan.first ? 0 : count),
-  );
+  const upTo = seen.length ? Math.max(...seen) : view === plan.first ? 0 : count;
+  const section = sections?.filter((s) => s.page <= upTo).at(-1);
   // A page that comes up stands out above and below its place.
   const room = Math.ceil(h * 0.075) + BOARD + 4;
   return (
@@ -619,16 +627,24 @@ export function FlipBook({
             visibility: width ? undefined : "hidden",
           }}
         >
-          <span
-            aria-hidden
-            className="absolute z-0 rounded-[10px]"
-            style={{
-              inset: `${h * 0.03}px ${two ? 6 : 2}px -6px`,
-              boxShadow: "0 14px 26px rgb(30 20 14/0.28)",
-            }}
-            hidden={covers && two}
-          />
-          {[...drawn].toSorted((a, b) => a - b).map(side)}
+          {(two ? (["left", "right"] as const) : (["right"] as const)).map((s) => (
+            <span
+              key={s}
+              aria-hidden
+              ref={(e) => {
+                grounds.current[s] = e;
+              }}
+              className="absolute z-0 rounded-[10px]"
+              style={{
+                top: h * 0.03,
+                bottom: -6,
+                left: two ? (s === "left" ? 6 : w) : 2,
+                width: two ? w - 6 : w - 4,
+                boxShadow: "0 14px 26px rgb(30 20 14/0.28)",
+              }}
+            />
+          ))}
+          {[...drawn].sort((a, b) => a - b).map(side)}
           {(["left", "right"] as const).map(
             (s) =>
               (two || s === "right") && (
@@ -806,13 +822,17 @@ export function BookPage({
   title,
   note,
   children,
+  level = 3,
   className,
 }: {
   title?: string;
   note?: string;
   children?: React.ReactNode;
+  /** Which heading the title is among those of your page. */
+  level?: 2 | 3 | 4 | 5 | 6;
   className?: string;
 }) {
+  const Heading = `h${level}` as const;
   return (
     <div
       data-slot="book-page"
@@ -820,7 +840,7 @@ export function BookPage({
     >
       {title && (
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="truncate font-heading text-sm font-extrabold">{title}</h3>
+          <Heading className="truncate font-heading text-sm font-extrabold">{title}</Heading>
           {note && (
             <span className="shrink-0 text-xs font-semibold text-muted-foreground tabular-nums">
               {note}

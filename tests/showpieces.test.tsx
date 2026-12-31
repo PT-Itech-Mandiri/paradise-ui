@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { leafAngles, leafPoint, overAt } from "@/registry/paradise/lib/page-turn";
-import { bend, moved, pageFolds, pieces, shade } from "@/registry/paradise/lib/paper";
+import { bend, moved, pageFolds, pieces, Sheet, shade } from "@/registry/paradise/lib/paper";
 import { FlipBook, layout, wayTo } from "@/registry/paradise/ui/flip-book";
 import { curl, flow, PackOpening, spread } from "@/registry/paradise/ui/pack-opening";
 
@@ -64,6 +64,37 @@ test("the point in the hand stays under the hand", () => {
     const [px, pz] = leafPoint(leafAngles(p, curl(p), 11), 0.9, 300);
     expect(Math.abs((px * 2300) / (2300 - pz) - x)).toBeLessThan(1.5);
   }
+});
+test("a sheet is printed a few pieces at a time, each with only the drawings it shows", () => {
+  const face = document.createElement("div");
+  face.innerHTML =
+    '<svg><defs><path id="p"/></defs><circle/><rect/><text><tspan>one</tspan></text></svg>';
+  const at = (e: Element | null, left: number, width: number) =>
+    vi
+      .spyOn(e as Element, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(left, 0, width, 50));
+  at(face, 0, 300);
+  Object.defineProperty(face, "offsetWidth", { value: 300 });
+  at(face.querySelector("circle"), 10, 20);
+  at(face.querySelector("rect"), 250, 40);
+  const host = document.createElement("div");
+  const folds = pageFolds(300, 400, 6);
+  const o = { w: 300, h: 400, folds, front: face, back: document.createElement("div") };
+  const slow = new Sheet(host, { ...o, patient: true });
+  slow.bend([0, 0, 0, 0, 0, 0]);
+  expect(slow.ready).toBe(false);
+  expect(host.querySelectorAll("circle, rect")).not.toHaveLength(0);
+  slow.bend([0, 0, 0, 0, 0, 0]);
+  expect(slow.ready).toBe(true);
+  // Of six pieces the first two are near the circle and the last two near the box. A pattern and a text stay whole.
+  const count = (s: string) => host.querySelectorAll(s).length;
+  expect([count("circle"), count("rect"), count("defs path"), count("tspan")]).toEqual([
+    2, 2, 6, 6,
+  ]);
+  slow.remove();
+  const whole = new Sheet(host, o);
+  whole.bend([0, 0, 0, 0, 0, 0]);
+  expect(whole.ready).toBe(true);
 });
 test("pages lie on the right sides, with covers and without", () => {
   const book = layout(5, true, true);
