@@ -22,6 +22,7 @@ const LOOKS = [
 /** How the built app is served, and what checks its types when the build does not. */
 const SERVE = {
   vite: { start: (p) => ["pnpm", "exec", "vite", "preview", "--port", p, "--strictPort"], look: "#/look" },
+  tauri: { start: (p) => ["pnpm", "exec", "vite", "preview", "--port", p, "--strictPort"], look: "#/look" },
   viteplus: { start: (p) => ["pnpm", "exec", "vp", "preview", "--port", p, "--strictPort"], look: "#/look" },
   next: { start: (p) => ["pnpm", "exec", "next", "start", "-p", p] },
   tanstack: { start: (p) => ["pnpm", "exec", "vite", "preview", "--port", p, "--strictPort"] },
