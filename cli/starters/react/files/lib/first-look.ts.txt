@@ -1,0 +1,13 @@
+import type { Look } from "@/registry/paradise/lib/theme-switch";
+
+/** How the app looks until somebody chooses another look on the page Look. */
+export const FIRST: Look = { style: "{{style}}", accent: "{{accent}}", density: {{density}}, mode: "{{mode}}" };
+/** The same for <html>. Leave `suppressHydrationWarning` beside it: the script below may change these before React starts. */
+export const LOOK_ATTRIBUTES = {
+  "data-style": FIRST.style,
+  "data-accent": FIRST.accent,
+  "data-density": FIRST.density ?? undefined,
+  className: FIRST.mode === "dark" ? "dark" : undefined,
+};
+/** Goes into <head>, so the look somebody chose is there before the first paint and nothing flashes. */
+export const LOOK_SCRIPT = `{{script}}`;

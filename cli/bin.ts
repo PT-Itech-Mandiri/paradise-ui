@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { audit, markdown, type Report, summary } from "./audit.ts";
-import { create, NEXT } from "./create.ts";
+import { create, framework, frameworkAt, runWords } from "./create.ts";
 import { type Data, FIRST, load, type Look, Stop } from "./data.ts";
+import { FRAMEWORK_GROUPS, FRAMEWORKS } from "./frameworks.ts";
 import { about } from "./llms.ts";
 import {
   clean,
@@ -21,17 +22,18 @@ import {
 } from "./migrate.ts";
 import { add, type Changes, depend } from "./parts.ts";
 import { type Project, project, quiet, ready, slash } from "./project.ts";
-import { PROMPTS, promptFor, type PromptId, type Tool, wordsFor } from "./prompts.ts";
+import { PROMPTS, promptFor, type PromptId, runner, type Tool, wordsFor } from "./prompts.ts";
+import { context, starterOf } from "./starter.ts";
 
 const say = (s = "") => process.stdout.write(`${s}\n`);
 const note = (s: string) => process.stderr.write(`${s}\n`);
 const tool = (): Tool => {
   const a = process.env.npm_config_user_agent ?? "";
-  return a.startsWith("npm") ? "npm" : "pnpm";
+  return a.startsWith("npm") ? "npm" : a.startsWith("bun") ? "bun" : "pnpm";
 };
 const HELP = (d: Data) => `Paradise UI ${d.version}
 
-  new <folder>        a new app: Vite, React, TypeScript, Tailwind 4, with a shell and an example screen
+  new <folder>        a new app with a menu, an example page and a page for the look
   init                the theme and the registry in a project that is there
   add <part...>       parts, with what they need. A file of yours is never replaced unless you say so
   audit               what is not from Paradise UI yet, with file and line. Changes nothing
@@ -41,7 +43,8 @@ const HELP = (d: Data) => `Paradise UI ${d.version}
 
 The look       --style ${d.styles.map((s) => s.id).join("|")}
                --accent ${d.accents.map((a) => a.id).join("|")}   --density ${d.densities.map((a) => a.id).join("|")}   --mode light|dark
-new            --yes no questions   --pm pnpm|npm|yarn|bun   --no-install
+new            --framework ${FRAMEWORKS.map((f) => f.id).join("|")}
+               --yes no questions   --pm pnpm|npm|yarn|bun   --no-install
 init, add      --dry-run show and stop   --no-install
 add            --take replace a changed file of ours   --aside move your own file to ui/old/ and put ours in its place
 audit          --only <file or folder>   --json   --out <file>   --save <name>   --compare <name or file>   --cwd <folder>
@@ -52,7 +55,8 @@ const OPTIONS = {
   accent: { type: "string" },
   density: { type: "string" },
   mode: { type: "string" },
-  template: { type: "string" },
+  framework: { type: "string", short: "f" },
+  template: { type: "string", short: "t" },
   pm: { type: "string" },
   yes: { type: "boolean", short: "y" },
   "no-install": { type: "boolean" },
@@ -122,11 +126,22 @@ function lookFrom(
     ...(mode && { mode }),
   };
 }
-async function ask(d: Data, given: Partial<Look>): Promise<Look> {
+async function ask(
+  d: Data,
+  given: Partial<Look>,
+  made: string | undefined,
+): Promise<{ look: Look; made: string }> {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const pick = async (what: string, all: { id: string; words: string }[], first: string) => {
+  const pick = async (
+    what: string,
+    all: { id: string; words: string; under?: string }[],
+    first: string,
+  ) => {
     say(`\n${what}`);
-    all.forEach((a, i) => say(`  ${i + 1}  ${a.words}${a.id === first ? "  (Enter)" : ""}`));
+    all.forEach((a, i) => {
+      if (a.under && a.under !== all[i - 1]?.under) say(`  ${a.under}`);
+      say(`  ${String(i + 1).padStart(2)}  ${a.words}${a.id === first ? "  (Enter)" : ""}`);
+    });
     for (;;) {
       const t = (await rl.question("> ")).trim().toLowerCase();
       const hit = t
@@ -137,6 +152,17 @@ async function ask(d: Data, given: Partial<Look>): Promise<Look> {
     }
   };
   try {
+    const fw =
+      made ??
+      (await pick(
+        "Made with?",
+        FRAMEWORKS.map((f) => ({
+          id: f.id,
+          words: `${f.name.padEnd(30)} ${f.about}`,
+          under: FRAMEWORK_GROUPS[f.group],
+        })),
+        "vite",
+      ));
     const style =
       given.style ??
       (await pick(
@@ -169,7 +195,7 @@ async function ask(d: Data, given: Partial<Look>): Promise<Look> {
         ],
         "light",
       )) as Look["mode"]);
-    return { style, accent, density: density === own ? null : density, mode };
+    return { look: { style, accent, density: density === own ? null : density, mode }, made: fw };
   } finally {
     rl.close();
   }
@@ -211,30 +237,31 @@ async function main() {
   const here = (folder = o.cwd ?? ".") => project(folder);
 
   if (command === "new") {
-    if (o.template && o.template !== "vite")
-      throw new Stop(
-        o.template === "next"
-          ? NEXT(d.address)
-          : `There is no template ${o.template}. There is one: vite.`,
-      );
     const to = rest[0];
     if (!to) throw new Stop("Say how the folder is called: paradise-ui new my-app");
-    const person = process.stdin.isTTY && process.stdout.isTTY && !o.yes;
-    const full: Look = person ? await ask(d, look) : { ...FIRST, ...look };
-    const pm = (o.pm ?? tool()) as Project["pm"];
+    const pm = (o.pm ?? tool()) as Tool | "yarn";
     if (!["pnpm", "npm", "yarn", "bun"].includes(pm))
       throw new Stop(`--pm ${pm} is not there. There are: pnpm, npm, yarn, bun.`);
-    const made = create(d, to, full);
+    const named = o.framework ?? o.template;
+    if (named) framework(named);
+    const person = process.stdin.isTTY && process.stdout.isTTY && !o.yes;
+    const wish = person
+      ? await ask(d, look, named)
+      : { look: { ...FIRST, ...look }, made: named ?? "vite" };
+    const fw = framework(wish.made);
+    const made = await create(d, to, fw, wish.look, pm, say);
+    const l = wish.look;
     say(
-      `${made.name}: ${made.files} files, ${full.style} with ${full.accent}${full.density ? `, ${full.density}` : ""}, ${full.mode}`,
+      `Paradise UI is in it: ${l.style} with ${l.accent}${l.density ? `, ${l.density}` : ""}, ${l.mode}`,
     );
-    if (doInstall) {
+    const node = existsSync(join(made.root, "package.json"));
+    if (doInstall && node) {
       say(`Installing with ${pm}`);
       install(made.root, pm);
     }
     const at = relative(process.cwd(), made.root) || ".";
     return say(
-      `\n  cd ${at}\n${doInstall ? "" : `  ${installWords(pm)}\n`}  ${pm} run dev\n\nThe pages are in src/shell.tsx. AGENTS.md says to a coding agent how the parts are used.`,
+      `\n  cd ${at}\n${doInstall || !node ? "" : `  ${installWords(pm)}\n`}  ${runWords(fw, pm)}\n\n${[...made.lines, "README.md says where everything is, and AGENTS.md tells a coding agent how the parts are used."].join("\n")}`,
     );
   }
   if (command === "list") {
@@ -293,11 +320,42 @@ async function main() {
     return;
   }
   if (command === "init" || command === "add") {
-    const p = here(command === "init" ? rest[0] : undefined);
     if (command === "add" && !rest.length)
       throw new Stop(
         'Say which parts: paradise-ui add button dialog. "paradise-ui list" shows them all.',
       );
+    const at = resolve((command === "init" ? rest[0] : undefined) ?? o.cwd ?? ".");
+    const known = frameworkAt(at);
+    if (known && known.parts !== "react") {
+      const starter = await starterOf(known.id);
+      const c = context({
+        data: d,
+        fw: known,
+        look: { ...FIRST, ...look },
+        asked: look,
+        pm: existsSync(join(at, "package.json")) ? project(at).pm : "pnpm",
+        root: at,
+        name: basename(at),
+        run: runner(d.address, tool()),
+      });
+      if (command === "init") await starter.setup?.(c);
+      else if (starter.add) await starter.add(c, rest);
+      else throw new Stop(`Parts cannot be added one by one with ${known.name}. ${known.added}`);
+      const p = { root: at, has: (f: string) => existsSync(join(at, f)), read: (f: string) => readFileSync(join(at, f), "utf8") } as Project;
+      settle(p, c.changes);
+      for (const l of c.lines) say(`- ${l}`);
+      if (o["dry-run"])
+        return say(c.changes.size ? `\n${diff(p, c.changes)}\nNothing was written.` : "\nNothing to do.");
+      if (!c.changes.size) return say("Nothing to do: it is all there.");
+      write(p, c.changes);
+      say(`Written: ${[...c.changes.keys()].sort().join(", ")}`);
+      if (c.added.length && doInstall) {
+        say(`Installing with ${c.pm}`);
+        install(at, c.pm);
+      } else if (c.added.length) say(`Then: ${installWords(c.pm)}`);
+      return;
+    }
+    const p = here(command === "init" ? rest[0] : undefined);
     const r = init(p, d, command === "init" ? look : {});
     const c = r.changes;
     const lines = [...r.done];

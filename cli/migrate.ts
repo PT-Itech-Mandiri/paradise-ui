@@ -27,9 +27,13 @@ export function settle(p: Project, c: Changes) {
   for (const [f, t] of c) if (t === null ? !p.has(f) : p.has(f) && p.read(f) === t) c.delete(f);
 }
 /** The theme, the address of the registry and the core. */
-export function init(p: Project, data: Data, ask: Partial<Look>): Plan {
+export function init(
+  p: Project,
+  data: Data,
+  ask: Partial<Look>,
+  c: Changes = new Map(),
+): Plan {
   ready(p);
-  const c: Changes = new Map();
   const done: string[] = [];
   const left: Left[] = [];
   const css = p.css as string;

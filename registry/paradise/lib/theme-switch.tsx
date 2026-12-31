@@ -31,25 +31,27 @@ export function LookProvider({
   first?: Partial<Look>;
   remember?: string | null;
 }) {
-  const [look, set] = React.useState<Look>(() => {
-    try {
-      return {
-        ...FIRST_LOOK,
-        ...first,
-        ...(remember ? (JSON.parse(localStorage.getItem(remember) ?? "{}") as Partial<Look>) : {}),
-      };
-    } catch {
-      return { ...FIRST_LOOK, ...first };
-    }
-  });
+  // The first render is the one a server made. What was remembered comes in before anything is painted.
+  const [look, set] = React.useState<Look>({ ...FIRST_LOOK, ...first });
+  const [asked, setAsked] = React.useState(false);
   React.useLayoutEffect(() => {
+    try {
+      const kept = remember && (JSON.parse(localStorage.getItem(remember) ?? "null") as Look | null);
+      if (kept) set((l) => ({ ...l, ...kept }));
+    } catch {
+      // Nothing readable is remembered.
+    }
+    setAsked(true);
+  }, [remember]);
+  React.useLayoutEffect(() => {
+    if (!asked) return;
     wear(look);
     try {
       if (remember) localStorage.setItem(remember, JSON.stringify(look));
     } catch {
       // A private window keeps nothing. The look still changes.
     }
-  }, [look, remember]);
+  }, [asked, look, remember]);
   const value = React.useMemo(
     () => ({ look, setLook: (next: Partial<Look>) => set((l) => ({ ...l, ...next })) }),
     [look],

@@ -1,0 +1,2 @@
+/** Runs in <head> before the first paint, so the look somebody chose is there at once. The switch keeps it as paradise-look. */
+export const LOOK_SCRIPT = `try{const l=JSON.parse(localStorage.getItem("paradise-look")||"null");if(l){const h=document.documentElement;h.dataset.style=l.style;h.dataset.accent=l.accent;if(l.density)h.dataset.density=l.density;else delete h.dataset.density;h.classList.toggle("dark",l.mode==="dark");h.style.colorScheme=l.mode}}catch{}`;

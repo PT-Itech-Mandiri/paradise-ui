@@ -1,7 +1,7 @@
 import { IconFolderPlus, IconReplace } from "@tabler/icons-react";
 import * as React from "react";
 import { ADDRESS, NAMESPACE } from "@/address";
-import { flags, type PromptId, promptFor, runner } from "@/cli/prompts";
+import { dev, flags, made, type PromptId, promptFor, runner } from "@/cli/prompts";
 import { CONFIG, START } from "@/docs/start";
 import { WORDS } from "@/docs/words";
 import { useLook } from "@/registry/paradise/lib/theme-switch";
@@ -19,6 +19,8 @@ import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 import { Code, Command, CopyButton, Line, Ours, ToolPicker, useTool } from "../code";
 import { LookChoice, LookPreview } from "../look-choice";
 
+/** The copy on Cloudflare has another address, behind a sign-in. Its build refuses the plain name of the tailnet. */
+const OUTSIDE = /^https:/.test(ADDRESS) && !/[.]ts[.]net/.test(ADDRESS);
 const APPS = [
   { value: "new", label: "New app", icon: <IconFolderPlus /> },
   { value: "old", label: "Existing app", icon: <IconReplace /> },
@@ -53,7 +55,7 @@ const Steps = (props: React.ComponentProps<"ol">) => (
 );
 
 function NewApp({ look }: { look: string }) {
-  const run = runner(ADDRESS, useTool());
+  const tool = useTool();
   const [name, setName] = React.useState("my-app");
   const ok = /^[a-z0-9][a-z0-9._-]*$/.test(name);
   const folder = ok ? name : "my-app";
@@ -68,10 +70,10 @@ function NewApp({ look }: { look: string }) {
       </Field>
       <Steps>
         <Step title="Make it">
-          <Line line={`${run} new ${folder} ${look} --yes`} />
+          <Line line={`${runner(ADDRESS, tool)} new ${folder} ${look}${made(tool)} --yes`} />
         </Step>
         <Step title="Open it">
-          <Line line={`cd ${folder} && pnpm dev`} />
+          <Line line={`cd ${folder} && ${dev(tool)}`} />
         </Step>
       </Steps>
       <P>Vite, React and Tailwind, with a sidebar, one example screen and the theme switch.</P>
@@ -186,8 +188,10 @@ export default function Start() {
       </section>
       <P>
         Both take everything from{" "}
-        <code className="font-mono text-sm text-foreground">{ADDRESS}</code>, which answers only
-        inside the tailnet.
+        <code className="font-mono text-sm text-foreground">{ADDRESS}</code>
+        {OUTSIDE
+          ? ". A terminal cannot pass the sign-in of this copy: open this page on the tailnet and copy there."
+          : ", which answers only inside the tailnet."}
       </P>
       <section className="flex flex-col gap-3">
         <H2>Later</H2>
