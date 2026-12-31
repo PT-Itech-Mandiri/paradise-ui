@@ -1,0 +1,59 @@
+/* The page. Everything of ours lies in the layer `paradise`, so a rule of your own always wins. */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: color-mix(in oklab, var(--primary) 28%, transparent);
+}
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+.pd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Pictures: a mask in the colour of the text. The drawings are Tabler's (MIT). */
+.pd-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: currentColor;
+  mask: var(--pd-i) center / contain no-repeat;
+  print-color-adjust: exact;
+}
+@media (forced-colors: active) {
+  .pd-icon,
+  .pd-select::picker-icon,
+  .pd-select option::checkmark,
+  .pd-menu-item::before,
+  .pd-option::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+@keyframes pd-turn {
+  to {
+    rotate: 1turn;
+  }
+}

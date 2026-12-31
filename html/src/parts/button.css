@@ -1,0 +1,169 @@
+/* Button. data-variant: secondary, outline, ghost, destructive, link. data-size: sm, lg, icon, icon-sm, icon-lg. */
+.pd-button {
+  --_bg: var(--primary);
+  --_over: var(--primary-hover);
+  --_ink: var(--primary-foreground);
+  --_line: var(--fill-line);
+  --_sh: var(--sh-control);
+  --_sh-over: var(--sh-lift);
+  --_lift: var(--lift-shift);
+  --_icon: 1.125rem;
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: var(--h-md);
+  margin: 0;
+  padding: 0 var(--pad-control);
+  border: var(--bw-control) solid var(--_line);
+  border-radius: var(--r-control);
+  background: var(--_bg);
+  box-shadow: var(--_sh);
+  color: var(--_ink);
+  font: inherit;
+  font-size: var(--fs-control);
+  font-weight: var(--w-label);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: var(--t-fast) var(--ease);
+  transition-property: background-color, border-color, color, box-shadow, translate, scale, opacity;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  & > :is(svg, .pd-icon) {
+    flex-shrink: 0;
+    width: var(--_icon);
+    height: var(--_icon);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      background: var(--_over);
+      box-shadow: var(--_sh-over);
+    }
+    &:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"], :active)) {
+      translate: var(--_lift) var(--_lift);
+    }
+  }
+  &:active:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+    translate: var(--press-shift) var(--press-shift);
+    scale: var(--press-scale);
+    box-shadow: none;
+  }
+  &:is(:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &[data-variant="secondary"] {
+    --_bg: var(--secondary);
+    --_ink: var(--secondary-foreground);
+    --_over: color-mix(in oklab, var(--secondary) 90%, var(--foreground));
+  }
+  &[data-variant="outline"] {
+    --_bg: var(--card);
+    --_ink: var(--card-foreground);
+    --_over: var(--accent);
+    --_line: var(--edge);
+  }
+  &[data-variant="destructive"] {
+    --_bg: var(--destructive-soft);
+    --_ink: var(--destructive);
+    --_over: color-mix(in oklab, var(--destructive-soft) 88%, var(--destructive));
+  }
+  &:is([data-variant="ghost"], [data-variant="link"]) {
+    --_bg: transparent;
+    --_ink: var(--foreground);
+    --_over: var(--accent);
+    --_line: transparent;
+    --_sh: none;
+    --_sh-over: none;
+    --_lift: 0px;
+  }
+  &:is([data-variant="outline"], [data-variant="ghost"]):is(
+      [aria-expanded="true"],
+      [aria-pressed="true"]
+    ) {
+    background: var(--accent);
+  }
+  &[data-variant="link"] {
+    --_ink: var(--link);
+    --_over: transparent;
+    height: auto;
+    padding-inline: 0;
+    text-decoration: underline 1px;
+    text-underline-offset: 4px;
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  &:is([data-size="sm"], [data-size="icon-sm"]) {
+    --_icon: 1rem;
+    height: var(--h-sm);
+    gap: 0.375rem;
+    padding-inline: calc(var(--pad-control) * 0.75);
+    font-size: var(--fs-small);
+  }
+  &:is([data-size="lg"], [data-size="icon-lg"]) {
+    --_icon: 1.25rem;
+    height: var(--h-lg);
+    gap: 0.625rem;
+    padding-inline: calc(var(--pad-control) * 1.4);
+    font-size: 1rem;
+  }
+  &:is([data-size="icon"], [data-size="icon-sm"], [data-size="icon-lg"]) {
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+  &[data-size="icon-lg"] {
+    --_icon: 1.375rem;
+  }
+
+  /* Busy: the width and the focus stay, the words make room for a turning ring. The script stops a second press. */
+  &:is([aria-busy="true"], [data-loading]) {
+    cursor: progress;
+    -webkit-text-fill-color: transparent;
+    & > * {
+      opacity: 0;
+    }
+    &::before {
+      content: "";
+      position: absolute;
+      width: 1.125rem;
+      height: 1.125rem;
+      background: currentColor;
+      mask: var(--pd-i-loader-2) center / contain no-repeat;
+      animation: pd-turn 1s linear infinite;
+    }
+  }
+  /* At least 44 pixels to touch, without looking larger. */
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      min-width: 2.75rem;
+      height: 100%;
+      min-height: 2.75rem;
+      translate: -50% -50%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    translate: none !important;
+    scale: none !important;
+    &::before {
+      animation-duration: 3s !important;
+    }
+  }
+}

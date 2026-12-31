@@ -1,0 +1,108 @@
+/* A dialog: <dialog class="pd-dialog" id="x">, opened by <button commandfor="x" command="show-modal">. data-size: sm, lg, xl. */
+.pd-dialog {
+  position: fixed;
+  inset: 0;
+  flex-direction: column;
+  width: calc(100% - 2rem);
+  max-width: 32rem;
+  height: fit-content;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: solid var(--edge);
+  border-width: var(--bw-pop);
+  border-radius: var(--r-box);
+  background: var(--popover);
+  box-shadow: var(--sh-pop);
+  color: var(--popover-foreground);
+  outline: none;
+  opacity: 0;
+  transition: var(--t-pop) var(--ease);
+  transition-property: opacity, scale, display, overlay;
+  transition-behavior: allow-discrete;
+  &::backdrop {
+    background: rgb(20 18 30 / 0.5);
+    opacity: 0;
+    transition: var(--t-pop);
+    transition-property: opacity, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+  &[open] {
+    display: flex;
+    opacity: 1;
+    &::backdrop {
+      opacity: 1;
+    }
+  }
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      scale: var(--pop-scale);
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+  &[data-size="sm"] {
+    max-width: 24rem;
+  }
+  &[data-size="lg"] {
+    max-width: 42rem;
+  }
+  &[data-size="xl"] {
+    max-width: 56rem;
+  }
+  /* A form round the parts does not get between them. */
+  & > form {
+    display: contents;
+  }
+}
+/* The page behind stays where it is. */
+html:has(.pd-dialog:modal) {
+  overflow: hidden;
+}
+.pd-dialog-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.5rem 3.5rem 0.75rem 1.5rem;
+}
+.pd-dialog-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: var(--w-title);
+  line-height: 1.25;
+  letter-spacing: var(--track-title);
+}
+.pd-dialog-text {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fs-control);
+  line-height: 1.625;
+}
+/* The part that scrolls when the screen is short. */
+.pd-dialog-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0.5rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pd-dialog-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem 1.5rem;
+  @media (width >= 40rem) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+.pd-dialog-close {
+  position: absolute;
+  top: 0.875rem;
+  right: 0.875rem;
+  color: var(--muted-foreground);
+}

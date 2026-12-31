@@ -1,0 +1,80 @@
+/* What opens over the page: menus, lists, popovers. The browser holds them on top and next to what opened them. */
+:is(.pd-menu, .pd-popover, .pd-listbox),
+.pd-select::picker(select) {
+  border: solid var(--edge);
+  border-width: var(--bw-pop);
+  border-radius: var(--r-pop);
+  background: var(--popover);
+  box-shadow: var(--sh-pop);
+  color: var(--popover-foreground);
+  outline: none;
+  opacity: 0;
+  transition:
+    opacity 100ms var(--ease),
+    display 100ms allow-discrete,
+    overlay 100ms allow-discrete;
+}
+:is(.pd-menu, .pd-popover, .pd-listbox):popover-open,
+.pd-select:open::picker(select) {
+  opacity: 1;
+  transition:
+    opacity var(--t-pop) var(--ease),
+    translate var(--t-pop) var(--ease),
+    scale var(--t-pop) var(--ease),
+    display var(--t-pop) allow-discrete,
+    overlay var(--t-pop) allow-discrete;
+}
+@starting-style {
+  :is(.pd-menu, .pd-popover, .pd-listbox):popover-open,
+  .pd-select:open::picker(select) {
+    opacity: 0;
+    scale: var(--pop-scale);
+    translate: 0 calc(var(--pop-shift) * -1);
+  }
+  :is(.pd-menu, .pd-popover, .pd-listbox)[data-at="top"]:popover-open {
+    translate: 0 var(--pop-shift);
+  }
+}
+/* The keyboard does not wait. */
+[data-instant]:is(.pd-menu, .pd-popover, .pd-listbox) {
+  transition: none !important;
+}
+:is(.pd-menu, .pd-popover, .pd-listbox) {
+  position: fixed;
+  inset: auto;
+  margin: 6px 0;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-inline;
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform-origin: var(--pd-from, right) top;
+  &[data-align="start"] {
+    position-area: block-end span-inline-end;
+    transform-origin: var(--pd-from, left) top;
+  }
+  &[data-align="center"] {
+    position-area: block-end;
+    transform-origin: top;
+  }
+  &[data-at="top"] {
+    position-area: block-start span-inline-start;
+    transform-origin: var(--pd-from, right) bottom;
+    &[data-align="start"] {
+      position-area: block-start span-inline-end;
+    }
+    &[data-align="center"] {
+      position-area: block-start;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.pd-menu, .pd-popover, .pd-listbox, .pd-dialog),
+  .pd-select::picker(select) {
+    translate: none !important;
+    scale: none !important;
+  }
+}
+.pd-listbox {
+  padding: 0.25rem;
+}

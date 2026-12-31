@@ -1,0 +1,72 @@
+// pack.ts: the plain HTML page for people without a terminal, after build.ts: dist/html/paradise-html.zip (open index.html and it
+// works) and dist/html/snippet.html (one file to paste, with our stylesheet from the web).
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { crc32, deflateRawSync } from "node:zlib";
+import { filesOf } from "../cli/starter.ts";
+
+const OUT = resolve(import.meta.dirname, "../dist/html");
+/** What stands in the starters where the command fills in the answers of a person. */
+export const SAMPLE = {
+  name: "my-company",
+  title: "My company",
+  style: "lobby",
+  accent: "red",
+  densityAttr: "",
+  dark: "",
+};
+const WEB = "https://ui.paradiseperkasa.com/html";
+
+/** A zip as every system opens it. The time is always the same, so the same files make the same zip. */
+export function zip(files: Map<string, Uint8Array>): Buffer {
+  const body: Buffer[] = [];
+  const list: Buffer[] = [];
+  let at = 0;
+  for (const [name, data] of files) {
+    const path = Buffer.from(name);
+    const small = deflateRawSync(data, { level: 9 });
+    const head = Buffer.alloc(26);
+    head.writeUInt16LE(20, 0); // version
+    head.writeUInt16LE(0x0800, 2); // names in UTF-8
+    head.writeUInt16LE(8, 4); // deflate
+    head.writeUInt32LE(0x5c210000, 6); // 1 January 2026
+    head.writeUInt32LE(crc32(data), 10);
+    head.writeUInt32LE(small.length, 14);
+    head.writeUInt32LE(data.length, 18);
+    head.writeUInt16LE(path.length, 22);
+    body.push(Buffer.from("PK\x03\x04"), head, path, small);
+    const end = Buffer.alloc(14);
+    end.writeUInt32LE(at, 10);
+    list.push(Buffer.from("PK\x01\x02\x14\x00", "latin1"), head, end, path);
+    at += 4 + head.length + path.length + small.length;
+  }
+  const names = Buffer.concat(list);
+  const last = Buffer.alloc(18);
+  last.writeUInt16LE(files.size, 4);
+  last.writeUInt16LE(files.size, 6);
+  last.writeUInt32LE(names.length, 8);
+  last.writeUInt32LE(at, 12);
+  return Buffer.concat([...body, names, Buffer.from("PK\x05\x06"), last]);
+}
+if (process.argv[1] === import.meta.filename) {
+  const page = filesOf("html/files", SAMPLE);
+  const files = new Map<string, Uint8Array>();
+  for (const [f, text] of page) files.set(`my-page/${f}`, Buffer.from(text));
+  for (const f of readdirSync(OUT, { recursive: true, withFileTypes: true }))
+    if (f.isFile() && /\.(css|js|woff2|txt)$/.test(f.name)) {
+      const from = join(f.parentPath, f.name);
+      files.set(`my-page/paradise/${relative(OUT, from).replaceAll("\\", "/")}`, readFileSync(from));
+    }
+  const data = zip(files);
+  writeFileSync(join(OUT, "paradise-html.zip"), data);
+  // One file: the same page with its style and script inside, and ours from the web.
+  const one = (page.get("index.html") ?? "")
+    .replace(/ *<!--\n\s+Paradise UI lies[\s\S]*?-->\n/, "")
+    .replaceAll('"paradise/', `"${WEB}/`)
+    .replace(/ *<link rel="stylesheet" href="style.css" \/>\n/, () => `    <style>\n${page.get("style.css")}    </style>\n`)
+    .replace(/ *<script src="app.js" defer><\/script>\n/, "")
+    .replace("  </body>", () => `    <script>\n${page.get("app.js")}    </script>\n  </body>`);
+  if (/"(style\.css|app\.js|paradise\/)/.test(one)) throw new Error("snippet.html still needs a file beside it");
+  writeFileSync(join(OUT, "snippet.html"), one);
+  console.log(`paradise-html.zip ${(data.length / 1024).toFixed(0)} KB, ${files.size} files; snippet.html ${(one.length / 1024).toFixed(0)} KB`);
+}

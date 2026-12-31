@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"{{dark}} data-style="{{style}}" data-accent="{{accent}}"{{densityAttr}}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orders</title>
+    <!--
+      Paradise UI lies in the folder `paradise`, so this page works without the internet.
+      To take it from the web instead, put https://ui.paradiseperkasa.com/html in the place of `paradise` in both lines.
+    -->
+    <link rel="stylesheet" href="paradise/paradise.css" />
+    <script src="paradise/paradise.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="pd-top-bar">
+      <b class="brand">{{title}}</b>
+      <span class="pd-space"></span>
+      <select class="pd-select look" data-size="sm" data-pd-look="style" aria-label="Style">
+        <option value="lobby">Lobby</option>
+        <option value="steel">Steel</option>
+        <option value="outline">Outline</option>
+        <option value="pop">Pop</option>
+        <option value="space">Space</option>
+        <option value="foundry">Foundry</option>
+        <option value="brand">Brand</option>
+      </select>
+      <button class="pd-button" data-variant="ghost" data-size="icon-sm" type="button" data-pd-look="mode" aria-label="Dark">
+        <span class="pd-icon" data-icon="mode"></span>
+      </button>
+    </header>
+
+    <main class="page">
+      <div class="pd-page-header">
+        <div>
+          <h1 class="pd-page-title">Orders</h1>
+          <p class="pd-page-note">Invented for this example</p>
+        </div>
+        <div class="pd-actions">
+          <button class="pd-button" data-variant="outline" type="button" popovertarget="actions">Actions</button>
+          <div class="pd-menu" id="actions" popover>
+            <button class="pd-menu-item" type="button" data-do="print">
+              <span class="pd-icon" data-icon="printer"></span>
+              Print the list
+              <kbd class="pd-menu-keys">Ctrl P</kbd>
+            </button>
+            <button class="pd-menu-item" type="button" data-do="download">
+              <span class="pd-icon" data-icon="download"></span>
+              Download as CSV
+            </button>
+            <hr class="pd-menu-line" />
+            <button class="pd-menu-item" type="button" data-variant="destructive" data-do="clear">
+              <span class="pd-icon" data-icon="trash"></span>
+              Remove sent orders
+            </button>
+          </div>
+          <button class="pd-button" type="button" commandfor="new-order" command="show-modal">
+            <span class="pd-icon" data-icon="plus"></span>
+            New order
+          </button>
+        </div>
+      </div>
+
+      <div class="columns">
+        <section class="pd-card">
+          <header class="pd-card-header">
+            <h2 class="pd-card-title">This month</h2>
+            <p class="pd-card-text" id="count">6 orders, 47.2 tons</p>
+          </header>
+          <div class="pd-tabs orders">
+            <div class="pd-tabs-bar">
+              <div class="pd-tabs-list" role="tablist" aria-label="Which orders">
+                <button class="pd-tab" role="tab" type="button" aria-selected="true" aria-controls="all">All</button>
+                <button class="pd-tab" role="tab" type="button" aria-selected="false" aria-controls="open">Open</button>
+                <button class="pd-tab" role="tab" type="button" aria-selected="false" aria-controls="late">Late</button>
+              </div>
+            </div>
+            <div class="pd-tab-panel" role="tabpanel" id="all"></div>
+            <div class="pd-tab-panel" role="tabpanel" id="open" hidden></div>
+            <div class="pd-tab-panel" role="tabpanel" id="late" hidden></div>
+          </div>
+        </section>
+
+        <form class="pd-card" id="customer">
+          <header class="pd-card-header">
+            <h2 class="pd-card-title">New customer</h2>
+          </header>
+          <div class="pd-card-body fields">
+            <div class="pd-field">
+              <label class="pd-label" for="company">Company</label>
+              <input class="pd-input" id="company" name="company" required autocomplete="organization" />
+              <p class="pd-error">Write the name of the company</p>
+            </div>
+            <div class="pd-field">
+              <label class="pd-label" for="mail">Mail</label>
+              <input class="pd-input" id="mail" name="mail" type="email" required placeholder="name@example.com" />
+              <p class="pd-help">Invoices go here</p>
+              <p class="pd-error">Write a mail address with an @ in it</p>
+            </div>
+            <div class="pd-field">
+              <label class="pd-label" for="terms">Payment</label>
+              <select class="pd-select" id="terms" name="terms" required>
+                <option value="" disabled selected hidden>Choose one</option>
+                <option value="30">30 days</option>
+                <option value="45">45 days</option>
+                <option value="0" data-note="2% less">In advance</option>
+              </select>
+              <p class="pd-error">Choose when they pay</p>
+            </div>
+          </div>
+          <footer class="pd-card-footer">
+            <span class="pd-space"></span>
+            <button class="pd-button" data-variant="ghost" type="reset">Clear</button>
+            <button class="pd-button" type="submit">Save customer</button>
+          </footer>
+        </form>
+      </div>
+    </main>
+
+    <dialog class="pd-dialog" id="new-order">
+      <form id="order">
+        <div class="pd-dialog-header">
+          <h2 class="pd-dialog-title">New order</h2>
+          <p class="pd-dialog-text">It is due in two weeks. You can change that later.</p>
+        </div>
+        <div class="pd-dialog-body fields">
+          <div class="pd-field">
+            <label class="pd-label" for="customer-name">Customer</label>
+            <input class="pd-input" id="customer-name" name="customer" required autocomplete="off" />
+            <p class="pd-error" data-reserve>Write who it is for</p>
+          </div>
+          <div class="pd-field">
+            <label class="pd-label" for="tons">Weight in tons</label>
+            <input class="pd-input" id="tons" name="tons" type="number" min="0.1" max="500" step="0.1" required />
+            <p class="pd-error" data-reserve>Write a number between 0.1 and 500</p>
+          </div>
+        </div>
+        <div class="pd-dialog-footer">
+          <button class="pd-button" data-variant="outline" type="button" commandfor="new-order" command="close">Cancel</button>
+          <button class="pd-button" type="submit">Save order</button>
+        </div>
+      </form>
+      <button class="pd-button pd-dialog-close" data-variant="ghost" data-size="icon-sm" type="button" commandfor="new-order" command="close" aria-label="Close">
+        <span class="pd-icon" data-icon="x"></span>
+      </button>
+    </dialog>
+
+    <!-- One table and one line of it. app.js copies them and puts the words in as text, never as HTML. -->
+    <template id="table">
+      <div class="pd-table-box" role="region" aria-label="Orders" tabindex="0">
+        <table class="pd-table" aria-label="Orders">
+          <thead>
+            <tr>
+              <th scope="col">Order</th>
+              <th scope="col">Customer</th>
+              <th scope="col" data-align="end">Tons</th>
+              <th scope="col">Due</th>
+              <th scope="col">State</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </template>
+    <template id="line">
+      <tr>
+        <td><b></b></td>
+        <td></td>
+        <td data-align="end"></td>
+        <td></td>
+        <td><span class="pd-badge" data-dot></span></td>
+      </tr>
+    </template>
+  </body>
+</html>

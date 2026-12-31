@@ -1,0 +1,111 @@
+<?php
+// php.php: what paradise.php does with text that wants to be a script. Run it with PHP 8.2 and the newest one.
+declare(strict_types=1);
+error_reporting(E_ALL);
+set_error_handler(static function (int $no, string $text, string $file, int $line) {
+    throw new ErrorException($text, 0, $no, $file, $line);
+});
+require __DIR__ . '/../php/paradise.php';
+
+$bad = 0;
+$ok = static function (bool $yes, string $what, string $more = '') use (&$bad): void {
+    $bad += $yes ? 0 : 1;
+    echo $yes ? 'ok   ' : 'FAIL ', $what, $yes ? '' : "\n     $more", "\n";
+};
+/** Tags and attributes as a parser sees them, so a trick that only looks harmless is found. */
+$seen = static function (string $html): array {
+    $d = Dom::parse($html);
+    $out = ['tags' => [], 'attrs' => []];
+    foreach ($d->getElementsByTagName('*') as $e) {
+        $out['tags'][] = strtolower($e->nodeName);
+        foreach ($e->attributes as $a) {
+            $out['attrs'][] = strtolower($a->nodeName);
+        }
+    }
+    return $out;
+};
+final class Dom
+{
+    public static function parse(string $html): DOMDocument
+    {
+        $d = new DOMDocument();
+        libxml_use_internal_errors(true);
+        $d->loadHTML('<?xml encoding="utf-8"?><!doctype html><html><body>' . $html . '</body></html>');
+        return $d;
+    }
+}
+$ATTACKS = [
+    '<script>alert(1)</script>',
+    '"><img src=x onerror=alert(1)>',
+    "' autofocus onfocus='alert(1)",
+    '" onmouseover="alert(1)',
+    '</option></select><script>alert(1)</script>',
+    '</textarea><svg onload=alert(1)>',
+    '`onclick=alert(1)',
+    "\x80\"><script>alert(1)</script>",
+    "&lt;script&gt;",
+];
+$parts = [
+    'button' => static fn(string $x) => pd\button($x, $x, $x, $x, false, id: $x, title: $x),
+    'button with an address' => static fn(string $x) => pd\button($x, href: $x),
+    'icon_button' => static fn(string $x) => pd\icon_button($x, $x),
+    'input' => static fn(string $x) => pd\input($x, $x, $x, $x, $x, placeholder: $x),
+    'input, other type' => static fn(string $x) => pd\input('a', $x, $x, type: $x, id: $x),
+    'select' => static fn(string $x) => pd\select($x, [$x => $x, 'b' => ['label' => $x, 'note' => $x], $x . 'g' => ['c' => $x]], $x, $x, $x, $x, $x),
+    'badge' => static fn(string $x) => pd\badge($x, $x, true),
+    'card' => static fn(string $x) => pd\card($x, $x, $x, $x, $x),
+    'dialog' => static fn(string $x) => pd\dialog($x, $x, $x, $x, $x, ['action' => $x], true, $x, $x),
+    'menu' => static fn(string $x) => pd\menu($x, $x, [$x, pd\menu_item($x, $x, $x), pd\menu_item($x, href: $x)], $x),
+    'tabs' => static fn(string $x) => pd\tabs($x, $x, [$x => [$x, $x]], $x),
+    'table' => static fn(string $x) => pd\table($x, ['a' => $x, 'b' => ['head' => $x, 'align' => $x, 'cell' => static fn() => $x]], [['a' => $x], (object) ['a' => $x]]),
+    'field' => static fn(string $x) => pd\field($x, $x, pd\html('<i></i>'), $x, $x),
+    'head' => static fn(string $x) => pd\head($x),
+];
+foreach ($parts as $name => $make) {
+    $clean = $seen((string) $make('plain'));
+    $wrong = [];
+    foreach ($ATTACKS as $x) {
+        $now = $seen((string) $make($x));
+        if ($now['tags'] !== $clean['tags']) {
+            $wrong[] = "$x made other tags";
+        }
+        foreach ($now['attrs'] as $a) {
+            if (str_starts_with($a, 'on') || $a === 'autofocus') {
+                $wrong[] = "$x made the attribute $a";
+            }
+        }
+    }
+    $ok(!$wrong, "$name keeps text as text", implode('; ', $wrong));
+}
+foreach (['javascript:alert(1)', "java\nscript:alert(1)", " \x01javascript:alert(1)", 'JaVaScRiPt:alert(1)', 'data:text/html,<script>alert(1)</script>', 'vbscript:x', "javascript\t:alert(1)", 'blob:x', 'javascript&colon;alert(1)'] as $x) {
+    $href = Dom::parse((string) pd\button('Go', href: $x))->getElementsByTagName('a')->item(0)->getAttribute('href');
+    $bare = strtolower(preg_replace('/[\x00-\x20]+/', '', $href));
+    $ok(!preg_match('/^(javascript|data|vbscript|blob):/', $bare), 'an address is not a script: ' . json_encode($x), $href);
+}
+foreach (['/orders?page=2#x', 'https://example.com/a?b=c&d=e', 'mailto:ana@example.com', '#top', '?q=a:b', 'a/b:c', '//example.com', 'tel:+62215550100', './', ''] as $x) {
+    $href = Dom::parse((string) pd\button('Go', href: $x))->getElementsByTagName('a')->item(0)->getAttribute('href');
+    $ok($href === $x, 'a good address stays: ' . json_encode($x), $href);
+}
+foreach (['onclick', 'ONCLICK', 'srcdoc', 'a b', 'x"y', 'a>b', '', '0', "a\n"] as $name) {
+    try {
+        $made = pd\attrs([$name => 'x']);
+        $ok(false, 'this is no attribute: ' . json_encode($name), $made);
+    } catch (InvalidArgumentException) {
+        $ok(true, 'this is no attribute: ' . json_encode($name));
+    }
+}
+$ok(!str_contains((string) pd\input('p', 'Password', 'secret', type: 'password'), 'secret'), 'a password does not go back to the page');
+$ok((string) pd\text([1, null, false, 'a', pd\html('<b>')]) === '1a<b>', 'null and false are nothing, a list is joined');
+$ok((string) pd\text(function () { ?><i>x</i><?php return '<'; }) === '<i>x</i>&lt;', 'what a function prints is HTML, what it gives back is text');
+$level = ob_get_level();
+try {
+    pd\text(static function () { echo 'half'; throw new RuntimeException('stop'); });
+} catch (RuntimeException) {
+}
+$ok(ob_get_level() === $level, 'an error in a body leaves no open buffer');
+$ok(str_contains((string) pd\button('Go', class: 'mine'), 'class="pd-button mine"'), 'your class comes after ours');
+$ok(str_contains((string) pd\input('a', 'A', error: 'No', help: 'H'), 'aria-describedby="a-help a-error"'), 'help and error are tied to the field');
+$ok((string) pd\select('n', ['0' => 'None', '1' => 'One'], value: null) === '<select class="pd-select" id="n" name="n"><option value="0">None</option><option value="1">One</option></select>', '0 is not chosen when nothing is', (string) pd\select('n', ['0' => 'None', '1' => 'One'], value: null));
+$ok(str_contains((string) pd\select('n', ['0' => 'None'], value: 0), 'value="0" selected'), '0 can be chosen');
+echo PHP_VERSION, $bad ? " $bad FAILED" : ' everything holds', "\n";
+exit($bad ? 1 : 0);

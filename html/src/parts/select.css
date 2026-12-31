@@ -1,0 +1,126 @@
+/*
+ * Select: the browser's own <select>, so it sends, checks and binds like any field. Where the browser lets a list be styled
+ * (appearance: base-select) it is ours; elsewhere the script opens the same list with a mouse or the keys, and a finger
+ * gets the wheel of the phone. data-size: sm.
+ */
+.pd-select {
+  appearance: none;
+  padding-right: calc(var(--pad-field) + 1.375rem);
+  background: var(--pd-i-select-field) right calc(var(--pad-field) - 2px) center / 1.125rem no-repeat
+    var(--field, var(--card));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  &[data-size="sm"] {
+    height: var(--h-sm);
+    font-size: var(--fs-small);
+  }
+  &:has(option[value=""]:checked) {
+    color: var(--muted-foreground);
+  }
+}
+@supports (appearance: base-select) {
+  .pd-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0 var(--pad-field);
+    background: var(--field, var(--card));
+    line-height: 1.5;
+    &,
+    &::picker(select) {
+      appearance: base-select;
+    }
+    &::picker-icon {
+      content: "";
+      flex-shrink: 0;
+      width: 1.125rem;
+      height: 1.125rem;
+      margin-right: -2px;
+      background: var(--muted-foreground);
+      mask: var(--pd-i-selector) center / contain no-repeat;
+      rotate: none;
+    }
+    &::picker(select) {
+      max-height: min(100% - 12px, 20.5rem);
+      margin: 6px 0;
+      padding: 0.25rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      transform-origin: top;
+    }
+  }
+}
+/* The lines of the list: the browser's options, and those the script makes. */
+.pd-select option,
+.pd-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--h-item);
+  padding: 0.25rem 2.25rem 0.25rem 0.625rem;
+  border-radius: var(--r-item);
+  background: transparent;
+  color: var(--popover-foreground);
+  font-size: var(--fs-control);
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: default;
+  outline: none;
+  user-select: none;
+  &::before {
+    content: none;
+  }
+  &:is(:hover, :focus) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  &:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+/* Never two lit lines: the mouse wins over the keys. */
+.pd-select:has(option:hover) option:focus:not(:hover) {
+  background: transparent;
+}
+.pd-select option[data-note]::after,
+.pd-option-note {
+  content: attr(data-note);
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+.pd-select option::checkmark {
+  content: "";
+  position: absolute;
+  right: 0.625rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--link);
+  mask: var(--pd-i-tick) center / contain no-repeat;
+}
+.pd-option[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 0.625rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--link);
+  mask: var(--pd-i-tick) center / contain no-repeat;
+}
+.pd-select optgroup,
+.pd-option-group {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.pd-option-group {
+  padding: 0.5rem 0.625rem 0.25rem;
+}

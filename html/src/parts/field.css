@@ -1,0 +1,112 @@
+/* One question of a form: label, control, help and error. */
+.pd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.pd-label {
+  width: fit-content;
+  color: var(--foreground);
+  font-size: var(--fs-control);
+  font-weight: 600;
+  .pd-field:has(> :disabled) > & {
+    opacity: 0.6;
+  }
+}
+.pd-optional {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.pd-help {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+/* Shows by itself when the field is wrong. data-reserve keeps its line free, so nothing jumps. */
+.pd-error {
+  display: none;
+  gap: 0.375rem;
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--destructive);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  &[data-reserve] {
+    display: flex;
+    visibility: hidden;
+  }
+  .pd-field:has(:user-invalid, [aria-invalid="true"]) > & {
+    display: flex;
+    visibility: visible;
+  }
+}
+.pd-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-box);
+}
+/* Fields beside each other where there is room. */
+.pd-field-group {
+  display: grid;
+  align-items: start;
+  gap: var(--gap-box);
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}
+
+/* A box to type or choose in. */
+:is(.pd-input, .pd-select) {
+  width: 100%;
+  min-width: 0;
+  height: var(--h-md);
+  margin: 0;
+  padding: 0 var(--pad-field);
+  border: solid var(--input);
+  border-width: var(--bw-field);
+  border-radius: var(--r-field);
+  background: var(--field, var(--card));
+  box-shadow: var(--sh-field);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--fs-control);
+  outline: none;
+  transition: var(--t-fast) cubic-bezier(0.4, 0, 0.2, 1);
+  transition-property: color, background-color, border-color, outline-color;
+  &::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      border-color: color-mix(in oklab, var(--foreground) 70%, transparent);
+    }
+  }
+  &:is(:user-invalid, [aria-invalid="true"]),
+  &:is(:user-invalid, [aria-invalid="true"]):hover:not(:disabled) {
+    border-color: var(--destructive);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  /* Sixteen pixels where a finger types, or the phone zooms in. */
+  @media (pointer: coarse) {
+    min-height: 2.5rem;
+    font-size: 1rem;
+  }
+}
+.pd-input {
+  appearance: none;
+  &:read-only {
+    background: var(--muted);
+  }
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}

@@ -1,0 +1,53 @@
+/* A short state. data-variant: default, outline, success, warning, info, destructive. data-dot puts the colour in a point. */
+.pd-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  height: 1.75em;
+  padding: 0 0.65em;
+  border: 1px solid var(--fill-line);
+  border-radius: var(--r-tag);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  &[data-dot]::before {
+    content: "";
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  & > :is(svg, .pd-icon) {
+    width: 1.15em;
+    height: 1.15em;
+  }
+  &[data-variant="default"] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  &[data-variant="outline"] {
+    border-color: var(--edge);
+    background: transparent;
+  }
+  &[data-variant="success"] {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  &[data-variant="warning"] {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+  &[data-variant="info"] {
+    background: var(--info-soft);
+    color: var(--info);
+  }
+  &[data-variant="destructive"] {
+    background: var(--destructive-soft);
+    color: var(--destructive);
+  }
+}
