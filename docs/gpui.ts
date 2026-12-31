@@ -14,9 +14,12 @@ export type GpuiPart = {
 export const GPUI_PARTS: Record<string, GpuiPart> = {
   button: {
     title: "Button",
-    about: "Starts something. It goes down a little under the finger or the space bar and comes up again.",
+    about:
+      "Starts something. It goes down a little under the finger or the space bar and comes up again.",
     size: [830, 100],
-    differs: ["Pressed, it moves down and does not shrink: GPUI cannot scale a control with its text."],
+    differs: [
+      "Pressed, it moves down and does not shrink: GPUI cannot scale a control with its text.",
+    ],
   },
   "icon-button": {
     title: "Icon button",
@@ -40,7 +43,12 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     size: [260, 180],
     differs: [],
   },
-  switch: { title: "Switch", about: "On or off at once, without a button to save.", size: [340, 160], differs: [] },
+  switch: {
+    title: "Switch",
+    about: "On or off at once, without a button to save.",
+    size: [340, 160],
+    differs: [],
+  },
   "radio-group": {
     title: "Radio group",
     about: "One of a few, all of them in sight.",
@@ -53,7 +61,12 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     size: [400, 250],
     differs: ["It takes one choice. There is no search in the list."],
   },
-  card: { title: "Card", about: "Things that belong together, with a head and a foot.", size: [436, 230], differs: [] },
+  card: {
+    title: "Card",
+    about: "Things that belong together, with a head and a foot.",
+    size: [436, 230],
+    differs: [],
+  },
   badge: { title: "Badge", about: "A state in one or two words.", size: [620, 90], differs: [] },
   alert: {
     title: "Alert",
@@ -70,15 +83,28 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
       "It fades and moves up a little. The web lets it grow as well.",
     ],
   },
-  popover: { title: "Popover", about: "A small box beside a button, for a few controls.", size: [360, 270], differs: [] },
+  popover: {
+    title: "Popover",
+    about: "A small box beside a button, for a few controls.",
+    size: [360, 270],
+    differs: [],
+  },
   menu: {
     title: "Menu",
     about: "What can be done with a thing, with pictures, keys and lines that can be ticked.",
     size: [320, 330],
-    differs: ["No menus inside menus, and none on the right button.", "The keys are only shown. Bind them in GPUI yourself."],
+    differs: [
+      "No menus inside menus, and none on the right button.",
+      "The keys are only shown. Bind them in GPUI yourself.",
+    ],
     web: "dropdown-menu",
   },
-  tooltip: { title: "Tooltip", about: "The name of a button that has only a picture.", size: [260, 130], differs: [] },
+  tooltip: {
+    title: "Tooltip",
+    about: "The name of a button that has only a picture.",
+    size: [260, 130],
+    differs: [],
+  },
   tabs: {
     title: "Tabs",
     about: "Several sides of one thing. The mark under the chosen one glides over.",
@@ -112,7 +138,10 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Toast",
     about: "Says that something happened, and goes by itself. The pointer on it holds it.",
     size: [460, 200],
-    differs: ["It is closed with its button. It cannot be swiped away.", "At most four stand on one another."],
+    differs: [
+      "It is closed with its button. It cannot be swiped away.",
+      "At most four stand on one another.",
+    ],
   },
   sidebar: {
     title: "Sidebar",
@@ -122,7 +151,8 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   "title-bar": {
     title: "Title bar",
-    about: "The bar of the window in the style of the app. It moves the window and has its buttons.",
+    about:
+      "The bar of the window in the style of the app. It moves the window and has its buttons.",
     size: [560, 150],
     differs: [
       "The web has none. On a Mac the system keeps its own three buttons and they stand on this bar.",
@@ -134,4 +164,5 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
 export const gpuiCode = (id: string) =>
   (code.split(`// part: ${id}\n`)[1]?.split("\n// end\n")[0] ?? "").trim();
 /** Drawn by GPUI itself, without a screen: `cargo run --example parts`. `gpui/tools/pictures.sh` puts them there. */
-export const gpuiPicture = (id: string, style: string, mode: string) => `gpui/${id}-${style}-${mode}.webp`;
+export const gpuiPicture = (id: string, style: string, mode: string) =>
+  `gpui/${id}-${style}-${mode}.webp`;

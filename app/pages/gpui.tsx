@@ -31,7 +31,6 @@ function Picture({ id, part }: { id: string; part: GpuiPart }) {
       alt={`${part.title} drawn by GPUI`}
       width={part.size[0]}
       height={part.size[1]}
-      loading="lazy"
       decoding="async"
       className="block h-auto max-w-full rounded-[min(var(--r-box),14px)] border border-border"
     />
@@ -81,9 +80,10 @@ export default function Gpui() {
         </p>
       </header>
       <Alert title="Tried on Linux only">
-        The parts were drawn and used in a real window on Linux. Nobody has looked at them on Windows
-        or a Mac yet, with a screen reader, or while writing Chinese or Japanese. GPUI itself is made
-        for all three systems and is before its version 1.0, so names in it still change.
+        The parts were drawn and used in a real window on Linux. Nobody has looked at them on
+        Windows or a Mac yet, with a screen reader, or while writing Chinese or Japanese. GPUI
+        itself is made for all three systems and is before its version 1.0, so names in it still
+        change.
       </Alert>
       <Heading>A new app</Heading>
       <Text>

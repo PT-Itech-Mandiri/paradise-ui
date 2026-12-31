@@ -515,17 +515,31 @@ const cargo = async (toml: string, more: Record<string, string> = {}, look: Look
   const root = folder({ "Cargo.toml": toml, "src/main.rs": "fn main() {}\n", ...more });
   const fw = ALL_FRAMEWORKS.find((f) => f.id === "gpui");
   if (!fw) throw new Error("no gpui");
-  const c = context({ data: DATA, fw, look, asked: look, pm: "pnpm", root, name: "my-app", run: "paradise-ui" });
+  const c = context({
+    data: DATA,
+    fw,
+    look,
+    asked: look,
+    pm: "pnpm",
+    root,
+    name: "my-app",
+    run: "paradise-ui",
+  });
   const starter = await starterOf("gpui");
   return { c, root, starter };
 };
 test("GPUI comes into a Cargo project with its address, and a second time nothing changes", async () => {
-  const { c, root, starter } = await cargo(`${CARGO}serde = "1"\n\n[profile.release]\nlto = true\n`, {
-    ".cargo/config.toml": "[net]\nretry = 3\n",
-  });
+  const { c, root, starter } = await cargo(
+    `${CARGO}serde = "1"\n\n[profile.release]\nlto = true\n`,
+    {
+      ".cargo/config.toml": "[net]\nretry = 3\n",
+    },
+  );
   await starter.setup?.(c);
   const toml = c.read("Cargo.toml");
-  expect(toml).toMatch(/\[dependencies\]\ngpui = .*"=0\.3\.0".*\ngpui_platform = .*\nparadise-gpui = .*registry = "paradise" \}\nserde = "1"\n/);
+  expect(toml).toMatch(
+    /\[dependencies\]\ngpui = .*"=0\.3\.0".*\ngpui_platform = .*\nparadise-gpui = .*registry = "paradise" \}\nserde = "1"\n/,
+  );
   expect(c.read(".cargo/config.toml")).toBe(
     `[net]\nretry = 3\n\n# Where Cargo finds paradise-gpui. The other crates come from crates.io as always.\n[registries.paradise]\nindex = "sparse+${DATA.address}/cargo/"\n`,
   );
@@ -547,7 +561,11 @@ test("GPUI does not come into a project with another GPUI, or into one that only
   }
 });
 test("the first look of a GPUI app is the one that was asked for", async () => {
-  const { c, starter } = await cargo(CARGO, {}, { style: "console", accent: "teal", density: "roomy", mode: "dark" });
+  const { c, starter } = await cargo(
+    CARGO,
+    {},
+    { style: "console", accent: "teal", density: "roomy", mode: "dark" },
+  );
   await starter.setup?.(c);
   await starter.example?.(c);
   expect(c.read("src/first.rs")).toContain(
@@ -567,7 +585,16 @@ test("a Tauri app without React has its bar and no script or style inside the pa
   });
   const fw = ALL_FRAMEWORKS.find((f) => f.id === "tauri-html");
   if (!fw) throw new Error("no tauri-html");
-  const c = context({ data: DATA, fw, look: LOOK, asked: LOOK, pm: "pnpm", root, name: "my-app", run: "paradise-ui" });
+  const c = context({
+    data: DATA,
+    fw,
+    look: LOOK,
+    asked: LOOK,
+    pm: "pnpm",
+    root,
+    name: "my-app",
+    run: "paradise-ui",
+  });
   await (await starterOf("tauri-html")).example?.(c);
   const page = c.read("src/index.html");
   expect(page.match(/data-window="\w+"/g)).toHaveLength(3);
@@ -575,7 +602,9 @@ test("a Tauri app without React has its bar and no script or style inside the pa
   expect(page).not.toMatch(/<style|\sstyle=|<script>|\son\w+=/);
   expect(page + c.read("src/app.js")).not.toMatch(/print|download/i);
   // Both scripts of the head run before the page shows, in this order.
-  expect(page).toMatch(/paradise\.js"><\/script>[\s\S]*window\.js"><\/script>[\s\S]*app\.js" defer/);
+  expect(page).toMatch(
+    /paradise\.js"><\/script>[\s\S]*window\.js"><\/script>[\s\S]*app\.js" defer/,
+  );
   expect(page.indexOf('class="window-body"')).toBeLessThan(page.indexOf('class="pd-top-bar"'));
   expect(c.read("src-tauri/Cargo.toml")).not.toContain("opener");
   expect([...c.changes].filter(([, t]) => typeof t === "string" && t.includes("{{"))).toEqual([]);

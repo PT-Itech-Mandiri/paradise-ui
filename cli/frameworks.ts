@@ -318,7 +318,8 @@ const DESKTOP: Framework[] = [
     id: "tauri-html",
     name: "Tauri with plain HTML",
     group: "desktop",
-    about: "The same small desktop app with HTML, CSS and a little JavaScript, and nothing to build in front.",
+    about:
+      "The same small desktop app with HTML, CSS and a little JavaScript, and nothing to build in front.",
     language: "HTML, JavaScript and Rust",
     ready: false,
     needs: ["Rust", "the system packages of tauri.app/start/prerequisites"],

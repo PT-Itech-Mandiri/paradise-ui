@@ -12,7 +12,12 @@ const start: Starter = {
     copyCss(c, `${page(c)}paradise/`);
   },
   example(c) {
-    for (const f of ["src/main.js", "src/styles.css", "src/assets/tauri.svg", "src/assets/javascript.svg"])
+    for (const f of [
+      "src/main.js",
+      "src/styles.css",
+      "src/assets/tauri.svg",
+      "src/assets/javascript.svg",
+    ])
       if (c.has(f)) c.remove(f);
     shell(c);
     c.copy("html/files", "src/");
@@ -25,10 +30,16 @@ const start: Starter = {
           / *<script src="app\.js" defer><\/script>\n/,
           '    <link rel="stylesheet" href="window.css" />\n    <script src="window.js"></script>\n$&',
         )
-        .replace(/ *<header class="pd-top-bar">/, (all) => `${BAR}    <div class="window-body">\n${all}`)
+        .replace(
+          / *<header class="pd-top-bar">/,
+          (all) => `${BAR}    <div class="window-body">\n${all}`,
+        )
         .replace("</main>\n", "</main>\n    </div>\n")
         // What a page saves and prints goes through the browser, and a window of Tauri asks its own Rust for that.
-        .replace(/ *<button class="pd-menu-item"[^>]*data-do="(?:print|download)">[\s\S]*?<\/button>\n/g, "")
+        .replace(
+          / *<button class="pd-menu-item"[^>]*data-do="(?:print|download)">[\s\S]*?<\/button>\n/g,
+          "",
+        )
         .replace(/ *<hr class="pd-menu-line" \/>\n/, ""),
     );
     c.edit("src/app.js", (t) =>

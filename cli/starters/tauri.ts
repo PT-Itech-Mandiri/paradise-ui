@@ -67,8 +67,12 @@ export function shell(c: Context) {
   if (/plugin-opener/.test(c.read("package.json")))
     c.edit("package.json", (t) => t.replace(/,\s*"@tauri-apps\/plugin-opener": "[^"]*"/, ""));
   c.copy("tauri/files/src-tauri", "src-tauri/");
-  c.say("Give the app its own address: `identifier` in src-tauri/tauri.conf.json says com.example now.");
-  c.say(`Its icon: \`${c.pm === "npm" ? "npm run tauri --" : `${c.pm} tauri`} icon my-icon.png\` makes every size of it.`);
+  c.say(
+    "Give the app its own address: `identifier` in src-tauri/tauri.conf.json says com.example now.",
+  );
+  c.say(
+    `Its icon: \`${c.pm === "npm" ? "npm run tauri --" : `${c.pm} tauri`} icon my-icon.png\` makes every size of it.`,
+  );
 }
 const tauri: Starter = {
   prepare(c) {
@@ -80,12 +84,7 @@ const tauri: Starter = {
     c.edit("src/main.tsx", (t) => t.replace(/import App from .*\n/, '$&import "./index.css";\n'));
   },
   example(c) {
-    for (const f of [
-      "src/App.css",
-      "src/assets/react.svg",
-      "public/vite.svg",
-      "public/tauri.svg",
-    ])
+    for (const f of ["src/App.css", "src/assets/react.svg", "public/vite.svg", "public/tauri.svg"])
       if (c.has(f)) c.remove(f);
     exampleReact(c);
     shell(c);

@@ -57,8 +57,10 @@ const gpui: Starter = {
       );
   },
   example(c) {
-    c.edit("Cargo.toml", (t) =>
-      `${t.replace(/^edition = .*\n/m, `$&# GPUI ${GPUI} does not compile on Linux with an older one.\nrust-version = "${RUST}"\n`).trimEnd()}
+    c.edit(
+      "Cargo.toml",
+      (t) =>
+        `${t.replace(/^edition = .*\n/m, `$&# GPUI ${GPUI} does not compile on Linux with an older one.\nrust-version = "${RUST}"\n`).trimEnd()}
 
 # Lines in a backtrace and nothing more. All of it takes several gigabytes on the disk.
 [profile.dev]
@@ -78,7 +80,9 @@ panic = "abort"
 export default gpui;
 
 const word = (id: string) => id.replace(/^./, (l) => l.toUpperCase());
-const first = (look: Look) => `use paradise_gpui::{AccentId, ${look.density ? "DensityId, " : ""}Look, Mode, StyleId};
+const first = (
+  look: Look,
+) => `use paradise_gpui::{AccentId, ${look.density ? "DensityId, " : ""}Look, Mode, StyleId};
 
 /// How the app looks before anybody chooses. An app with one fixed look needs only this, and not \`look.rs\`.
 pub const FIRST: Look = Look {

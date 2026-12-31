@@ -117,7 +117,9 @@ function Board() {
             {ORDERS.map(([number, who, state, colour], i) => (
               <div key={number} className={cn(item, "h-(--h-item)", i === 1 && "bg-accent")}>
                 <IconFile className="text-muted-foreground" />
-                <span className={cn("font-medium", i === 1 && "font-(weight:--w-label)")}>{number}</span>
+                <span className={cn("font-medium", i === 1 && "font-(weight:--w-label)")}>
+                  {number}
+                </span>
                 <span className="flex-1 text-(length:--fs-small) text-muted-foreground">{who}</span>
                 <Badge variant={colour}>{state}</Badge>
               </div>

@@ -37,7 +37,9 @@ const deps = (/^\[dependencies\]\n([^[]*(?:\[(?!\w+\])[^[]*)*)/m.exec(toml)?.[1]
     return {
       name,
       req,
-      features: [...(/features = \[([^\]]*)\]/.exec(what)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]),
+      features: [...(/features = \[([^\]]*)\]/.exec(what)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map(
+        (m) => m[1],
+      ),
       optional: false,
       default_features: !/default-features = false/.test(what),
       target: null,
@@ -49,7 +51,9 @@ const deps = (/^\[dependencies\]\n([^[]*(?:\[(?!\w+\])[^[]*)*)/m.exec(toml)?.[1]
 const under = (dir: string): string[] =>
   readdirSync(join(HERE, dir))
     .sort()
-    .flatMap((f) => (statSync(join(HERE, dir, f)).isDirectory() ? under(`${dir}/${f}`) : [`${dir}/${f}`]));
+    .flatMap((f) =>
+      statSync(join(HERE, dir, f)).isDirectory() ? under(`${dir}/${f}`) : [`${dir}/${f}`],
+    );
 /** The same files always make the same archive: no dates and no names of whoever built it. */
 function tar(files: [string, Uint8Array][]) {
   const body: Buffer[] = [];
@@ -61,7 +65,13 @@ function tar(files: [string, Uint8Array][]) {
     head.write("0000644\0" + "0000000\0".repeat(2), 100);
     head.write(`${data.length.toString(8).padStart(11, "0")}\0${"0".repeat(11)}\0        0`, 124);
     head.write("ustar\0" + "00", 257);
-    head.write(`${head.reduce((a, b) => a + b, 0).toString(8).padStart(6, "0")}\0 `, 148);
+    head.write(
+      `${head
+        .reduce((a, b) => a + b, 0)
+        .toString(8)
+        .padStart(6, "0")}\0 `,
+      148,
+    );
     body.push(head, Buffer.from(data), Buffer.alloc((512 - (data.length % 512)) % 512));
   }
   return Buffer.concat([...body, Buffer.alloc(1024)]);
@@ -82,13 +92,15 @@ if (process.argv.includes("--keep")) {
   const get = async (path: string) => {
     const r = await fetch(`${ADDRESS}/cargo/${path}`);
     if (r.status === 404) return null;
-    if (!r.ok) throw new Error(`${r.url} says ${r.status}, so it is not known which versions are online`);
+    if (!r.ok)
+      throw new Error(`${r.url} says ${r.status}, so it is not known which versions are online`);
     return Buffer.from(await r.arrayBuffer());
   };
   for (const line of (await get(INDEX))?.toString().trim().split("\n") ?? []) {
     const { vers, cksum } = JSON.parse(line) as { vers: string; cksum: string };
     const old = await get(file(vers));
-    if (!old || sha(old) !== cksum) throw new Error(`${file(vers)} is not what the index online says`);
+    if (!old || sha(old) !== cksum)
+      throw new Error(`${file(vers)} is not what the index online says`);
     if (vers === version) {
       if (!gunzipSync(old).equals(plain))
         throw new Error(
@@ -114,5 +126,10 @@ lines.set(
 );
 writeFileSync(join(OUT, file(version)), crate);
 writeFileSync(join(OUT, INDEX), `${[...lines.values()].join("\n")}\n`);
-writeFileSync(join(OUT, "config.json"), `${JSON.stringify({ dl: `${ADDRESS}/cargo/{crate}-{version}.crate` })}\n`);
-console.log(`${NAME} ${version}: ${files.length + 1} files, ${Math.round(crate.length / 1024)} KB, ${lines.size} version${lines.size > 1 ? "s" : ""}`);
+writeFileSync(
+  join(OUT, "config.json"),
+  `${JSON.stringify({ dl: `${ADDRESS}/cargo/{crate}-{version}.crate` })}\n`,
+);
+console.log(
+  `${NAME} ${version}: ${files.length + 1} files, ${Math.round(crate.length / 1024)} KB, ${lines.size} version${lines.size > 1 ? "s" : ""}`,
+);
