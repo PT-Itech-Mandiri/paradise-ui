@@ -22,17 +22,32 @@ const LOOKS = [
 ];
 /** How the built app is served, and what checks its types when the build does not. */
 const SERVE = {
-  vite: { start: (p) => ["pnpm", "exec", "vite", "preview", "--port", p, "--strictPort"], look: "#/look" },
-  viteplus: { start: (p) => ["pnpm", "exec", "vp", "preview", "--port", p, "--strictPort"], look: "#/look" },
+  vite: {
+    start: (p) => ["pnpm", "exec", "vite", "preview", "--port", p, "--strictPort"],
+    look: "#/look",
+  },
+  viteplus: {
+    start: (p) => ["pnpm", "exec", "vp", "preview", "--port", p, "--strictPort"],
+    look: "#/look",
+  },
   next: { start: (p) => ["pnpm", "exec", "next", "start", "-p", p] },
   tanstack: { start: (p) => ["pnpm", "exec", "vite", "preview", "--port", p, "--strictPort"] },
   "react-router": { start: () => ["pnpm", "start"], types: ["pnpm", "typecheck"] },
   astro: { start: (p) => ["pnpm", "exec", "astro", "preview", "--port", p] },
-  "laravel-react": { start: (p) => ["php", "artisan", "serve", `--port=${p}`], types: ["pnpm", "types:check"], more: ["login"] },
+  "laravel-react": {
+    start: (p) => ["php", "artisan", "serve", `--port=${p}`],
+    types: ["pnpm", "types:check"],
+    more: ["login"],
+  },
 };
 const wait = (ms) => new Promise((go) => setTimeout(go, ms));
 const run = (cmd, cwd, env = {}) => {
-  const r = spawnSync(cmd[0], cmd.slice(1), { cwd, encoding: "utf8", env: { ...process.env, ...env }, maxBuffer: 2 ** 26 });
+  const r = spawnSync(cmd[0], cmd.slice(1), {
+    cwd,
+    encoding: "utf8",
+    env: { ...process.env, ...env },
+    maxBuffer: 2 ** 26,
+  });
   return { ok: r.status === 0, text: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ?? ""}` };
 };
 const tail = (t, n = 12) => t.trim().split("\n").slice(-n).join("\n      ");
@@ -45,12 +60,20 @@ const said = (id, what, ok, more = "") => {
 mkdirSync(WORK, { recursive: true });
 mkdirSync(OUT, { recursive: true });
 const address = `http://127.0.0.1:${PORT}`;
-const env = { PARADISE_UI: address, PARADISE_DIST: join(WORK, "dist"), PARADISE_OUT: join(WORK, "dist/r") };
+const env = {
+  PARADISE_UI: address,
+  PARADISE_DIST: join(WORK, "dist"),
+  PARADISE_OUT: join(WORK, "dist/r"),
+};
 for (const t of ["registry", "cli"]) {
   const r = run(["node", `tools/${t}.ts`], UI, env);
   if (!r.ok) throw new Error(r.text);
 }
-const site = spawn("node", ["tools/serve.mjs", String(PORT)], { cwd: UI, env: { ...process.env, ...env }, stdio: "ignore" });
+const site = spawn("node", ["tools/serve.mjs", String(PORT)], {
+  cwd: UI,
+  env: { ...process.env, ...env },
+  stdio: "ignore",
+});
 const b = await launch();
 const axe = readFileSync(join(UI, "node_modules/axe-core/axe.min.js"), "utf8");
 await wait(800);
@@ -70,13 +93,48 @@ for (const [n, id] of ids.entries()) {
     t = Date.now();
     return s;
   };
-  const made = run(["pnpm", "dlx", TGZ, "new", app, "--framework", id, "--style", style, "--accent", accent, "--density", density, "--mode", mode, "--yes"], WORK);
-  said(id, `new, ${style} ${accent} ${density} ${mode}`, made.ok, made.ok ? took() : tail(made.text));
+  const made = run(
+    [
+      "pnpm",
+      "dlx",
+      TGZ,
+      "new",
+      app,
+      "--framework",
+      id,
+      "--style",
+      style,
+      "--accent",
+      accent,
+      "--density",
+      density,
+      "--mode",
+      mode,
+      "--yes",
+    ],
+    WORK,
+  );
+  said(
+    id,
+    `new, ${style} ${accent} ${density} ${mode}`,
+    made.ok,
+    made.ok ? took() : tail(made.text),
+  );
   if (!made.ok) continue;
   const added = run(["pnpm", "dlx", TGZ, "add", "tabs", "drawer"], dir);
-  said(id, "add tabs drawer", added.ok && /tabs\.tsx/.test(added.text), added.ok ? "" : tail(added.text));
+  said(
+    id,
+    "add tabs drawer",
+    added.ok && /tabs\.tsx/.test(added.text),
+    added.ok ? "" : tail(added.text),
+  );
   const again = run(["pnpm", "dlx", TGZ, "init"], dir);
-  said(id, "init again changes nothing", /Nothing to do/.test(again.text), /Nothing to do/.test(again.text) ? "" : tail(again.text));
+  said(
+    id,
+    "init again changes nothing",
+    /Nothing to do/.test(again.text),
+    /Nothing to do/.test(again.text) ? "" : tail(again.text),
+  );
   const built = run(["pnpm", "build"], dir);
   said(id, "build", built.ok, built.ok ? took() : tail(built.text, 30));
   const types = run(how.types ?? ["pnpm", "exec", "tsc", "--noEmit"], dir);
@@ -84,30 +142,75 @@ for (const [n, id] of ids.entries()) {
   if (!built.ok) continue;
   const port = String(PORT + 301 + n);
   const url = `http://localhost:${port}/`;
-  const s = spawn(how.start(port)[0], how.start(port).slice(1), { cwd: dir, detached: true, stdio: "ignore", env: { ...process.env, PORT: port, NODE_ENV: "production" } });
+  const s = spawn(how.start(port)[0], how.start(port).slice(1), {
+    cwd: dir,
+    detached: true,
+    stdio: "ignore",
+    env: { ...process.env, PORT: port, NODE_ENV: "production" },
+  });
   for (let i = 0; i < 60 && !(await fetch(url).catch(() => null))?.ok; i++) await wait(250);
   const html = await fetch(url).then((r) => r.text(), String);
-  if (how.look === undefined && id !== "laravel-react") said(id, "the server sends the page", /SO-1042/.test(html));
-  for (const [w, h] of [[1440, 900], [360, 740]]) {
-    const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce", hasTouch: w < 500, isMobile: w < 500 });
+  if (how.look === undefined && id !== "laravel-react")
+    said(id, "the server sends the page", /SO-1042/.test(html));
+  for (const [w, h] of [
+    [1440, 900],
+    [360, 740],
+  ]) {
+    const c = await b.newContext({
+      viewport: { width: w, height: h },
+      reducedMotion: "reduce",
+      hasTouch: w < 500,
+      isMobile: w < 500,
+    });
     const p = await c.newPage();
     const errors = new Set();
     p.on("pageerror", (e) => errors.add(e.message.slice(0, 300)));
-    p.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.add(m.text().slice(0, 300)));
-    p.on("requestfailed", (r) => !/ERR_ABORTED/.test(r.failure()?.errorText ?? "") && errors.add(`${r.failure()?.errorText} ${r.url()}`));
+    p.on(
+      "console",
+      (m) => ["error", "warning"].includes(m.type()) && errors.add(m.text().slice(0, 300)),
+    );
+    p.on(
+      "requestfailed",
+      (r) =>
+        !/ERR_ABORTED/.test(r.failure()?.errorText ?? "") &&
+        errors.add(`${r.failure()?.errorText} ${r.url()}`),
+    );
     const look = async (what, ours = true) => {
-      const now = await p.evaluate(() => (document.documentElement.classList.contains("dark") ? "dark" : "light"));
+      const now = await p.evaluate(() =>
+        document.documentElement.classList.contains("dark") ? "dark" : "light",
+      );
       await p.screenshot({ path: join(OUT, `${id}-${what}-${w}-${now}.png`) });
       const wide = await p.evaluate(() => document.documentElement.scrollWidth);
       await p.evaluate(axe);
       const r = await p.evaluate(() => axe.run(document, { resultTypes: ["violations"] }));
-      const found = r.violations.map((x) => `${x.id} ${x.impact} ${x.nodes.length} (${x.nodes[0].target.join(" ").slice(0, 90)})`).join("; ");
-      said(id, `${what} ${w} ${now}${ours ? "" : ", a page of the framework, only told"}`, !ours || (!found && wide <= w), `${wide > w ? `scrolls sideways, ${wide}; ` : ""}${found}`);
+      const found = r.violations
+        .map(
+          (x) =>
+            `${x.id} ${x.impact} ${x.nodes.length} (${x.nodes[0].target.join(" ").slice(0, 90)})`,
+        )
+        .join("; ");
+      said(
+        id,
+        `${what} ${w} ${now}${ours ? "" : ", a page of the framework, only told"}`,
+        !ours || (!found && wide <= w),
+        `${wide > w ? `scrolls sideways, ${wide}; ` : ""}${found}`,
+      );
     };
     try {
       await p.goto(url, { waitUntil: "networkidle" });
-      const font = await p.evaluate(() => document.fonts.ready.then((f) => [...f].filter((x) => x.status === "loaded").length));
-      said(id, `opens in ${mode} with its font, ${w}`, font > 0 && (await p.evaluate((m) => document.documentElement.classList.contains("dark") === (m === "dark"), mode)), `${font} font files, "${await p.title()}"`);
+      const font = await p.evaluate(() =>
+        document.fonts.ready.then((f) => [...f].filter((x) => x.status === "loaded").length),
+      );
+      said(
+        id,
+        `opens in ${mode} with its font, ${w}`,
+        font > 0 &&
+          (await p.evaluate(
+            (m) => document.documentElement.classList.contains("dark") === (m === "dark"),
+            mode,
+          )),
+        `${font} font files, "${await p.title()}"`,
+      );
       for (let turn = 0; turn < 2; turn++) {
         const add = p.getByRole("button", { name: "New order" });
         await look("orders");
@@ -120,11 +223,21 @@ for (const [n, id] of ids.entries()) {
         await p.goto(url + (how.look ?? "look"), { waitUntil: "networkidle" });
         await p.getByRole("heading", { name: "Look", exact: true }).waitFor({ timeout: 5000 });
         await look("look");
-        await p.getByRole("button", { name: /^(Light|Dark)$/ }).first().click();
+        await p
+          .getByRole("button", { name: /^(Light|Dark)$/ })
+          .first()
+          .click();
         await wait(400);
         if (turn) break;
         await p.reload({ waitUntil: "networkidle" });
-        said(id, `the choice stays after a reload, ${w}`, await p.evaluate((m) => document.documentElement.classList.contains("dark") !== (m === "dark"), mode));
+        said(
+          id,
+          `the choice stays after a reload, ${w}`,
+          await p.evaluate(
+            (m) => document.documentElement.classList.contains("dark") !== (m === "dark"),
+            mode,
+          ),
+        );
         await p.goto(url, { waitUntil: "networkidle" });
       }
       await p.goto(url, { waitUntil: "networkidle" });
@@ -137,7 +250,11 @@ for (const [n, id] of ids.entries()) {
       await p.getByRole("button", { name: "New order" }).click();
       await p.getByRole("button", { name: "Save order" }).click();
       await wait(300);
-      said(id, `an empty name keeps the dialog open, ${w}`, await p.getByRole("dialog").isVisible());
+      said(
+        id,
+        `an empty name keeps the dialog open, ${w}`,
+        await p.getByRole("dialog").isVisible(),
+      );
       await p.getByLabel("Customer").fill("Acme");
       await p.getByRole("button", { name: "Save order" }).click();
       await p.getByText("Acme", { exact: true }).first().waitFor({ timeout: 5000 });

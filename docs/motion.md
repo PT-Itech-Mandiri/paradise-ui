@@ -126,21 +126,21 @@ What a press costs before anything is seen counts more than the frames after it.
 
 ### Folding, growing, changing
 
-| Part                             | Before                                | Now                                                                                                                                                       |
-| -------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| accordion, collapsible           | text slid, everything under it jumped | the height glides both ways                                                                                                                               |
-| tree                             | arrow turned, branches jumped         | branches fold and unfold                                                                                                                                  |
-| sidebar                          | jumped                                | one layout change, then the page slides to its place; the mark goes to the current page                                                                   |
+| Part                             | Before                                | Now                                                                                                                                                                                                    |
+| -------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| accordion, collapsible           | text slid, everything under it jumped | the height glides both ways                                                                                                                                                                            |
+| tree                             | arrow turned, branches jumped         | branches fold and unfold                                                                                                                                                                               |
+| sidebar                          | jumped                                | one layout change, then the page slides to its place; the mark goes to the current page                                                                                                                |
 | data-table                       | nothing                               | up to 12 rows glide to their place after sorting; a longer table, or a page of other rows, fades in as one, and so does a table that gets other columns; the arrow turns; `detail` unfolds under a row |
-| tag, file lists, quotation lines | nothing                               | a new one makes room, a removed one closes its gap                                                                                                        |
-| tabs, content                    | nothing                               | comes from the side of its tab, the box glides to its height                                                                                              |
-| stepper                          | nothing                               | the line fills, the tick pops                                                                                                                             |
-| calendar                         | nothing                               | the month comes from its side                                                                                                                             |
-| field, form                      | errors pushed the form down           | the error makes room and fades in; wrong fields shake once on submit                                                                                      |
-| file-upload, file-item           | colour                                | colour and arrow while something hangs over it, without flicker; the end of a file turns in                                                               |
-| stat, badge                      | nothing                               | the figure turns up when it grew, down when it shrank                                                                                                     |
-| progress, meter, pipe-progress   | 300 ms in every style                 | in the time of the style; an unknown length is an even block that goes along                                                                              |
-| skeleton                         | pulse                                 | quiet pulse of tone, no light passing through                                                                                                             |
+| tag, file lists, quotation lines | nothing                               | a new one makes room, a removed one closes its gap                                                                                                                                                     |
+| tabs, content                    | nothing                               | comes from the side of its tab, the box glides to its height                                                                                                                                           |
+| stepper                          | nothing                               | the line fills, the tick pops                                                                                                                                                                          |
+| calendar                         | nothing                               | the month comes from its side                                                                                                                                                                          |
+| field, form                      | errors pushed the form down           | the error makes room and fades in; wrong fields shake once on submit                                                                                                                                   |
+| file-upload, file-item           | colour                                | colour and arrow while something hangs over it, without flicker; the end of a file turns in                                                                                                            |
+| stat, badge                      | nothing                               | the figure turns up when it grew, down when it shrank                                                                                                                                                  |
+| progress, meter, pipe-progress   | 300 ms in every style                 | in the time of the style; an unknown length is an even block that goes along                                                                                                                           |
+| skeleton                         | pulse                                 | quiet pulse of tone, no light passing through                                                                                                                                                          |
 
 ### The controls you feel
 
@@ -158,16 +158,16 @@ What the finger holds stays without delay, and so do the figures beside it (rota
 
 ### Screens
 
-| Screen       | Now                                                                                                               |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- |
-| dashboard    | a dismissed notice closes its gap; months and days come from their side; counting stock fades over to the figures |
-| orders       | sorting and filtering glide, the panel comes in from the right and the table fades over to its new width, approving shows its work in the button            |
-| inbox        | a sent message fades in, the mark goes to the open conversation, loading fades over to the list                   |
-| product      | tabs from their side; from the front view to the side view as well                                                |
-| quotation    | lines and files make room and close up, totals turn                                                               |
-| settings     | tabs from their side, saving tells you in a toast                                                                 |
-| sign-in      | from step to step, the focus goes along                                                                           |
-| the showcase | pages fade; another style, accent or mode fades over the whole page at once                                       |
+| Screen       | Now                                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| dashboard    | a dismissed notice closes its gap; months and days come from their side; counting stock fades over to the figures                                |
+| orders       | sorting and filtering glide, the panel comes in from the right and the table fades over to its new width, approving shows its work in the button |
+| inbox        | a sent message fades in, the mark goes to the open conversation, loading fades over to the list                                                  |
+| product      | tabs from their side; from the front view to the side view as well                                                                               |
+| quotation    | lines and files make room and close up, totals turn                                                                                              |
+| settings     | tabs from their side, saving tells you in a toast                                                                                                |
+| sign-in      | from step to step, the focus goes along                                                                                                          |
+| the showcase | pages fade; another style, accent or mode fades over the whole page at once                                                                      |
 
 ## What stays still, and why
 

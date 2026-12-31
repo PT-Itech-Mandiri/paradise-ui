@@ -192,8 +192,17 @@ for (const [id, [path, role, name, box]] of Object.entries(WHAT)) {
       `${style} ${id.padEnd(15)} ${builds.split(",")[i].split("/").slice(-3).join("/").padEnd(24)} ${m("all")} ms: styles ${m("styles")}, layout ${m("layout")}, paint ${m("paint")}; asked for ${m("asked")} times`,
     );
     if (process.env.TOP) {
-      const every = [...new Set(r.flatMap((x) => Object.keys(x.names)))].map((k) => [k, mid(r.map((x) => x.names[k] ?? 0))]);
-      console.log(`   ${every.toSorted((x, y) => y[1] - x[1]).slice(0, 12).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(", ")}`);
+      const every = [...new Set(r.flatMap((x) => Object.keys(x.names)))].map((k) => [
+        k,
+        mid(r.map((x) => x.names[k] ?? 0)),
+      ]);
+      console.log(
+        `   ${every
+          .toSorted((x, y) => y[1] - x[1])
+          .slice(0, 12)
+          .map(([k, v]) => `${k} ${v.toFixed(1)}`)
+          .join(", ")}`,
+      );
       const by = new Map();
       for (const x of r)
         for (const [line, ms, f] of x.lines)

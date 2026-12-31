@@ -16,7 +16,8 @@ test("no part hides its own focus ring", () => {
   expect(files.length).toBeGreaterThan(50);
   const bad = files.filter((file) =>
     [...readFileSync(join(root, file), "utf8").matchAll(/"[^"\n]*"|`[^`]*`/g)].some(
-      ([text]) => /(^|[\s"`])outline-none\b/.test(text) && /focus-visible\]?:-?outline-\d/.test(text),
+      ([text]) =>
+        /(^|[\s"`])outline-none\b/.test(text) && /focus-visible\]?:-?outline-\d/.test(text),
     ),
   );
   expect(bad).toEqual([]);
