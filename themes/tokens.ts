@@ -113,7 +113,10 @@ function shadow(text: string): Token | null {
     const m = /^(inset )?((?:-?[\d.]+(?:px)? ){2,4})(.+)$/.exec(one.trim());
     const c = colour(m?.[3] ?? "");
     if (!m || !c) return null;
-    const [x = 0, y = 0, blur = 0, spread = 0] = (m[2] ?? "").trim().split(" ").map(Number.parseFloat);
+    const [x = 0, y = 0, blur = 0, spread = 0] = (m[2] ?? "")
+      .trim()
+      .split(" ")
+      .map(Number.parseFloat);
     if (c[3] === 0) continue;
     all.push({
       color: colourValue(c),
@@ -126,7 +129,13 @@ function shadow(text: string): Token | null {
   }
   // No shadow at all is one that cannot be seen: the format wants at least one.
   if (!all.length)
-    all.push({ color: colourValue([0, 0, 0, 0]), offsetX: px(0), offsetY: px(0), blur: px(0), spread: px(0) });
+    all.push({
+      color: colourValue([0, 0, 0, 0]),
+      offsetX: px(0),
+      offsetY: px(0),
+      blur: px(0),
+      spread: px(0),
+    });
   return { $type: "shadow", $value: all.length === 1 ? (all[0] as Json) : all };
 }
 const SIDES = ["top", "right", "bottom", "left"];
@@ -300,7 +309,11 @@ export function tokens(version: string): Group {
     $schema: "https://www.designtokens.org/schemas/2025.10/format.json",
     $description:
       "The colours, sizes, fonts and styles of Paradise UI. Written by ui/tools/tokens.ts from ui/themes: change it there.",
-    ...ext({ version, first: { ...FIRST }, css: { theme: { ...themeVars() }, colour: { ...scaleVars() } } }),
+    ...ext({
+      version,
+      first: { ...FIRST },
+      css: { theme: { ...themeVars() }, colour: { ...scaleVars() } },
+    }),
     font: Object.fromEntries(
       FONT_IDS.map((id) => [
         id,
@@ -343,7 +356,9 @@ export function tokens(version: string): Group {
     color: Object.fromEntries(
       SCALE_IDS.map((id) => [
         id,
-        Object.fromEntries(scale(id).map(({ step, hex }) => [String(step), colourToken(hex) as Group])),
+        Object.fromEntries(
+          scale(id).map(({ step, hex }) => [String(step), colourToken(hex) as Group]),
+        ),
       ]),
     ),
     accent: Object.fromEntries(
@@ -358,7 +373,8 @@ export function tokens(version: string): Group {
 }
 /** One token to a line, so a change shows as the line it is. */
 export function write(value: Json, pad = ""): string {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return JSON.stringify(value);
+  if (value === null || typeof value !== "object" || Array.isArray(value))
+    return JSON.stringify(value);
   const all = Object.entries(value as Group);
   if ("$value" in (value as Group) || !all.length) return JSON.stringify(value);
   return `{\n${all.map(([k, v]) => `${pad}  ${JSON.stringify(k)}: ${write(v, `${pad}  `)}`).join(",\n")}\n${pad}}`;

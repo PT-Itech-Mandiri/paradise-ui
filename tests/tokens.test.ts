@@ -3,8 +3,16 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { ACCENT_IDS, accentColours, STYLE_IDS } from "../themes/colours";
-import { styleVars } from "../themes/css";
-import { TEXT, themeVars, TYPE, typeUtilities } from "../themes/foundations";
+import { foundationCss, styleVars, tailwindCss } from "../themes/css";
+import {
+  FONTS,
+  stack,
+  TEXT,
+  themeVars,
+  TYPE,
+  TYPE_IDS,
+  typeUtilities,
+} from "../themes/foundations";
 import { oklch, PINS, SCALE_IDS, scale, STEPS, toOklab } from "../themes/scale";
 import { colour, COLOUR_USE, EXTENSION, plain, sum, token, tokens } from "../themes/tokens";
 
@@ -100,9 +108,20 @@ test("a role of text is one class that reads the tokens", () => {
   const rules = typeUtilities() as Any;
   expect(Object.keys(rules)).toHaveLength(Object.keys(TYPE).length);
   expect(rules["@utility type-title"]).toMatchObject({
-    "font-family": "var(--font-heading)",
+    "font-family": `--theme(--font-heading, ${stack("heading")})`,
     "font-weight": "var(--w-title)",
     "font-size": "var(--text-2xl)",
     "@media (width >= 40rem)": { "font-size": "var(--text-3xl)" },
   });
+});
+test("a class for text brings its typeface, also when the theme is inline and nothing else uses it", async () => {
+  const names = TYPE_IDS.map((id) => `type-${id}`);
+  const { compile } = await import("tailwindcss");
+  const inline = (await compile(`${tailwindCss()}@tailwind utilities;`)).build(names);
+  const bare = (await compile(`${foundationCss()}@tailwind utilities;`)).build(names);
+  for (const css of [inline, bare])
+    for (const id of TYPE_IDS) {
+      const rule = css.split(`.type-${id} {`)[1]?.split("}")[0] ?? "";
+      expect(rule, id).toContain(FONTS[TYPE[id].font].family);
+    }
 });

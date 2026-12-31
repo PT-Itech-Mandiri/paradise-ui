@@ -23,7 +23,7 @@ export const FONTS: Record<FontId, Font> = {
     npm: "@fontsource-variable/archivo",
     fallback: `"Plus Jakarta Sans Variable", ${SANS}`,
     weights: [100, 900],
-    role: "Titles, names of parts and big figures, from 18 px",
+    role: "Titles, names of parts and big figures, best from 18 px",
     not: "Not for text to read, and not in buttons or fields",
   },
   sans: {
@@ -255,7 +255,8 @@ export function typeUtilities(): Record<`@utility type-${string}`, Rule> {
     Object.entries(TYPE as Record<string, TypeRole>).map(([id, r]) => [
       `@utility type-${id}`,
       {
-        "font-family": `var(--font-${r.font})`,
+        // `--theme()` also reads a font from `@theme inline`, which gives no variable unless something else uses it.
+        "font-family": `--theme(--font-${r.font}, ${stack(r.font)})`,
         "font-weight": weightOf(r.weight),
         "letter-spacing": spacingOf(r.spacing),
         ...size(r.phone),

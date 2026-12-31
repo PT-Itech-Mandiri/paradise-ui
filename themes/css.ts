@@ -8,6 +8,8 @@ import {
   type StyleId,
   styleColours,
 } from "./colours.ts";
+import { FONT_IDS, FONTS, ruleCss, stack, themeVars, typeUtilities } from "./foundations.ts";
+import { scaleVars } from "./scale.ts";
 import { CORE, DENSITY, DENSITY_IDS, DROP, SHAPE, STYLE_DENSITY } from "./shape.ts";
 /** The values of one style, ready for `:root` and `.dark`. */
 export function styleVars(id: StyleId, mode: Mode, accent: AccentId = "red"): Colours {
@@ -26,6 +28,17 @@ export const FONT_VARS = {
   "font-mono": "'Geist Mono Variable', ui-monospace, monospace",
   "font-serif": "ui-serif, Georgia, serif",
 };
+/** The four typefaces under the names the classes use. */
+export const FACES = Object.fromEntries(FONT_IDS.map((id) => [`font-${id}`, stack(id)]));
+/** The packages their files come from. */
+export const FONT_PACKAGES = FONT_IDS.map((id) => FONTS[id].npm);
+export const scaleNames = (): Colours =>
+  Object.fromEntries(Object.entries(scaleVars()).map(([k, v]) => [`color-${k}`, v]));
+/** Text steps, room, widths and the rows of colours for Tailwind, and a class for each role of text. */
+export const foundationCss = () =>
+  `/* Paradise UI: sizes, colour rows and text roles. Written by tools/registry.ts from themes/. */
+${block("@theme", { ...themeVars(), ...scaleNames() })}
+${ruleCss(typeUtilities())}`;
 /** What a component needs beyond shadcn's own names, mixed from the colours a project already has. */
 export const coreVars = () => ({
   light: {
@@ -82,3 +95,23 @@ export function switchCss(): string {
     ...DENSITY_IDS.map((id) => block(`[data-density="${id}"]`, DENSITY[id])),
   ].join("\n");
 }
+/** Every value as plain CSS: the first style in `:root`, the others behind their attributes. */
+export const tokensCss = () =>
+  `/* Paradise UI: colours, sizes and fonts as CSS. Dark is the class "dark" on <html>. Fonts come from npm: ${FONT_PACKAGES.join(", ")}. */
+${block(":root", { ...FACES, ...themeVars(), ...scaleNames(), ...styleVars("lobby", "light") })}
+${block(".dark", styleVars("lobby", "dark"))}
+${switchCss()}`;
+/** The names for Tailwind 4, to be imported after Tailwind and paradise.css. */
+export const tailwindCss = () =>
+  `/* Paradise UI for Tailwind 4: @import "tailwindcss"; @import "./paradise.css"; @import "./tailwind.css"; */
+@custom-variant dark (&:is(.dark *));
+
+${block("@theme inline", {
+  ...FACES,
+  ...Object.fromEntries(
+    Object.keys({ ...styleColours("lobby", "light"), ...accentColours("red", "light") }).map(
+      (c) => [`color-${c}`, `var(--${c})`],
+    ),
+  ),
+})}
+${foundationCss()}`;
