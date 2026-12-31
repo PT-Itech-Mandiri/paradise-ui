@@ -133,7 +133,7 @@ export function Inbox() {
                     aria-current={t.id === now || undefined}
                     onClick={() => setOpen(t.id)}
                     className={cn(
-                      "flex w-full cursor-pointer items-center gap-3 rounded-(--r-control) px-2 py-2.5 text-left text-(length:--fs-control) outline-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                      "flex w-full cursor-pointer items-center gap-3 rounded-(--r-control) px-2 py-2.5 text-left text-(length:--fs-control) hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                       t.id === now && "md:bg-accent",
                     )}
                   >

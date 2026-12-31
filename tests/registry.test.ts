@@ -4,7 +4,8 @@ import { join, resolve } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { ITEMS } from "../docs/items";
 import { contrastReport, STYLE_IDS } from "../themes/colours";
-import { coreVars, styleVars } from "../themes/css";
+import { coreVars, styleVars, switchCss } from "../themes/css";
+import { gloss } from "../tools/gloss";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const SRC = join(ROOT, "registry/paradise");
@@ -111,4 +112,44 @@ test("no component reads a value that the core does not have", () => {
 });
 test("no name of a real company and no long dash in what is shown", () => {
   for (const s of screens) expect(s).not.toMatch(/—|perkasa/i);
+});
+test("nothing shines: no white light on a part, a block or a style", () => {
+  const files = [
+    ...["ui", "lib", "components", "hooks"].flatMap((d) =>
+      readdirSync(join(SRC, d)).map((f) => join(SRC, d, f)),
+    ),
+    ...names("blocks").flatMap((b) =>
+      readdirSync(join(SRC, "blocks", b)).map((f) => join(SRC, "blocks", b, f)),
+    ),
+    ...readdirSync(join(ROOT, "docs/demos")).map((f) => join(ROOT, "docs/demos", f)),
+    join(ROOT, "themes/shape.ts"),
+  ].filter((f) => /\.(tsx?|css)$/.test(f));
+  expect(files.length).toBeGreaterThan(150);
+  expect(files.flatMap((f) => gloss(text(f)).map((g) => `${f.split("/").at(-1)}: ${g}`))).toEqual(
+    [],
+  );
+  expect(gloss(switchCss())).toEqual([]);
+});
+test("the search for gloss finds what was there before, and lets matte things pass", () => {
+  for (const bad of [
+    `<span className="absolute inset-x-2 top-1 h-2 rounded-full bg-white/35" />`,
+    `"bg-gradient-to-b from-white/60 to-transparent"`,
+    `"shadow-[inset_0_2px_0_rgb(255_255_255/0.4)]"`,
+    `"shadow-[inset_0_2px_0_#fff]"`,
+    `style={{ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,.5), transparent)" }}`,
+    `"bg-[linear-gradient(110deg,transparent_40%,white_50%,transparent_60%)]"`,
+    `"[--light:color-mix(in_oklab,var(--cap)_68%,white)]"`,
+    `"color-mix(in oklab, white 40%, var(--cap))"`,
+    `<ellipse rx="9" ry="4" fill="#fff" opacity={0.4} />`,
+    `"animate-gleam"`.replace("animate-", ""),
+  ])
+    expect(gloss(bad), bad).not.toEqual([]);
+  for (const fine of [
+    `"[--rim:color-mix(in_oklab,var(--cap)_90%,white)]"`,
+    `"shadow-[inset_0_2px_3px_rgb(0_0_0/0.5)] text-white whitespace-nowrap"`,
+    `"bg-[linear-gradient(var(--th-bg),var(--th-bg))] font-semibold whitespace-nowrap"`,
+    `<mask id="m"><path d="M0 0" fill="white" /></mask>`,
+    `// a gleam once swept over it`,
+  ])
+    expect(gloss(fine), fine).toEqual([]);
 });

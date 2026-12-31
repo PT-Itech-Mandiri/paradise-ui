@@ -18,7 +18,9 @@ const touch = size.endsWith("t");
 const [width, height] = size.replace("t", "").split("x").map(Number);
 const { go, end } = await site(Number(process.env.PORT ?? 4476));
 for (const path of paths.split(","))
-  for (const style of styles === "all" ? ["lobby", "steel", "outline", "pop"] : styles.split(","))
+  for (const style of styles === "all"
+    ? ["lobby", "steel", "outline", "pop", "console"]
+    : styles.split(","))
     for (const mode of modes.split(",")) {
       const p = await go(
         path,
