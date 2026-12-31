@@ -11,6 +11,7 @@ import {
 import { cn } from "cn";
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
+import { Glide, Turn, useOrder } from "@/registry/paradise/lib/motion";
 import { coffee } from "@/registry/paradise/lib/pipo-poses";
 import { Avatar } from "@/registry/paradise/ui/avatar";
 import { CountBadge } from "@/registry/paradise/ui/badge";
@@ -60,6 +61,7 @@ export function Inbox() {
   React.useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
   }, [now, messages.length, loading]);
+  const thread = useOrder<HTMLDivElement>(messages);
   const send = () => {
     const body = text.trim();
     if (!body) return;
@@ -83,7 +85,7 @@ export function Inbox() {
         <section
           aria-label="Conversations"
           className={cn(
-            "flex w-full shrink-0 flex-col border-r border-border md:w-80",
+            "flex w-full shrink-0 flex-col border-r border-border transition-[opacity,translate] duration-(--m-pop) ease-(--ease-glide) max-md:starting:-translate-x-(--m-slide) max-md:starting:opacity-0 md:w-80",
             open && "max-md:hidden",
           )}
         >
@@ -116,55 +118,71 @@ export function Inbox() {
             />
           </div>
           <ScrollArea className="flex-1 px-2 pb-2" label="Conversations">
-            {loading
-              ? [0, 1, 2, 3].map((i) => (
-                  <div key={i} className="flex items-center gap-3 px-2 py-3">
-                    <Skeleton className="size-9 rounded-full" />
-                    <div className="flex flex-1 flex-col gap-1.5">
-                      <Skeleton className="h-3.5 w-2/3" />
-                      <Skeleton className="h-3" />
+            <Turn
+              as="div"
+              way="fade"
+              on={loading}
+              className="relative isolate md:data-glides:[&_[aria-current]]:bg-transparent"
+            >
+              <Glide
+                to="[aria-current]"
+                className="rounded-(--r-control) bg-accent max-md:hidden"
+              />
+              {loading
+                ? [0, 1, 2, 3].map((i) => (
+                    <div key={i} className="flex items-center gap-3 px-2 py-3">
+                      <Skeleton className="size-9 rounded-full" />
+                      <div className="flex flex-1 flex-col gap-1.5">
+                        <Skeleton className="h-3.5 w-2/3" />
+                        <Skeleton className="h-3" />
+                      </div>
                     </div>
-                  </div>
-                ))
-              : list.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    aria-current={t.id === now || undefined}
-                    onClick={() => setOpen(t.id)}
-                    className={cn(
-                      "flex w-full cursor-pointer items-center gap-3 rounded-(--r-control) px-2 py-2.5 text-left text-(length:--fs-control) outline-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-                      t.id === now && "md:bg-accent",
-                    )}
-                  >
-                    <Avatar name={t.name} status={t.here ? "online" : undefined} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-2">
-                        <span className="truncate font-semibold">{t.name}</span>
-                        <span className="shrink-0 text-[11px] text-muted-foreground">{t.time}</span>
-                      </span>
-                      <span className="flex items-center justify-between gap-2">
-                        <span
-                          className={cn(
-                            "truncate",
-                            t.unread ? "font-medium" : "text-muted-foreground",
-                          )}
-                        >
-                          {t.last}
+                  ))
+                : list.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      aria-current={t.id === now || undefined}
+                      onClick={() => setOpen(t.id)}
+                      className={cn(
+                        "flex w-full cursor-pointer items-center gap-3 rounded-(--r-control) px-2 py-2.5 text-left text-(length:--fs-control) outline-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                        t.id === now && "md:bg-accent",
+                      )}
+                    >
+                      <Avatar name={t.name} status={t.here ? "online" : undefined} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="truncate font-semibold">{t.name}</span>
+                          <span className="shrink-0 text-[11px] text-muted-foreground">
+                            {t.time}
+                          </span>
                         </span>
-                        {t.unread > 0 && <CountBadge count={t.unread} label="unread" />}
+                        <span className="flex items-center justify-between gap-2">
+                          <span
+                            className={cn(
+                              "truncate",
+                              t.unread ? "font-medium" : "text-muted-foreground",
+                            )}
+                          >
+                            {t.last}
+                          </span>
+                          {t.unread > 0 && <CountBadge count={t.unread} label="unread" />}
+                        </span>
                       </span>
-                    </span>
-                  </button>
-                ))}
-            {!loading && list.length === 0 && (
-              <Empty title="Nobody here" picture={<Pipo pose={coffee} className="h-28" />} />
-            )}
+                    </button>
+                  ))}
+              {!loading && list.length === 0 && (
+                <Empty title="Nobody here" picture={<Pipo pose={coffee} className="h-28" />} />
+              )}
+            </Turn>
           </ScrollArea>
         </section>
         <section
           aria-label={`Conversation with ${talk?.name}`}
-          className={cn("flex min-w-0 flex-1 flex-col bg-card", !open && "max-md:hidden")}
+          className={cn(
+            "flex min-w-0 flex-1 flex-col bg-card transition-[opacity,translate] duration-(--m-pop) ease-(--ease-glide) max-md:starting:translate-x-(--m-slide) max-md:starting:opacity-0",
+            !open && "max-md:hidden",
+          )}
         >
           <div className="flex items-center gap-3 border-b border-border px-4 py-2.5">
             <IconButton
@@ -193,7 +211,7 @@ export function Inbox() {
             </Tooltip>
           </div>
           <ScrollArea className="flex-1 px-4" label="Messages">
-            <div className="mx-auto flex max-w-3xl flex-col py-4">
+            <div ref={thread} className="mx-auto flex max-w-3xl flex-col py-4">
               {loading ? (
                 <Spinner className="mx-auto my-10 size-6 text-muted-foreground" />
               ) : messages.length ? (

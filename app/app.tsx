@@ -13,6 +13,7 @@ import {
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
 import { mark } from "@/registry/paradise/lib/glyphs";
+import { Turn } from "@/registry/paradise/lib/motion";
 import { Button } from "@/registry/paradise/ui/button";
 import { CommandPalette } from "@/registry/paradise/ui/command";
 import { Glyph } from "@/registry/paradise/ui/glyph";
@@ -40,17 +41,18 @@ const Themes = React.lazy(() => import("./pages/themes"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
 const Products = React.lazy(() => import("./pages/products"));
+const Worst = React.lazy(() => import("./pages/worst"));
 const View = React.lazy(() => import("./pages/view"));
 const ComponentPage = React.lazy(() => import("./pages/component"));
 
 function usePath() {
-  const hash = React.useSyncExternalStore(
-    (tell) => {
-      addEventListener("hashchange", tell);
-      return () => removeEventListener("hashchange", tell);
-    },
-    () => location.hash,
-  );
+  const [hash, setHash] = React.useState(() => location.hash);
+  // The page that is there stays until the next one is loaded, so no grey block flashes between them.
+  React.useEffect(() => {
+    const go = () => React.startTransition(() => setHash(location.hash));
+    addEventListener("hashchange", go);
+    return () => removeEventListener("hashchange", go);
+  }, []);
   return hash.replace(/^#\//, "").split("/");
 }
 const PARTS = (Object.keys(GROUPS) as GroupId[])
@@ -148,6 +150,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Feel />
     ) : area === "board" ? (
       <Board />
+    ) : area === "worst" ? (
+      <Worst />
     ) : (
       <Home />
     );
@@ -222,7 +226,11 @@ function Shell({ area, id }: { area: string; id: string }) {
           <LookBar />
         </TopBar>
         <main className="flex min-w-0 flex-1 flex-col px-4 py-6 sm:px-8 sm:py-9">
-          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>{page}</React.Suspense>
+          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>
+            <Turn as="div" way="fade" on={`${area}/${id}`} className="flex min-w-0 flex-1 flex-col">
+              {page}
+            </Turn>
+          </React.Suspense>
         </main>
       </div>
       <CommandPalette
