@@ -434,10 +434,7 @@ export function useOrder<T extends HTMLElement>(on: unknown, { most = 60, still 
       const then = old.get(e);
       if (!then || !at) return [e, null] as const;
       const seen = run.current.has(e) ? new DOMMatrixReadOnly(styleOf(e).transform) : null;
-      return [
-        e,
-        [then[0] - at[0] + (seen?.m41 ?? 0), then[1] - at[1] + (seen?.m42 ?? 0)],
-      ] as const;
+      return [e, [then[0] - at[0] + (seen?.m41 ?? 0), then[1] - at[1] + (seen?.m42 ?? 0)]] as const;
     });
     for (const [e, by] of moves) {
       if (by && Math.hypot(by[0], by[1]) < 1) continue;

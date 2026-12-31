@@ -156,13 +156,13 @@ export function ThrottleLever<Value extends string>({
             >
               <span
                 className={cn(
-                  "h-[3px] w-3 rounded-full",
+                  "h-[3px] w-3 rounded-full transition-colors duration-(--m-fast)",
                   i === at ? "bg-foreground" : "bg-(--line)",
                 )}
               />
               <span
                 className={cn(
-                  "text-xs leading-none whitespace-nowrap",
+                  "text-xs leading-none whitespace-nowrap transition-colors duration-(--m-fast)",
                   i === at ? "font-extrabold text-foreground" : "font-semibold text-foreground/75",
                 )}
               >

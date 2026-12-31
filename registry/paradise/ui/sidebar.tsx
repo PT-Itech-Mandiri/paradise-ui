@@ -55,14 +55,17 @@ export function SidebarProvider({
     const a = play(page, [{ transform: `translateX(${by}px)` }, { transform: "none" }]);
     run.current = a;
     if (!a) return;
-    const root = box.current;
-    root.dataset.moving = "";
-    // On an element of its own: a value on the root would make the browser look at everything on the page again.
-    under.current.style.width = `${Math.max(now, now + by)}px`;
+    // Written on the two elements themselves. A mark on the root that styles what is under it would make the browser work out
+    // the styles of the whole page again, twice.
+    const floor = under.current;
+    floor.style.width = `${Math.max(now, now + by)}px`;
+    floor.hidden = false;
+    page.dataset.moving = "";
     a.onfinish = () => {
       if (run.current !== a) return;
       run.current = null;
-      delete root.dataset.moving;
+      floor.hidden = true;
+      delete page.dataset.moving;
     };
   }, [narrow, phone]);
   return (
@@ -71,7 +74,7 @@ export function SidebarProvider({
         ref={box}
         data-slot="sidebar-provider"
         className={cn(
-          "relative isolate flex min-h-dvh w-full overflow-x-clip data-moving:[&>[data-slot=sidebar]+*]:relative data-moving:[&>[data-slot=sidebar]+*]:z-1 data-moving:[&>[data-slot=sidebar]+*]:bg-background data-moving:[&>[data-slot=sidebar]+*]:outline data-moving:[&>[data-slot=sidebar]+*]:outline-sidebar-border",
+          "relative isolate flex min-h-dvh w-full overflow-x-clip *:data-moving:relative *:data-moving:z-1 *:data-moving:bg-background *:data-moving:outline *:data-moving:outline-sidebar-border",
           className,
         )}
         {...props}
@@ -79,8 +82,9 @@ export function SidebarProvider({
         {children}
         <span
           ref={under}
+          hidden
           aria-hidden
-          className="absolute inset-y-0 left-0 -z-1 hidden bg-sidebar in-data-moving:block"
+          className="absolute inset-y-0 left-0 -z-1 bg-sidebar"
         />
       </div>
     </Context>

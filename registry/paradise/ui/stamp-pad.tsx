@@ -233,7 +233,10 @@ export function StampPad<Value extends string>({
         >
           <span
             aria-hidden
-            className={cn("text-xs font-medium text-muted-foreground", shown && "opacity-0")}
+            className={cn(
+              "text-xs font-medium text-muted-foreground transition-opacity duration-(--m-fast)",
+              shown && "opacity-0",
+            )}
           >
             {empty}
           </span>

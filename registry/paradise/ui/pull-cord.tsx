@@ -3,6 +3,7 @@ import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
 import { useDrag } from "@/registry/paradise/lib/drag";
+import { Turn } from "@/registry/paradise/lib/motion";
 import {
   ground,
   hand,
@@ -121,6 +122,7 @@ export function PullCord({
       call();
     }, 170);
   };
+  const said = busy ? "On its way" : (note ?? "Pull and let go");
   return (
     <div
       data-slot="pull-cord"
@@ -206,9 +208,9 @@ export function PullCord({
         )}
       >
         <span className="text-sm font-bold">{children}</span>
-        <span className="text-xs text-foreground/75">
-          {busy ? "On its way" : (note ?? "Pull and let go")}
-        </span>
+        <Turn on={said} way="fade" className="text-xs text-foreground/75">
+          {said}
+        </Turn>
       </span>
       <span role="status" className="sr-only">
         {busy ? "On its way" : ""}

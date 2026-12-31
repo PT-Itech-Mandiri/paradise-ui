@@ -6,25 +6,25 @@ This is a tool people use all day, so movement is short and quiet. It answers a 
 
 Each style has its own times, distances and curves at the end of its block in [`themes/shape.ts`](../themes/shape.ts). A style that names none gets the standard ones. Parts never read those directly. They read the `--m-*` values, which already include what the app and the reader want.
 
-| The style says         | Parts read                      | For                                                        |
-| ---------------------- | ------------------------------- | ---------------------------------------------------------- |
-| `t-press`              | `--m-press`                     | going down under a finger                                  |
-| `t-fast`               | `--m-fast`                      | hover, colours, coming back up                             |
-| `t-pop`, `pop-*`       | `--m-pop`, `--m-pop-scale`, ... | what opens beside something: menus, lists, tips            |
-| `t-out`                | `--m-out`                       | everything that closes. Always shorter than the opening    |
-| `t-box`, `box-*`       | `--m-box`, `--m-box-scale`, ... | what opens over the page: dialogs, drawers, toasts         |
-| `t-glide`, `ease-glide` | `--m-glide`                    | what moves or grows on the page                            |
-| `ease-mark`            | `--ease-mark`                   | the mark behind a tab. Lobby and Pop let it swing a little |
-| `beat`                 | `--m-beat`                      | how long the inside of a box waits for the box             |
-| `slide`, `shake`       | `--m-slide`, `--m-shake`        | steps and tabs from the side, "no"                         |
-| `press-tone`           | `--press-tone`                  | how much darker a press is                                 |
+| The style says          | Parts read                      | For                                                        |
+| ----------------------- | ------------------------------- | ---------------------------------------------------------- |
+| `t-press`               | `--m-press`                     | going down under a finger                                  |
+| `t-fast`                | `--m-fast`                      | hover, colours, coming back up                             |
+| `t-pop`, `pop-*`        | `--m-pop`, `--m-pop-scale`, ... | what opens beside something: menus, lists, tips            |
+| `t-out`                 | `--m-out`                       | everything that closes. Always shorter than the opening    |
+| `t-box`, `box-*`        | `--m-box`, `--m-box-scale`, ... | what opens over the page: dialogs, drawers, toasts         |
+| `t-glide`, `ease-glide` | `--m-glide`                     | what moves or grows on the page                            |
+| `ease-mark`             | `--ease-mark`                   | the mark behind a tab. Lobby and Pop let it swing a little |
+| `beat`                  | `--m-beat`                      | how long the inside of a box waits for the box             |
+| `slide`, `shake`        | `--m-slide`, `--m-shake`        | steps and tabs from the side, "no"                         |
+| `press-tone`            | `--press-tone`                  | how much darker a press is                                 |
 
-|                      | lobby | steel | outline | pop | space | foundry | brand |
-| -------------------- | ----- | ----- | ------- | --- | ----- | ------- | ----- |
-| menu opens, ms       | 180   | 90    | 180     | 190 | 170   | 150     | 180   |
-| anything closes, ms  | 120   | 60    | 130     | 100 | 100   | 80      | 120 |
-| dialog opens, ms     | 260   | 130   | 260     | 280 | 200   | 190     | 240 |
-| mark or row moves, ms | 240  | 110   | 240     | 260 | 180   | 170     | 220 |
+|                       | lobby | steel | outline | pop | space | foundry | brand |
+| --------------------- | ----- | ----- | ------- | --- | ----- | ------- | ----- |
+| menu opens, ms        | 180   | 90    | 180     | 190 | 170   | 150     | 180   |
+| anything closes, ms   | 120   | 60    | 130     | 100 | 100   | 80      | 120   |
+| dialog opens, ms      | 260   | 130   | 260     | 280 | 200   | 190     | 240   |
+| mark or row moves, ms | 240   | 110   | 240     | 260 | 180   | 170     | 220   |
 
 Pop is the loudest and Steel hardly moves.
 
@@ -44,21 +44,23 @@ A reader who asked their computer for less movement gets `--travel: 0`. Nothing 
 
 `lib/motion.tsx` has what CSS cannot do alone. All of them start from where a thing is seen now, so a change half way turns round instead of starting over.
 
-| Helper      | Does                                                                                            |
-| ----------- | ----------------------------------------------------------------------------------------------- |
-| `Glide`     | one mark that goes to whichever element is chosen or under the mouse                            |
-| `Room`      | a box that grows and shrinks with what is in it                                                 |
-| `Turn`      | a number, icon or step that changes in its place                                                |
-| `Presence`  | keeps what was removed until it has gone, closes the gap, hands the focus to the neighbour      |
-| `useOrder`  | rows keep their identity and glide to their new place                                           |
-| `Neighbour` | a popup that opens right after its neighbour comes from there                                   |
+| Helper           | Does                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `Glide`          | one mark that goes to whichever element is chosen or under the mouse                       |
+| `Room`           | a box that grows and shrinks with what is in it                                            |
+| `Turn`           | a number, icon or step that changes in its place                                           |
+| `Presence`       | keeps what was removed until it has gone, closes the gap, hands the focus to the neighbour |
+| `useOrder`       | rows keep their identity and glide to their new place                                      |
+| `Neighbour`      | a popup that opens right after its neighbour comes from there                              |
 | `shake`, `nudge` | "no", and "heard you, but I stay"                                                          |
 
 `hooks/use-work.ts` runs the work behind a button and says how it ended.
 
 ```tsx
 const save = useWork(() => api.save(order));
-<Button state={save.state} onClick={save.run}>Save</Button>;
+<Button state={save.state} onClick={save.run}>
+  Save
+</Button>;
 ```
 
 ## Every part
@@ -67,70 +69,70 @@ const save = useWork(() => api.save(order));
 
 ### Pressing
 
-| Part                                      | Before                       | Now                                                                                                              |
-| ----------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| button, icon-button, toggle, toolbar      | same time down and up        | down at once, up slower; darker, smaller or lower as the style has it                                             |
-| button while it works                     | text jumped aside for the spinner | same width; spinner, then a tick or a cross in the same place; a failed one shakes                          |
-| toggle-group, segmented-control, tabs     | the mark moved, not its width | mark goes and grows to the chosen one, turns round half way                                                      |
-| tabs, a list that is too long | cut at the edge | fades on the side where it goes on; the chosen tab never stands in the fade |
-| pagination                                | nothing                      | the mark goes to the new page; the arrows keep the focus at the ends                                              |
-| checkbox, radio-group, switch             | tick grew                    | tick grows, goes quicker than it comes; the knob gets a little smaller while pressed                                         |
-| slider                                    | knob grew                    | knob grows under the finger, value follows without delay                                                         |
-| link                                      | nothing                      | colour and line fade                                                                                             |
+| Part                                  | Before                            | Now                                                                                  |
+| ------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------ |
+| button, icon-button, toggle, toolbar  | same time down and up             | down at once, up slower; darker, smaller or lower as the style has it                |
+| button while it works                 | text jumped aside for the spinner | same width; spinner, then a tick or a cross in the same place; a failed one shakes   |
+| toggle-group, segmented-control, tabs | the mark moved, not its width     | mark goes and grows to the chosen one, turns round half way                          |
+| tabs, a list that is too long         | cut at the edge                   | fades on the side where it goes on; the chosen tab never stands in the fade          |
+| pagination                            | nothing                           | the mark goes to the new page; the arrows keep the focus at the ends                 |
+| checkbox, radio-group, switch         | tick grew                         | tick grows, goes quicker than it comes; the knob gets a little smaller while pressed |
+| slider                                | knob grew                         | knob grows under the finger, value follows without delay                             |
+| link                                  | nothing                           | colour and line fade                                                                 |
 
 ### Opening beside something
 
-| Part                                          | Before                             | Now                                                                                         |
-| --------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------- |
-| popover, menu, context-menu, select, combobox, autocomplete, date-picker, preview-card | grew, closed in a fixed 100 ms, not from the left or right | grow out of what opened them, go back the same way, quicker |
-| combobox, chips | faded in, gone at once | the ones behind a removed chip close up, unless a key took it |
-| menubar                                       | each menu blinked in               | the next menu slides over from the last one                                                 |
-| submenu                                       | nothing from the side              | comes out of its line                                                                       |
-| lines in them                                 | nothing                            | one ground glides after the mouse; with the keys it is there at once; the tick grows        |
-| tooltip                                       | grew                               | first one waits and grows, the next one beside it slides over                               |
-| navigation-menu                               | content slid, the box jumped       | the box grows to the new content as well                                                    |
+| Part                                                                                   | Before                                                     | Now                                                                                  |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| popover, menu, context-menu, select, combobox, autocomplete, date-picker, preview-card | grew, closed in a fixed 100 ms, not from the left or right | grow out of what opened them, go back the same way, quicker                          |
+| combobox, chips                                                                        | faded in, gone at once                                     | the ones behind a removed chip close up, unless a key took it                        |
+| menubar                                                                                | each menu blinked in                                       | the next menu slides over from the last one                                          |
+| submenu                                                                                | nothing from the side                                      | comes out of its line                                                                |
+| lines in them                                                                          | nothing                                                    | one ground glides after the mouse; with the keys it is there at once; the tick grows |
+| tooltip                                                                                | grew                                                       | first one waits and grows, the next one beside it slides over                        |
+| navigation-menu                                                                        | content slid, the box jumped                               | the box grows to the new content as well                                             |
 
 ### Opening over the page
 
-| Part          | Before                        | Now                                                                                                              |
-| ------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| dialog        | faded and grew as one         | backdrop and box, then what is in it a beat later; steps slide while the box glides to their height; a dialog under another steps back; an invalid form shakes its fields |
-| alert-dialog  | as dialog                     | the same, and a press beside it gives a nudge, because it needs an answer                                        |
-| shutter-dialog | a stretched picture          | the shutter really rolls up                                                                                      |
-| drawer        | slid, 300 ms in every style   | slides, its content a beat later; follows the finger and leaves at the speed of the flick                        |
-| toast         | 400 ms                        | comes in, the others make room; the text turns when work is done; goes the way it is swiped                      |
-| command       | faded                         | nothing, see below                                                                                               |
+| Part           | Before                      | Now                                                                                                                                                                       |
+| -------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| dialog         | faded and grew as one       | backdrop and box, then what is in it a beat later; steps slide while the box glides to their height; a dialog under another steps back; an invalid form shakes its fields |
+| alert-dialog   | as dialog                   | the same, and a press beside it gives a nudge, because it needs an answer                                                                                                 |
+| shutter-dialog | a stretched picture         | the shutter really rolls up                                                                                                                                               |
+| drawer         | slid, 300 ms in every style | slides, its content a beat later; follows the finger and leaves at the speed of the flick                                                                                 |
+| toast          | 400 ms                      | comes in, the others make room; the text turns when work is done; goes the way it is swiped                                                                               |
+| command        | faded                       | nothing, see below                                                                                                                                                        |
 
 ### Folding, growing, changing
 
-| Part                          | Before                                | Now                                                                                             |
-| ----------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| accordion, collapsible        | text slid, everything under it jumped | the height glides both ways                                                                     |
-| tree                          | arrow turned, branches jumped         | branches fold and unfold                                                                        |
-| sidebar                       | jumped                                | one layout change, then the page slides to its place; the mark goes to the current page         |
-| data-table                    | nothing                               | up to 12 rows glide to their place after sorting; a longer table, or a page of other rows, fades in as one; the arrow turns; `detail` unfolds under a row |
-| tag, file lists, quotation lines | nothing                            | a new one makes room, a removed one closes its gap                                              |
-| tabs, content                 | nothing                               | comes from the side of its tab, the box glides to its height                                    |
-| stepper                       | nothing                               | the line fills, the tick pops                                                                   |
-| calendar                      | nothing                               | the month comes from its side                                                                   |
-| field, form                   | errors pushed the form down           | the error makes room and fades in; wrong fields shake once on submit                            |
-| file-upload, file-item        | colour                                | colour and arrow while something hangs over it, without flicker; the end of a file turns in     |
-| stat, badge                   | nothing                               | the figure turns up when it grew, down when it shrank                                           |
-| progress, meter, pipe-progress | 300 ms in every style                | in the time of the style; an unknown length is an even block that goes along                    |
-| skeleton                      | pulse                                 | quiet pulse of tone, no light passing through                                                   |
+| Part                             | Before                                | Now                                                                                                                                                       |
+| -------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| accordion, collapsible           | text slid, everything under it jumped | the height glides both ways                                                                                                                               |
+| tree                             | arrow turned, branches jumped         | branches fold and unfold                                                                                                                                  |
+| sidebar                          | jumped                                | one layout change, then the page slides to its place; the mark goes to the current page                                                                   |
+| data-table                       | nothing                               | up to 12 rows glide to their place after sorting; a longer table, or a page of other rows, fades in as one; the arrow turns; `detail` unfolds under a row |
+| tag, file lists, quotation lines | nothing                               | a new one makes room, a removed one closes its gap                                                                                                        |
+| tabs, content                    | nothing                               | comes from the side of its tab, the box glides to its height                                                                                              |
+| stepper                          | nothing                               | the line fills, the tick pops                                                                                                                             |
+| calendar                         | nothing                               | the month comes from its side                                                                                                                             |
+| field, form                      | errors pushed the form down           | the error makes room and fades in; wrong fields shake once on submit                                                                                      |
+| file-upload, file-item           | colour                                | colour and arrow while something hangs over it, without flicker; the end of a file turns in                                                               |
+| stat, badge                      | nothing                               | the figure turns up when it grew, down when it shrank                                                                                                     |
+| progress, meter, pipe-progress   | 300 ms in every style                 | in the time of the style; an unknown length is an even block that goes along                                                                              |
+| skeleton                         | pulse                                 | quiet pulse of tone, no light passing through                                                                                                             |
 
 ### Screens
 
-| Screen            | Now                                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------------------- |
-| dashboard         | a dismissed notice closes its gap; months and days come from their side; counting stock fades over to the figures                                     |
-| orders            | sorting and filtering glide, the panel comes in from the right, approving shows its work in the button |
-| inbox             | a sent message fades in, the mark goes to the open conversation, loading fades over to the list                                                |
-| product           | tabs from their side; from the front view to the side view as well                                                   |
-| quotation         | lines and files make room and close up, totals turn                                             |
-| settings          | tabs from their side, saving tells you in a toast                                                |
-| sign-in           | from step to step, the focus goes along                                                         |
-| the showcase      | pages fade; another style, accent or mode fades over the whole page at once                     |
+| Screen       | Now                                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| dashboard    | a dismissed notice closes its gap; months and days come from their side; counting stock fades over to the figures |
+| orders       | sorting and filtering glide, the panel comes in from the right, approving shows its work in the button            |
+| inbox        | a sent message fades in, the mark goes to the open conversation, loading fades over to the list                   |
+| product      | tabs from their side; from the front view to the side view as well                                                |
+| quotation    | lines and files make room and close up, totals turn                                                               |
+| settings     | tabs from their side, saving tells you in a toast                                                                 |
+| sign-in      | from step to step, the focus goes along                                                                           |
+| the showcase | pages fade; another style, accent or mode fades over the whole page at once                                       |
 
 ## What stays still, and why
 

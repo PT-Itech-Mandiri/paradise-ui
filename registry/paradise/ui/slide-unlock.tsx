@@ -168,7 +168,7 @@ export function SlideUnlock({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 pr-14 text-sm font-bold text-white transition-opacity duration-160 motion-reduce:transition-none",
+          "pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 pr-14 text-sm font-bold text-white transition-opacity duration-(--m-fast) motion-reduce:transition-none",
           !unlocked && "opacity-0",
         )}
       >

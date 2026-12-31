@@ -4,7 +4,9 @@ import * as React from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { useWork } from "@/registry/paradise/hooks/use-work";
 import { Presence, read, useOrder } from "@/registry/paradise/lib/motion";
+import { Spring, SPRINGS } from "@/registry/paradise/lib/spring";
 import { Button } from "@/registry/paradise/ui/button";
+import { PaperTray } from "@/registry/paradise/ui/paper-tray";
 import { STYLE_IDS } from "../themes/colours";
 import { styleVars } from "../themes/css";
 import { CORE } from "../themes/shape";
@@ -208,16 +210,47 @@ test("every style closes quicker than it opens and stays quick", () => {
 test("no part writes a time of its own", async () => {
   const { readdirSync, readFileSync } = await import("node:fs");
   const dir = `${import.meta.dirname}/../registry/paradise/ui`;
-  const feel =
-    /bubble-slider|download-morph|drawn-tick|hold-button|magnetic-pill|press-checkbox|pressure-gauge|push-button|ratchet-dial|roll-stepper|slide-unlock|spring-tabs|tactile-card|toggle-switch-3d/;
-  const own = readdirSync(dir)
-    .filter((f) => !feel.test(f))
-    .flatMap((f) =>
-      [
-        ...readFileSync(`${dir}/${f}`, "utf8").matchAll(
-          /(?<![\w-])(?:duration|delay)-(?:\[\d+m?s\]|[1-9]\d*)(?![\w-])|--t-[a-z]+/g,
-        ),
-      ].map((m) => `${f}: ${m[0]}`),
-    );
+  const own = readdirSync(dir).flatMap((f) =>
+    [
+      ...readFileSync(`${dir}/${f}`, "utf8").matchAll(
+        /(?<![\w-])(?:duration|delay)-(?:\[\d+m?s\]|[1-9]\d*)(?![\w-])|--t-[a-z]+/g,
+      ),
+    ].map((m) => `${f}: ${m[0]}`),
+  );
   expect(own).toEqual([]);
+});
+
+test("a spring is as quick as the app says, and stands at once when it wants none", () => {
+  const frames: FrameRequestCallback[] = [];
+  vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((f) => frames.push(f));
+  const steps = (motion: string) => {
+    document.documentElement.style.setProperty("--motion", motion);
+    const spring = new Spring(0, SPRINGS.follow, () => undefined);
+    spring.to(1);
+    let n = 0;
+    for (let t = performance.now(); frames.length && n < 2000; n++) frames.shift()?.((t += 8));
+    expect(spring.at, motion).toBe(1);
+    return n;
+  };
+  const [whole, half] = [steps("1"), steps("0.5")];
+  expect(half / whole).toBeGreaterThan(0.4);
+  expect(half / whole).toBeLessThan(0.6);
+  expect(steps("0")).toBe(0);
+});
+test("a sheet that is taken out of the tray is seen on its way, and the keys go on with the next", async () => {
+  const user = userEvent.setup();
+  const file = (name: string) => new File(["x"], name, { lastModified: 1 });
+  // Two of one name are two sheets.
+  const { container } = render(
+    <PaperTray label="Papers" defaultValue={[file("a.pdf"), file("a.pdf"), file("b.pdf")]} />,
+  );
+  const sheets = () => container.querySelectorAll("[data-sheet]");
+  expect(sheets()).toHaveLength(3);
+  const first = screen.getAllByRole("button", { name: "Take out a.pdf" })[0];
+  first?.focus();
+  await user.keyboard("{Enter}");
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  expect(container.querySelectorAll("[data-sheet=out]")).toHaveLength(1);
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("Take out a.pdf");
+  await vi.waitFor(() => expect(sheets()).toHaveLength(2));
 });

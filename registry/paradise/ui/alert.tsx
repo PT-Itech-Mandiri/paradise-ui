@@ -55,7 +55,13 @@ export function Alert({
         <p className="font-semibold">{title}</p>
         {children && <div className="leading-normal text-foreground/85">{children}</div>}
       </div>
-      {under ? <div className="flex gap-2 max-sm:order-last max-sm:basis-full max-sm:pl-[calc(1.4em+0.75rem)]">{action}</div> : action}
+      {under ? (
+        <div className="flex gap-2 max-sm:order-last max-sm:basis-full max-sm:pl-[calc(1.4em+0.75rem)]">
+          {action}
+        </div>
+      ) : (
+        action
+      )}
       {onClose && (
         <Button
           variant="ghost"

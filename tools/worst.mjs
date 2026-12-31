@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { site } from "./browser.mjs";
 
-const [styles = "lobby,steel,outline,pop,space,foundry,brand", modes = "light"] =
+const [styles = "lobby,steel,outline,pop,console,space,foundry,brand", modes = "light"] =
   process.argv.slice(2);
 const OUT = resolve(import.meta.dirname, "../../out/ui/worst");
 mkdirSync(OUT, { recursive: true });

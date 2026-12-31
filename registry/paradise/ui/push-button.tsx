@@ -205,7 +205,7 @@ export function PushButton({
   };
   const s = size ?? "md";
   const part =
-    "col-start-1 row-start-1 flex items-center justify-center gap-[inherit] transition-[translate,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none";
+    "col-start-1 row-start-1 flex items-center justify-center gap-[inherit] transition-[translate,opacity] duration-(--m-pop) ease-(--ease) motion-reduce:transition-none";
   return (
     <button
       type={type}
@@ -229,7 +229,7 @@ export function PushButton({
           <span
             aria-hidden
             className={cn(
-              "absolute inset-0 bg-[#1f7672] transition-opacity duration-200 motion-reduce:transition-none",
+              "absolute inset-0 bg-[#1f7672] transition-opacity duration-(--m-pop) motion-reduce:transition-none",
               state !== "done" && "opacity-0",
             )}
           />
