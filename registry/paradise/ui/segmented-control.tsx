@@ -42,7 +42,7 @@ export function SegmentedControl<Value extends string>({
       name={name}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(min-content, 1fr))` }}
       className={cn(
-        "group/segments relative isolate grid w-fit rounded-[calc(var(--r-control)+1px)] border-(length:--bw-control) border-edge bg-muted p-[3px]",
+        "group/segments relative isolate grid w-fit rounded-[calc(var(--r-control)+1px)] border-(length:--bw-control) border-edge bg-muted p-[3px] shadow-(--sh-well)",
         size === "sm" ? "h-(--h-sm)" : "h-(--h-md)",
         disabled && "opacity-50",
         className,
@@ -50,7 +50,7 @@ export function SegmentedControl<Value extends string>({
     >
       <Glide
         to="[data-checked]"
-        className="rounded-[calc(var(--r-control)-3px)] bg-card shadow-[0_1px_2px_rgb(30_20_60/0.14)] ring-1 ring-edge"
+        className="rounded-[calc(var(--r-control)-3px)] bg-(--raise) shadow-(--sh-key) ring-1 ring-edge"
       />
       {options.map((o) => (
         <Radio.Root

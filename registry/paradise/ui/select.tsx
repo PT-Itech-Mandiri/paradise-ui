@@ -41,7 +41,7 @@ export function SelectTrigger({
         field,
         fieldText,
         focus,
-        "group/select flex w-full min-w-0 cursor-pointer items-center gap-2 px-(--pad-field) text-left whitespace-nowrap select-none focus-visible:outline-offset-1 [&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
+        "group/select flex w-full min-w-0 [--field:var(--pick)] shadow-(--sh-pick) cursor-pointer items-center gap-2 px-(--pad-field) text-left whitespace-nowrap select-none focus-visible:outline-offset-1 [&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
         size === "sm" ? "h-(--h-sm) text-(length:--fs-small)" : "h-(--h-md)",
         className,
       )}

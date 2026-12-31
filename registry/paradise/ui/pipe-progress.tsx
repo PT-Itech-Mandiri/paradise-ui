@@ -105,7 +105,7 @@ export function PipeProgress({
             {/* Sight-glass scale ticks */}
             <div aria-hidden className="pointer-events-none absolute inset-0 flex justify-evenly">
               {[1, 2, 3, 4].map((n) => (
-                <span key={n} className="h-2 w-[2px] rounded-b-full bg-[#6d6a86]" />
+                <span key={n} className="h-2 w-[2px] rounded-b-full bg-[#9aa0a8]" />
               ))}
             </div>
           </div>

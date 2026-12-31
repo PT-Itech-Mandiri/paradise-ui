@@ -32,7 +32,7 @@ export function Progress({
       {showValue && (
         <Primitive.Value className="text-(length:--fs-small) text-muted-foreground tabular-nums" />
       )}
-      <Primitive.Track className="col-span-2 h-2 overflow-hidden rounded-(--r-bar) bg-[color-mix(in_oklab,var(--foreground)_13%,transparent)]">
+      <Primitive.Track className="col-span-2 h-2 overflow-hidden rounded-(--r-bar) bg-[color-mix(in_oklab,var(--foreground)_13%,transparent)] shadow-(--sh-well)">
         <Primitive.Indicator
           style={{
             width: undefined,

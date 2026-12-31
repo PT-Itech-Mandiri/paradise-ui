@@ -39,7 +39,7 @@ export function Meter({
       <Primitive.Value className="text-(length:--fs-small) text-muted-foreground tabular-nums">
         {(shown) => valueText ?? shown}
       </Primitive.Value>
-      <Primitive.Track className="col-span-2 h-2 overflow-hidden rounded-(--r-bar) bg-[color-mix(in_oklab,var(--foreground)_13%,transparent)]">
+      <Primitive.Track className="col-span-2 h-2 overflow-hidden rounded-(--r-bar) bg-[color-mix(in_oklab,var(--foreground)_13%,transparent)] shadow-(--sh-well)">
         <Primitive.Indicator
           style={{ width: undefined, translate: `${((value - min) / (max - min) - 1) * 100}%` }}
           className={cn(

@@ -129,7 +129,7 @@ export function ShutterDialogContent({
 const Bolt = () => (
   <span
     aria-hidden
-    className="inline-flex size-3 items-center justify-center rounded-full bg-[#d6d9de] shadow-[0_1px_0_rgb(20_16_38/0.4)]"
+    className="inline-flex size-3 items-center justify-center rounded-full bg-[#aeb2ba] shadow-[0_1px_0_rgb(20_16_38/0.4)]"
   >
     <span className="h-[1.5px] w-2 -rotate-45 bg-[#6d6a86]" />
   </span>

@@ -13,7 +13,7 @@ export const touch =
   "relative pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 pointer-coarse:after:-translate-1/2";
 /** What a button does under the hand: down at once, up a little slower. How far and how dark is up to the style. */
 export const press =
-  "transition-[background-color,border-color,color,box-shadow,translate,scale,opacity,filter] duration-(--m-fast) ease-(--ease) active:not-data-disabled:duration-(--m-press) active:not-data-disabled:translate-(--m-press-shift) active:not-data-disabled:scale-(--m-press-scale) active:not-data-disabled:brightness-(--press-tone)";
+  "transition-[background-color,border-color,color,box-shadow,translate,scale,opacity,filter] duration-(--m-fast) ease-(--ease) active:not-data-disabled:duration-(--m-press) active:not-data-disabled:translate-(--m-press-shift) active:not-data-disabled:translate-y-(--m-press-drop) active:not-data-disabled:scale-(--m-press-scale) active:not-data-disabled:brightness-(--press-tone)";
 /** The same for something small that only changes its tone, such as a cross in a field. */
 export const pressSmall =
   "transition-[background-color,color,scale] duration-(--m-fast) ease-(--ease) active:not-data-disabled:duration-(--m-press) active:not-data-disabled:scale-90";

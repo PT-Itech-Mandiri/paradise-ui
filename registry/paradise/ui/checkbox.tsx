@@ -10,7 +10,7 @@ export function Checkbox({ className, ...props }: Primitive.Root.Props) {
     <Primitive.Root
       data-slot="checkbox"
       className={cn(
-        "group/check inline-flex size-[calc(var(--fs-control)*1.35)] shrink-0 cursor-pointer items-center justify-center rounded-(--r-check) border-(length:--bw-control) border-input bg-card transition-[background-color,border-color,scale] duration-(--m-fast) ease-(--ease) active:not-data-disabled:scale-90 hover:not-data-disabled:border-foreground data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary data-invalid:border-destructive data-readonly:cursor-default data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "group/check inline-flex size-[calc(var(--fs-control)*1.35)] shrink-0 cursor-pointer items-center justify-center rounded-(--r-check) border-(length:--bw-control) border-input bg-card shadow-(--sh-well) transition-[background-color,border-color,scale] duration-(--m-fast) ease-(--ease) active:not-data-disabled:scale-90 hover:not-data-disabled:border-foreground data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary data-invalid:border-destructive data-readonly:cursor-default data-disabled:cursor-not-allowed data-disabled:opacity-50",
         focus,
         touch,
         className,

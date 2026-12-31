@@ -1,145 +1,143 @@
-// film.mjs: someone tries the controls on the page "feel": frames in out/ui/film, 60 a second, with the hand in the picture
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+// film.mjs [style] [light|dark]: someone works at the desk on the page "feel": out/ui/feel.mp4, sixty pictures a second, with the
+// hand in the picture and the sounds the controls made. It needs ffmpeg.
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { site } from "./browser.mjs";
+import { listen, slow, tape } from "./slow.mjs";
 
-const OUT = resolve(import.meta.dirname, "../../out/ui/film");
-rmSync(OUT, { recursive: true, force: true });
+const [style = "console", mode = "light"] = process.argv.slice(2);
+const OUT = resolve(import.meta.dirname, "../../out/ui");
 mkdirSync(OUT, { recursive: true });
 const { go, end } = await site(Number(process.env.PORT ?? 4477));
-const W = 1280;
-const H = 800;
-const p = await go("feel", { style: "lobby", mode: process.argv[2] ?? "light" }, { width: W, height: H }, { motion: true, wait: 900 });
-// Time stands still until we say: every frame is exactly one sixtieth of a second, however slow this machine is.
-await p.clock.install();
-await p.evaluate(() => {
-  const hand = document.createElement("div");
-  hand.id = "hand";
-  hand.innerHTML = `<svg width="30" height="34" viewBox="0 0 30 34"><path d="M4 2l21 17.5-9.6 1.2 5.4 9.2-4.6 2.5-5.2-9.4L4 29.5z" fill="#15181e" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
-  hand.style.cssText = "position:fixed;left:0;top:0;z-index:99;pointer-events:none;transform-origin:4px 2px";
-  document.body.append(hand);
-  addEventListener("pointermove", (e) => {
-    hand.dataset.x = e.clientX - 4;
-    hand.dataset.y = e.clientY - 2;
-    hand.style.transform = `translate(${hand.dataset.x}px,${hand.dataset.y}px) scale(${e.buttons ? 0.86 : 1})`;
-  }, true);
-  for (const t of ["pointerdown", "pointerup"]) addEventListener(t, () => (hand.style.transform = `translate(${hand.dataset.x}px,${hand.dataset.y}px) scale(${t === "pointerdown" ? 0.86 : 1})`), true);
-});
-let n = 0;
-let [x, y] = [W * 0.7, 180];
+const p = await go(
+  "feel",
+  { style, mode },
+  { width: 1280, height: 800 },
+  { motion: true, wait: 900, before: tape(60) },
+);
+const s = await slow(p);
 const cdp = await p.context().newCDPSession(p);
-/** CSS transitions follow the same clock: they are paused and moved by hand. */
-const frame = async () => {
-  await p.clock.runFor(1000 / 60);
-  await p.evaluate(() => {
-    for (const a of document.getAnimations()) {
-      a.pause();
-      const t = Number(a.currentTime ?? 0) + 1000 / 60;
-      const all = a.effect?.getComputedTiming().endTime ?? 0;
-      if (Number.isFinite(Number(all)) && t >= Number(all)) a.finish();
-      else a.currentTime = t;
-    }
+const film = spawn(
+  "ffmpeg",
+  [
+    "-y",
+    "-loglevel",
+    "error",
+    "-f",
+    "image2pipe",
+    "-framerate",
+    "60",
+    "-c:v",
+    "mjpeg",
+    "-i",
+    "-",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "20",
+    "-pix_fmt",
+    "yuv420p",
+    `${OUT}/feel-silent.mp4`,
+  ],
+  { stdio: ["pipe", "inherit", "inherit"] },
+);
+s.each = async () => {
+  const { data } = await cdp.send("Page.captureScreenshot", {
+    format: "jpeg",
+    quality: 90,
+    optimizeForSpeed: true,
   });
-  const { data } = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 92 });
-  writeFileSync(`${OUT}/${String(n).padStart(5, "0")}.jpg`, Buffer.from(data, "base64"));
-  n += 1;
+  if (!film.stdin.write(Buffer.from(data, "base64")))
+    await new Promise((r) => film.stdin.once("drain", r));
 };
-const rest = async (ms) => {
-  for (let i = 0; i < Math.round((ms / 1000) * 60); i++) await frame();
-};
-const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-const to = async (tx, ty, ms = 480) => {
-  const [sx, sy] = [x, y];
-  const k = Math.round((ms / 1000) * 60);
-  for (let i = 1; i <= k; i++) {
-    const s = smooth(i / k);
-    x = sx + (tx - sx) * s;
-    y = sy + (ty - sy) * s - Math.sin(Math.PI * s) * Math.min(Math.abs(tx - sx) * 0.05, 14);
-    await p.mouse.move(x, y);
-    await frame();
-  }
-};
-const middle = async (l, dx = 0.5, dy = 0.45) => {
+const slot = (id, n = 0) => p.locator(`[data-slot=${id}]`).nth(n);
+/** The control itself: some carry the name of the part, in others it lies inside. */
+const grip = (id, role) =>
+  p.locator(`[data-slot=${id}][role=${role}]`).or(slot(id).getByRole(role)).first();
+const show = async (l, from = 0.3) => {
   const b = await l.boundingBox();
-  return [b.x + b.width * dx, b.y + b.height * dy];
+  await s.scroll(b.y - 800 * from, 520);
 };
-const tap = async (l, hold = 90, dx = 0.5) => {
-  await to(...(await middle(l, dx)));
-  await p.mouse.down();
-  await rest(hold);
-  await p.mouse.up();
-};
-/** The page glides to a place. */
-const scroll = async (by, ms = 700) => {
-  const from = await p.evaluate(() => scrollY);
-  const k = Math.round((ms / 1000) * 60);
-  for (let i = 1; i <= k; i++) {
-    await p.evaluate((v) => scrollTo(0, v), from + by * smooth(i / k));
-    await frame();
-  }
-};
+await show(p.getByRole("region", { name: "Order desk" }), 0.03);
+await s.turn(slot("rotary-knob").getByRole("slider"), 42, -90, 60, 1000);
+await s.rest(200);
+await s.pull(p.getByRole("spinbutton", { name: "Hour" }), [0, -95], 210);
+await s.rest(650);
+const lever = slot("throttle-lever").getByRole("slider");
+await s.pull(lever, [0, -72], 460, [0.26, 0.62]);
+await s.rest(250);
+await s.pull(slot("pull-cord").getByRole("button"), [7, 66], 380, [0.5, 0.72], 90);
+await s.rest(700);
+await s.tap(p.getByRole("radio", { name: "Approve" }), 90);
+await s.rest(800);
+await show(p.getByRole("region", { name: "Send" }), 0.18);
+await s.pull(slot("tear-ticket").getByRole("button"), [26, 92], 520, [0.7, 0.4]);
+await s.rest(900);
+await s.tap(p.getByRole("switch", { name: "Bank statements" }), 80);
+await s.rest(300);
+await s.tap(p.getByRole("switch", { name: "All jobs" }), 80);
+await s.rest(450);
+await s.scroll(-260, 480);
+await s.rest(1300);
+await s.tap(slot("guard-button").getByRole("button").last(), 90);
+await s.rest(600);
+await show(slot("push-button", 2), 0.4);
 const b = (name) => p.getByRole("button", { name, exact: true });
-await rest(300);
-await tap(b("Send order"), 160, 0.25);
-await rest(180);
-await tap(b("Keep it"), 90);
-await tap(b("Approve"), 90, 0.75);
-await tap(b("Remind me"), 90);
-await rest(200);
-await tap(b("Add"), 90);
-await tap(b("Like"), 120);
-await rest(150);
-await tap(b("Send the quotation"), 140);
-await rest(3300);
-const hold = b("Hold to delete");
-await scroll(330);
-await to(...(await middle(hold)));
+await s.tap(b("Send order"), 120, 0.25);
+await s.tap(b("Keep it"), 90);
+await s.tap(b("Remind me"), 90, 0.75);
+await s.rest(250);
+await show(slot("slide-unlock"), 0.3);
+await s.pull(grip("slide-unlock", "slider"), [270, 0], 420, [0.08, 0.5]);
+await s.rest(500);
+await show(slot("toggle-switch-3d"), 0.25);
+await s.pull(grip("toggle-switch-3d", "switch"), [-40, 0], 260, [0.72, 0.5]);
+await s.rest(200);
+await s.tap(grip("rocker-switch", "switch"), 110, 0.5, 0.75);
+await s.rest(250);
+await s.tap(grip("ball-valve", "switch"), 90);
+await s.rest(700);
+await show(slot("range-faders"), 0.35);
+const low = await slot("range-faders")
+  .getByRole("slider")
+  .first()
+  .locator("xpath=..")
+  .boundingBox();
+await s.to(low.x + low.width / 2, low.y + low.height / 2);
 await p.mouse.down();
-await rest(620);
+await s.to(s.x + 210, s.y, 900);
 await p.mouse.up();
-await rest(520);
-await p.mouse.down();
-await rest(1250);
-await p.mouse.up();
-await rest(700);
-await to(...(await middle(p.getByRole("button", { name: "More pipes" }))));
-await p.mouse.down();
-await rest(1900);
-await p.mouse.up();
-await rest(500);
-const s = p.getByRole("slider", { name: "Discount" });
-await to(...(await middle(s, 0.37)));
-await p.mouse.down();
-await to(...(await middle(s, 0.86)), 420);
-await to(...(await middle(s, 0.2)), 360);
-await to(...(await middle(s, 0.62)), 420);
-await rest(420);
-await p.mouse.up();
-await rest(300);
-await tap(p.locator("label", { hasText: "Packing list" }), 110, 0.12);
-await rest(420);
-await tap(p.locator("label", { hasText: "Mill certificate" }), 110, 0.12);
-await rest(350);
-await scroll(520);
-const d = p.getByRole("slider", { name: "Pressure" });
-const r = await d.boundingBox();
-const on = (deg) => [r.x + r.width / 2 + Math.sin((deg * Math.PI) / 180) * 58, r.y + r.height / 2 - Math.cos((deg * Math.PI) / 180) * 58];
-await to(...on(0));
-await p.mouse.down();
-for (let i = 0; i <= 110; i++) {
-  [x, y] = on(118 * smooth(i / 110));
-  await p.mouse.move(x, y);
-  await frame();
-}
-await rest(150);
-for (let i = 0; i <= 80; i++) {
-  [x, y] = on(118 - 70 * smooth(i / 80));
-  await p.mouse.move(x, y);
-  await frame();
-}
-await p.mouse.up();
-await rest(350);
-await tap(b("Shut the line"), 130);
-await rest(1100);
-console.log(n, "frames");
+await s.rest(800);
+film.stdin.end();
+await new Promise((r) => film.on("close", r));
+writeFileSync(`${OUT}/feel.wav`, await listen(p, s.n / 60));
 await end();
+await new Promise((r) =>
+  spawn(
+    "ffmpeg",
+    [
+      "-y",
+      "-loglevel",
+      "error",
+      "-i",
+      `${OUT}/feel-silent.mp4`,
+      "-i",
+      `${OUT}/feel.wav`,
+      "-c:v",
+      "copy",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "160k",
+      "-shortest",
+      "-movflags",
+      "+faststart",
+      `${OUT}/feel.mp4`,
+    ],
+    { stdio: "inherit" },
+  ).on("close", r),
+);
+console.log(`${s.n} pictures, ${(s.n / 60).toFixed(1)} seconds`);

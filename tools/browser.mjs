@@ -41,18 +41,21 @@ export async function site(PORT = 4471) {
       mode: "light",
       ...look,
     });
+    if (o.before) await p.addInitScript(...o.before);
     await p.goto(`http://127.0.0.1:${PORT}/ui/#/${path}`, {
       // With frames in it a page never counts as idle here, though it asks for nothing any more.
       waitUntil: path.startsWith("view/") ? "load" : "networkidle",
       timeout: 60000,
     });
-    await p.waitForFunction(
-      () =>
-        !document.querySelector("[data-page-loading], [data-stage-loading]") &&
-        (document.querySelector("main")?.children.length ?? 1) > 0,
-      null,
-      { timeout: 15000 },
-    ).catch(() => {});
+    await p
+      .waitForFunction(
+        () =>
+          !document.querySelector("[data-page-loading], [data-stage-loading]") &&
+          (document.querySelector("main")?.children.length ?? 1) > 0,
+        null,
+        { timeout: 15000 },
+      )
+      .catch(() => {});
     await p.evaluate(() =>
       Promise.all([
         document.fonts.ready,

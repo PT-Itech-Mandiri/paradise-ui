@@ -7,8 +7,9 @@ import * as React from "react";
 import { focus, press, touch } from "@/registry/paradise/lib/look";
 import { Spinner } from "@/registry/paradise/ui/spinner";
 
+/** A cap on its own side: `--face` is the colour it is made of. The side is a darker tone of it, and goes in with a press. */
 const raised =
-  "border-(--fill-line) shadow-(--sh-control) hover:not-data-disabled:shadow-(--sh-lift) hover:not-data-disabled:not-active:translate-(--m-lift-shift) active:not-data-disabled:shadow-none";
+  "border-(--fill-line) shadow-[inset_0_var(--rim)_0_color-mix(in_oklab,var(--face)_90%,white),0_var(--wall)_0_color-mix(in_oklab,var(--face)_72%,black),var(--sh-control)] hover:not-data-disabled:shadow-[inset_0_var(--rim)_0_color-mix(in_oklab,var(--face)_90%,white),0_var(--wall)_0_color-mix(in_oklab,var(--face)_72%,black),var(--sh-lift)] hover:not-data-disabled:not-active:translate-(--m-lift-shift) active:not-data-disabled:shadow-[inset_0_0_0_0_transparent,0_max(0px,var(--wall)-var(--m-press-drop))_0_color-mix(in_oklab,var(--face)_72%,black),var(--sh-press)]";
 export const buttonVariants = cva(
   cn(
     "inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--r-control) border-(length:--bw-control) border-transparent bg-clip-border text-(length:--fs-control) font-(weight:--w-label) whitespace-nowrap select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
@@ -21,21 +22,21 @@ export const buttonVariants = cva(
       variant: {
         default: cn(
           raised,
-          "bg-primary text-primary-foreground hover:not-data-disabled:bg-primary-hover",
+          "[--face:var(--primary)] bg-primary text-primary-foreground hover:not-data-disabled:bg-primary-hover",
         ),
         secondary: cn(
           raised,
-          "bg-secondary text-secondary-foreground hover:not-data-disabled:bg-[color-mix(in_oklab,var(--secondary)_90%,var(--foreground))]",
+          "[--face:var(--secondary)] bg-secondary text-secondary-foreground hover:not-data-disabled:bg-[color-mix(in_oklab,var(--secondary)_90%,var(--foreground))]",
         ),
         outline: cn(
           raised,
-          "border-edge bg-card text-card-foreground hover:not-data-disabled:bg-accent aria-expanded:bg-accent data-pressed:bg-accent",
+          "[--face:var(--raise)] border-edge bg-(--raise) text-card-foreground hover:not-data-disabled:bg-accent aria-expanded:bg-accent data-pressed:bg-accent",
         ),
         ghost:
           "text-foreground hover:not-data-disabled:bg-accent aria-expanded:bg-accent data-pressed:bg-accent",
         destructive: cn(
           raised,
-          "bg-destructive-soft text-destructive hover:not-data-disabled:bg-[color-mix(in_oklab,var(--destructive-soft)_88%,var(--destructive))]",
+          "[--face:var(--destructive-soft)] bg-destructive-soft text-destructive hover:not-data-disabled:bg-[color-mix(in_oklab,var(--destructive-soft)_88%,var(--destructive))]",
         ),
         link: "h-auto! px-0! text-link underline decoration-1 underline-offset-4 hover:not-data-disabled:decoration-2",
       },

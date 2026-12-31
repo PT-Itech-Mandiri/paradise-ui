@@ -120,13 +120,13 @@ export function PipeFrame({
       ref={box}
       data-slot="pipe-frame"
       aria-labelledby={title ? id : undefined}
-      className={cn("relative isolate min-w-0", perch && "mt-28", className)}
+      className={cn("relative isolate min-w-0", perch && "mt-28 max-sm:mt-20", className)}
       {...props}
     >
       {perch && (
         <div
           aria-hidden
-          className="pointer-events-none absolute right-[12%] bottom-[calc(100%-31px)] z-2"
+          className="pointer-events-none absolute right-[12%] max-sm:right-[8%] bottom-[calc(100%-31px)] z-2"
         >
           {perch}
         </div>
@@ -181,17 +181,24 @@ export function PipeFrame({
         <span className="absolute -inset-[13px] rounded-[57px] border-26 border-[#2c1e52]/12 [translate:5px_9px] dark:border-black/30" />
       </div>
       {title && (
-        <div className="absolute top-[1px] left-[calc(23px+44px+34px)] z-3 flex max-w-[calc(100%-13rem)]">
+        <div
+          className={cn(
+            "absolute top-[1px] left-[calc(23px+44px+34px)] z-3 flex max-w-[calc(100%-13rem)] max-sm:left-15 max-sm:max-w-[calc(100%-7.5rem)]",
+            perch && "max-sm:max-w-[calc(100%-9.6rem)]",
+          )}
+        >
           <span className="absolute inset-x-1 top-2 -bottom-[5px] rounded-[10px] bg-[#2c1e52]/25" />
           <h2
             id={id}
             className={cn(
-              "relative flex h-11 min-w-0 items-center gap-3 rounded-[10px] px-3 font-extrabold text-white",
+              "relative flex h-11 min-w-0 items-center gap-3 rounded-[10px] px-3 font-extrabold text-white max-sm:px-2.5 max-sm:[&>svg]:hidden",
               plate,
             )}
           >
             <Screw />
-            <span className="truncate pb-0.5 text-lg leading-none tracking-tight">{title}</span>
+            <span className="truncate pb-0.5 text-lg leading-none tracking-tight max-sm:text-base max-sm:leading-tight">
+              {title}
+            </span>
             <Screw />
           </h2>
         </div>
@@ -205,7 +212,7 @@ export function PipeFrame({
 const Screw = () => (
   <svg aria-hidden viewBox="-6 -6 12 12" className="size-3 shrink-0">
     <circle r={5.6} cy={0.6} fill="#2c1e52" opacity={0.35} />
-    <circle r={5} fill="#d5d8dc" />
+    <circle r={5} fill="#aeb2ba" />
     <path d="M-2.6 2.6L2.6 -2.6" stroke="#77748c" strokeWidth={1.8} strokeLinecap="round" />
   </svg>
 );

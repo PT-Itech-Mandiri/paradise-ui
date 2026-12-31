@@ -14,6 +14,7 @@ import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
 import { mark } from "@/registry/paradise/lib/glyphs";
 import { Turn } from "@/registry/paradise/lib/motion";
+import { FeelProvider } from "@/registry/paradise/lib/click-sound";
 import { Button } from "@/registry/paradise/ui/button";
 import { CommandPalette } from "@/registry/paradise/ui/command";
 import { Glyph } from "@/registry/paradise/ui/glyph";
@@ -85,12 +86,14 @@ export function App() {
     );
   return (
     <Look>
-      <TooltipProvider>
-        <ToolProvider>
-          <Shell area={area || "home"} id={id} />
-          <Toaster />
-        </ToolProvider>
-      </TooltipProvider>
+      <FeelProvider everywhere>
+        <TooltipProvider>
+          <ToolProvider>
+            <Shell area={area || "home"} id={id} />
+            <Toaster />
+          </ToolProvider>
+        </TooltipProvider>
+      </FeelProvider>
     </Look>
   );
 }
