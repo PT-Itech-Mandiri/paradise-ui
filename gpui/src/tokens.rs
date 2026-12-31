@@ -5,7 +5,7 @@ use std::time::Duration;
 
 /// The seven looks. Each is a list of values, never a second set of parts.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum Style {
+pub enum StyleId {
     #[default]
     Lobby,
     Steel,
@@ -15,7 +15,7 @@ pub enum Style {
     Foundry,
     Brand,
 }
-impl Style {
+impl StyleId {
     pub const ALL: [Self; 7] = [Self::Lobby, Self::Steel, Self::Outline, Self::Pop, Self::Space, Self::Foundry, Self::Brand];
     /// The name used on the web, in `data-style`.
     pub const fn id(self) -> &'static str {
@@ -57,29 +57,29 @@ impl Style {
         }
     }
     /// The density it comes with.
-    pub const fn density(self) -> Density {
+    pub const fn density(self) -> DensityId {
         match self {
-            Self::Lobby => Density::Regular,
-            Self::Steel => Density::Compact,
-            Self::Outline => Density::Regular,
-            Self::Pop => Density::Regular,
-            Self::Space => Density::Compact,
-            Self::Foundry => Density::Regular,
-            Self::Brand => Density::Regular,
+            Self::Lobby => DensityId::Regular,
+            Self::Steel => DensityId::Compact,
+            Self::Outline => DensityId::Regular,
+            Self::Pop => DensityId::Regular,
+            Self::Space => DensityId::Compact,
+            Self::Foundry => DensityId::Regular,
+            Self::Brand => DensityId::Regular,
         }
     }
 }
 
 /// The colour of what is most important.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum Accent {
+pub enum AccentId {
     #[default]
     Red,
     Navy,
     Teal,
     Orange,
 }
-impl Accent {
+impl AccentId {
     pub const ALL: [Self; 4] = [Self::Red, Self::Navy, Self::Teal, Self::Orange];
     /// The name used on the web, in `data-accent`.
     pub const fn id(self) -> &'static str {
@@ -97,13 +97,13 @@ impl Accent {
 
 /// How much fits on the screen.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum Density {
+pub enum DensityId {
     Compact,
     #[default]
     Regular,
     Roomy,
 }
-impl Density {
+impl DensityId {
     pub const ALL: [Self; 3] = [Self::Compact, Self::Regular, Self::Roomy];
     /// The name used on the web, in `data-density`.
     pub const fn id(self) -> &'static str {
@@ -238,19 +238,19 @@ pub struct Shape {
     pub box_head_line: Pixels,
 }
 
-pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
+pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
     let [primary, primary_hover, primary_foreground, link, ring] = match (accent, dark) {
-        (Accent::Red, false) => [hex(0xD8141C), hex(0xBC1018), hex(0xFFFFFF), hex(0xB3141C), hex(0xB3141C)],
-        (Accent::Red, true) => [hex(0xFF5A55), hex(0xFF7772), hex(0x15181E), hex(0xFF8A85), hex(0xFF8A85)],
-        (Accent::Navy, false) => [hex(0x22426F), hex(0x183254), hex(0xFFFFFF), hex(0x22426F), hex(0x22426F)],
-        (Accent::Navy, true) => [hex(0x8DB4E8), hex(0xA6C5EF), hex(0x15181E), hex(0x9BBEEC), hex(0x9BBEEC)],
-        (Accent::Teal, false) => [hex(0x1F6F6C), hex(0x175653), hex(0xFFFFFF), hex(0x1B625F), hex(0x1B625F)],
-        (Accent::Teal, true) => [hex(0x6CCBC2), hex(0x88D8D0), hex(0x15181E), hex(0x6CCBC2), hex(0x6CCBC2)],
-        (Accent::Orange, false) => [hex(0xF26A14), hex(0xFF8231), hex(0x15181E), hex(0x9A3F06), hex(0x9A3F06)],
-        (Accent::Orange, true) => [hex(0xFF9A4D), hex(0xFFAF70), hex(0x15181E), hex(0xFF9A4D), hex(0xFF9A4D)],
+        (AccentId::Red, false) => [hex(0xD8141C), hex(0xBC1018), hex(0xFFFFFF), hex(0xB3141C), hex(0xB3141C)],
+        (AccentId::Red, true) => [hex(0xFF5A55), hex(0xFF7772), hex(0x15181E), hex(0xFF8A85), hex(0xFF8A85)],
+        (AccentId::Navy, false) => [hex(0x22426F), hex(0x183254), hex(0xFFFFFF), hex(0x22426F), hex(0x22426F)],
+        (AccentId::Navy, true) => [hex(0x8DB4E8), hex(0xA6C5EF), hex(0x15181E), hex(0x9BBEEC), hex(0x9BBEEC)],
+        (AccentId::Teal, false) => [hex(0x1F6F6C), hex(0x175653), hex(0xFFFFFF), hex(0x1B625F), hex(0x1B625F)],
+        (AccentId::Teal, true) => [hex(0x6CCBC2), hex(0x88D8D0), hex(0x15181E), hex(0x6CCBC2), hex(0x6CCBC2)],
+        (AccentId::Orange, false) => [hex(0xF26A14), hex(0xFF8231), hex(0x15181E), hex(0x9A3F06), hex(0x9A3F06)],
+        (AccentId::Orange, true) => [hex(0xFF9A4D), hex(0xFFAF70), hex(0x15181E), hex(0xFF9A4D), hex(0xFF9A4D)],
     };
     match (style, dark) {
-        (Style::Lobby, false) => Colours {
+        (StyleId::Lobby, false) => Colours {
             background: hex(0xFBF6EC),
             foreground: hex(0x15181E),
             card: hex(0xFFFFFF),
@@ -290,7 +290,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x15181E),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Lobby, true) => Colours {
+        (StyleId::Lobby, true) => Colours {
             background: hex(0x15181E),
             foreground: hex(0xF7F3EA),
             card: hex(0x1F242D),
@@ -330,7 +330,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x0A0D14),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Steel, false) => Colours {
+        (StyleId::Steel, false) => Colours {
             background: hex(0xEEF0F3),
             foreground: hex(0x15181E),
             card: hex(0xFFFFFF),
@@ -370,7 +370,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x15181E),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Steel, true) => Colours {
+        (StyleId::Steel, true) => Colours {
             background: hex(0x0F1216),
             foreground: hex(0xE8EBEF),
             card: hex(0x171B21),
@@ -410,7 +410,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x0A0D14),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Outline, false) => Colours {
+        (StyleId::Outline, false) => Colours {
             background: hex(0xFFFFFF),
             foreground: hex(0x15181E),
             card: hex(0xFFFFFF),
@@ -450,7 +450,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x15181E),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Outline, true) => Colours {
+        (StyleId::Outline, true) => Colours {
             background: hex(0x111317),
             foreground: hex(0xF7F3EA),
             card: hex(0x111317),
@@ -490,7 +490,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x0A0D14),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Pop, false) => Colours {
+        (StyleId::Pop, false) => Colours {
             background: hex(0xF7EBD0),
             foreground: hex(0x15181E),
             card: hex(0xFFFFFF),
@@ -530,7 +530,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x15181E),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Pop, true) => Colours {
+        (StyleId::Pop, true) => Colours {
             background: hex(0x1B2130),
             foreground: hex(0xF7F3EA),
             card: hex(0x262E40),
@@ -570,7 +570,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x0A0D14),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Space, false) => Colours {
+        (StyleId::Space, false) => Colours {
             background: hex(0xFAF6F4),
             foreground: hex(0x211A17),
             card: hex(0xFFFFFF),
@@ -610,7 +610,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x15181E),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Space, true) => Colours {
+        (StyleId::Space, true) => Colours {
             background: hex(0x151211),
             foreground: hex(0xF6F1EE),
             card: hex(0x1D1917),
@@ -650,7 +650,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x0A0D14),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Foundry, false) => Colours {
+        (StyleId::Foundry, false) => Colours {
             background: hex(0xE8EDF0),
             foreground: hex(0x11161B),
             card: hex(0xF5F7F8),
@@ -690,7 +690,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x15181E),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Foundry, true) => Colours {
+        (StyleId::Foundry, true) => Colours {
             background: hex(0x0B0D10),
             foreground: hex(0xEEF1F2),
             card: hex(0x161A1F),
@@ -730,7 +730,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x0A0D14),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Brand, false) => Colours {
+        (StyleId::Brand, false) => Colours {
             background: hex(0xFBF6EC),
             foreground: hex(0x15181E),
             card: hex(0xFFFFFF),
@@ -770,7 +770,7 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
             drop: hex(0x15181E),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (Style::Brand, true) => Colours {
+        (StyleId::Brand, true) => Colours {
             background: hex(0x15181E),
             foreground: hex(0xF7F3EA),
             card: hex(0x1E222A),
@@ -812,9 +812,9 @@ pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
         },
     }
 }
-pub fn metrics(density: Density) -> Metrics {
+pub fn metrics(density: DensityId) -> Metrics {
     match density {
-        Density::Compact => Metrics {
+        DensityId::Compact => Metrics {
             h_sm: px(26.),
             h_md: px(32.),
             h_lg: px(38.),
@@ -828,7 +828,7 @@ pub fn metrics(density: Density) -> Metrics {
             fs_control: px(13.),
             fs_small: px(12.),
         },
-        Density::Regular => Metrics {
+        DensityId::Regular => Metrics {
             h_sm: px(32.),
             h_md: px(40.),
             h_lg: px(48.),
@@ -842,7 +842,7 @@ pub fn metrics(density: Density) -> Metrics {
             fs_control: px(14.),
             fs_small: px(12.5),
         },
-        Density::Roomy => Metrics {
+        DensityId::Roomy => Metrics {
             h_sm: px(38.),
             h_md: px(48.),
             h_lg: px(56.),
@@ -858,9 +858,9 @@ pub fn metrics(density: Density) -> Metrics {
         },
     }
 }
-pub fn shape(style: Style, c: &Colours, m: &Metrics) -> Shape {
+pub fn shape(style: StyleId, c: &Colours, m: &Metrics) -> Shape {
     match style {
-        Style::Lobby => Shape {
+        StyleId::Lobby => Shape {
             r_control: px(12.),
             r_field: px(12.),
             r_item: px(8.),
@@ -911,7 +911,7 @@ pub fn shape(style: Style, c: &Colours, m: &Metrics) -> Shape {
             box_head: CLEAR,
             box_head_line: px(0.),
         },
-        Style::Steel => Shape {
+        StyleId::Steel => Shape {
             r_control: px(3.),
             r_field: px(3.),
             r_item: px(2.),
@@ -962,7 +962,7 @@ pub fn shape(style: Style, c: &Colours, m: &Metrics) -> Shape {
             box_head: c.muted,
             box_head_line: px(1.),
         },
-        Style::Outline => Shape {
+        StyleId::Outline => Shape {
             r_control: px(999.),
             r_field: px(0.),
             r_item: px(0.),
@@ -1013,7 +1013,7 @@ pub fn shape(style: Style, c: &Colours, m: &Metrics) -> Shape {
             box_head: CLEAR,
             box_head_line: px(0.),
         },
-        Style::Pop => Shape {
+        StyleId::Pop => Shape {
             r_control: px(10.),
             r_field: px(10.),
             r_item: px(7.),
@@ -1064,7 +1064,7 @@ pub fn shape(style: Style, c: &Colours, m: &Metrics) -> Shape {
             box_head: CLEAR,
             box_head_line: px(2.),
         },
-        Style::Space => Shape {
+        StyleId::Space => Shape {
             r_control: px(6.),
             r_field: px(6.),
             r_item: px(8.),
@@ -1115,7 +1115,7 @@ pub fn shape(style: Style, c: &Colours, m: &Metrics) -> Shape {
             box_head: CLEAR,
             box_head_line: px(0.),
         },
-        Style::Foundry => Shape {
+        StyleId::Foundry => Shape {
             r_control: px(0.),
             r_field: px(0.),
             r_item: px(0.),
@@ -1166,7 +1166,7 @@ pub fn shape(style: Style, c: &Colours, m: &Metrics) -> Shape {
             box_head: c.muted,
             box_head_line: px(1.),
         },
-        Style::Brand => Shape {
+        StyleId::Brand => Shape {
             r_control: px(999.),
             r_field: px(12.),
             r_item: px(10.),

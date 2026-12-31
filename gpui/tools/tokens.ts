@@ -112,7 +112,7 @@ ${ids.map((id) => `${id === first ? "    #[default]\n" : ""}    ${pascal(id)},`)
 }
 impl ${name} {
     pub const ALL: [Self; ${ids.length}] = [${ids.map((i) => `Self::${pascal(i)}`).join(", ")}];
-    /// The name used on the web, in \`data-${name.toLowerCase()}\`.
+    /// The name used on the web, in \`data-${name.replace("Id", "").toLowerCase()}\`.
     pub const fn id(self) -> &'static str {
         match self {
 ${ids.map((i) => `            Self::${pascal(i)} => "${i}",`).join("\n")}
@@ -139,12 +139,12 @@ use crate::colour::{CLEAR, hex, shadow};
 use gpui::{BoxShadow, Corners, Edges, Hsla, Pixels, px};
 use std::time::Duration;
 
-${enumOf("Style", "The seven looks. Each is a list of values, never a second set of parts.", STYLE_IDS, "lobby",
+${enumOf("StyleId", "The seven looks. Each is a list of values, never a second set of parts.", STYLE_IDS, "lobby",
   match("name", "&'static str", (i) => JSON.stringify(STYLES[i].name), "The name to show.") +
   match("about", "&'static str", (i) => JSON.stringify(STYLES[i].about), "What it is for, in one line.") +
-  match("density", "Density", (i) => `Density::${pascal(STYLE_DENSITY[i])}`, "The density it comes with."))}
-${enumOf("Accent", "The colour of what is most important.", ACCENT_IDS, "red")}
-${enumOf("Density", "How much fits on the screen.", DENSITY_IDS, "regular")}
+  match("density", "DensityId", (i) => `DensityId::${pascal(STYLE_DENSITY[i])}`, "The density it comes with."))}
+${enumOf("AccentId", "The colour of what is most important.", ACCENT_IDS, "red")}
+${enumOf("DensityId", "How much fits on the screen.", DENSITY_IDS, "regular")}
 /// Every colour of a look, with the names of the web version.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Colours {
@@ -161,14 +161,14 @@ pub struct Shape {
 ${shapeKeys.map((k) => `${NOTES[k] ? `    /// ${NOTES[k]}\n` : ""}    pub ${snake(k)}: ${TYPE[KINDS[k]]},`).join("\n")}
 }
 
-pub fn colours(style: Style, dark: bool, accent: Accent) -> Colours {
+pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
     let [${accent.map(snake).join(", ")}] = match (accent, dark) {
-${ACCENT_IDS.flatMap((a) => (["light", "dark"] as const).map((m) => `        (Accent::${pascal(a)}, ${m === "dark"}) => [${Object.values(accentColours(a, m)).map(paint).join(", ")}],`)).join("\n")}
+${ACCENT_IDS.flatMap((a) => (["light", "dark"] as const).map((m) => `        (AccentId::${pascal(a)}, ${m === "dark"}) => [${Object.values(accentColours(a, m)).map(paint).join(", ")}],`)).join("\n")}
     };
     match (style, dark) {
 ${STYLE_IDS.flatMap((s) => (["light", "dark"] as const).map((m) => {
   const c = styleColours(s, m);
-  return `        (Style::${pascal(s)}, ${m === "dark"}) => Colours {
+  return `        (StyleId::${pascal(s)}, ${m === "dark"}) => Colours {
 ${ground.map((k) => `            ${snake(k)}: ${paint(c[k]!)},`).join("\n")}
             drop: ${paint(DROP[m])},
             ${accent.map(snake).join(", ")},
@@ -176,18 +176,18 @@ ${ground.map((k) => `            ${snake(k)}: ${paint(c[k]!)},`).join("\n")}
 })).join("\n")}
     }
 }
-pub fn metrics(density: Density) -> Metrics {
+pub fn metrics(density: DensityId) -> Metrics {
     match density {
-${DENSITY_IDS.map((d) => `        Density::${pascal(d)} => Metrics {
+${DENSITY_IDS.map((d) => `        DensityId::${pascal(d)} => Metrics {
 ${metricKeys.map((k) => `            ${snake(k)}: ${px(length(DENSITY[d][k], {}))},`).join("\n")}
         },`).join("\n")}
     }
 }
-pub fn shape(style: Style, c: &Colours, m: &Metrics) -> Shape {
+pub fn shape(style: StyleId, c: &Colours, m: &Metrics) -> Shape {
     match style {
 ${STYLE_IDS.map((s) => {
   const vars: Vars = { ...CORE, ...SHAPE[s] };
-  return `        Style::${pascal(s)} => Shape {
+  return `        StyleId::${pascal(s)} => Shape {
 ${shapeKeys.map((k) => `            ${snake(k)}: ${value(KINDS[k], vars[k]!, vars)},`).join("\n")}
         },`;
 }).join("\n")}
