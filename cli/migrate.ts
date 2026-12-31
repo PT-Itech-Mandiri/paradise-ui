@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathed } from "./alias.ts";
@@ -580,8 +580,15 @@ export function plan(
 export function write(p: Pick<Project, "root">, c: Changes) {
   for (const [f, t] of c) {
     const at = join(p.root, f);
-    if (t === null) rmSync(at, { force: true });
-    else {
+    if (t === null) {
+      rmSync(at, { force: true });
+      try {
+        // Only an empty folder goes with its last file.
+        rmdirSync(dirname(at));
+      } catch {
+        // Something else is in it, or it was never there.
+      }
+    } else {
       mkdirSync(dirname(at), { recursive: true });
       writeFileSync(at, t);
     }

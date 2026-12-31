@@ -109,6 +109,12 @@ fn dark(mode: Mode, cx: &App) -> bool {
 }
 fn build(look: Look, dark: bool, adjust: Option<Adjust>, cx: &mut App) {
     let mut theme = Theme::new(look, dark);
+    if cx.reduce_motion() {
+        let s = &mut theme.shape;
+        for time in [&mut s.t_press, &mut s.t_fast, &mut s.t_pop, &mut s.t_out, &mut s.t_box, &mut s.t_glide] {
+            *time = Duration::ZERO;
+        }
+    }
     if let Some(adjust) = &adjust {
         adjust(&mut theme);
     }
@@ -156,6 +162,11 @@ pub fn change(cx: &mut App, with: impl FnOnce(&mut Look)) {
     let dark = dark(look.mode, cx);
     let adjust = cx.try_global::<Current>().and_then(|c| c.adjust.clone());
     build(look, dark, adjust, cx);
+}
+/// Less movement, for people who asked for that. GPUI does not read the setting of the system, so the app has to ask for it.
+pub fn calm(cx: &mut App, on: bool) {
+    cx.set_reduce_motion(on);
+    change(cx, |_| {});
 }
 /// Values of your own on top of every look, such as the colour of your company. Runs again after each [`change`].
 pub fn adjust(cx: &mut App, with: impl Fn(&mut Theme) + 'static) {

@@ -25,17 +25,20 @@ export type Framework = {
    * How it is made: the framework's own command, so it never goes stale. `npm` runs with pnpm dlx, npx or bunx. `own` means
    * that there is no such command and all files come from `starters/<id>/files/`. {name} is the folder, {pm} the package manager.
    */
-  made: { by: "npm" | "composer" | "own"; args: string[]; env?: Record<string, string> };
+  made: { by: "npm" | "composer" | "cargo" | "own"; args: string[]; env?: Record<string, string> };
   /** What `init` does in a project that is there, and `add` after it, in one or two sentences. */
   added: string;
   /** Starts it. {run} is `pnpm`, `npm run` or `bun run`. */
   run: string;
   /** Where it answers then, or null when it is not in a browser. */
   opens: string | null;
-  /** Which parts `add` puts in: the React ones, plain CSS classes, or the ones for React Native. */
-  parts: "react" | "css" | "native";
-  /** How `init`, `add` and `audit` know it: the first entry with one of these packages or files, and with every package of `also`. */
-  find: { deps?: string[]; files?: string[]; also?: string[] };
+  /** Which parts `add` puts in: the React ones, plain CSS classes, or the ones for React Native. Those of GPUI are one crate. */
+  parts: "react" | "css" | "native" | "gpui";
+  /**
+   * How `init`, `add` and `audit` know it: the first entry with one of these packages or files, with every package of `also`, and
+   * with no file of `without`.
+   */
+  find: { deps?: string[]; files?: string[]; also?: string[]; without?: string[] };
   /** Plain sentences for the docs. `not` says honestly what is missing. */
   works: string[];
   not: string[];
@@ -268,6 +271,15 @@ const HTML: Framework[] = [];
 const NATIVE: Framework[] = [];
 
 /* Desktop apps: branch wip/ui-desktop. */
+const WINDOW = [
+  "A title bar of its own on each system",
+  "Light and dark together with the system",
+  "A tray and a window that opens where it was closed, as options",
+];
+const NO_WINDOW = [
+  "The snap menu of Windows 11 over our maximise button. Dragging to an edge and the keys work.",
+  "Installers for another system than the one you build on.",
+];
 const DESKTOP: Framework[] = [
   {
     id: "tauri",
@@ -298,17 +310,72 @@ const DESKTOP: Framework[] = [
     opens: null,
     parts: "react",
     find: { files: ["src-tauri/tauri.conf.json"], also: ["react"] },
+    works: ["Every part", ...WINDOW],
+    not: NO_WINDOW,
+    docs: "https://tauri.app/start/",
+  },
+  {
+    id: "tauri-html",
+    name: "Tauri with plain HTML",
+    group: "desktop",
+    about: "The same small desktop app with HTML, CSS and a little JavaScript, and nothing to build in front.",
+    language: "HTML, JavaScript and Rust",
+    ready: false,
+    needs: ["Rust", "the system packages of tauri.app/start/prerequisites"],
+    made: {
+      by: "npm",
+      args: [
+        "create-tauri-app@latest",
+        "{name}",
+        "--manager",
+        "{pm}",
+        "--template",
+        "vanilla",
+        "--identifier",
+        "com.example.app",
+        "--tauri-version",
+        "2",
+        "--yes",
+      ],
+    },
+    added:
+      "Puts paradise.css, paradise.js and the fonts into the folder with your page. Every part is in them: take its HTML from the site.",
+    run: "{run} tauri dev",
+    opens: null,
+    parts: "css",
+    find: { files: ["src-tauri/tauri.conf.json"] },
+    works: ["Every part there is for plain HTML", ...WINDOW],
+    not: NO_WINDOW,
+    docs: "https://tauri.app/start/",
+  },
+  {
+    id: "gpui",
+    name: "GPUI",
+    group: "desktop",
+    about: "A desktop app all in Rust, drawn by the graphics card, without a browser inside.",
+    language: "Rust",
+    ready: false,
+    needs: ["Rust 1.100 or newer", "on Linux a C compiler and a few development packages"],
+    made: { by: "cargo", args: ["new", "{name}"] },
+    added:
+      "Adds GPUI, the crate paradise-gpui and its address to the Cargo project. All parts are in the crate, so there is nothing to add after that.",
+    run: "cargo run",
+    opens: null,
+    parts: "gpui",
+    // A page with a Cargo.toml beside it is something else with Rust in it.
+    find: { files: ["Cargo.toml"], without: ["package.json", "composer.json"] },
     works: [
-      "Every part",
+      "22 parts in all styles, light and dark, changed while the app runs",
+      "A table that draws only the rows on the screen",
       "A title bar of its own on each system",
-      "Light and dark together with the system",
-      "A tray and a window that opens where it was closed, as options",
+      "Everything from the keyboard",
     ],
     not: [
-      "The snap menu of Windows 11 over our maximise button. Dragging to an edge and the keys work.",
-      "Installers for another system than the one you build on.",
+      "Charts, calendars, sliders and the other parts of the web that are not among the 22.",
+      "GPUI is before its version 1.0: names in it still change.",
+      "Tried on Linux only. It is made for Windows and macOS too, and nobody has looked at it there yet.",
     ],
-    docs: "https://tauri.app/start/",
+    docs: "https://gpui.rs",
   },
 ];
 
@@ -324,7 +391,8 @@ export function frameworkOf(
 ): Framework | null {
   const fits = ({ find }: Framework) =>
     (find.deps?.some((d) => d in deps) || find.files?.some((n) => has(n))) &&
-    (find.also ?? []).every((d) => d in deps);
+    (find.also ?? []).every((d) => d in deps) &&
+    !find.without?.some((n) => has(n));
   const last = ["vite"];
   return (
     ALL_FRAMEWORKS.find((f) => !last.includes(f.id) && fits(f)) ??

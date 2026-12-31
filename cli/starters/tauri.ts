@@ -64,7 +64,8 @@ export function shell(c: Context) {
         `[features]\n# "tray" puts the app in the tray, "window-state" opens the window where it was closed.\ndefault = ["window-state"]\ntray = ["tauri/tray-icon"]\nwindow-state = ["dep:tauri-plugin-window-state"]\n\n$&tauri-plugin-window-state = { version = "2", optional = true }\n`,
       ),
   );
-  c.edit("package.json", (t) => t.replace(/,\s*"@tauri-apps\/plugin-opener": "[^"]*"/, ""));
+  if (/plugin-opener/.test(c.read("package.json")))
+    c.edit("package.json", (t) => t.replace(/,\s*"@tauri-apps\/plugin-opener": "[^"]*"/, ""));
   c.copy("tauri/files/src-tauri", "src-tauri/");
   c.say("Give the app its own address: `identifier` in src-tauri/tauri.conf.json says com.example now.");
   c.say(`Its icon: \`${c.pm === "npm" ? "npm run tauri --" : `${c.pm} tauri`} icon my-icon.png\` makes every size of it.`);
@@ -73,8 +74,8 @@ const tauri: Starter = {
   prepare(c) {
     tailwindVite(c);
     paths(c, "tsconfig.json", "./src");
-    // Its template stops at ES2020. Our parts use a little of ES2023, which the webviews know since 2022 (Safari 15.4).
-    c.edit("tsconfig.json", (t) => t.replaceAll('"ES2020"', '"ES2023"'));
+    // Its template stops at ES2020. Our parts use a little of ES2022, which every webview of Tauri 2 knows.
+    c.edit("tsconfig.json", (t) => t.replaceAll('"ES2020"', '"ES2022"'));
     c.put("src/index.css", '@import "tailwindcss";\n');
     c.edit("src/main.tsx", (t) => t.replace(/import App from .*\n/, '$&import "./index.css";\n'));
   },

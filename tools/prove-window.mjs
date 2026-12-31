@@ -10,7 +10,11 @@ import { launch } from "./browser.mjs";
 const app = resolve(process.argv[2]);
 const out = resolve(process.argv[3]);
 const conf = JSON.parse(readFileSync(join(app, "src-tauri/tauri.conf.json"), "utf8"));
-const page = readFileSync(join(app, "dist/index.html"), "utf8");
+const dist = join(app, "src-tauri", conf.build.frontendDist);
+const page = readFileSync(join(dist, "index.html"), "utf8");
+/** The starter without React: its dialog is the browser's own, which holds everything behind it, and dark is one button. */
+const plain = !/id="root"/.test(page);
+const BAR = plain ? ".window-bar" : "[data-slot=title-bar]";
 // Tauri writes the same sums into the policy when it builds the app.
 const sums = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`);
 const csp = Object.entries({ "script-src": `'self' ${sums.join(" ")}`, ...conf.app.security.csp }).map((e) => e.join(" ")).join("; ");
@@ -18,7 +22,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const server = createServer((q, r) => {
   const f = q.url === "/" ? "/index.html" : q.url.split("?")[0];
   try {
-    const body = readFileSync(join(app, "dist", f));
+    const body = readFileSync(join(dist, f));
     r.writeHead(200, { "content-type": TYPES[extname(f)] ?? "application/octet-stream", "content-security-policy": csp }).end(body);
   } catch {
     r.writeHead(404).end();
@@ -45,7 +49,7 @@ await Promise.all(Object.entries(AGENTS).map(async ([system, userAgent]) => {
   const errors = new Set();
   p.on("pageerror", (e) => errors.add(e.message.slice(0, 300)));
   p.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.add(m.text().slice(0, 300)));
-  await p.addInitScript(() => {
+  await p.addInitScript((plain) => {
     const is = { maximized: false, fullscreen: false };
     window.asked = [];
     window.is = is;
@@ -64,7 +68,20 @@ await Promise.all(Object.entries(AGENTS).map(async ([system, userAgent]) => {
         return null;
       },
     };
-  });
+    const ask = (what) => () => window.__TAURI_INTERNALS__.invoke(`plugin:window|${what}`);
+    if (plain)
+      window.__TAURI__ = {
+        window: {
+          getCurrentWindow: () => ({
+            minimize: ask("minimize"),
+            toggleMaximize: ask("toggle_maximize"),
+            close: ask("close"),
+            isMaximized: ask("is_maximized"),
+            isFullscreen: ask("is_fullscreen"),
+          }),
+        },
+      };
+  }, plain);
   const shot = (what) => p.screenshot({ path: join(out, `${system}-${what}.png`) });
   const asked = (what) => p.evaluate((w) => window.asked.some((a) => a.endsWith(w)), what);
   const dark = () => p.evaluate(() => document.documentElement.classList.contains("dark"));
@@ -72,7 +89,7 @@ await Promise.all(Object.entries(AGENTS).map(async ([system, userAgent]) => {
     await p.goto(url, { waitUntil: "networkidle" });
     await wait(300);
     await shot("light");
-    const bar = p.locator("[data-slot=title-bar]");
+    const bar = p.locator(BAR);
     said(`${system}: the title bar is at the top`, (await bar.boundingBox())?.y === 0);
     said(`${system}: the bar moves the window`, await bar.evaluate((e) => e.hasAttribute("data-tauri-drag-region") && document.elementFromPoint(400, 10) === e));
     if (system === "mac") said("mac: no buttons of ours", (await bar.getByRole("button").count()) === 0);
@@ -87,35 +104,43 @@ await Promise.all(Object.entries(AGENTS).map(async ([system, userAgent]) => {
     said(`${system}: only the pages move, not the window`, !wide[0] && !wide[1]);
     await p.locator(".window-body").evaluate((e) => e.scrollTo(0, 9999));
     await wait(150);
-    said(`${system}: the bar and the menu stay when the page moves`, await p.evaluate(() => {
-      const t = document.querySelector("[data-slot=title-bar]").getBoundingClientRect();
+    said(`${system}: the bar and the menu stay when the page moves`, await p.evaluate((BAR) => {
+      const t = document.querySelector(BAR).getBoundingClientRect();
+      const top = document.querySelector(".pd-top-bar")?.getBoundingClientRect();
+      if (top) return t.top === 0 && Math.abs(top.top - t.bottom) < 1;
       const s = document.querySelector("[data-slot=sidebar]").getBoundingClientRect();
       return t.top === 0 && Math.abs(s.top - t.bottom) < 1 && Math.abs(s.bottom - innerHeight) < 1;
-    }));
+    }, BAR));
     await shot("scrolled");
     await p.locator(".window-body").evaluate((e) => e.scrollTo(0, 0));
 
     await p.getByRole("button", { name: "New order" }).click();
     await wait(400);
     await shot("dialog");
-    const under = await p.evaluate(() => {
-      const t = document.querySelector("[data-slot=title-bar]");
-      return { hit: t.contains(document.elementFromPoint(400, 10)), inert: Boolean(t.closest("[inert]")) };
-    });
-    said(`${system}: the window can be moved while a dialog is open`, under.hit && !under.inert, JSON.stringify(under));
-    if (system !== "mac") {
-      await p.locator("[data-slot=title-bar] button[aria-label=Close]").click({ timeout: 2000 });
-      said(`${system}: and closed`, await asked("|close"));
-      said(`${system}: a press on the bar leaves the dialog open`, await p.getByRole("dialog").isVisible());
+    if (!plain) {
+      const under = await p.evaluate((BAR) => {
+        const t = document.querySelector(BAR);
+        return { hit: t.contains(document.elementFromPoint(400, 10)), inert: Boolean(t.closest("[inert]")) };
+      }, BAR);
+      said(`${system}: the window can be moved while a dialog is open`, under.hit && !under.inert, JSON.stringify(under));
+      if (system !== "mac") {
+        await p.locator(`${BAR} button[aria-label=Close]`).click({ timeout: 2000 });
+        said(`${system}: and closed`, await asked("|close"));
+        said(`${system}: a press on the bar leaves the dialog open`, await p.getByRole("dialog").isVisible());
+      }
     }
     await p.keyboard.press("Escape");
     await wait(300);
+    if (plain && system !== "mac") {
+      await p.locator(`${BAR} button[aria-label=Close]`).click({ timeout: 2000 });
+      said(`${system}: Close reaches Tauri`, await asked("|close"));
+    }
 
     await p.emulateMedia({ colorScheme: "dark" });
     await wait(200);
     said(`${system}: turns dark with the system`, await dark());
     await shot("dark");
-    await p.getByRole("button", { name: "Light", exact: true }).click();
+    await p.getByRole("button", { name: plain ? "Dark" : "Light", exact: true }).click();
     await p.emulateMedia({ colorScheme: "light" });
     await p.emulateMedia({ colorScheme: "dark" });
     await wait(200);
@@ -126,7 +151,7 @@ await Promise.all(Object.entries(AGENTS).map(async ([system, userAgent]) => {
     await p.emulateMedia({ colorScheme: "light" });
     await wait(200);
     said(`${system}: choosing what the system has goes along with it again`, !(await dark()));
-    await p.goto(`${url}#/look`);
+    if (!plain) await p.goto(`${url}#/look`);
     await p.getByRole("combobox").first().click();
     await wait(300);
     await shot("select");
@@ -139,7 +164,7 @@ await Promise.all(Object.entries(AGENTS).map(async ([system, userAgent]) => {
       dispatchEvent(new Event("resize"));
     });
     await wait(200);
-    said(`${system}: no bar when it fills the screen`, (await bar.count()) === 0);
+    said(`${system}: no bar when it fills the screen`, !(await bar.isVisible()));
   } catch (e) {
     said(system, false, e.message.split("\n").slice(0, 4).join(" "));
     await shot("fail");

@@ -158,7 +158,7 @@ export function PaperTray({
     play("paper", { at: 0.8 });
   };
   const shown = files.slice(-5);
-  const pile = [...shown, ...lifted].toSorted((a, b) => numberOf(a) - numberOf(b));
+  const pile = [...shown, ...lifted].sort((a, b) => numberOf(a) - numberOf(b));
   return (
     <div
       data-slot="paper-tray"

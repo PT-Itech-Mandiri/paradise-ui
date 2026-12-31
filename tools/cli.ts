@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -175,6 +176,10 @@ export function folder(to: string, all: Data) {
     }
   };
   walk("");
+  // The stylesheet for every starter without React. html/build.ts makes it; without it the command says so.
+  if (existsSync(join(ROOT, "dist/html/paradise.css")))
+    for (const f of ["paradise.css", "paradise.js", "fonts"])
+      cpSync(join(ROOT, "dist/html", f), join(to, "plain", f), { recursive: true });
   const own = JSON.parse(read("cli/package.json")) as {
     version: string;
     dependencies: Record<string, string>;

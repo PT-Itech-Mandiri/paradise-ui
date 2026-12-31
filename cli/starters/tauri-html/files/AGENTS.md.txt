@@ -1,0 +1,12 @@
+# Paradise UI
+
+This desktop app is made with Tauri 2 and built from Paradise UI as plain HTML: classes that begin with `pd-`, from `src/paradise/paradise.css`, and `src/paradise/paradise.js`. Do not change those two; `{{run}} init` writes them anew.
+
+- Take a part before you write one. `src/index.html` shows how they are put together, and {{address}} has the HTML of each.
+- Colours, corners and heights come from the theme: `var(--primary)`, `var(--muted-foreground)`, `var(--r-control)`, `var(--h-md)`. No #hex and no colours of your own for dark.
+- Every field has a `<label>`, every button with only a picture an `aria-label`. A button that sends no form has `type="button"`.
+- Words from people go into the page with `textContent`, never with `innerHTML`.
+- The policy in `src-tauri/tauri.conf.json` lets in no inline script and no other server. Put scripts into files. Add an address there only when the app needs it.
+- Everything the page asks of the system needs its line in `src-tauri/capabilities/default.json`. Ask for the smallest one.
+- Lists come in numbered pages, never "Show more". No emojis and no em dashes.
+- Before you say it is done: `{{tauri}} build --no-bundle`, and look at it at 1080 and 360 pixels in light and dark.

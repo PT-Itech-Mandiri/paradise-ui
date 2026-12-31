@@ -1,10 +1,10 @@
-# tauri-window.py <program> <folder> [tray]: opens a built Tauri app in a screen of its own, looks at it and presses its buttons.
-# There is no window manager on that screen: so no maximise here.
+# tauri-window.py <program> <folder> [tray] [plain]: opens a built Tauri app in a screen of its own, looks at it and presses its buttons.
+# There is no window manager on that screen: so no maximise here. `tray` is an app built with that feature, `plain` one without React.
 import subprocess, sys, time
 from screen import Screen
 
 program, out = sys.argv[1:3]
-tray = sys.argv[3:] == ["tray"]
+tray, plain = "tray" in sys.argv[3:], "plain" in sys.argv[3:]
 with Screen(out) as s:
     s.env.update(GDK_BACKEND="x11", LIBGL_ALWAYS_SOFTWARE="1", WEBKIT_DISABLE_DMABUF_RENDERER="1")
     for mode, more in (("light", {"GTK_THEME": "Adwaita"}), ("dark", {"GTK_THEME": "Adwaita:dark"})):
@@ -15,11 +15,14 @@ with Screen(out) as s:
         ground = s.dot(raw, 700, 45)
         s.said(f"{mode}: opens with the ground of its style", (sum(ground) > 600) == (mode == "light") and sum(ground) != 0, f"{ground} after {time.time() - t:.1f} s")
         # "New order". Behind its dialog the page turns darker, which shows most on the chosen line of the menu.
-        s.press(1088, 199)
+        s.press(*((1097, 208) if plain else (1088, 199)))
         time.sleep(1)
         now = s.picture(f"linux-window-{mode}-dialog")
         s.said(f"{mode}: New order opens its dialog", sum(s.dot(now, 300, 170)) < sum(s.dot(raw, 300, 170)) * 0.8, f"{s.dot(raw, 300, 170)} {s.dot(now, 300, 170)}")
-        # Close is the last button of the bar, and it works while the dialog is open.
+        # Close is the last button of the bar. It works while the dialog is open, unless that is the browser's own.
+        if plain:
+            s.key("Escape")
+            time.sleep(0.5)
         s.press(1158, 58)
         try:
             p.wait(4)

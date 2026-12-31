@@ -1,5 +1,6 @@
 import {
   IconBrandCss3,
+  IconBrandRust,
   IconBriefcase,
   IconDeviceDesktop,
   IconDeviceMobile,
@@ -40,6 +41,7 @@ import { SCREENS } from "./screens";
 const Home = React.lazy(() => import("./pages/home"));
 const Start = React.lazy(() => import("./pages/start"));
 const Licence = React.lazy(() => import("./pages/licence"));
+const Gpui = React.lazy(() => import("./pages/gpui"));
 const Themes = React.lazy(() => import("./pages/themes"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
@@ -73,6 +75,7 @@ const PAGES = [
   { path: "themes", label: "Styles and colours", icon: <IconBrandCss3 /> },
   { path: "products", label: "Product presets", icon: <IconBriefcase /> },
   { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
+  { path: "gpui", label: "GPUI", icon: <IconBrandRust /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
   { path: "licence", label: "Licence", icon: <IconLicense /> },
 ];
@@ -154,6 +157,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Themes />
     ) : area === "products" ? (
       <Products />
+    ) : area === "gpui" ? (
+      <Gpui />
     ) : area === "feel" ? (
       <Feel />
     ) : area === "board" ? (

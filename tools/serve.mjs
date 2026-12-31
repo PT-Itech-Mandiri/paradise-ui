@@ -1,4 +1,4 @@
-// serve.mjs [port]: the built site under /ui/ and the registry under /r/, as the brand site serves them
+// serve.mjs [port]: the built site under /ui/, the registry under /r/ and the one for Cargo under /cargo/
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
@@ -22,7 +22,7 @@ export const serve = (port) =>
       const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
       const at = path.startsWith("/ui/")
         ? path.slice(4) || "index.html"
-        : path.startsWith("/r/")
+        : /^\/(r|cargo)\//.test(path)
           ? path.slice(1)
           : null;
       try {
