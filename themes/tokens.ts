@@ -180,6 +180,7 @@ export const COLOUR_USE: Record<string, string> = {
   "muted-foreground": "Help, dates, what matters less",
   accent: "The line under the pointer in a menu or a list",
   "accent-foreground": "Text on that line",
+  tag: "A neutral badge, on a card and on a chosen line",
   primary: "The one thing to press",
   "primary-hover": "The same under the pointer",
   "primary-foreground": "Text on it",

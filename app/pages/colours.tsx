@@ -47,6 +47,7 @@ const GROUPS: { title: string; about: string; all: Entry[] }[] = [
       { name: "popover", on: "foreground" },
       { name: "muted", on: "foreground" },
       { name: "accent", on: "foreground" },
+      { name: "tag", on: "foreground" },
     ],
   },
   {

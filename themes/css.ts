@@ -39,6 +39,11 @@ export const foundationCss = () =>
   `/* Paradise UI: sizes, colour rows and text roles. Written by tools/registry.ts from themes/. */
 ${block("@theme", { ...themeVars(), ...scaleNames() })}
 ${ruleCss(typeUtilities())}`;
+const SIGNALS = ["success", "warning", "info"].flatMap((name) => [name, `${name}-soft`]);
+const signals = (mode: Mode): Colours => {
+  const all = styleColours("lobby", mode);
+  return Object.fromEntries(SIGNALS.map((name) => [name, all[name] ?? ""]));
+};
 /** What a component needs beyond shadcn's own names, mixed from the colours a project already has. */
 export const coreVars = () => ({
   light: {
@@ -46,28 +51,18 @@ export const coreVars = () => ({
     ...DENSITY.regular,
     "primary-hover": "color-mix(in oklab, var(--primary) 88%, var(--foreground))",
     link: "var(--primary)",
-    success: "#1F6F6C",
-    "success-soft": "#DDEEEA",
-    warning: "#9A3F06",
-    "warning-soft": "#FCE6D2",
-    info: "#22426F",
-    "info-soft": "#E1E9F4",
+    tag: "color-mix(in oklab, var(--muted) 90%, var(--foreground))",
+    ...signals("light"),
     "destructive-soft": "color-mix(in oklab, var(--destructive) 12%, var(--background))",
   },
-  dark: {
-    success: "#6CCBC2",
-    "success-soft": "#1B3A39",
-    warning: "#FF9A4D",
-    "warning-soft": "#45290F",
-    info: "#8DB4E8",
-    "info-soft": "#1F3250",
-  },
+  dark: signals("dark"),
 });
 /** Colours that are ours, as Tailwind names. The others come with shadcn's own theme. */
 export const OWN_COLOURS = [
   "primary-hover",
   "link",
   "edge",
+  "tag",
   ...["success", "warning", "info", "destructive"].flatMap((s) =>
     s === "destructive" ? [`${s}-soft`] : [s, `${s}-soft`],
   ),
