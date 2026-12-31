@@ -36,7 +36,8 @@
     display: flex;
     visibility: hidden;
   }
-  .pd-field:has(:user-invalid, [aria-invalid="true"]) > & {
+  /* Not :user-invalid: it shows as a field is left, pushes the button down under the pointer, and the press misses. */
+  .pd-field:has([aria-invalid="true"]) > & {
     display: flex;
     visibility: visible;
   }
@@ -87,8 +88,8 @@
       border-color: color-mix(in oklab, var(--foreground) 70%, transparent);
     }
   }
-  &:is(:user-invalid, [aria-invalid="true"]),
-  &:is(:user-invalid, [aria-invalid="true"]):hover:not(:disabled) {
+  &[aria-invalid="true"],
+  &[aria-invalid="true"]:hover:not(:disabled) {
     border-color: var(--destructive);
   }
   &:disabled {

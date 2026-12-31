@@ -87,4 +87,5 @@
   margin: 0.25rem -0.25rem;
   border: 0;
   background: var(--border);
+  color: inherit;
 }

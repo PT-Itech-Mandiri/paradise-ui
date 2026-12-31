@@ -386,7 +386,8 @@
     link(c, error);
     if (first) c.focus();
     first = false;
-    queueMicrotask(() => (first = true));
+    // Not a microtask: those run between the fields of one form.
+    setTimeout(() => (first = true));
   }, true);
   const again = (e) => {
     const c = e.target;
@@ -449,7 +450,9 @@
       if (list === mine) list = null;
     });
     list.showPopover();
-    (list.querySelector('[aria-selected="true"]') ?? list).focus();
+    // Like the browser's own list: by keys it begins at the first line, by mouse nothing is marked yet.
+    const first = keys && list.querySelector(".pd-option:not([aria-disabled])");
+    (list.querySelector('[aria-selected="true"]') || first || list).focus();
   }
   function choose(line) {
     const s = openers.get(list);

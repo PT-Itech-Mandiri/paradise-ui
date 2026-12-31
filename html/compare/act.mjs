@@ -10,8 +10,8 @@ const kinds = only.length ? only : ["html", "php", "blade"];
 let b;
 if (old) {
   const pw = await import(pathToFileURL(`${TOOLS}/old/node_modules/playwright-core/index.mjs`).href);
-  process.env.PLAYWRIGHT_BROWSERS_PATH = `${TOOLS}/old/browsers`;
-  b = await pw[engine].launch();
+  const at = { chromium: "chromium/chrome-linux/chrome", firefox: "firefox/firefox/firefox" }[engine];
+  b = await pw[engine].launch({ executablePath: `${TOOLS}/old/${at}` });
 } else b = await launch(engine);
 const stop = await serve(...new Set(["html", ...kinds]));
 let bad = 0;
@@ -87,6 +87,11 @@ for (const kind of kinds) {
   await p.waitForTimeout(kind === "html" ? 300 : 900);
   const first = p.locator(".pd-table tbody tr").first();
   ok(/SO-1043.*<img src=x onerror="document.title=1">.*7\.5/s.test(await first.innerText()) && (await p.title()) === "Orders", `${kind}: a new order is in the table, its words as words`, await first.innerText());
+  // The error of the field that is left must not move the button away from under the pointer
+  await p.locator("[name=mail]").fill("ana.example.com");
+  await p.getByRole("button", { name: "Save customer" }).click();
+  await p.waitForTimeout(kind === "html" ? 80 : 600);
+  ok(await p.getByText(/with an @ in it/).isVisible(), `${kind}: a press on Save straight from a wrong field is taken`);
   // Tabs
   const [all, open] = [p.getByRole("tab", { name: "All" }), p.getByRole("tab", { name: "Open" })];
   await all.focus();
@@ -101,8 +106,14 @@ for (const kind of kinds) {
   await terms.focus();
   await key(p, "Space");
   await p.waitForTimeout(200);
+  const lines = await p.evaluate(() => {
+    const s = document.querySelector("[name=terms]");
+    const line = document.querySelector(".pd-listbox .pd-option") ?? s.querySelector("option:not([hidden])");
+    return line.getBoundingClientRect().top - s.getBoundingClientRect().bottom;
+  });
+  ok(lines > 0 && lines < 20, `${kind}: the list opens under its field`, String(lines));
   await key(p, "ArrowDown", "ArrowDown", "Enter");
-  ok(["45", "30"].includes(await terms.inputValue()), `${kind}: the keys choose in the list`, await terms.inputValue());
+  ok((await terms.inputValue()) === "0", `${kind}: the keys choose in the list`, await terms.inputValue());
   ok(await terms.evaluate((e) => e === document.activeElement), `${kind}: the focus is on the field again`);
   // Look
   await p.locator("[data-pd-look=style]").selectOption("steel");
@@ -176,9 +187,10 @@ if (kinds.includes("html")) {
 {
   const file = `file://${UI}/dist/html-try/html/index.html`;
   const p = await go(b, "html", {}, { url: file });
-  const font = await p.evaluate(() => document.fonts.check('16px "Plus Jakarta Sans Variable"'));
+  const font = await p.evaluate(() => [...document.fonts].some((f) => /Jakarta/.test(f.family) && f.status === "loaded"));
   await p.getByRole("button", { name: "Actions" }).click();
-  ok(font && (await p.locator("#actions").isVisible()) && (await p.locator("tbody tr").count()) > 5, "opened from the disk: letters, menu and table are there");
+  const [shows, lines] = [await p.locator("#actions").isVisible(), await p.locator("tbody tr").count()];
+  ok(font && shows && lines > 5, "opened from the disk: letters, menu and table are there", { font, shows, lines, faces: await p.evaluate(() => [...document.fonts].filter((f) => f.status !== "unloaded").map((f) => `${f.family} ${f.status}`)) });
   await p.context().close();
 }
 }

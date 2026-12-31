@@ -50,6 +50,8 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       transform-origin: top;
+      /* Under the field while it fits there, not on the side with the most room. */
+      position-try-order: normal;
     }
   }
 }

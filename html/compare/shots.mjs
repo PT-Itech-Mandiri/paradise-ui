@@ -1,4 +1,4 @@
-// shots.mjs <style,style>: pictures of React beside HTML, PHP and Blade in out/html, light and dark, 1440 and 360
+// shots.mjs <style,style> [react,php]: both sorts of sheets, or one. Pictures of React beside HTML, PHP and Blade in out/html, light and dark, 1440 and 360
 import { mkdirSync } from "node:fs";
 import { go, launch, OUT, serve } from "./lib.mjs";
 
@@ -6,7 +6,8 @@ const styles = (process.argv[2] ?? "lobby,steel").split(",");
 mkdirSync(OUT, { recursive: true });
 const NAME = { react: "React", html: "HTML and CSS", php: "Plain PHP", blade: "Laravel Blade" };
 const b = await launch();
-const stop = await serve("react", "html", "php", "blade");
+const sorts = (process.argv[3] ?? "react,php").split(",");
+const stop = await serve("react", "html", ...(sorts.includes("php") ? ["php", "blade"] : []));
 async function wrong(p, kind) {
   if (kind === "react") return;
   await p.locator("[name=mail]").fill("ana.example.com");
@@ -42,7 +43,7 @@ async function sheet(file, cells, columns, width) {
   await p.close();
   console.log(`${file}.png`);
 }
-for (const style of styles) {
+if (sorts.includes("react")) await Promise.all(styles.map(async (style) => {
   for (const width of [1440, 360]) {
     const cells = [];
     for (const mode of ["light", "dark"])
@@ -54,7 +55,8 @@ for (const style of styles) {
   for (const [mode, act] of [["light", click("New order")], ["dark", click("New order")], ["light", click("Actions")], ["dark", click("Actions")], ["light", select], ["dark", select]])
     for (const kind of ["react", "html"]) open.push([`${NAME[kind]}, ${style} ${mode}`, await shot(kind, { style, mode }, 1100, act, { height: 720 })]);
   await sheet(`open-${style}`, open, 4, 1100);
-}
+}));
+if (sorts.includes("php")) {
 const cells = [];
 for (const [style, mode] of [[styles[0], "light"], [styles.at(-1), "dark"]])
   for (const kind of ["php", "blade"]) cells.push([`${NAME[kind]}, ${style} ${mode}`, await shot(kind, { style, mode }, 1440, wrong, { full: true })]);
@@ -63,5 +65,6 @@ const small = [];
 for (const [style, mode] of [[styles[0], "light"], [styles.at(-1), "dark"]])
   for (const kind of ["php", "blade"]) small.push([`${NAME[kind]}, ${style} ${mode}`, await shot(kind, { style, mode }, 360, wrong, { full: true })]);
 await sheet("first-php-blade-360", small, 4, 360);
+}
 await b.close();
 stop();

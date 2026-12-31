@@ -52,7 +52,7 @@ import { Tab, TabPanel, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { PageHeader, TopBar, TopBarSpace } from "@/registry/paradise/ui/top-bar";
 import { STYLE_IDS } from "@/themes/colours";
 import { STYLES } from "@/themes/shape";
-import { States } from "./states";
+import { States } from "./states.tsx";
 import "./app.css";
 
 const STATE: Record<string, [string, BadgeVariant]> = {

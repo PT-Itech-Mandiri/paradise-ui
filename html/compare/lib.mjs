@@ -59,7 +59,9 @@ export async function serve(...kinds) {
 }
 export async function launch(kind = "chromium") {
   if (kind === "firefox") {
-    const base = `${TOOLS}/browsers`;
+    const base = [`${TOOLS}/browsers`, `${homedir()}/.cache/ms-playwright`].find(
+      (d) => existsSync(d) && readdirSync(d).some((f) => f.startsWith("firefox-")),
+    );
     const dir = readdirSync(base).filter((d) => d.startsWith("firefox-")).sort().at(-1);
     return firefox.launch({ executablePath: `${base}/${dir}/firefox/firefox` });
   }

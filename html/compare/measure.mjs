@@ -51,7 +51,8 @@ const read = (sel) =>
         words: e.textContent.trim().slice(0, 24),
         x: r.x, y: r.y, w: r.width, h: r.height,
         look: {
-          color: s.color,
+          // React keeps the grey of "Choose one" on the words inside, a <select> has it itself.
+          color: getComputedStyle(e.querySelector("[data-placeholder]") ?? e).color,
           background: s.backgroundColor,
           line: sides.map((d) => (Number.parseFloat(s[`border${d}Width`]) ? `${s[`border${d}Width`]} ${s[`border${d}Color`]}` : "0")).join(),
           radius: [s.borderTopLeftRadius, s.borderBottomRightRadius].map((v) => (v.includes("e+") ? "999px" : v)).join(),
@@ -137,7 +138,8 @@ async function views(width, view) {
       for (const part of Object.keys(PAIRS)) hold(`${style} ${mode} ${width} ${view} ${kind} ${PAIRS[part]}`, shown.react[i][part], shown[kind][i][part]);
   });
 }
-for (const view of Object.keys(VIEWS)) await Promise.all([1440, 360].map((w) => views(w, view)));
+// Two views at a time in both widths: they don't depend on each other, and four sets of pages is what a small machine holds.
+for (const pair of [["page", "dialog"], ["menu", "wrong"]]) await Promise.all(pair.flatMap((v) => [1440, 360].map((w) => views(w, v))));
 // Every state of the small parts
 {
   const states = await import("./states.mjs");

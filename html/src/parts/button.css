@@ -87,17 +87,16 @@
     --_sh-over: none;
     --_lift: 0px;
   }
+  /* The button for dark mode says it is pressed, and its picture shows it. */
   &:is([data-variant="outline"], [data-variant="ghost"]):is(
       [aria-expanded="true"],
-      [aria-pressed="true"]
+      [aria-pressed="true"]:not([data-pd-look="mode"]:not([value]))
     ) {
     background: var(--accent);
   }
   &[data-variant="link"] {
     --_ink: var(--link);
     --_over: transparent;
-    height: auto;
-    padding-inline: 0;
     text-decoration: underline 1px;
     text-underline-offset: 4px;
     &:hover {
@@ -120,11 +119,21 @@
     font-size: 1rem;
   }
   &:is([data-size="icon"], [data-size="icon-sm"], [data-size="icon-lg"]) {
-    aspect-ratio: 1;
+    width: var(--h-md);
     padding-inline: 0;
+    font-size: var(--fs-control);
+  }
+  &[data-size="icon-sm"] {
+    width: var(--h-sm);
   }
   &[data-size="icon-lg"] {
     --_icon: 1.375rem;
+    width: var(--h-lg);
+  }
+  /* A link stands in a line of words at any size. */
+  &[data-variant="link"] {
+    height: auto;
+    padding-inline: 0;
   }
 
   /* Busy: the width and the focus stay, the words make room for a turning ring. The script stops a second press. */
