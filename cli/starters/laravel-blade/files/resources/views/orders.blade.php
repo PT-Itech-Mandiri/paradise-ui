@@ -89,8 +89,8 @@
     <x-pd.dialog id="new-order" title="New order" text="It is due in two weeks. You can change that later."
         form method="post" :action="route('orders.store')" :open="$errors->order->isNotEmpty()">
         <div class="fields">
-            <x-pd.input name="customer" bag="order" label="Customer" reserve required autocomplete="off" />
-            <x-pd.input name="tons" bag="order" type="number" label="Weight in tons" reserve required min="0.1" max="500" step="0.1" />
+            <x-pd.input name="customer" bag="order" label="Customer" wrong="Write who it is for" reserve required autocomplete="off" />
+            <x-pd.input name="tons" bag="order" type="number" label="Weight in tons" wrong="Write a number between 0.1 and 500" reserve required min="0.1" max="500" step="0.1" />
         </div>
         <x-slot:footer>
             <x-pd.button variant="outline" commandfor="new-order" command="close">Cancel</x-pd.button>

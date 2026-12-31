@@ -2,7 +2,7 @@
   <x-pd.select name="terms" label="Payment" placeholder="Choose one" :options="['30' => '30 days', '0' => ['label' => 'In advance', 'note' => '2% less']]" />
   Or write the <option> lines yourself in the slot.
 --}}
-@props(['name' => null, 'label' => null, 'help' => null, 'optional' => false, 'reserve' => false, 'value' => null, 'options' => [], 'placeholder' => null, 'size' => 'default', 'bag' => 'default'])
+@props(['name' => null, 'label' => null, 'help' => null, 'optional' => false, 'reserve' => false, 'value' => null, 'options' => [], 'placeholder' => null, 'size' => 'default', 'bag' => 'default', 'wrong' => null])
 @php
     $model = $attributes->whereStartsWith('wire:model')->first();
     $name ??= $model;
@@ -18,7 +18,7 @@
         'aria-describedby' => implode(' ', array_filter([$help ? "$id-help" : null, $error ? "$id-error" : null])) ?: null,
     ], fn ($v) => $v !== null);
 @endphp
-<x-pd.field :$id :$label :$help :$error :$optional :$reserve>
+<x-pd.field :$id :$label :$help :$error :$optional :$reserve :$wrong>
     <select {{ $attributes->class('pd-select')->merge($more) }}>
         @if ($placeholder !== null)
             <option value="" disabled hidden @selected($chosen === null || $chosen === '')>{{ $placeholder }}</option>

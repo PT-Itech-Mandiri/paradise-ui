@@ -129,8 +129,8 @@ $styles = ['lobby' => 'Lobby', 'steel' => 'Steel', 'outline' => 'Outline', 'pop'
         pd\tag('div', ['class' => 'fields'], [
             $token,
             pd\html('<input type="hidden" name="form" value="order">'),
-            pd\input('customer', 'Customer', $of('order', 'customer'), $wrong('order', 'customer'), reserve: true, required: true, autocomplete: 'off'),
-            pd\input('tons', 'Weight in tons', $of('order', 'tons'), $wrong('order', 'tons'), reserve: true, type: 'number', required: true, min: '0.1', max: '500', step: '0.1'),
+            pd\input('customer', 'Customer', $of('order', 'customer'), $wrong('order', 'customer'), wrong: 'Write who it is for', reserve: true, required: true, autocomplete: 'off'),
+            pd\input('tons', 'Weight in tons', $of('order', 'tons'), $wrong('order', 'tons'), wrong: 'Write a number between 0.1 and 500', reserve: true, type: 'number', required: true, min: '0.1', max: '500', step: '0.1'),
         ]),
         text: 'It is due in two weeks. You can change that later.',
         footer: [pd\dialog_close('new-order'), pd\button('Save order', type: 'submit')],

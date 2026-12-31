@@ -45,7 +45,9 @@ for (const to of ["two", "one"]) {
   await p.getByRole("link", { name: "Other page" }).click();
   await p.waitForFunction((t) => document.title === `Live ${t}`, to);
   await p.waitForTimeout(150);
-  ok((await p.evaluate(() => `${document.documentElement.dataset.style} ${document.documentElement.className}`)) === "pop dark", `the look goes along to page ${to}`);
+  // The bar of Livewire has a class of its own there while it runs.
+  const worn = await p.evaluate(() => `${document.documentElement.dataset.style} ${document.documentElement.className}`);
+  ok(/^pop (.* )?dark( |$)/.test(worn), `the look goes along to page ${to}`, worn);
   await p.getByRole("tab", { name: "Second" }).click();
   ok(await p.getByText("Panel two, 0").isVisible(), `tabs work on page ${to}`);
   await p.getByRole("button", { name: "Do" }).click();

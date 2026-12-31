@@ -140,8 +140,8 @@ async function views(width, view) {
 }
 // Two views at a time in both widths: they don't depend on each other, and four sets of pages is what a small machine holds.
 for (const pair of [["page", "dialog"], ["menu", "wrong"]]) await Promise.all(pair.flatMap((v) => [1440, 360].map((w) => views(w, v))));
-// Every state of the small parts
-{
+// Every state of the small parts, once: PHP and Blade write the same classes
+if (kinds.includes("html")) {
   const states = await import("./states.mjs");
   const [r, h] = await Promise.all([go(b, "react", {}, { path: "#states" }), go(b, "html")]);
   await h.evaluate((t) => (document.body.innerHTML = t), states.html);

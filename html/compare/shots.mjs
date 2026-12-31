@@ -14,6 +14,7 @@ async function wrong(p, kind) {
   await p.getByRole("button", { name: "Save customer" }).click();
   await p.waitForSelector("[aria-invalid=true]");
   await p.evaluate(() => (document.activeElement?.blur(), scrollTo(0, 0)));
+  await p.mouse.move(2, 2);
 }
 const click = (name) => async (p) => {
   await p.getByRole("button", { name }).click();

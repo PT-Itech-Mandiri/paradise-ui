@@ -159,13 +159,13 @@ function icon_button(string $label, string $icon, string $variant = 'ghost', str
 }
 
 /** Label, control, help and error of one question. input() and select() make it when they get a label. */
-function field(string $id, string $label, Html $control, ?string $help = null, ?string $error = null, bool $optional = false, bool $reserve = false): Html
+function field(string $id, string $label, Html $control, ?string $help = null, ?string $error = null, bool $optional = false, bool $reserve = false, ?string $wrong = null): Html
 {
     return tag('div', ['class' => 'pd-field'], [
         tag('label', ['class' => 'pd-label', 'for' => $id], [$label, $optional ? new Html(' <span class="pd-optional">(optional)</span>') : null]),
         $control,
         $help === null ? null : tag('p', ['class' => 'pd-help', 'id' => "$id-help"], $help),
-        tag('p', ['class' => 'pd-error', 'id' => "$id-error", 'data-reserve' => $reserve], $error),
+        tag('p', ['class' => 'pd-error', 'id' => "$id-error", 'data-reserve' => $reserve], $error ?? $wrong),
     ]);
 }
 
@@ -181,7 +181,10 @@ function control(string $class, string $name, string $id, ?string $help, ?string
     ];
 }
 
-/** A line to type in. With $error it is marked as wrong and says why. */
+/**
+ * A line to type in. With $error it is marked as wrong and says why. $wrong is what it says when the browser finds the mistake
+ * before anything is sent; without it the browser's own words stand there.
+ */
 function input(
     string $name,
     ?string $label = null,
@@ -192,13 +195,14 @@ function input(
     bool $reserve = false,
     string $type = 'text',
     ?string $id = null,
+    ?string $wrong = null,
     mixed ...$attrs,
 ): Html {
     $id ??= id_of($name);
     // A password never goes back to the page.
     $value = in_array($type, ['password', 'file'], true) ? null : $value;
     $control = new Html('<input' . attrs(control('pd-input', $name, $id, $help, $error, $attrs) + ['type' => $type, 'value' => $value]) . '>');
-    return $label === null ? $control : field($id, $label, $control, $help, $error, $optional, $reserve);
+    return $label === null ? $control : field($id, $label, $control, $help, $error, $optional, $reserve, $wrong);
 }
 
 /**
@@ -219,6 +223,7 @@ function select(
     bool $reserve = false,
     string $size = 'default',
     ?string $id = null,
+    ?string $wrong = null,
     mixed ...$attrs,
 ): Html {
     $id ??= id_of($name);
@@ -248,7 +253,7 @@ function select(
         control('pd-select', $name, $id, $help, $error, $attrs) + ['data-size' => $size === 'default' ? null : $size],
         [$first, ...$lines($options)],
     );
-    return $label === null ? $control : field($id, $label, $control, $help, $error, $optional, $reserve);
+    return $label === null ? $control : field($id, $label, $control, $help, $error, $optional, $reserve, $wrong);
 }
 
 /** A short state. $dot puts the colour in a point, so the word is not alone in telling. */
@@ -262,7 +267,7 @@ function card(
     ?string $title = null,
     mixed $body = null,
     ?string $text = null,
-    mixed $action = null,
+    mixed $actions = null,
     mixed $footer = null,
     bool $flush = false,
     string $as = 'section',
@@ -275,7 +280,7 @@ function card(
         $title === null ? null : tag('header', ['class' => 'pd-card-header'], [
             tag('h2', ['class' => 'pd-card-title'], $title),
             $text === null ? null : tag('p', ['class' => 'pd-card-text'], $text),
-            $action === null ? null : tag('div', ['class' => 'pd-card-action'], $action),
+            $actions === null ? null : tag('div', ['class' => 'pd-card-action'], $actions),
         ]),
         $body === null ? null : ($flush ? $body : tag('div', ['class' => 'pd-card-body'], $body)),
         $footer === null ? null : tag('footer', ['class' => 'pd-card-footer'], $footer),

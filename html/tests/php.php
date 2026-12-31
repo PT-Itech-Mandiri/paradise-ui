@@ -50,6 +50,7 @@ $parts = [
     'button with an address' => static fn(string $x) => pd\button($x, href: $x),
     'icon_button' => static fn(string $x) => pd\icon_button($x, $x),
     'input' => static fn(string $x) => pd\input($x, $x, $x, $x, $x, placeholder: $x),
+    'input, found by the browser' => static fn(string $x) => pd\input('a', 'A', wrong: $x),
     'input, other type' => static fn(string $x) => pd\input('a', $x, $x, type: $x, id: $x),
     'select' => static fn(string $x) => pd\select($x, [$x => $x, 'b' => ['label' => $x, 'note' => $x], $x . 'g' => ['c' => $x]], $x, $x, $x, $x, $x),
     'badge' => static fn(string $x) => pd\badge($x, $x, true),
@@ -105,6 +106,7 @@ try {
 $ok(ob_get_level() === $level, 'an error in a body leaves no open buffer');
 $ok(str_contains((string) pd\button('Go', class: 'mine'), 'class="pd-button mine"'), 'your class comes after ours');
 $ok(str_contains((string) pd\input('a', 'A', error: 'No', help: 'H'), 'aria-describedby="a-help a-error"'), 'help and error are tied to the field');
+$ok(!str_contains((string) pd\input('a', 'A', wrong: 'No'), 'aria-'), 'words for later do not make a field wrong');
 $ok((string) pd\select('n', ['0' => 'None', '1' => 'One'], value: null) === '<select class="pd-select" id="n" name="n"><option value="0">None</option><option value="1">One</option></select>', '0 is not chosen when nothing is', (string) pd\select('n', ['0' => 'None', '1' => 'One'], value: null));
 $ok(str_contains((string) pd\select('n', ['0' => 'None'], value: 0), 'value="0" selected'), '0 can be chosen');
 echo PHP_VERSION, $bad ? " $bad FAILED" : ' everything holds', "\n";

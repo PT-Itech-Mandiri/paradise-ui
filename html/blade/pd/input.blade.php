@@ -2,7 +2,7 @@
   <x-pd.input name="mail" type="email" label="Mail" help="Invoices go here" />
   It takes the old value and the error of its name. With wire:model the value comes from Livewire.
 --}}
-@props(['name' => null, 'label' => null, 'help' => null, 'optional' => false, 'reserve' => false, 'value' => null, 'type' => 'text', 'bag' => 'default'])
+@props(['name' => null, 'label' => null, 'help' => null, 'optional' => false, 'reserve' => false, 'value' => null, 'type' => 'text', 'bag' => 'default', 'wrong' => null])
 @php
     $model = $attributes->whereStartsWith('wire:model')->first();
     $name ??= $model;
@@ -19,6 +19,6 @@
         'aria-describedby' => implode(' ', array_filter([$help ? "$id-help" : null, $error ? "$id-error" : null])) ?: null,
     ], fn ($v) => $v !== null);
 @endphp
-<x-pd.field :$id :$label :$help :$error :$optional :$reserve>
+<x-pd.field :$id :$label :$help :$error :$optional :$reserve :$wrong>
     <input {{ $attributes->class('pd-input')->merge($more) }}>
 </x-pd.field>
