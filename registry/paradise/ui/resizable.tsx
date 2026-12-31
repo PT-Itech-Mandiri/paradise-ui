@@ -32,7 +32,7 @@ export function ResizableHandle({
     >
       <span
         aria-hidden
-        className="z-1 rounded-full bg-input transition-colors group-hover/handle:bg-primary group-focus-visible/handle:bg-primary group-focus-visible/handle:outline-2 group-focus-visible/handle:outline-offset-2 group-focus-visible/handle:outline-ring group-aria-[orientation=horizontal]/handle:h-1 group-aria-[orientation=horizontal]/handle:w-8 group-aria-[orientation=vertical]/handle:h-8 group-aria-[orientation=vertical]/handle:w-1"
+        className="z-1 shrink-0 rounded-full bg-input transition-colors group-hover/handle:bg-primary group-focus-visible/handle:bg-primary group-focus-visible/handle:outline-2 group-focus-visible/handle:outline-offset-2 group-focus-visible/handle:outline-ring group-aria-[orientation=horizontal]/handle:h-1 group-aria-[orientation=horizontal]/handle:w-8 group-aria-[orientation=vertical]/handle:h-8 group-aria-[orientation=vertical]/handle:w-1"
       />
     </Separator>
   );

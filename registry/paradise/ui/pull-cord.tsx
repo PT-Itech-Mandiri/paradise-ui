@@ -10,7 +10,6 @@ import {
   housing,
   paint,
   plate,
-  ring,
   TONE,
   type Tone,
 } from "@/registry/paradise/lib/paint";
@@ -171,9 +170,8 @@ export function PullCord({
           className={cn(
             TONE[tone],
             paint,
-            ring,
             hand,
-            "absolute top-[54px] left-[14px] h-[112px] w-11 cursor-grab touch-none rounded-[10px] active:cursor-grabbing aria-disabled:cursor-progress disabled:cursor-not-allowed",
+            "peer absolute top-[54px] left-[14px] h-[112px] w-11 cursor-grab touch-none rounded-[10px] outline-none active:cursor-grabbing aria-disabled:cursor-progress disabled:cursor-not-allowed",
           )}
         >
           <span
@@ -199,6 +197,11 @@ export function PullCord({
           </span>
           <span className="sr-only">{children}</span>
         </button>
+        {/* The line of the keyboard begins under the box, which would cover its top. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-[64px] left-[14px] z-1 h-[102px] w-11 rounded-[10px] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-ring"
+        />
       </span>
       <span
         aria-hidden

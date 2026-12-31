@@ -109,6 +109,7 @@ const look = (p) =>
   });
 const found = new Map();
 const panels = new Set();
+const shown = new Set();
 let stops = 0;
 const report = async (p, where, at, what) => {
   const key = `${where.id} ${at.name}: ${what}`;
@@ -205,13 +206,18 @@ async function page(p, id, lookName) {
             ),
         )
       ) {
-        await stop(p, where);
+        const first = await stop(p, where);
         for (let k = 0; k < 6; k++) {
           await p.keyboard.press(
             at.opens === "menu" || at.opens === "listbox" ? "ArrowDown" : "Tab",
           );
           await p.waitForTimeout(40);
           const inside = await stop(p, where);
+          // The panel had no line of its own, so the first Tab in it has to show one.
+          if (k === 0 && first?.panel && !first.line) {
+            if (inside?.line && inside.popup) shown.add(id);
+            else await report(p, where, first, "the first Tab in the panel shows no line");
+          }
           if (!inside || inside.stage) break;
         }
       }
@@ -255,6 +261,7 @@ for (const f of failed) console.log(`BROKE ${f}`);
 console.log(
   `the panel itself holds the keyboard when it opens, with no line: ${[...panels].join(", ") || "none"}`,
 );
+console.log(`the first Tab in it then shows one: ${[...shown].join(", ") || "none"}`);
 console.log(
   `${stops} stops on ${pages.length} pages in ${styles.join(" and ")}, light and dark: ${found.size} to look at`,
 );

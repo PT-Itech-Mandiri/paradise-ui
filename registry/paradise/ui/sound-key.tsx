@@ -105,7 +105,7 @@ export function SoundKey({
             className={cn(
               ring,
               hand,
-              "relative flex h-9 w-4 cursor-pointer items-end rounded-[4px] pointer-coarse:w-9 pointer-coarse:justify-center pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0",
+              "relative flex h-9 w-4 cursor-pointer items-end focus-visible:z-1 rounded-[4px] pointer-coarse:w-9 pointer-coarse:justify-center pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0",
             )}
           >
             <span className={cn(slot, "relative w-3.5 overflow-hidden rounded-[3px]", s.height)}>
