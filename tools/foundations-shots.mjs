@@ -22,12 +22,22 @@ const pages = async (path) => {
       const wide = await p.evaluate(() => {
         const w = document.documentElement.clientWidth;
         const out = [...document.querySelectorAll("main *")]
-          .filter((e) => e.getBoundingClientRect().right > w + 0.5 && !e.closest("pre,iframe,.overflow-x-auto"))
+          .filter(
+            (e) =>
+              e.getBoundingClientRect().right > w + 0.5 &&
+              !e.closest("pre,iframe,.overflow-x-auto"),
+          )
           .slice(0, 3)
           .map((e) => `${e.tagName}.${String(e.className).slice(0, 60)}`);
         return { doc: document.documentElement.scrollWidth, w, out };
       });
-      console.log(wide.doc > wide.w || wide.out.length ? "FAIL" : "ok  ", path, mode, width, JSON.stringify(wide));
+      console.log(
+        wide.doc > wide.w || wide.out.length ? "FAIL" : "ok  ",
+        path,
+        mode,
+        width,
+        JSON.stringify(wide),
+      );
       await p.screenshot({ path: `${OUT}/${path}-${mode}-${width}.png`, fullPage: true });
       await p.context().close();
     }
@@ -37,17 +47,26 @@ if (want("frames"))
   jobs.push(async () => {
     const p = await go("loading", {}, { width: 1440, height: 900 }, { motion: true, scale: 2 });
     const stage = p.locator("[data-loader-stage]");
-    for (const [id, label, ms] of [["ring", "Ring", 2200], ["flange", "Flange", 1800], ["dots", "Pipe ends", 1200]]) {
+    for (const [id, label, ms] of [
+      ["ring", "Ring", 2200],
+      ["flange", "Flange", 1800],
+      ["dots", "Pipe ends", 1200],
+    ]) {
       await p.getByRole("button", { name: label, exact: true }).click();
       await p.waitForTimeout(200);
       // The clock of the animations is set by hand, so the frames are evenly apart whatever the machine does.
       for (let i = 0; i < 8; i++) {
-        await p.evaluate((t) => {
-          for (const a of document.querySelector("[data-loader-stage]").getAnimations({ subtree: true })) {
-            a.pause();
-            a.currentTime = t;
-          }
-        }, (ms * i) / 8);
+        await p.evaluate(
+          (t) => {
+            for (const a of document
+              .querySelector("[data-loader-stage]")
+              .getAnimations({ subtree: true })) {
+              a.pause();
+              a.currentTime = t;
+            }
+          },
+          (ms * i) / 8,
+        );
         await stage.screenshot({ path: `${OUT}/frame-${id}-${i}.png`, animations: "allow" });
       }
     }
@@ -57,13 +76,28 @@ if (want("html"))
   jobs.push(async () => {
     for (const id of ["loading-bar", "loading-app"])
       for (const scheme of ["light", "dark"])
-        for (const [width, height] of /** @type {const} */ ([[1440, 900], [390, 844]])) {
-          const c = await b.newContext({ viewport: { width, height }, colorScheme: scheme, javaScriptEnabled: false });
+        for (const [width, height] of /** @type {const} */ ([
+          [1440, 900],
+          [390, 844],
+        ])) {
+          const c = await b.newContext({
+            viewport: { width, height },
+            colorScheme: scheme,
+            javaScriptEnabled: false,
+          });
           const p = await c.newPage();
-          const html = readFileSync(resolve(import.meta.dirname, `../registry/paradise/blocks/${id}/${id}.html`), "utf8");
-          await p.setContent(`<!doctype html><html><body style="margin:0">${html}<main>app</main></body></html>`);
+          const html = readFileSync(
+            resolve(import.meta.dirname, `../registry/paradise/blocks/${id}/${id}.html`),
+            "utf8",
+          );
+          await p.setContent(
+            `<!doctype html><html><body style="margin:0">${html}<main>app</main></body></html>`,
+          );
           await p.waitForTimeout(700);
-          await p.screenshot({ path: `${OUT}/html-${id}-${scheme}-${width}.png`, animations: "allow" });
+          await p.screenshot({
+            path: `${OUT}/html-${id}-${scheme}-${width}.png`,
+            animations: "allow",
+          });
           await c.close();
         }
   });
@@ -92,25 +126,43 @@ if (want("keys"))
           const r = near.getBoundingClientRect();
           return {
             name: `${e.tagName} ${e.getAttribute("aria-label") ?? e.textContent?.slice(0, 24)}`,
-            ok: e.tagName === "IFRAME" || (lined && r.width > 0 && r.bottom > 0 && r.top < innerHeight),
+            ok:
+              e.tagName === "IFRAME" ||
+              (lined && r.width > 0 && r.bottom > 0 && r.top < innerHeight),
           };
         });
         if (!at) break;
         if (!at.ok) lost.push(at.name);
-        if (at.name.includes("Ask for a price")) await p.screenshot({ path: `${OUT}/keyboard-ring.png` });
+        if (at.name.includes("Ask for a price"))
+          await p.screenshot({ path: `${OUT}/keyboard-ring.png` });
       }
-      console.log(lost.length || stops < 5 || stops === 200 ? "FAIL" : "ok  ", "keys", path, stops, "stops", lost.slice(0, 5).join(" | "));
+      console.log(
+        lost.length || stops < 5 || stops === 200 ? "FAIL" : "ok  ",
+        "keys",
+        path,
+        stops,
+        "stops",
+        lost.slice(0, 5).join(" | "),
+      );
       await p.context().close();
     });
 if (want("fade"))
   jobs.push(async () => {
     for (const id of ["loading-bar-steps", "loading-app"]) {
-      const p = await go(`starts/${id}/hold`, {}, { width: 1280, height: 800 }, { motion: true, wait: 700 });
+      const p = await go(
+        `starts/${id}/hold`,
+        {},
+        { width: 1280, height: 800 },
+        { motion: true, wait: 700 },
+      );
       await p.screenshot({ path: `${OUT}/start-${id}-0.png` });
       const box = () =>
         p.evaluate(() =>
-          [...document.querySelectorAll("#root nav, #root header, #root h1, #root table")].map((e) =>
-            ["x", "y", "width", "height"].map((k) => Math.round(e.getBoundingClientRect()[k])).join(),
+          [...document.querySelectorAll("#root nav, #root header, #root h1, #root table")].map(
+            (e) =>
+              ["x", "y", "width", "height"]
+                .map((k) => Math.round(e.getBoundingClientRect()[k]))
+                .join(),
           ),
         );
       const before = await box();
@@ -148,10 +200,19 @@ if (want("fade"))
         }, at);
         await p.screenshot({ path: `${OUT}/start-${id}-${i + 1}.png`, animations: "allow" });
       }
-      await p.evaluate(() => document.getElementById("pd-loading").getAnimations({ subtree: true }).forEach((a) => a instanceof CSSTransition && a.finish()));
+      await p.evaluate(() =>
+        document
+          .getElementById("pd-loading")
+          .getAnimations({ subtree: true })
+          .forEach((a) => a instanceof CSSTransition && a.finish()),
+      );
       await p.waitForTimeout(100);
       await p.screenshot({ path: `${OUT}/start-${id}-4.png` });
-      console.log(JSON.stringify(before) === JSON.stringify(await box()) ? "ok   " : "FAIL ", id, "nothing moved when it left");
+      console.log(
+        JSON.stringify(before) === JSON.stringify(await box()) ? "ok   " : "FAIL ",
+        id,
+        "nothing moved when it left",
+      );
       await p.context().close();
     }
   });

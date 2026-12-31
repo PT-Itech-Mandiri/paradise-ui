@@ -1,4 +1,4 @@
-import { LOADING } from "../loading/screens.ts";
+import { LOADING_NAMES, type LoadingName } from "../loading/names.ts";
 import { LOADERS } from "./loaders.ts";
 /**
  * What the showcase and the registry say about each item. `props` are ours; the rest of a part goes through to Base UI,
@@ -55,12 +55,35 @@ const size = (list: string, standard = "default"): Prop => [
 
 const LOADER_PROPS: readonly Prop[] = [
   ["value", "number | null", "", "0 to 100. Without it nobody knows how long it takes"],
-  ["size", "sm | default | lg | xl", "default", "18, 32, 56 and 96 pixels. Another one with className"],
-  ["tone", "text | theme", "text", "The colour of the words around it, or the colours of the theme"],
+  [
+    "size",
+    "sm | default | lg | xl",
+    "default",
+    "18, 32, 56 and 96 pixels. Another one with className",
+  ],
+  [
+    "tone",
+    "text | theme",
+    "text",
+    "The colour of the words around it, or the colours of the theme",
+  ],
   ["speed", "number", "1", "2 is twice as fast"],
   ["label", "string", "Loading", "What a screen reader says"],
 ];
 
+const OWN: Record<NonNullable<LoadingName["own"]>, Prop> = {
+  outline: ["outline", "string", "a nut", "Your logo as path data, in a square of 160 about 0, 0"],
+  picture: ["picture", "ReactNode", "", "At most 160 pixels high"],
+  steps: ["steps", "[string, string, string]", "", "What is done on the way"],
+};
+const screenProps = (s: LoadingName): Prop[] => [
+  ...(s.logo ? [["logo", "ReactNode", "", "It takes the height of its place"] satisfies Prop] : []),
+  ...(s.own ? [OWN[s.own]] : []),
+  ...(s.name ? [["name", "string", "", "What the app is called"] satisfies Prop] : []),
+  ["label", "string", s.label ?? "Loading", "What is being done"],
+  ...(s.value ? [["value", "number", "", "How far it is, 0 to 100"] satisfies Prop] : []),
+  ["done", "boolean", "", "The app is ready: it fades into it"],
+];
 export const ITEMS: Record<string, ItemDoc> = {
   // Theme and code
   core: item(
@@ -1126,7 +1149,9 @@ export const ITEMS: Record<string, ItemDoc> = {
   orders: item("blocks", "Orders", "A table with filters, choices and the order beside it."),
   product: item("blocks", "Product", "A flange with its measures, stock and papers."),
   quotation: item("blocks", "Quotation", "A long form in steps, with a server that answers."),
-  ...Object.fromEntries(LOADING.map((s) => [s.id, item("blocks", s.title, s.about)])),
+  ...Object.fromEntries(
+    LOADING_NAMES.map((s) => [s.id, item("blocks", s.title, s.about, screenProps(s))]),
+  ),
   loading: item(
     "code",
     "Loading",

@@ -1,21 +1,47 @@
-// loading.ts [check]: writes the loading screens in loading/screens.ts as HTML for the page and as React components, into
+// loading.ts [check]: writes the loading screens in loading/screens.ts, and those loading-kit.ts makes of src/loaders, as HTML for the page and as React components, into
 // registry/paradise/blocks. `check` only compares, and fails when a file is old.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { dirname, join, resolve } from "node:path";
+import { LOADING_NAMES, type LoadingName } from "../loading/names.ts";
 import { BASE, LOADING, type LoadingScreen } from "../loading/screens.ts";
 
+// The brand site leaves `.ts` out of its imports.
+registerHooks({
+  resolve(name, context, next) {
+    try {
+      return next(name, context);
+    } catch (e) {
+      if (!name.startsWith(".")) throw e;
+      return next(`${name}.ts`, context);
+    }
+  },
+});
+const { NEUTRAL, SHAPE } = (await import("./loading-kit.ts")) as typeof import("./loading-kit.ts");
+const { jsx } =
+  (await import("../../src/loaders/react.ts")) as typeof import("../../src/loaders/react.ts");
+type Screen = LoadingName & LoadingScreen;
+const SCREENS: readonly Screen[] = [...LOADING, ...NEUTRAL].map((s) => ({
+  ...LOADING_NAMES.find((n) => n.id === s.id)!,
+  ...s,
+}));
+const STEPS = ["Signing you in", "Fetching your work", "Opening the page"];
 const ROOT = resolve(import.meta.dirname, "..");
 const pascal = (s: string) => s.replace(/(^|-)(\w)/g, (_, _d, c: string) => c.toUpperCase());
 const LOGO = `<svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="14" fill="var(--p-primary)"/><path d="M14 17h28M14 28h20M14 39h12" fill="none" stroke="var(--p-primary-foreground)" stroke-width="5.5" stroke-linecap="round"/></svg>`;
 const NAME = "Your app";
-/** Every element on a line of its own. */
-const lines = (html: string, pad: string) => html.replaceAll("><", `>\n${pad}<`);
+/** Every element on a line of its own, and nothing in those that are empty: a number and its % must not come apart. */
+const lines = (html: string, pad: string) =>
+  html.replaceAll("><", `>\n${pad}<`).replaceAll(/(<(\w+)[^>]*>)\n\s*<\/\2>/g, "$1</$2>");
 
-function html(s: LoadingScreen) {
+function html(s: Screen) {
   const body = s.body
-    .replace("%LOGO%", `<!-- Your logo --> ${LOGO}`)
-    .replace("%NAME%", NAME)
-    .replace("%LABEL%", "Loading");
+    .replaceAll("%LOGO%", `<!-- Your logo --> ${LOGO}`)
+    .replaceAll("%NAME%", NAME)
+    .replaceAll("%PICTURE%", "<!-- Your picture, at most 160 pixels high -->")
+    .replaceAll("%OUTLINE%", SHAPE)
+    .replaceAll(/%STEP(\d)%/g, (_, n: string) => STEPS[+n - 1] ?? "")
+    .replaceAll("%LABEL%", s.label ?? "Loading");
   return `<!-- ${s.title}, Paradise UI. Put it first in <body>. When the app has drawn its first page, call loadingDone() from
      lib/loading.ts, or without a build: document.getElementById("pd-loading").dataset.done = "".${
        s.value
@@ -42,26 +68,48 @@ const styles = (text: string) =>
       return `${key}: ${JSON.stringify(one.slice(at + 1))}`;
     })
     .join(", ")} }}`;
-function react(s: LoadingScreen) {
+const rows = (
+  there: boolean | undefined,
+  ...row: [string, string, string, string]
+): [string, string, string, string][] => (there ? [row] : []);
+function react(s: Screen) {
   const name = pascal(s.id);
   const body = lines(
-    s.body
-      .replace("%LOGO%", "{logo}")
-      .replace("%NAME%", "{name}")
-      .replace("%LABEL%", "{label}")
-      .replaceAll(' class="', ' className="')
+    jsx(s.body)
+      .replaceAll("%LOGO%", "{logo}")
+      .replaceAll("%NAME%", "{name}")
+      .replaceAll("%PICTURE%", "{picture}")
+      .replaceAll('"%OUTLINE%"', "{outline}")
+      .replaceAll(/%STEP(\d)%/g, (_, n: string) => `{steps[${+n - 1}]}`)
+      .replaceAll("%LABEL%", "{label}")
       .replaceAll(/ style="([^"]+)"/g, (_, t: string) => ` ${styles(t)}`)
       .replaceAll(/<(b|i|span)([^>]*)><\/\1>/g, "<$1$2 />"),
     "      ",
   );
   const props: [string, string, string, string][] = [
-    ...(s.logo
-      ? ([
-          ["logo", "React.ReactNode", "", "Your mark, 56 pixels high."],
-          ["name", "string", "", "What the app is called."],
-        ] as [string, string, string, string][])
-      : []),
-    ["label", "string", '"Loading"', "What is being done. A screen reader says it."],
+    ...rows(s.logo, "logo", "React.ReactNode", "", "Your logo. It takes the height of its place."),
+    ...rows(
+      s.own === "outline",
+      "outline",
+      "string",
+      JSON.stringify(SHAPE),
+      "The outline of your logo as SVG path data, in a square of 160 about 0, 0.",
+    ),
+    ...rows(s.own === "picture", "picture", "React.ReactNode", "", "At most 160 pixels high."),
+    ...rows(s.name, "name", "string", "", "What the app is called."),
+    ...rows(
+      s.own === "steps",
+      "steps",
+      "readonly [string, string, string]",
+      JSON.stringify(STEPS),
+      "What is done on the way, at 36, 58 and 80 of 100.",
+    ),
+    [
+      "label",
+      "string",
+      JSON.stringify(s.label ?? "Loading"),
+      "What is being done. A screen reader says it.",
+    ],
     ...(s.value
       ? ([["value", "number", "", "How far it is, 0 to 100. Leave it out while nobody knows."]] as [
           string,
@@ -72,7 +120,7 @@ function react(s: LoadingScreen) {
       : []),
     ["done", "boolean", "", "The app is ready: the screen fades into it and lets clicks through."],
   ];
-  return `// Written by tools/loading.ts from loading/screens.ts.
+  return `// Written by tools/loading.ts from loading/screens.ts and src/loaders.
 import { cn } from "cn";
 import type * as React from "react";
 
@@ -113,7 +161,7 @@ ${props.map(([n, t, , note]) => `  /** ${note} */\n  ${n}?: ${t};`).join("\n")}
 }
 `;
 }
-const files = LOADING.flatMap((s) => [
+const files = SCREENS.flatMap((s) => [
   [`registry/paradise/blocks/${s.id}/${s.id}.html`, html(s)] as const,
   [`registry/paradise/blocks/${s.id}/${s.id}.tsx`, react(s)] as const,
 ]);
@@ -134,4 +182,4 @@ if (process.argv[2] === "check") {
     mkdirSync(dirname(join(ROOT, f)), { recursive: true });
     writeFileSync(join(ROOT, f), text);
   }
-console.log(`${files.length} files of ${LOADING.length} loading screens`);
+console.log(`${files.length} files of ${SCREENS.length} loading screens`);

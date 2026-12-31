@@ -3,7 +3,8 @@ import { cn } from "cn";
 import * as React from "react";
 import { NAMESPACE } from "@/address";
 import { LOADERS, type Mood, MOODS } from "@/docs/loaders";
-import { LOADING_WAYS } from "@/docs/loading";
+import { LOADING_WAYS, wayCode } from "@/docs/loading";
+import { LOADING_NAMES } from "@/loading/names";
 import { Button } from "@/registry/paradise/ui/button";
 import { Link } from "@/registry/paradise/ui/link";
 import { Progress } from "@/registry/paradise/ui/progress";
@@ -14,7 +15,6 @@ import type { LoaderProps } from "@/registry/paradise/ui/spinner";
 import { Tab, TabPanel, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { Code, Command } from "../code";
 import { Page, Part } from "../parts/page";
-import { DEMO_SCREENS, type DemoId } from "./loading-demo";
 
 const FILES = import.meta.glob<Record<string, React.ComponentType<LoaderProps>>>(
   "../../registry/paradise/ui/loader-*.tsx",
@@ -30,6 +30,10 @@ const SCREEN = import.meta.glob<string>("../../registry/paradise/blocks/loading-
   import: "default",
   eager: true,
 });
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** One of a row of names; the chosen one is pressed. */
+const CHOICE =
+  "inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-(--r-control) border border-transparent bg-transparent px-3 text-sm font-semibold text-foreground outline-ring hover:bg-accent focus-visible:outline-2 aria-pressed:border-edge aria-pressed:bg-muted";
 const IDS = Object.keys(LOADERS);
 const partOf = (id: string) => {
   const file = FILES[`../../registry/paradise/ui/loader-${id}.tsx`] ?? {};
@@ -41,6 +45,13 @@ const SIZES = [
   { value: "default", label: "32" },
   { value: "lg", label: "56" },
   { value: "xl", label: "96" },
+] as const;
+/** The same for a loader that is longer than high: its width. */
+const WIDTHS = [
+  { value: "sm", label: "56" },
+  { value: "default", label: "112" },
+  { value: "lg", label: "160" },
+  { value: "xl", label: "240" },
 ] as const;
 const TONES = [
   { value: "text", label: "Text" },
@@ -109,10 +120,10 @@ function Loaders() {
                       type="button"
                       aria-pressed={i === id}
                       onClick={() => setId(i)}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-(--r-control) border border-transparent bg-transparent px-3 text-sm font-semibold text-foreground outline-ring hover:bg-accent focus-visible:outline-2 aria-pressed:border-edge aria-pressed:bg-muted"
+                      className={CHOICE}
                     >
                       <span aria-hidden className="contents">
-                        <Small className="size-6" />
+                        <Small className={LOADERS[i]?.wide ? "w-10" : "size-6"} />
                       </span>
                       {LOADERS[i]?.title.replace(" loader", "")}
                     </button>
@@ -133,7 +144,7 @@ function Loaders() {
               label="Size in pixels"
               value={size}
               onValueChange={setSize}
-              options={SIZES}
+              options={doc?.wide ? WIDTHS : SIZES}
             />
           </Choice>
           <Choice name="Colour">
@@ -233,23 +244,47 @@ const WHEN = [
 ];
 
 function Screens() {
-  const [id, setId] = React.useState<DemoId>("loading-bar");
+  const [id, setId] = React.useState(LOADING_NAMES[0]?.id ?? "");
+  const [known, setKnown] = React.useState("run");
   const [round, setRound] = React.useState(0);
   const [phone, setPhone] = React.useState("computer");
-  const block = id === "loading-app" ? "loading-app" : "loading-bar";
+  const doc = LOADING_NAMES.find((s) => s.id === id) ?? LOADING_NAMES[0];
+  if (!doc) return null;
+  const shows = doc.value && known === "value";
   return (
     <>
+      <div className="flex flex-col gap-1">
+        {(Object.keys(MOODS) as Mood[]).map((mood) => (
+          <div key={mood} className="flex flex-wrap items-center gap-x-1 gap-y-1">
+            <p className="m-0 w-full text-sm sm:w-64">
+              <span className="font-semibold capitalize">{mood}.</span>{" "}
+              <span className="text-muted-foreground">{MOODS[mood]}</span>
+            </p>
+            {LOADING_NAMES.filter((s) => s.mood === mood).map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={s.id === id}
+                onClick={() => setId(s.id)}
+                className={CHOICE}
+              >
+                {cap(s.title.replace("Loading ", ""))}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         <SegmentedControl
           size="sm"
-          label="Loading screen"
-          value={id}
-          onValueChange={setId}
-          options={(Object.keys(DEMO_SCREENS) as DemoId[]).map((value) => ({
-            value,
-            label: DEMO_SCREENS[value].label,
-          }))}
-          className="max-sm:w-full"
+          label="Shows"
+          disabled={!doc.value}
+          value={shows ? "value" : "run"}
+          onValueChange={setKnown}
+          options={[
+            { value: "run", label: "That it runs" },
+            { value: "value", label: "How far" },
+          ]}
         />
         <SegmentedControl
           size="sm"
@@ -267,18 +302,19 @@ function Screens() {
           Again
         </Button>
       </div>
+      <p className="m-0 min-h-12 max-w-[68ch] text-muted-foreground sm:min-h-6">{doc.about}</p>
       <div
         style={{ width: phone === "phone" ? 390 : "100%" }}
         className="mx-auto h-[640px] max-w-full overflow-hidden rounded-[min(var(--r-box),16px)] border border-edge bg-background"
       >
         <iframe
-          key={`${id}-${round}`}
-          title={`${DEMO_SCREENS[id].label}, then the app`}
-          src={`#/starts/${id}`}
+          key={`${id}-${shows}-${round}`}
+          title={`${doc.title}, then the app`}
+          src={`#/starts/${id}${shows ? "-steps" : ""}`}
           className="block size-full"
         />
       </div>
-      <Command run={`add ${NAMESPACE}/${block}`} />
+      <Command run={`add ${NAMESPACE}/${id}`} />
       <Tabs defaultValue="vite">
         <TabsList aria-label="How to put it in">
           {Object.entries(LOADING_WAYS).map(([way, w]) => (
@@ -291,25 +327,14 @@ function Screens() {
         {Object.entries(LOADING_WAYS).map(([way, w]) => (
           <TabPanel key={way} value={way} className="flex flex-col gap-3">
             <p className="m-0 text-muted-foreground">{w.about}</p>
-            <Code
-              title={w.file}
-              code={w.code
-                .replaceAll("loading-bar", block)
-                .replaceAll("LoadingBar", block === "loading-app" ? "LoadingApp" : "LoadingBar")
-                .replace(
-                  block === "loading-app"
-                    ? ' name="Your app" logo={<img src="/logo.svg" alt="" />}'
-                    : "\0",
-                  "",
-                )}
-            />
+            <Code title={w.file} code={wayCode(w.code, doc)} />
           </TabPanel>
         ))}
         <TabPanel value="file">
           <Code
             plain
-            title={`${block}.html`}
-            code={SCREEN[`../../registry/paradise/blocks/${block}/${block}.html`] ?? ""}
+            title={`${id}.html`}
+            code={SCREEN[`../../registry/paradise/blocks/${id}/${id}.html`] ?? ""}
           />
         </TabPanel>
       </Tabs>

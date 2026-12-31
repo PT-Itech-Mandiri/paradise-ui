@@ -1,6 +1,6 @@
 /**
- * Works the loading screen that stands in the page before the app: the HTML of `loading-bar` and `loading-app`, or their React
- * components when a server draws them. Does nothing when there is none.
+ * Works the loading screen that stands in the page before the app: the HTML of a `loading-*` block, or its React
+ * component when a server draws it. Does nothing when there is none.
  */
 const ID = "pd-loading";
 const find = () => (typeof document === "undefined" ? null : document.getElementById(ID));
@@ -15,8 +15,8 @@ export function loadingAt(value: number, says?: string) {
   );
   el.dataset.value = String(now);
   el.style.setProperty("--p-value", String(now));
-  const line = el.querySelector(".pd-says");
-  if (says && line) line.textContent = says;
+  // Some screens hold the words twice, dark on the page and light on what covers it.
+  if (says) for (const line of el.querySelectorAll(".pd-says")) line.textContent = says;
 }
 /**
  * Fades the screen into the app. Call it when the first page is drawn. It waits for the browser to paint that page, fills the

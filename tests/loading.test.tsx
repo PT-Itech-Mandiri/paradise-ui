@@ -1,14 +1,16 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import type * as React from "react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { LoadingApp } from "@/registry/paradise/blocks/loading-app/loading-app";
 import { LoadingBar } from "@/registry/paradise/blocks/loading-bar/loading-bar";
 import { loadingAt, loadingDone } from "@/registry/paradise/lib/loading";
 import { LoaderDots } from "@/registry/paradise/ui/loader-dots";
+import { LoaderNut } from "@/registry/paradise/ui/loader-nut";
 import { LoaderRing } from "@/registry/paradise/ui/loader-ring";
 import { LOADERS } from "../docs/loaders";
-import { LOADING } from "../loading/screens";
+import { LOADING_NAMES as LOADING } from "../loading/names";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const read = (f: string) => readFileSync(join(ROOT, f), "utf8");
@@ -39,6 +41,77 @@ test("in the tone of the text it takes no colour of its own", () => {
   const theme = screen.getByTestId("theme").style;
   expect(theme.getPropertyValue("--l-1")).toBe("var(--primary)");
   expect(theme.getPropertyValue("--l-speed")).toBe("2");
+});
+test("two of a kind on a page do not share the shape they are cut with", () => {
+  const { container } = render(
+    <>
+      <LoaderNut />
+      <LoaderNut />
+    </>,
+  );
+  const ids = [...container.querySelectorAll("clipPath")].map((c) => c.id);
+  expect(ids.length).toBe(4);
+  expect(new Set(ids).size).toBe(4);
+  for (const g of container.querySelectorAll("[clip-path]"))
+    expect(ids).toContain(g.getAttribute("clip-path")?.slice(5, -1));
+});
+/** The values of every `transform` and `opacity` of a set of frames, in order. */
+const frames = (css: string) =>
+  [...css.matchAll(/@keyframes ([\w-]+)\{((?:[^{}]*\{[^{}]*\})*)\}/g)].map(([, name, body]) => ({
+    name,
+    all: [...(body ?? "").matchAll(/([\d.]+)%\{(?:transform:(\w+)\()?[^\d-]*(-?[\d.]+)/g)].map(
+      (m) => ({
+        at: Number(m[1]),
+        what: m[2] ?? "opacity",
+        value: Number(m[3]),
+      }),
+    ),
+  }));
+test("needles, nuts and arms only go on; home they go while nobody sees them", () => {
+  for (const id of ["gauge", "nut", "fitting", "wheel", "loop", "bar"]) {
+    const html = read(`docs/loaders/${id}.html`);
+    for (const { name, all } of frames(html)) {
+      const turns = all.filter((k) => ["rotate", "translateX", "translateY"].includes(k.what));
+      if (turns.length < 2) continue;
+      const way = Math.sign(
+        turns.find((k) => k.value !== turns[0]?.value)!.value - turns[0]!.value,
+      );
+      const back = turns.filter(
+        (k, i) =>
+          i && Math.sign(k.value - turns[i - 1]!.value) === -way && k.at - turns[i - 1]!.at > 0.2,
+      );
+      // The whole fitting slides back to the middle once its second arm is out.
+      if (id === "fitting" && back.length === 1 && back[0]!.at < 60) continue;
+      expect(back, `${id} ${name}`).toEqual([]);
+    }
+  }
+});
+test("every loading screen says what it does, takes a value and what is yours", async () => {
+  const files = import.meta.glob<Record<string, React.ComponentType<Record<string, unknown>>>>(
+    "../registry/paradise/blocks/loading-*/*.tsx",
+    { eager: true },
+  );
+  expect(Object.keys(files).length).toBe(LOADING.length);
+  for (const s of LOADING) {
+    const Screen = Object.values(
+      files[`../registry/paradise/blocks/${s.id}/${s.id}.tsx`] ?? {},
+    )[0]!;
+    const { container, unmount } = render(
+      <Screen
+        name="Rackline"
+        logo={<img src="logo.svg" alt="" data-own="" />}
+        picture={<i data-pic="" />}
+      />,
+    );
+    expect(screen.getByRole("status").textContent, s.id).toContain(s.label ?? "Loading");
+    if (s.name) expect(container.textContent, s.id).toContain("Rackline");
+    expect(container.querySelectorAll("[data-own]").length > 0, s.id).toBe(s.logo);
+    expect(container.querySelectorAll("[data-pic]").length > 0, s.id).toBe(s.own === "picture");
+    loadingAt(40, "Fetching orders");
+    for (const line of container.querySelectorAll(".pd-says"))
+      expect(line.textContent, s.id).toBe("Fetching orders");
+    unmount();
+  }
 });
 const wait = () => vi.advanceTimersByTimeAsync(1000);
 test("the bar of a loading screen never goes back, and leaves when the app is there", async () => {
@@ -74,7 +147,7 @@ test("the HTML stands alone: no script, no file, nothing left open", () => {
     expect(html).toContain("prefers-reduced-motion");
   }
   for (const id of Object.keys(LOADERS))
-    expect(read(`docs/loaders/${id}.html`)).not.toMatch(/<script|https?:|url\(|@import/);
+    expect(read(`docs/loaders/${id}.html`)).not.toMatch(/<script|https?:|url\((?!#)|@import/);
 });
 test("our mark and our characters are not in what people install", () => {
   const files = readdirSync(join(ROOT, "registry/paradise/ui"))

@@ -1,12 +1,13 @@
 import * as React from "react";
-import { LoadingApp } from "@/registry/paradise/blocks/loading-app/loading-app";
-import { LoadingBar } from "@/registry/paradise/blocks/loading-bar/loading-bar";
+import { LOADING_NAMES, type LoadingName } from "@/loading/names";
 import { day, ORDERS } from "@/registry/paradise/blocks/orders/data";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { pipestack } from "@/registry/paradise/lib/glyphs";
 import { loadingAt, loadingDone } from "@/registry/paradise/lib/loading";
 import { Card } from "@/registry/paradise/ui/card";
 import { Glyph } from "@/registry/paradise/ui/glyph";
+import { Pipo } from "@/registry/paradise/ui/pipo";
+import { wave } from "@/registry/paradise/lib/pipo-poses";
 import {
   Table,
   TableBody,
@@ -23,12 +24,24 @@ const STEPS = [
   [46, "Fetching orders", 900],
   [82, "Opening the page", 800],
 ] as const;
-export const DEMO_SCREENS = {
-  "loading-bar": { label: "Bar", steps: false },
-  "loading-bar-steps": { label: "Bar with a value", steps: true },
-  "loading-app": { label: "Frame of the app", steps: false },
-} as const;
-export type DemoId = keyof typeof DEMO_SCREENS;
+type Screen = React.ComponentType<{
+  logo?: React.ReactNode;
+  name?: string;
+  picture?: React.ReactNode;
+}>;
+const FILES = import.meta.glob<Record<string, Screen>>(
+  "../../registry/paradise/blocks/loading-*/*.tsx",
+  { eager: true },
+);
+/** `loading-bar`, and `loading-bar-steps` for the same with a value. */
+export const demoOf = (id: string): { doc: LoadingName; steps: boolean; Screen: Screen } | null => {
+  const own = LOADING_NAMES.find((s) => s.id === id);
+  const doc = own ?? LOADING_NAMES.find((s) => `${s.id}-steps` === id);
+  if (!doc) return null;
+  const file = FILES[`../../registry/paradise/blocks/${doc.id}/${doc.id}.tsx`] ?? {};
+  const Screen = Object.values(file)[0];
+  return Screen ? { doc, steps: !own, Screen } : null;
+};
 /** A page of the usual kind, a title over a list, in the shell of an app. */
 function Page() {
   return (
@@ -65,7 +78,8 @@ function Page() {
 }
 /** A loading screen over a real page, which it leaves after a while. `hold` keeps it, for looking at. */
 export default function LoadingDemo({ id, hold }: { id: string; hold: boolean }) {
-  const steps = id === "loading-bar-steps";
+  const demo = demoOf(id);
+  const steps = !!demo?.steps;
   React.useEffect(() => {
     if (hold) {
       if (steps) loadingAt(46, "Fetching orders");
@@ -84,12 +98,15 @@ export default function LoadingDemo({ id, hold }: { id: string; hold: boolean })
   return (
     <>
       <Page />
-      {id === "loading-app" ? (
-        <LoadingApp />
-      ) : (
-        <LoadingBar
-          name="Example Pipe Co."
-          logo={<Glyph icon={pipestack} filled className="text-primary" />}
+      {demo && (
+        <demo.Screen
+          {...(demo.doc.name ? { name: "Example Pipe Co." } : {})}
+          {...(demo.doc.logo
+            ? { logo: <Glyph icon={pipestack} filled className="text-primary" /> }
+            : {})}
+          {...(demo.doc.own === "picture"
+            ? { picture: <Pipo pose={wave} className="h-36" /> }
+            : {})}
         />
       )}
     </>

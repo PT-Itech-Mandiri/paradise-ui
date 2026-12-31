@@ -1,3 +1,5 @@
+import type { LoadingName } from "../loading/names.ts";
+
 /** How a loading screen gets into an app before React. The page "Loading" shows these. */
 export const LOADING_WAYS = {
   html: {
@@ -50,7 +52,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <LoadingBar name="Your app" logo={<img src="/logo.svg" alt="" />} />
+        <LoadingBar PROPS />
         {children}
         <Ready />
       </body>
@@ -69,3 +71,18 @@ export function Ready() {
 }`,
   },
 } as const;
+/** The same for another screen, with the places that one has. */
+export function wayCode(code: string, s: LoadingName) {
+  const props = [
+    s.name && 'name="Your app"',
+    s.logo && 'logo={<img src="/logo.svg" alt="" />}',
+    s.own === "picture" && 'picture={<img src="/welcome.svg" alt="" />}',
+    s.own === "steps" && 'steps={["Signing you in", "Fetching orders", "Opening the page"]}',
+    s.own === "outline" && 'outline="M-80 -60H80V60H-80Z"',
+  ].filter(Boolean);
+  const name = s.id.replaceAll(/(?:^|-)(\w)/g, (_, c: string) => c.toUpperCase());
+  return code
+    .replaceAll("loading-bar", s.id)
+    .replace("LoadingBar PROPS", ["LoadingBar", ...props].join(" "))
+    .replaceAll("LoadingBar", name);
+}
