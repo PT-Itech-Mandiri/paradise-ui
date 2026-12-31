@@ -104,9 +104,11 @@ function lookFrom(
       throw new Stop(`--${what} ${value} is not there. There are: ${all.join(", ")}.`);
     return value;
   };
+  // By the name people read as well: --style linen.
+  const named = d.styles.find((s) => s.name.toLowerCase() === o.style?.toLowerCase());
   const style = one(
     "style",
-    o.style,
+    named?.id ?? o.style,
     d.styles.map((s) => s.id),
   );
   const accent = one(

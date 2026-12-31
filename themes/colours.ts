@@ -1,6 +1,6 @@
 import { contrast } from "../../src/brand.ts";
 /**
- * Colours of the four styles in light and dark, all from the brand colours. The names are shadcn's, with success, warning,
+ * Colours of the styles in light and dark, all from the brand colours. The names are shadcn's, with success, warning,
  * info and `link` (the accent as text) beside them. `edge` is the line round a button or a card.
  */
 export type Mode = "light" | "dark";
@@ -236,6 +236,48 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       "sidebar-border": "#CFC9BB",
     },
   },
+  console: {
+    light: {
+      background: "#E9E4DA",
+      foreground: "#1E1A16",
+      card: "#F8F5EF",
+      popover: "#FBF9F5",
+      muted: "#E1DACD",
+      "muted-foreground": "#575048",
+      accent: "#E6DFD2",
+      secondary: "#3D3832",
+      "secondary-foreground": "#F8F5EF",
+      border: "#D8D0C2",
+      input: "#857B6C",
+      edge: "#C3B9A8",
+      sidebar: "#2B2723",
+      "sidebar-foreground": "#DDD6CA",
+      "sidebar-primary": "#F1EADD",
+      "sidebar-primary-foreground": "#2B2723",
+      "sidebar-accent": "#3D3832",
+      "sidebar-border": "#443E38",
+    },
+    dark: {
+      background: "#171513",
+      foreground: "#F1EBE2",
+      card: "#24201D",
+      popover: "#332E29",
+      muted: "#100E0C",
+      "muted-foreground": "#B8AEA2",
+      accent: "#3D3731",
+      secondary: "#544C43",
+      "secondary-foreground": "#F8F5EF",
+      border: "#38332D",
+      input: "#857B6E",
+      edge: "#4E473F",
+      sidebar: "#100E0D",
+      "sidebar-foreground": "#D3CBC0",
+      "sidebar-primary": "#E9E1D3",
+      "sidebar-primary-foreground": "#171513",
+      "sidebar-accent": "#2B2723",
+      "sidebar-border": "#2F2A26",
+    },
+  },
   space: {
     light: {
       background: "#FAF6F4",
@@ -363,7 +405,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
     },
   },
 };
-export const BASE_STYLE_IDS = ["lobby", "steel", "outline", "pop"] as const;
+export const BASE_STYLE_IDS = ["lobby", "steel", "outline", "pop", "console"] as const;
 export const PRODUCT_STYLE_IDS = ["space", "foundry", "brand"] as const;
 export const STYLE_IDS = [...BASE_STYLE_IDS, ...PRODUCT_STYLE_IDS] as const;
 export type StyleId = (typeof STYLE_IDS)[number];

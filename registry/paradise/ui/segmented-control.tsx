@@ -42,7 +42,7 @@ export function SegmentedControl<Value extends string>({
       name={name}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
       className={cn(
-        "relative isolate grid w-fit rounded-[calc(var(--r-control)+1px)] border-(length:--bw-control) border-edge bg-muted p-[3px]",
+        "relative isolate grid w-fit rounded-[calc(var(--r-control)+1px)] border-(length:--bw-control) border-edge bg-muted p-[3px] shadow-(--sh-well)",
         size === "sm" ? "h-(--h-sm)" : "h-(--h-md)",
         disabled && "opacity-50",
         className,
@@ -55,7 +55,7 @@ export function SegmentedControl<Value extends string>({
           translate: `${Math.max(at, 0) * 100}%`,
         }}
         className={cn(
-          "absolute inset-y-[3px] left-[3px] -z-1 rounded-[calc(var(--r-control)-3px)] bg-card shadow-[0_1px_2px_rgb(30_20_60/0.14)] ring-1 ring-edge transition-[translate] duration-(--t-pop) ease-(--ease) motion-reduce:transition-none",
+          "absolute inset-y-[3px] left-[3px] -z-1 rounded-[calc(var(--r-control)-3px)] bg-(--raise) shadow-(--sh-key) ring-1 ring-edge transition-[translate] duration-(--t-pop) ease-(--ease) motion-reduce:transition-none",
           at < 0 && "opacity-0",
         )}
       />

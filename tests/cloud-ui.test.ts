@@ -16,6 +16,11 @@ it("finds what may not go out to everybody", () => {
     "https://space.paradiseperkasa.com",
     "someone@paradiseperkasa.com",
     "as in Paradise Plaza",
+    "Matched to paradise-space",
+    "the rows of Space",
+    "a Space preset",
+    "copied from pm-asset",
+    "the files of Atrium",
     "Rp 12.500.000",
     "PT Maju Jaya",
     `sk-${"a".repeat(24)}`,
@@ -29,6 +34,9 @@ it("finds what may not go out to everybody", () => {
     '<path d="M10.1.2.3 4"/>',
     "disk-abcdefghijklmnopqrstuvwxyz",
     "a list with space for more",
+    "between Enter and Space or a click",
+    "--style space",
+    "for space between two rows",
   ])
     expect(found("a.md", s), s).toEqual([]);
   expect(found("a.md", "Order by Ana Example.", ["Ana Example"])).toHaveLength(1);

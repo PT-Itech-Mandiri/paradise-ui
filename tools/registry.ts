@@ -9,6 +9,7 @@ import { ITEMS } from "../docs/items.ts";
 import { ACCENT_IDS, accentColours, STYLE_IDS } from "../themes/colours.ts";
 import { coreVars, FONT_VARS, OWN_COLOURS, styleVars, switchCss } from "../themes/css.ts";
 import { DENSITY, DENSITY_IDS, STYLES } from "../themes/shape.ts";
+import { gloss } from "./gloss.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const SRC = "registry/paradise";
@@ -253,6 +254,15 @@ if (process.argv[2] === "check") {
   );
   process.exit(wrong.length ? 1 : 0);
 }
+// Matte only: a white light on a cap stops the build.
+const shiny = [
+  ...new Set(
+    all.flatMap((i) => (i.files ?? []).map((f) => f.path)).filter((p) => /\.tsx?$/.test(p)),
+  ),
+].flatMap((p) => gloss(read(p)).map((g) => `${p}: ${g}`));
+for (const i of all)
+  for (const g of gloss(JSON.stringify([i.cssVars, i.css]))) shiny.push(`${i.name}: ${g}`);
+if (shiny.length) throw new Error(`No gloss in Paradise UI:\n${shiny.join("\n")}`);
 writeFileSync(join(ROOT, SRC, "lib/paradise-themes.css"), switchCss());
 writeFileSync(
   join(ROOT, "registry.json"),

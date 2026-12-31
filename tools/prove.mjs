@@ -18,6 +18,7 @@ const LOOKS = [
   ["foundry", "navy", "compact", "light"],
   ["outline", "teal", "regular", "light"],
   ["brand", "red", "roomy", "light"],
+  ["console", "teal", "regular", "light"],
 ];
 /** How the built app is served, and what checks its types when the build does not. */
 const SERVE = {

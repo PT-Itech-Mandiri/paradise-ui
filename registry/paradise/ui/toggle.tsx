@@ -14,7 +14,7 @@ export function Toggle<Value extends string>({
     <Primitive
       data-slot="toggle"
       className={cn(
-        "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-(--r-control) border-(length:--bw-control) border-transparent text-(length:--fs-control) font-semibold text-muted-foreground select-none hover:not-data-disabled:bg-accent hover:not-data-disabled:text-foreground data-pressed:border-link data-pressed:bg-accent data-pressed:text-link data-disabled:cursor-not-allowed data-disabled:opacity-45 [&_svg]:size-4.5",
+        "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-(--r-control) border-(length:--bw-control) border-transparent text-(length:--fs-control) font-semibold text-muted-foreground select-none hover:not-data-disabled:bg-accent hover:not-data-disabled:text-foreground data-pressed:border-link data-pressed:bg-accent data-pressed:text-link data-pressed:shadow-(--sh-well) data-disabled:cursor-not-allowed data-disabled:opacity-45 [&_svg]:size-4.5",
         SIZE[size],
         focus,
         press,

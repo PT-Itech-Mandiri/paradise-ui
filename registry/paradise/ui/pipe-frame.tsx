@@ -2,13 +2,37 @@
 import { cn } from "cn";
 import * as React from "react";
 
-type Paint = { base: string; light: string; shade: string; joint: string; jointLight: string; jointShade: string; nut: string };
+type Paint = { base: string; shade: string; joint: string; jointShade: string; nut: string };
 /** Painted pipes of the yard. One light from the upper left, one shade that leans to violet, no outline. */
 const PIPE = {
-  steel: { base: "#9aa0a8", light: "#c4c8ce", shade: "#807f93", joint: "#a9aeb6", jointLight: "#d3d6da", jointShade: "#85849a", nut: "#6d6a86" },
-  yellow: { base: "#efbf0a", light: "#fbe07a", shade: "#c5931a", joint: "#f6cd2f", jointLight: "#fdeaa0", jointShade: "#cb9b1e", nut: "#8f7030" },
-  red: { base: "#d21a24", light: "#ee6f74", shade: "#a0153a", joint: "#de2a33", jointLight: "#f38d90", jointShade: "#a71a3f", nut: "#6f1540" },
-  blue: { base: "#2f62b5", light: "#7ba0dc", shade: "#264488", joint: "#3d70c2", jointLight: "#97b5e5", jointShade: "#2b4c93", nut: "#243263" },
+  steel: {
+    base: "#9aa0a8",
+    shade: "#807f93",
+    joint: "#a9aeb6",
+    jointShade: "#85849a",
+    nut: "#6d6a86",
+  },
+  yellow: {
+    base: "#efbf0a",
+    shade: "#c5931a",
+    joint: "#f6cd2f",
+    jointShade: "#cb9b1e",
+    nut: "#8f7030",
+  },
+  red: {
+    base: "#d21a24",
+    shade: "#a0153a",
+    joint: "#de2a33",
+    jointShade: "#a71a3f",
+    nut: "#6f1540",
+  },
+  blue: {
+    base: "#2f62b5",
+    shade: "#264488",
+    joint: "#3d70c2",
+    jointShade: "#2b4c93",
+    nut: "#243263",
+  },
 } satisfies Record<string, Paint>;
 export type PipeTone = keyof typeof PIPE;
 
@@ -38,8 +62,10 @@ function Joint({ x, y, turn = 0, p }: { x: number; y: number; turn?: number; p: 
       {[-8.6, 1.1].map((left) => (
         <g key={left}>
           <rect x={left} y={-20} width={7.5} height={40} rx={2.6} fill={p.joint} />
-          <rect x={left} y={-13} width={7.5} height={6} fill={p.jointLight} />
-          <path d={`M${left} 7h7.5v10.4a2.6 2.6 0 0 1 -2.6 2.6h-2.3a2.6 2.6 0 0 1 -2.6 -2.6z`} fill={p.jointShade} />
+          <path
+            d={`M${left} 7h7.5v10.4a2.6 2.6 0 0 1 -2.6 2.6h-2.3a2.6 2.6 0 0 1 -2.6 -2.6z`}
+            fill={p.jointShade}
+          />
         </g>
       ))}
       <rect x={-1.1} y={-17} width={2.2} height={34} fill={p.nut} />
@@ -84,22 +110,34 @@ export function PipeFrame({
   const run = w ? round(at, at, w - at * 2, h - at * 2, BEND) : "";
   const across = joints(w);
   const upright = joints(h, 340).slice(1, -1);
-  const plate = { navy: "bg-[#22426f] shadow-[inset_0_-3px_0_#1a2f5a]", red: "bg-[#d2161d] shadow-[inset_0_-3px_0_#a51532]", teal: "bg-[#1f6f6c] shadow-[inset_0_-3px_0_#1c5260]" }[sign];
+  const plate = {
+    navy: "bg-[#22426f] shadow-[inset_0_-3px_0_#1a2f5a]",
+    red: "bg-[#d2161d] shadow-[inset_0_-3px_0_#a51532]",
+    teal: "bg-[#1f6f6c] shadow-[inset_0_-3px_0_#1c5260]",
+  }[sign];
   return (
     <section
       ref={box}
       data-slot="pipe-frame"
       aria-labelledby={title ? id : undefined}
-      className={cn("relative isolate min-w-0", perch && "mt-28", className)}
+      className={cn("relative isolate min-w-0", perch && "mt-28 max-sm:mt-20", className)}
       {...props}
     >
       {perch && (
-        <div aria-hidden className="pointer-events-none absolute right-[12%] bottom-[calc(100%-31px)] z-2">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-[12%] max-sm:right-[8%] bottom-[calc(100%-31px)] z-2"
+        >
           {perch}
         </div>
       )}
       {w > 0 && (
-        <svg aria-hidden width={w} height={h + 8} className="pointer-events-none absolute top-0 left-0 z-1 overflow-visible">
+        <svg
+          aria-hidden
+          width={w}
+          height={h + 8}
+          className="pointer-events-none absolute top-0 left-0 z-1 overflow-visible"
+        >
           <defs>
             <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={0} y={0} width={w} height={h}>
               <path d={run} fill="none" stroke="#fff" strokeWidth={R * 2} />
@@ -109,11 +147,17 @@ export function PipeFrame({
             </clipPath>
           </defs>
           {/* On the ground behind it, and on the plate inside it. */}
-          <path d={run} transform="translate(2 9)" fill="none" stroke="#2c1e52" strokeWidth={R * 2} opacity={0.2} />
+          <path
+            d={run}
+            transform="translate(2 9)"
+            fill="none"
+            stroke="#2c1e52"
+            strokeWidth={R * 2}
+            opacity={0.2}
+          />
           <path d={run} fill="none" stroke={p.base} strokeWidth={R * 2} />
           <g mask={`url(#${id}m)`} fill="none">
             <path d={run} transform="translate(9 9)" stroke={p.shade} strokeWidth={10} />
-            <path d={run} transform="translate(-6 -6)" stroke={p.light} strokeWidth={5} />
           </g>
           {across.map((x) => (
             <React.Fragment key={x}>
@@ -129,28 +173,46 @@ export function PipeFrame({
           ))}
         </svg>
       )}
-      <div aria-hidden className="absolute inset-[23px] -z-1 overflow-hidden rounded-[44px] bg-[#fbf6ec] dark:bg-[#262c38]">
+      <div
+        aria-hidden
+        className="absolute inset-[23px] -z-1 overflow-hidden rounded-[44px] bg-[#fbf6ec] dark:bg-[#262c38]"
+      >
         {/* The shade of the pipe on the plate, from the same lamp. */}
         <span className="absolute -inset-[13px] rounded-[57px] border-26 border-[#2c1e52]/12 [translate:5px_9px] dark:border-black/30" />
       </div>
       {title && (
-        <div className="absolute top-[1px] left-[calc(23px+44px+34px)] z-3 flex max-w-[calc(100%-13rem)]">
+        <div
+          className={cn(
+            "absolute top-[1px] left-[calc(23px+44px+34px)] z-3 flex max-w-[calc(100%-13rem)] max-sm:left-15 max-sm:max-w-[calc(100%-7.5rem)]",
+            perch && "max-sm:max-w-[calc(100%-9.6rem)]",
+          )}
+        >
           <span className="absolute inset-x-1 top-2 -bottom-[5px] rounded-[10px] bg-[#2c1e52]/25" />
-          <h2 id={id} className={cn("relative flex h-11 min-w-0 items-center gap-3 rounded-[10px] px-3 font-extrabold text-white", plate)}>
+          <h2
+            id={id}
+            className={cn(
+              "relative flex h-11 min-w-0 items-center gap-3 rounded-[10px] px-3 font-extrabold text-white max-sm:px-2.5 max-sm:[&>svg]:hidden",
+              plate,
+            )}
+          >
             <Screw />
-            <span className="truncate pb-0.5 text-lg leading-none tracking-tight">{title}</span>
+            <span className="truncate pb-0.5 text-lg leading-none tracking-tight max-sm:text-base max-sm:leading-tight">
+              {title}
+            </span>
             <Screw />
           </h2>
         </div>
       )}
-      <div className="relative px-[3.6rem] pt-[4.6rem] pb-[3.6rem] max-sm:px-[2.9rem]">{children}</div>
+      <div className="relative px-[3.6rem] pt-[4.6rem] pb-[3.6rem] max-sm:px-[2.9rem]">
+        {children}
+      </div>
     </section>
   );
 }
 const Screw = () => (
   <svg aria-hidden viewBox="-6 -6 12 12" className="size-3 shrink-0">
     <circle r={5.6} cy={0.6} fill="#2c1e52" opacity={0.35} />
-    <circle r={5} fill="#d5d8dc" />
+    <circle r={5} fill="#aeb2ba" />
     <path d="M-2.6 2.6L2.6 -2.6" stroke="#77748c" strokeWidth={1.8} strokeLinecap="round" />
   </svg>
 );

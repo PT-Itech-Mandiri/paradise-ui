@@ -633,155 +633,172 @@ export const ITEMS: Record<string, ItemDoc> = {
     [["defaultSize, minSize", "string | number", "", "On ResizablePanel"]],
   ),
   // Controls you feel
-  "push-button": item(
-    "feel",
-    "Push button",
-    "A button with a depth. It goes down under the finger and comes up on a spring.",
-    [
-      ["tone", "red | navy | teal | yellow | cream | ink", "red", "The paint"],
-      ["size", "sm | md | lg", "md", ""],
-      ["square", "boolean", "false", "Only an icon"],
-      [
-        "onClick",
-        "() => void | Promise",
-        "",
-        "A promise keeps it down while the wheel turns, then it shows a tick",
-      ],
-      ["state", "idle | busy | done", "", "When you keep it yourself"],
-    ],
-  ),
-  "hold-button": item(
-    "feel",
-    "Hold to confirm",
-    "For what cannot be undone. Let go early and it runs empty.",
-    [
-      ["onConfirm", "() => void", "", ""],
-      ["time", "number", "1100", "Milliseconds"],
-      [
-        "done, again",
-        "string",
-        "Done, Press again to confirm",
-        "What it says after, and to those who cannot hold",
-      ],
-    ],
-  ),
-  "roll-stepper": item(
-    "feel",
-    "Counter",
-    "The rolling numbers of a water meter. Hold a button and it runs.",
-    [
-      ["value, onValueChange", "", "", ""],
-      ["min, max", "number", "0, 999", "max also sets how many wheels there are"],
-    ],
-  ),
-  "bubble-slider": item(
-    "feel",
-    "Slider with a sign",
-    "The knob is squeezed by its speed, the number swings behind it.",
-    [
-      ["value, onValueChange", "", "", ""],
-      ["min, max, step", "number", "0, 100, 1", ""],
-      ["format", "(n) => string", "", "What the sign says"],
-    ],
-  ),
-  "press-checkbox": item(
-    "feel",
-    "Key checkbox",
-    "A key that goes in and stays in, with a tick drawn on it.",
-    [["label", "string", "", ""]],
-  ),
-  "ratchet-dial": item(
-    "feel",
-    "Valve dial",
-    "A lobby-art valve handwheel with notches that snaps into each step.",
-    [
-      ["value, onValueChange", "", "", ""],
-      ["min, max, step", "number", "0, 10, 1", "A notch for every step"],
-      ["unit", "string", "", ""],
-      ["tone", "red | navy | yellow | teal", "red", "Paint of the valve wheel"],
-    ],
-  ),
-  "drawn-tick": item("feel", "Drawn tick", "A tick that is drawn from left to right.", [
-    ["on", "boolean", "", ""],
+  "push-button": item("feel", "Push button", "A button with a depth. It goes down under the finger and comes up on a spring.", [
+    ["tone", "red | navy | teal | yellow | cream | ink", "red", "The paint"],
+    ["size", "sm | md | lg", "md", ""],
+    ["square", "boolean", "false", "Only an icon"],
+    ["onClick", "() => void | Promise", "", "A promise keeps it down while the wheel turns, then it shows a tick"],
+    ["state", "idle | busy | done", "", "When you keep it yourself"],
   ]),
-  "slide-unlock": item(
-    "feel",
-    "Slide to unlock",
-    "Drag the 3D handle across the recessed steel track to confirm an action.",
-    [
-      ["label, done", "string", "Slide to dispatch, Dispatched", "Track caption before and after"],
-      ["tone", "red | navy | teal | yellow | cream | ink", "red", "Handle paint"],
-      ["onUnlock", "() => void", "", "Called when slid all the way"],
-      ["resetAfter", "number", "2200", "Milliseconds before resetting, 0 stays unlocked"],
-    ],
-  ),
-  "download-morph-button": item(
-    "feel",
-    "Download morph button",
-    "A 3D download cap that morphs into a recessed progress channel and ticks when saved.",
-    [
-      ["tone", "red | navy | teal | yellow | cream | ink", "navy", "Cap paint"],
-      ["onDownload", "(report) => Promise", "", "Call report(0..100) while downloading"],
-      ["done", "string", "Saved", "Label shown with the drawn tick"],
-    ],
-  ),
-  "toggle-switch-3d": item(
-    "feel",
-    "Toggle switch 3D",
-    "A physical rocker toggle with LED pips and a spring-snapping cap.",
-    [
-      ["checked, defaultChecked, onCheckedChange", "", "", ""],
-      ["tone", "teal | red | navy | yellow", "teal", "Active track paint"],
-      ["label", "string", "", ""],
-    ],
-  ),
-  "spring-tabs": item(
-    "feel",
-    "Spring tabs",
-    "Segmented tabs with a chunky 3D indicator pill that overshoots on a spring.",
-    [
-      ["options", "{ value, label, icon?, badge? }[]", "", ""],
-      ["value, onValueChange", "", "", ""],
-      ["tone", "navy | red | teal | yellow", "navy", "Active pill paint"],
-    ],
-  ),
-  "magnetic-pill": item(
-    "feel",
-    "Magnetic pill",
-    "A 3D pill chip that magnetically leans toward the cursor and depresses on click.",
-    [
-      ["selected", "boolean", "false", "Switches to painted cap with a drawn tick"],
-      ["tone", "red | navy | teal | yellow | cream | ink", "navy", "Selected paint"],
-      ["size", "sm | md", "md", ""],
-    ],
-  ),
-  "pressure-gauge": item(
-    "feel",
-    "Pressure gauge",
-    "An interactive lobby-art analog valve meter with safe, caution and danger bands.",
-    [
-      ["value, defaultValue, onValueChange", "", "", ""],
-      ["min, max, step", "number", "0, 12, 0.5", ""],
-      ["unit", "string", "bar", ""],
-      ["interactive", "boolean", "true", "Drag or use keys when true, read-only meter when false"],
-    ],
-  ),
-  "tactile-card": item(
-    "feel",
-    "Tactile card",
-    "A 3D press and tilt card with spring-damped pointer lean.",
-    [
-      ["tone", "cream | navy | red | teal | yellow", "navy", "Top bar and pedestal paint"],
-      ["onClick", "() => void", "", "Makes the card interactive and keyboard focusable"],
-    ],
-  ),
+  "hold-button": item("feel", "Hold to confirm", "For what cannot be undone. Let go early and it runs empty.", [
+    ["onConfirm", "() => void", "", ""],
+    ["time", "number", "1100", "Milliseconds"],
+    ["done, again", "string", "Done, Press again to confirm", "What it says after, and to those who cannot hold"],
+  ]),
+  "roll-stepper": item("feel", "Counter", "The rolling numbers of a water meter. Hold a button and it runs.", [
+    ["value, onValueChange", "", "", ""],
+    ["min, max", "number", "0, 999", "max also sets how many wheels there are"],
+  ]),
+  "bubble-slider": item("feel", "Slider with a sign", "The cap leans against its way, the number swings behind it in a sign.", [
+    ["value, onValueChange", "", "", ""],
+    ["min, max, step", "number", "0, 100, 1", ""],
+    ["format", "(n) => string", "", "What the sign says"],
+  ]),
+  "press-checkbox": item("feel", "Key checkbox", "A key that goes in and stays in, with a tick drawn on it.", [
+    ["label", "string", "", ""],
+    ["tone", "teal | red | navy | yellow | cream | ink", "teal", "Paint of a chosen key"],
+  ]),
+  "ratchet-dial": item("feel", "Valve dial", "A cast handwheel that drops into a notch at every step and knocks at both ends.", [
+    ["value, onValueChange", "", "", ""],
+    ["min, max, step", "number", "0, 10, 1", "A notch for every step"],
+    ["unit", "string", "", ""],
+    ["tone", "red | navy | yellow | teal", "red", "Paint of the valve wheel"],
+  ]),
+  "drawn-tick": item("feel", "Drawn tick", "A tick that is drawn from left to right.", [["on", "boolean", "", ""]]),
+  "slide-unlock": item("feel", "Slide to unlock", "A bolt on a rail, for a step that has to be meant. Drag it, throw it, or press Enter.", [
+    ["label, done", "string", "Slide to dispatch, Dispatched", "Track caption before and after"],
+    ["tone", "red | navy | teal | yellow | cream | ink", "red", "Handle paint"],
+    ["onUnlock", "() => void", "", "Called when slid all the way"],
+    ["resetAfter", "number", "2200", "Milliseconds before resetting, 0 stays unlocked"],
+  ]),
+  "download-morph-button": item("feel", "Download morph button", "Stays down while it works. A window in the cap shows how far it is, then it comes up with a tick.", [
+    ["tone", "red | navy | teal | yellow | cream | ink", "navy", "Cap paint"],
+    ["onDownload", "(report) => Promise", "", "Call report(0..100) as the parts arrive"],
+    ["done", "string", "Saved", "Label shown with the drawn tick"],
+  ]),
+  "toggle-switch-3d": item("feel", "Slide switch", "A ribbed cap in a deep slot. Tap it or push it over with the finger.", [
+    ["checked, defaultChecked, onCheckedChange", "", "", ""],
+    ["tone", "teal | red | navy | yellow", "teal", "Active track paint"],
+    ["label", "string", "", ""],
+  ]),
+  "spring-tabs": item("feel", "Spring tabs", "One painted cap in a tray, pulled from tab to tab. It stretches on the way.", [
+    ["options", "{ value, label, icon?, badge? }[]", "", ""],
+    ["value, onValueChange", "", "", ""],
+    ["tone", "navy | red | teal | yellow", "navy", "Active pill paint"],
+  ]),
+  "magnetic-pill": item("feel", "Magnetic pill", "A push-push filter: in and it stays in, again and it comes out. It leans to the mouse.", [
+    ["selected", "boolean", "false", "Painted, half way in, with a tick"],
+    ["tone", "red | navy | teal | yellow | cream | ink", "navy", "Selected paint"],
+    ["size", "sm | md", "md", ""],
+  ]),
+  "pressure-gauge": item("feel", "Pressure gauge", "A round gauge with a needle on a spring, and bands for safe, watch and high.", [
+    ["value, defaultValue, onValueChange", "", "", ""],
+    ["min, max, step", "number", "0, 12, 0.5", ""],
+    ["unit", "string", "bar", ""],
+    ["interactive", "boolean", "true", "Drag or use keys when true, read-only meter when false"],
+  ]),
+  "tactile-card": item("feel", "Tactile card", "A whole card that is one button. It gives way on the side where it is pressed.", [
+    ["tone", "cream | navy | red | teal | yellow", "navy", "The painted strip at its edge"],
+    ["onClick", "() => void", "", "Makes the card interactive and keyboard focusable"],
+  ]),
+  "rocker-switch": item("feel", "Rocker switch", "The mains switch of a machine. Two faces on one axle, and a lamp in the upper one.", [
+    ["checked, defaultChecked, onCheckedChange", "", "", ""],
+    ["label, hint", "string", "", ""],
+    ["tone", "ink | red | navy | teal | yellow | cream", "ink", "Paint of the rocker"],
+  ]),
+  "throttle-lever": item("feel", "Lever", "A lever in a gate for a few steps that go up. It falls into the nearest notch.", [
+    ["options", "{ value, label }[]", "", "From the lowest to the highest"],
+    ["value, defaultValue, onValueChange", "", "", ""],
+    ["tone", "red | navy | teal | yellow | cream | ink", "red", "Paint of the grip"],
+  ]),
+  "guard-button": item("feel", "Guarded button", "Under a hinged cover, for what cannot be taken back. Lift, then press.", [
+    ["onConfirm", "() => void | Promise", "", ""],
+    ["cover", "string", "Lift to unlock", "What stands on the cover"],
+    ["wait", "number", "5000", "Milliseconds it stays open once nobody is at it"],
+  ]),
+  "stamp-pad": item("feel", "Stamps", "Approve or reject: the stamp comes down and leaves its mark, with who and when.", [
+    ["options", "{ value, label, mark, tone? }[]", "", "One stamp each"],
+    ["value, defaultValue, onValueChange", "", "null", ""],
+    ["by, on", "string", "", "Under the mark"],
+  ]),
+  "rotary-knob": item("feel", "Knob", "A fluted knob that turns round its middle, with a scale and the value in the well.", [
+    ["value, defaultValue, onValueChange", "number", "", ""],
+    ["min, max, step", "number", "0, 100, 1", ""],
+    ["marks", "number", "5", "How many numbers stand round it"],
+    ["format", "(value) => string", "", "How the value reads"],
+    ["tone", "ink | red | navy | teal | yellow | cream", "ink", "Paint of the knob"],
+  ]),
+  "range-faders": item("feel", "Range faders", "From and to on one track. The two push each other, and bars show how much lies between.", [
+    ["value, defaultValue, onValueChange", "[number, number]", "", ""],
+    ["min, max, step", "number", "0, 100, 1", ""],
+    ["counts", "number[]", "", "How many there are at each step, drawn as bars"],
+    ["names", "[string, string]", "From, To", "What the two are called"],
+    ["format", "(value) => string", "", ""],
+  ]),
+  "drum-picker": item("feel", "Drum picker", "Drums side by side for a day and a time. Flick one and it runs out and stops on a line.", [
+    ["columns", "{ id, label, options, wide? }[]", "", "One drum each"],
+    ["value, defaultValue, onValueChange", "{ [id]: value }", "", ""],
+  ]),
+  "key-bank": item("feel", "Key bank", "Keys on one bar, as on an old radio. One goes in and stays, the last one jumps out.", [
+    ["options", "{ value, label, icon?, iconOnly?, disabled? }[]", "", ""],
+    ["value, defaultValue, onValueChange", "value[]", "the first", ""],
+    ["multiple", "boolean", "false", "Each key by itself"],
+  ]),
+  "ball-valve": item("feel", "Valve", "A lever over a pipe: along it open, across it shut. The window shows whether something runs.", [
+    ["checked, defaultChecked, onCheckedChange", "", "", ""],
+    ["hint", "[string, string]", "Shut, Open", "The word for each"],
+  ]),
+  "bolt-ring": item("feel", "Bolt ring", "Progress in whole steps. Each step drives a bolt home, crosswise, as on a real flange.", [
+    ["value", "number", "", "How many are through"],
+    ["max", "number", "8", "How many there are, 3 to 16"],
+    ["done", "string", "Done", "Stands there at the end"],
+  ]),
+  "code-lock": item("feel", "Code lock", "A padlock for a short code. Right, and the bow springs up. Wrong, and it rattles.", [
+    ["check", "(code) => boolean | Promise<boolean>", "", "Ask your server here"],
+    ["length", "number", "4", ""],
+    ["onOpen", "(code) => void", "", ""],
+    ["wrong, right", "string", "", "What it says"],
+  ]),
+  "pull-cord": item("feel", "Pull cord", "Pull the bead to fetch something again. It swings back, and the wheel turns while it works.", [
+    ["onPull", "() => void | Promise", "", ""],
+    ["note", "string", "", "Such as when it was last done"],
+  ]),
+  "drawer-stack": item("feel", "Drawers", "One out, the others in. Pull or tap. The cabinet keeps its height, so nothing jumps.", [
+    ["items", "{ id, label, note?, children }[]", "", ""],
+    ["value, defaultValue, onValueChange", "id | null", "null", "The one that is open"],
+    ["room", "number", "168", "How deep a tray is, in pixels"],
+  ]),
+  "tear-ticket": item("feel", "Tear-off slip", "Read it once more, then tear off the stub to send it. It rips along the holes from one side.", [
+    ["action, hint, done", "string", "", "On the stub, and on the slip afterwards"],
+    ["onTear", "() => void", "", ""],
+    ["resetAfter", "number", "0", "Milliseconds until a new stub comes, 0 for never"],
+    ["defaultTorn", "boolean", "false", "It went before"],
+  ]),
+  "paper-tray": item("feel", "Paper tray", "A file field as an in-tray. It leans open when you hold files over it, and the sheets fall in.", [
+    ["value, defaultValue, onValueChange", "File[]", "", ""],
+    ["accept", "string", "", "As on a file field"],
+    ["max", "number", "10", ""],
+  ]),
+  "breaker-panel": item("feel", "Breaker panel", "On and off for a set of jobs, with a main breaker. A job that failed stands tripped and says why.", [
+    ["breakers", "{ id, label, note?, on, tripped?, disabled? }[]", "", ""],
+    ["onChange", "(id, on) => void", "", "Thrown or reset"],
+    ["main, onMainChange", "boolean", "", "Leave away for a panel without a main breaker"],
+  ]),
+  "sound-key": item("feel", "Sound key", "Turns the click sounds on and off and sets how loud they are.", [
+    ["label", "string", "Click sounds", "For a screen reader"],
+    ["words", "boolean", "true", "Says beside the key whether it is on"],
+  ]),
   spring: item("code", "Spring", "A number on a spring that can change its mind on the way."),
-  "click-sound": item(
-    "code",
-    "Click sounds",
-    "Small knocks for the controls, off until you turn them on.",
-    [["sound", "boolean", "false", "On FeelProvider"]],
-  ),
+  "click-sound": item("code", "Click sounds", "Sounds for the controls, off until somebody turns them on, and how loud.", [
+    ["volume", "off | low | normal | loud", "off", "On FeelProvider, when you keep it yourself"],
+    ["onVolumeChange", "(volume) => void", "", ""],
+    ["everywhere", "boolean", "false", "Also for the ordinary buttons, switches, tabs, menus and sliders"],
+    ["remember", "string | null", "paradise-feel", "The name in the browser under which the choice is kept"],
+    ["sound", "boolean", "", "Only on or off, from outside"],
+  ]),
+  sound: item("code", "Sounds", "How each sound is made, and the limiter behind it. No files."),
+  drag: item("code", "Drag", "Follows the finger, knows its speed, and leaves a plain click alone."),
+  paint: item("code", "Paint", "The matte material of the controls: caps, sides, slots and housings from your own colours."),
   // Lobby art
   "pipe-frame": item(
     "lobby",

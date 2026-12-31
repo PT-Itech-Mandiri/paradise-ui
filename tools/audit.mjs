@@ -6,7 +6,8 @@ import { site } from "./browser.mjs";
 
 const args = process.argv.slice(2);
 const styles = (
-  args.find((a) => /lobby|steel|outline|pop|space|foundry|brand/.test(a)) ?? "lobby,steel,outline,pop"
+  args.find((a) => /lobby|steel|outline|pop|console|space|foundry|brand/.test(a)) ??
+  "lobby,steel,outline,pop,console"
 ).split(",");
 const want = (a) =>
   args.includes(a) || !args.some((x) => ["axe", "keys", "shift", "narrow"].includes(x));
@@ -53,6 +54,7 @@ if (want("narrow"))
       "start",
       "licence",
       "themes",
+      "feel",
       "view/phones",
       "components/data-table",
     ]) {

@@ -2,20 +2,14 @@
 import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
+import { ground, hand, housing, paint, ring, TONE } from "@/registry/paradise/lib/paint";
 import { calm, SPRINGS, useSpring } from "@/registry/paradise/lib/spring";
 
 type CardTone = "cream" | "navy" | "red" | "teal" | "yellow";
-const ACCENT: Record<CardTone, { bar: string; edge: string; shade: string }> = {
-  cream: { bar: "bg-[#9aa0a8]", edge: "border-[#d8ccb8] dark:border-[#3c4353]", shade: "#b8aea0" },
-  navy: { bar: "bg-[#22426f]", edge: "border-[#22426f]/30 dark:border-[#5e82b8]/40", shade: "#22426f" },
-  red: { bar: "bg-[#dc1920]", edge: "border-[#dc1920]/30 dark:border-[#ff5a55]/40", shade: "#a6162e" },
-  teal: { bar: "bg-[#1f7672]", edge: "border-[#1f7672]/30 dark:border-[#6ccbc2]/40", shade: "#1b5960" },
-  yellow: { bar: "bg-[#f5c400]", edge: "border-[#d6a700]/45 dark:border-[#f5c400]/40", shade: "#b88c12" },
-};
 
 /**
- * Tactile 3D press and tilt card with spring-damped pointer lean and crisp click-down depth.
- * Tilt is automatically disabled under `prefers-reduced-motion` and coarse touch pointers.
+ * A slab on four springs, for a whole card that is one button. It gives way on the side where it is pressed and settles
+ * back level. Under a mouse it leans a little, for a finger and for those who want no movement it does not.
  */
 export function TactileCard({
   tone = "navy",
@@ -59,11 +53,11 @@ export function TactileCard({
   };
 
   const interactive = Boolean(onClick);
-  const style = ACCENT[tone];
 
   return (
     <div
       data-slot="tactile-card"
+      data-feel=""
       role={interactive ? "button" : undefined}
       tabIndex={interactive && !disabled ? 0 : undefined}
       aria-disabled={disabled || undefined}
@@ -72,17 +66,23 @@ export function TactileCard({
         const r = e.currentTarget.getBoundingClientRect();
         const nx = (e.clientX - r.left) / r.width - 0.5;
         const ny = (e.clientY - r.top) / r.height - 0.5;
-        sRx.to(-ny * 7, { set: SPRINGS.follow });
-        sRy.to(nx * 7, { set: SPRINGS.follow });
+        sRx.to(-ny * 4, { set: SPRINGS.follow });
+        sRy.to(nx * 4, { set: SPRINGS.follow });
       }}
       onPointerDown={(e) => {
-        if (disabled || e.button !== 0) return;
+        if (disabled || !interactive || e.button !== 0) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        // The corner under the finger goes down first.
+        if (!calm()) {
+          sRx.to(-((e.clientY - r.top) / r.height - 0.5) * 9, { set: SPRINGS.press });
+          sRy.to(((e.clientX - r.left) / r.width - 0.5) * 9, { set: SPRINGS.press });
+        }
         sPress.to(1, { set: SPRINGS.press });
-        if (interactive) play("down");
+        play("down");
       }}
       onPointerUp={() => {
-        sPress.to(0, { set: SPRINGS.pop });
-        if (interactive) play("up");
+        reset();
+        if (interactive && !disabled) play("up");
       }}
       onPointerLeave={reset}
       onPointerCancel={reset}
@@ -98,28 +98,40 @@ export function TactileCard({
         }
       }}
       className={cn(
-        "relative pb-[7px] outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring",
-        interactive && !disabled && "cursor-pointer touch-manipulation",
+        housing,
+        "relative rounded-[max(3px,min(var(--r-box),18px))] pb-[7px]",
+        interactive && [ring, hand],
+        interactive && !disabled && "cursor-pointer",
         disabled && "cursor-not-allowed opacity-55",
         className,
       )}
       {...props}
     >
-      {/* Solid 3D base pedestal */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-3 bottom-0 rounded-[20px] opacity-30 dark:opacity-55"
-        style={{ background: style.shade }}
+        className={cn(
+          "pointer-events-none absolute inset-x-[3px] bottom-0 h-1/2 rounded-[inherit]",
+          ground,
+        )}
       />
-      {/* Tilting top card face */}
+      {/* The base it is pressed into */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-4 bottom-0 rounded-[inherit] bg-(--body-dim)"
+      />
       <div
         ref={surface}
-        className={cn(
-          "relative overflow-hidden rounded-[20px] border-2 bg-card p-5 text-card-foreground shadow-[0_6px_0_rgb(44_30_82/0.12)] will-change-transform dark:shadow-[0_6px_0_rgb(0_0_0/0.45)]",
-          style.edge,
-        )}
+        className="relative overflow-hidden rounded-[inherit] bg-card p-5 pl-7 text-card-foreground shadow-[inset_0_-2px_0_color-mix(in_oklab,var(--card)_88%,black),inset_0_0_0_1px_color-mix(in_oklab,var(--card)_90%,black)] will-change-transform"
       >
-        <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1.5", style.bar)} />
+        {/* A painted strip let into the edge, to tell the cards apart */}
+        <span
+          aria-hidden
+          className={cn(
+            TONE[tone],
+            paint,
+            "absolute top-4 bottom-4 left-3 w-1.5 rounded-full bg-(--cap) shadow-[inset_0_1px_1px_var(--wall)]",
+          )}
+        />
         {children}
       </div>
     </div>
