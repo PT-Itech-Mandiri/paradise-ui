@@ -259,10 +259,8 @@ export function DrawerTitle({ style, ...props }: TextProps) {
       style={[
         letters(t, {
           size: 18,
-          weight: t.letters.title,
-          track: t.letters.track,
+          role: "title",
           lead: 1.25,
-          font: "heading",
         }),
         style,
       ]}
@@ -272,7 +270,7 @@ export function DrawerTitle({ style, ...props }: TextProps) {
 }
 export function DrawerDescription({ style, ...props }: TextProps) {
   const t = useTheme();
-  return <Text style={[letters(t, { ink: "mutedForeground" }), style]} {...props} />;
+  return <Text style={[letters(t, { size: t.size.fsControl, ink: "mutedForeground" }), style]} {...props} />;
 }
 /** What is long scrolls here, and the head and the buttons stay. */
 export function DrawerBody({ style, children, ...props }: ViewProps) {

@@ -92,7 +92,7 @@ export function FieldLabel({
       accessible={false}
       importantForAccessibility="no"
       style={[
-        letters(t, { weight: c?.row ? "500" : "600" }),
+        letters(t, { size: t.size.fsControl, weight: c?.row ? "500" : "600" }),
         { alignSelf: "flex-start" },
         c?.row && { flex: 1, alignSelf: "center" },
         c?.disabled && { opacity: 0.6 },

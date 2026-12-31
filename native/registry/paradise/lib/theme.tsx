@@ -15,11 +15,16 @@ import {
   type Colour,
   COLOURS,
   type DensityId,
+  type FontId,
+  FONTS,
   type Ink,
+  type Role,
   type Shadow,
   SHAPES,
   SIZES,
   type StyleId,
+  TOUCH,
+  TYPE,
 } from "@/registry/paradise/lib/themes";
 
 export type Look = {
@@ -31,10 +36,7 @@ export type Look = {
   mode: "light" | "dark" | "system";
 };
 export const FIRST_LOOK: Look = { style: "lobby", accent: "red", density: null, mode: "system" };
-/** The names the fonts are loaded under. An empty name takes the letters of the phone. */
-export const FONTS = { sans: "Plus Jakarta Sans", heading: "Plus Jakarta Sans", mono: "Geist Mono" };
-/** The least a finger needs. What looks smaller is still this large to touch. */
-export const TOUCH = 44;
+export { type Colour, FONTS, TOUCH };
 /** A shadow nobody sees, for one that goes away under a finger. */
 export const FLAT = "0px 0px 0px 0px #00000000";
 
@@ -184,30 +186,37 @@ export function useLook() {
 
 /** Props only a browser knows, such as `aria-labelledby`. A phone never sees them. */
 export const web = (props: Record<string, unknown>): object => (Platform.OS === "web" ? props : {});
-/** Letters of the theme. Line heights grow with the text size of the phone. */
+/** Letters of the theme: a role such as `title` or `body`, and what is different from it. They grow with the text size of the phone. */
 export function letters(
   t: Theme,
   {
-    size = t.size.fsControl,
-    weight = "400",
+    role = "small",
     ink = "foreground",
-    lead = 1.45,
-    track = 0,
-    font = "sans",
+    ...own
   }: {
+    role?: Role;
     size?: number;
     weight?: TextStyle["fontWeight"];
     ink?: Colour;
+    /** Height of a line, in parts of the size. */
     lead?: number;
+    /** Room between letters, in parts of the size. */
     track?: number;
-    font?: keyof typeof FONTS;
+    font?: FontId;
   } = {},
 ): TextStyle {
+  const base = TYPE[role];
+  const size = own.size ?? base.size;
+  const weight =
+    base.weight === "title" || base.weight === "label" ? t.letters[base.weight] : base.weight;
+  const track = own.track ?? (base.track === "title" ? t.letters.track : base.track);
+  const family = FONTS[own.font ?? base.font];
   return {
-    ...(FONTS[font] ? { fontFamily: FONTS[font] } : null),
+    // An empty name takes the letters of the phone.
+    ...(family ? { fontFamily: family } : null),
     fontSize: size,
-    fontWeight: weight,
-    lineHeight: Math.round(size * lead),
+    fontWeight: own.weight ?? weight,
+    lineHeight: Math.round(size * (own.lead ?? base.lead)),
     letterSpacing: size * track,
     color: t.colors[ink],
     ...(Platform.OS === "android" ? { includeFontPadding: false } : null),

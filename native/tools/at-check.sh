@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.." || exit 1
 out=../../out/native; mkdir -p $out
 step() {
   case $1 in
-    types) node tools/tokens.ts check && node_modules/.bin/tsc ;;
+    types) node tools/tokens.mts check && node_modules/.bin/tsc ;;
     test) node_modules/.bin/jest --maxWorkers=2 ;;
     web) CI=1 node_modules/.bin/expo export --platform web --output-dir dist ;;
     android | ios) CI=1 node_modules/.bin/expo export --platform "$1" --output-dir "dist/$1" ;;

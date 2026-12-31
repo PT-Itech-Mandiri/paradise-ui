@@ -58,7 +58,7 @@ export function ListRow({
     paddingHorizontal: t.boxPad,
     paddingVertical: Math.max(6, t.size.padCell * 0.6),
   } as const;
-  const front = dressed(leading, { color: t.colors.mutedForeground, size: 22, text: letters(t) });
+  const front = dressed(leading, { color: t.colors.mutedForeground, size: 22, text: letters(t, { size: t.size.fsControl }) });
   const back = dressed(trailing, {
     color: t.colors.mutedForeground,
     size: 18,

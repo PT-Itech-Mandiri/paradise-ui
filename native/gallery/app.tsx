@@ -26,13 +26,7 @@ function Heading({ children }: { children: string }) {
   return (
     <Text
       accessibilityRole="header"
-      style={letters(t, {
-        size: 18,
-        weight: t.letters.title,
-        track: t.letters.track,
-        lead: 1.3,
-        font: "heading",
-      })}
+      style={letters(t, { role: "heading" })}
     >
       {children}
     </Text>

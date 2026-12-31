@@ -62,10 +62,8 @@ export function CardTitle({ style, ...props }: TextProps) {
       style={[
         letters(t, {
           size: t.size.fsControl * 1.12,
-          weight: t.letters.title,
-          track: t.letters.track,
+          role: "title",
           lead: 1.25,
-          font: "heading",
         }),
         style,
       ]}
@@ -98,7 +96,7 @@ export function CardBody({ style, children, ...props }: ViewProps) {
       ]}
       {...props}
     >
-      {words ? <Text style={letters(t, { size: 16, lead: 1.5 })}>{children}</Text> : children}
+      {words ? <Text style={letters(t, { role: "body" })}>{children}</Text> : children}
     </View>
   );
 }

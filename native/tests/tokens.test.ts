@@ -1,34 +1,48 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { makeTheme } from "@/registry/paradise/lib/theme";
-import { ACCENTS, COLOURS, SHAPES, type AccentId, type StyleId } from "@/registry/paradise/lib/themes";
-import { contrastReport, styleColours, STYLE_IDS } from "../../themes/colours";
-import { SHAPE } from "../../themes/shape";
-import { themes } from "../tools/tokens";
+import { type AccentId, ACCENTS, COLOURS, type StyleId } from "@/registry/paradise/lib/themes";
 
-test("the numbers of the phone are those of ui/themes", () => {
-  const file = join(__dirname, "../registry/paradise/lib/themes.ts");
-  expect(readFileSync(file, "utf8")).toBe(themes());
-  expect(Object.keys(SHAPES)).toEqual([...STYLE_IDS]);
-  for (const id of STYLE_IDS)
-    for (const mode of ["light", "dark"] as const)
-      for (const [name, value] of Object.entries(COLOURS[id][mode])) {
-        const web = styleColours(id, mode)[name.replaceAll(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)];
-        if (web) expect(value).toBe(web.toLowerCase());
-      }
-  expect(SHAPES.pop.press.shift).toBe(Number.parseInt(SHAPE.pop["press-shift"] ?? "", 10));
-});
-test("every pair that the web holds to a contrast is there with the same colours", () => {
-  expect(contrastReport().filter((r) => r.ratio < r.least)).toEqual([]);
+const LOOKS = (Object.keys(COLOURS) as StyleId[]).flatMap((style) =>
+  (["light", "dark"] as const).flatMap((mode) =>
+    (Object.keys(ACCENTS) as AccentId[]).map((accent) => ({ style, mode, accent, density: null })),
+  ),
+);
+test("the values are those of the shared tokens", () => {
+  const said = execFileSync("node", ["tools/tokens.mts", "check"], { cwd: join(__dirname, "..") });
+  expect(String(said)).toMatch("holds the values");
 });
 test("no colour of a theme is a name that was not found", () => {
-  for (const style of Object.keys(COLOURS) as StyleId[])
-    for (const mode of ["light", "dark"] as const)
-      for (const accent of Object.keys(ACCENTS) as AccentId[]) {
-        const t = makeTheme({ style, mode, accent, density: null });
-        for (const c of [...Object.values(t.colors), ...Object.values(t.ink)])
-          expect(c).toMatch(/^(#[0-9a-f]{6}([0-9a-f]{2})?|transparent)$/);
-        for (const s of Object.values(t.shadow))
-          if (s) expect(s).toMatch(/^((inset )?(-?[\d.]+px ){4}#[0-9a-f]{6,8}(, )?)+$/);
-      }
+  for (const look of LOOKS) {
+    const t = makeTheme(look);
+    for (const c of [...Object.values(t.colors), ...Object.values(t.ink)])
+      expect(c).toMatch(/^(#[0-9a-f]{6}([0-9a-f]{2})?|transparent)$/);
+    for (const s of Object.values(t.shadow))
+      if (s) expect(s).toMatch(/^((inset )?(-?[\d.]+px ){4}#[0-9a-f]{6,8}(, )?)+$/);
+  }
+});
+/** The shared tokens are held to their contrast where they are made. These are the pairs that only a finger brings about. */
+test("words stay readable while a finger is on them", () => {
+  const light = (hex: string) =>
+    [1, 3, 5]
+      .map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+      .reduce((n, x, i) => n + x * [0.2126, 0.7152, 0.0722][i]!, 0);
+  const poor = LOOKS.flatMap((look) => {
+    const c = makeTheme(look).colors;
+    return (
+      [
+        ["primaryForeground", "primaryHover"],
+        ["secondaryForeground", "secondaryPress"],
+        ["destructive", "destructivePress"],
+        ["foreground", "accent"],
+        ["mutedForeground", "accent"],
+      ] as const
+    ).flatMap(([front, back]) => {
+      const [a, b] = [light(c[front]), light(c[back])];
+      const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      return ratio < 4.5 ? [`${look.style} ${look.mode} ${front} on ${back}: ${ratio.toFixed(2)}`] : [];
+    });
+  });
+  expect([...new Set(poor)]).toEqual([]);
 });

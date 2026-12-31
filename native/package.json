@@ -9,12 +9,13 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "tokens": "node tools/tokens.ts",
-    "check": "node tools/tokens.ts check && tsc",
+    "tokens": "node tools/tokens.mts",
+    "check": "node tools/tokens.mts check && tsc",
     "test": "jest",
     "export": "expo export --platform all"
   },
   "dependencies": {
+    "@expo-google-fonts/archivo": "^0.4.2",
     "@expo-google-fonts/geist-mono": "^0.4.3",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/metro-runtime": "~58.0.19",

@@ -157,7 +157,7 @@ export function Tab({
       {dressed(children, {
         color,
         size: 18,
-        text: letters(t, { weight: "600", lead: 1.3 }),
+        text: letters(t, { size: t.size.fsControl, weight: "600", lead: 1.3 }),
         props: { numberOfLines: 1 },
       })}
     </Press>
@@ -175,7 +175,7 @@ export function TabPanel({ value, children, style, ...props }: ViewProps & { val
       style={[{ minWidth: 0 }, style]}
       {...props}
     >
-      {words ? <Text style={letters(t, { size: 16, lead: 1.5 })}>{children}</Text> : children}
+      {words ? <Text style={letters(t, { role: "body" })}>{children}</Text> : children}
     </View>
   );
 }

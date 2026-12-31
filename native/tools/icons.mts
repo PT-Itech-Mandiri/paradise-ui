@@ -1,4 +1,4 @@
-// icons.ts: writes registry/paradise/lib/icons.tsx, the few Tabler icons the parts draw themselves (MIT). Reads them from the
+// icons.mts: writes registry/paradise/lib/icons.tsx, the few Tabler icons the parts draw themselves (MIT). Reads them from the
 // version the web parts use, so both show the same drawing.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

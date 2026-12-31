@@ -1,6 +1,6 @@
 /**
- * The styles, accents and densities of Paradise UI as numbers and hex colours. Written by a tool from the same values the web
- * version reads: change them there, or keep this copy and change it here.
+ * The styles, accents, densities and text sizes of Paradise UI, as React Native wants them. Written from the design tokens that
+ * every version of Paradise UI shares. In your app this copy is yours to change.
  */
 import type { TextStyle, ViewStyle } from "react-native";
 
@@ -10,6 +10,7 @@ export type DensityId = "compact" | "regular" | "roomy";
 export type AccentColour = "primary" | "primaryHover" | "primaryForeground" | "link" | "ring";
 export type Colour =
   | AccentColour
+  | "edge"
   | "background"
   | "foreground"
   | "card"
@@ -21,7 +22,6 @@ export type Colour =
   | "secondaryForeground"
   | "border"
   | "input"
-  | "edge"
   | "cardForeground"
   | "popoverForeground"
   | "accentForeground"
@@ -44,7 +44,7 @@ export type Shadow = readonly (readonly [at: string, ink: Ink])[];
 type Lines = Pick<
   ViewStyle,
   "borderWidth" | "borderTopWidth" | "borderEndWidth" | "borderBottomWidth" | "borderStartWidth"
->;
+> & { borderWidth?: number; borderStartWidth?: number };
 type Corners = Pick<
   ViewStyle,
   | "borderRadius"
@@ -83,6 +83,105 @@ export type Shape = {
   density: DensityId;
 };
 export type Size = Record<"hSm" | "hMd" | "hLg" | "padControl" | "padField" | "padBox" | "gapBox" | "hRow" | "hItem" | "padCell" | "fsControl" | "fsSmall", number>;
+export type FontId = "heading" | "sans" | "mono";
+export type Role = "display" | "title" | "heading" | "subheading" | "lead" | "body" | "small" | "label" | "caption" | "micro" | "code";
+/** `title` and `label` take the weight of the style, and `title` its spacing. */
+export type Type = {
+  font: FontId;
+  size: number;
+  lead: number;
+  weight: Weight | "title" | "label";
+  track: number | "title";
+};
+
+/** The names the fonts are loaded under. */
+export const FONTS: Record<FontId, string> = {
+  heading: "Archivo",
+  sans: "Plus Jakarta Sans",
+  mono: "Geist Mono"
+};
+
+/** The least a finger needs. What looks smaller is still this large to touch. */
+export const TOUCH = 44;
+export const TYPE: Record<Role, Type> = {
+  display: {
+    font: "heading",
+    size: 36,
+    lead: 1.1111,
+    weight: "title",
+    track: "title"
+  },
+  title: {
+    font: "heading",
+    size: 24,
+    lead: 1.3333,
+    weight: "title",
+    track: "title"
+  },
+  heading: {
+    font: "heading",
+    size: 20,
+    lead: 1.4,
+    weight: "title",
+    track: "title"
+  },
+  subheading: {
+    font: "sans",
+    size: 16,
+    lead: 1.5,
+    weight: "700",
+    track: 0
+  },
+  lead: {
+    font: "sans",
+    size: 16,
+    lead: 1.5,
+    weight: "400",
+    track: 0
+  },
+  body: {
+    font: "sans",
+    size: 16,
+    lead: 1.5,
+    weight: "400",
+    track: 0
+  },
+  small: {
+    font: "sans",
+    size: 14,
+    lead: 1.4286,
+    weight: "400",
+    track: 0
+  },
+  label: {
+    font: "sans",
+    size: 14,
+    lead: 1.4286,
+    weight: "label",
+    track: 0
+  },
+  caption: {
+    font: "sans",
+    size: 12,
+    lead: 1.3333,
+    weight: "500",
+    track: 0
+  },
+  micro: {
+    font: "sans",
+    size: 11,
+    lead: 1.4545,
+    weight: "600",
+    track: 0
+  },
+  code: {
+    font: "mono",
+    size: 14,
+    lead: 1.4286,
+    weight: "400",
+    track: 0
+  }
+};
 
 export const STYLE_NAMES: Record<StyleId, { name: string; about: string }> = {
   lobby: {
@@ -102,16 +201,16 @@ export const STYLE_NAMES: Record<StyleId, { name: string; about: string }> = {
     about: "Thick lines and hard shadows that a press pushes flat."
   },
   space: {
-    name: "Space",
-    about: "Matched to Paradise Space: warm tinted neutrals, crisp 6px controls, compact issue density."
+    name: "Linen",
+    about: "Warm tinted neutrals, crisp 6px controls and tight rows."
   },
   foundry: {
     name: "Foundry",
-    about: "Matched to the 3D landing page: square mill-scale geometry, daylight slate and cap orange."
+    about: "Square and dark as mill scale, with a cap orange lead."
   },
   brand: {
     name: "Brand",
-    about: "Matched to the brand site: paper ground, tight display weight and pill actions."
+    about: "Paper ground, tight display weight and pill actions."
   }
 };
 
@@ -776,6 +875,7 @@ export const SHAPES: Record<StyleId, Shape> = {
 export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Colour, AccentColour>, string>>> = {
   lobby: {
     light: {
+      edge: "#d9cdb5",
       background: "#fbf6ec",
       foreground: "#15181e",
       card: "#ffffff",
@@ -787,7 +887,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#ffffff",
       border: "#e6dcc9",
       input: "#94896f",
-      edge: "#d9cdb5",
       cardForeground: "#15181e",
       popoverForeground: "#15181e",
       accentForeground: "#15181e",
@@ -805,6 +904,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       switchOff: "#a69d88"
     },
     dark: {
+      edge: "#454d5a",
       background: "#15181e",
       foreground: "#f7f3ea",
       card: "#1f242d",
@@ -816,7 +916,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#ffffff",
       border: "#343b47",
       input: "#7c8594",
-      edge: "#454d5a",
       cardForeground: "#f7f3ea",
       popoverForeground: "#f7f3ea",
       accentForeground: "#f7f3ea",
@@ -836,6 +935,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
   },
   steel: {
     light: {
+      edge: "#a9b0ba",
       background: "#eef0f3",
       foreground: "#15181e",
       card: "#ffffff",
@@ -847,7 +947,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#1b2530",
       border: "#cbd0d7",
       input: "#7b838e",
-      edge: "#a9b0ba",
       cardForeground: "#15181e",
       popoverForeground: "#15181e",
       accentForeground: "#15181e",
@@ -865,6 +964,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       switchOff: "#9198a1"
     },
     dark: {
+      edge: "#48515e",
       background: "#0f1216",
       foreground: "#e8ebef",
       card: "#171b21",
@@ -876,7 +976,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#e8ebef",
       border: "#2e353f",
       input: "#717a87",
-      edge: "#48515e",
       cardForeground: "#e8ebef",
       popoverForeground: "#e8ebef",
       accentForeground: "#e8ebef",
@@ -896,6 +995,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
   },
   outline: {
     light: {
+      edge: "#15181e",
       background: "#ffffff",
       foreground: "#15181e",
       card: "#ffffff",
@@ -907,7 +1007,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#15181e",
       border: "#dedcd6",
       input: "#767c86",
-      edge: "#15181e",
       cardForeground: "#15181e",
       popoverForeground: "#15181e",
       accentForeground: "#15181e",
@@ -925,6 +1024,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       switchOff: "#8d929b"
     },
     dark: {
+      edge: "#c9ccd1",
       background: "#111317",
       foreground: "#f7f3ea",
       card: "#111317",
@@ -936,7 +1036,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#f7f3ea",
       border: "#30353e",
       input: "#7f8794",
-      edge: "#c9ccd1",
       cardForeground: "#f7f3ea",
       popoverForeground: "#f7f3ea",
       accentForeground: "#f7f3ea",
@@ -956,6 +1055,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
   },
   pop: {
     light: {
+      edge: "#15181e",
       background: "#f7ebd0",
       foreground: "#15181e",
       card: "#ffffff",
@@ -967,7 +1067,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#15181e",
       border: "#15181e",
       input: "#15181e",
-      edge: "#15181e",
       cardForeground: "#15181e",
       popoverForeground: "#15181e",
       accentForeground: "#15181e",
@@ -985,6 +1084,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       switchOff: "#383b40"
     },
     dark: {
+      edge: "#cfc9bb",
       background: "#1b2130",
       foreground: "#f7f3ea",
       card: "#262e40",
@@ -996,7 +1096,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#15181e",
       border: "#cfc9bb",
       input: "#cfc9bb",
-      edge: "#cfc9bb",
       cardForeground: "#f7f3ea",
       popoverForeground: "#f7f3ea",
       accentForeground: "#f7f3ea",
@@ -1016,6 +1115,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
   },
   space: {
     light: {
+      edge: "#d2c4ba",
       background: "#faf6f4",
       foreground: "#211a17",
       card: "#ffffff",
@@ -1027,7 +1127,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#211a17",
       border: "#e2d6ce",
       input: "#897b73",
-      edge: "#d2c4ba",
       cardForeground: "#211a17",
       popoverForeground: "#211a17",
       accentForeground: "#211a17",
@@ -1045,6 +1144,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       switchOff: "#9d918b"
     },
     dark: {
+      edge: "#4b413d",
       background: "#151211",
       foreground: "#f6f1ee",
       card: "#1d1917",
@@ -1056,7 +1156,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#f6f1ee",
       border: "#362e2b",
       input: "#827670",
-      edge: "#4b413d",
       cardForeground: "#f6f1ee",
       popoverForeground: "#f6f1ee",
       accentForeground: "#f6f1ee",
@@ -1076,6 +1175,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
   },
   foundry: {
     light: {
+      edge: "#98a3ac",
       background: "#e8edf0",
       foreground: "#11161b",
       card: "#f5f7f8",
@@ -1087,7 +1187,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#11161b",
       border: "#bfc8ce",
       input: "#6b767f",
-      edge: "#98a3ac",
       cardForeground: "#11161b",
       popoverForeground: "#11161b",
       accentForeground: "#11161b",
@@ -1105,6 +1204,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       switchOff: "#828c94"
     },
     dark: {
+      edge: "#47505a",
       background: "#0b0d10",
       foreground: "#eef1f2",
       card: "#161a1f",
@@ -1116,7 +1216,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#eef1f2",
       border: "#2e353d",
       input: "#79838d",
-      edge: "#47505a",
       cardForeground: "#eef1f2",
       popoverForeground: "#eef1f2",
       accentForeground: "#eef1f2",
@@ -1136,6 +1235,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
   },
   brand: {
     light: {
+      edge: "#d3c5ac",
       background: "#fbf6ec",
       foreground: "#15181e",
       card: "#ffffff",
@@ -1147,7 +1247,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#ffffff",
       border: "#e0d5c0",
       input: "#8a8171",
-      edge: "#d3c5ac",
       cardForeground: "#15181e",
       popoverForeground: "#15181e",
       accentForeground: "#15181e",
@@ -1165,6 +1264,7 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       switchOff: "#9e9789"
     },
     dark: {
+      edge: "#4b5260",
       background: "#15181e",
       foreground: "#f7f3ea",
       card: "#1e222a",
@@ -1176,7 +1276,6 @@ export const COLOURS: Record<StyleId, Record<"light" | "dark", Record<Exclude<Co
       secondaryForeground: "#ffffff",
       border: "#3a404c",
       input: "#7e8591",
-      edge: "#4b5260",
       cardForeground: "#f7f3ea",
       popoverForeground: "#f7f3ea",
       accentForeground: "#f7f3ea",

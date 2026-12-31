@@ -226,9 +226,9 @@ function One({
             >
               {item.type && <Sign type={item.type} />}
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[letters(t, { weight: "600" }), { lineHeight: 20 }]}>{item.title}</Text>
+                <Text style={[letters(t, { size: t.size.fsControl, weight: "600" }), { lineHeight: 20 }]}>{item.title}</Text>
                 {item.description && (
-                  <Text style={letters(t, { ink: "mutedForeground", lead: 1.375 })}>
+                  <Text style={letters(t, { size: t.size.fsControl, ink: "mutedForeground", lead: 1.375 })}>
                     {item.description}
                   </Text>
                 )}
