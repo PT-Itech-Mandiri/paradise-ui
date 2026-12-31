@@ -24,6 +24,8 @@ export function Spinner({
 }
 
 const SIZES = { sm: "size-4.5", default: "size-8", lg: "size-14", xl: "size-24" } as const;
+/** The same for a loader that is longer than high. */
+const WIDE = { sm: "w-14", default: "w-28", lg: "w-40", xl: "w-60" } as const;
 export type LoaderProps = Omit<React.ComponentProps<"span">, "children"> & {
   /** Another size: `className="size-20"`. */
   size?: keyof typeof SIZES;
@@ -45,6 +47,7 @@ export function Loader({
   css,
   box,
   tones,
+  wide = false,
   size = "default",
   tone = "text",
   speed = 1,
@@ -59,6 +62,7 @@ export function Loader({
   css: string;
   box: string;
   tones: readonly string[];
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   const known = typeof value === "number" ? Math.min(100, Math.max(0, value)) : undefined;
@@ -75,8 +79,12 @@ export function Loader({
       aria-valuemin={known === undefined ? undefined : 0}
       aria-valuemax={known === undefined ? undefined : 100}
       aria-valuenow={known === undefined ? undefined : Math.round(known)}
-      className={cn("inline-block shrink-0 align-middle", SIZES[size], className)}
-      style={{ ...vars, ...style }}
+      className={cn("inline-block shrink-0 align-middle", (wide ? WIDE : SIZES)[size], className)}
+      style={{
+        ...vars,
+        ...(wide ? { aspectRatio: box.split(" ").slice(2).join("/") } : {}),
+        ...style,
+      }}
       {...props}
     >
       <style href="pd-loader" precedence="paradise">

@@ -21,6 +21,8 @@ registerHooks({
 const { SPINNERS } = (await import("../../src/loaders/spinners.ts")) as {
   SPINNERS: readonly Spinner[];
 };
+const { FORWARD } =
+  (await import("../../src/loaders/forward.ts")) as typeof import("../../src/loaders/forward.ts");
 const { markup, Sheet } =
   (await import("../../src/loaders/kit.ts")) as typeof import("../../src/loaders/kit.ts");
 const { jsx } =
@@ -38,7 +40,8 @@ const pascal = (s: string) => s.replace(/(^|-)(\w)/g, (_, _d, c: string) => c.to
 const own = (s: string) => s.replaceAll("--pm-", "--l-");
 
 function drawing(id: string) {
-  const s = SPINNERS.find((one) => one.id === id);
+  // Some drawings go back at the end of their round; here those that only go on are used.
+  const s = [...FORWARD, ...SPINNERS].find((one) => one.id === id);
   if (!s) throw new Error(`src/loaders has no spinner ${id}`);
   const root = `pd-loader-${id}`;
   const sheet = new Sheet(root, s.seconds);
@@ -54,28 +57,33 @@ function drawing(id: string) {
   return { s, root, css, body, tones, box: (s.box ?? [-50, -50, 100, 100]).join(" ") };
 }
 const lines = (html: string, pad: string) => html.replaceAll("><", `>\n${pad}<`);
-const FROM = "Drawn once, in src/loaders/spinners.ts. Written by tools/loaders.ts.";
+const FROM = "Drawn once, in src/loaders. Written by tools/loaders.ts.";
 
 function part(id: string) {
   const d = drawing(id);
   const doc = LOADERS[id];
+  // Two of a kind on a page each cut with their own shape: that of a hidden one cuts everything away.
+  const cuts = d.body.includes("<clipPath");
+  const drawn = lines(jsx(d.body), "      ")
+    .replaceAll(new RegExp(`id="${d.root}-(c\\d+)"`, "g"), "id={`${own}-$1`}")
+    .replaceAll(new RegExp(`"url\\(#${d.root}-(c\\d+)\\)"`, "g"), "{`url(#${own}-$1)`}");
   return `// ${FROM}
-import { Loader, type LoaderProps } from "@/registry/paradise/ui/spinner";
+${cuts ? 'import * as React from "react";\n' : ""}import { Loader, type LoaderProps } from "@/registry/paradise/ui/spinner";
 
 const CSS = \`
 ${d.css}
 \`;
 /** ${doc?.about} */
 export function Loader${pascal(id)}(props: ${doc?.value ? "LoaderProps" : 'Omit<LoaderProps, "value">'}) {
-  return (
+${cuts ? '  const own = `${React.useId().replaceAll(/\\W/g, "")}-loader`;\n' : ""}  return (
     <Loader
       name="${id}"
       css={CSS}
       box="${d.box}"
-      tones={${JSON.stringify(d.tones).replaceAll(",", ", ")}}
+      ${doc?.wide ? "wide\n      " : ""}tones={${JSON.stringify(d.tones).replaceAll(",", ", ")}}
       {...props}
     >
-      ${lines(jsx(d.body), "      ")}
+      ${drawn}
     </Loader>
   );
 }
@@ -100,7 +108,7 @@ ${d.css}
 }
 @keyframes pd-loader-calm { 50% { opacity: 0.55; } }
 </style>
-<svg class="${d.root}" viewBox="${d.box}" width="40" height="40" fill="var(--l-1, currentColor)" role="img" aria-label="Loading">
+<svg class="${d.root}" viewBox="${d.box}" width="${doc?.wide ? 112 : 40}" height="${doc?.wide ? 25 : 40}" fill="var(--l-1, currentColor)" role="img" aria-label="Loading">
   ${lines(d.body, "  ")}
 </svg>
 `;

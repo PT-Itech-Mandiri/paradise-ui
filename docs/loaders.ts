@@ -13,6 +13,8 @@ export type LoaderDoc = {
   mood: Mood;
   /** It can show how far something is. */
   value: boolean;
+  /** Longer than high: `size` is then the width. */
+  wide?: boolean;
 };
 export const LOADERS: Record<string, LoaderDoc> = {
   ring: {
@@ -30,6 +32,49 @@ export const LOADERS: Record<string, LoaderDoc> = {
   dots: {
     title: "Pipe ends loader",
     about: "Three pipe ends that hop in turn.",
+    mood: "lively",
+    value: false,
+  },
+  bar: {
+    title: "Bar loader",
+    about: "A length of pipe with flow in it, or one that fills up to a value.",
+    mood: "calm",
+    value: true,
+    wide: true,
+  },
+  loop: {
+    title: "Pipe loop loader",
+    about: "Flow going round a loop of pipe with four joints.",
+    mood: "calm",
+    value: false,
+  },
+  gauge: {
+    title: "Gauge loader",
+    about: "A needle coming up to its mark, or pointing at a value.",
+    mood: "calm",
+    value: true,
+  },
+  wheel: {
+    title: "Handwheel loader",
+    about: "A handwheel given two good turns.",
+    mood: "lively",
+    value: false,
+  },
+  nut: {
+    title: "Nut loader",
+    about: "A nut running along a thread.",
+    mood: "lively",
+    value: false,
+  },
+  fitting: {
+    title: "Fittings loader",
+    about: "A straight pipe that becomes an elbow, a tee and a valve.",
+    mood: "lively",
+    value: false,
+  },
+  kawung: {
+    title: "Kawung loader",
+    about: "The four petals of the kawung batik, turning and opening by twos.",
     mood: "lively",
     value: false,
   },
