@@ -27,6 +27,25 @@ export const CORE = {
   "sh-field": "0 0 #0000",
   "sh-box": "0 1px 2px rgb(0 0 0 / 0.05)",
   "sh-pop": "0 8px 24px rgb(0 0 0 / 0.14)",
+  // Depth: how high a control stands on its own darker side, its edge (a tenth lighter, never white), what is left of its
+  // shadow when it is pressed, the inside of a recess, and what lies in it or on it
+  wall: "0px",
+  rim: "0px",
+  "sh-press": "0 0 #0000",
+  "sh-well": "0 0 #0000",
+  "sh-knob": "0 1px 3px rgb(0 0 0 / 0.25)",
+  "sh-key": "0 1px 2px rgb(30 20 60 / 0.14)",
+  "sh-pick": "var(--sh-field)",
+  // What a raised part without paint is made of, and the knob of a switch and a slider
+  raise: "var(--card)",
+  pick: "var(--card)",
+  knob: "var(--card)",
+  "knob-on": "var(--primary-foreground)",
+  "knob-edge": "var(--primary)",
+  "knob-line": "2px",
+  "knob-h": "20px",
+  "knob-r": "var(--r-bar)",
+  "knob-mark": "none",
   // Letters
   "w-label": "500",
   "w-title": "600",
@@ -34,6 +53,7 @@ export const CORE = {
   // Movement
   "press-scale": "0.98",
   "press-shift": "0px",
+  "press-drop": "var(--press-shift)",
   "lift-shift": "0px",
   "pop-scale": "0.96",
   "pop-shift": "4px",

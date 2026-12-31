@@ -19,7 +19,7 @@ export function RadioItem<Value>({ className, ...props }: Radio.Root.Props<Value
     <Radio.Root
       data-slot="radio-item"
       className={cn(
-        "inline-flex size-[calc(var(--fs-control)*1.35)] shrink-0 cursor-pointer items-center justify-center rounded-full border-(length:--bw-control) border-input bg-card transition-colors duration-(--t-fast) hover:not-data-disabled:border-foreground data-checked:border-primary data-checked:bg-primary data-invalid:border-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "inline-flex size-[calc(var(--fs-control)*1.35)] shrink-0 cursor-pointer items-center justify-center rounded-full border-(length:--bw-control) border-input bg-card shadow-(--sh-well) transition-colors duration-(--t-fast) hover:not-data-disabled:border-foreground data-checked:border-primary data-checked:bg-primary data-invalid:border-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50",
         focus,
         touch,
         className,
