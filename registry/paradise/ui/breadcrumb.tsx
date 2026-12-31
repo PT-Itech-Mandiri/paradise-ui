@@ -24,6 +24,8 @@ export function Breadcrumb({
             key={i.label}
             className={cn(
               "flex min-w-0 items-center gap-1.5",
+              // A short one stays whole, the long ones give way.
+              i.label.length < 15 && "shrink-0",
               at < items.length - 2 && "max-sm:hidden",
             )}
           >

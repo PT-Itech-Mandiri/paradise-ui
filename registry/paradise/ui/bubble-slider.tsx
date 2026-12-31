@@ -152,7 +152,7 @@ export function BubbleSlider({
           <span className="absolute -top-9 left-0 flex w-10 justify-center">
             <span
               className={cn(
-                "origin-bottom transition-[scale,opacity] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                "origin-bottom transition-[scale,opacity] duration-(--m-fast) ease-(--ease) motion-reduce:transition-none",
                 !open && "scale-60 opacity-0",
               )}
             >

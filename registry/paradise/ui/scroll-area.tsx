@@ -3,7 +3,7 @@ import { ScrollArea as Primitive } from "@base-ui/react/scroll-area";
 import { cn } from "cn";
 
 const bar =
-  "z-10 flex touch-none p-0.5 opacity-0 transition-opacity duration-200 select-none data-hovering:opacity-100 data-scrolling:opacity-100 data-scrolling:duration-0 data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-2.5";
+  "z-10 flex touch-none p-0.5 opacity-0 transition-opacity duration-(--m-fast) select-none data-hovering:opacity-100 data-scrolling:opacity-100 data-scrolling:duration-0 data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-2.5";
 const thumb = "flex-1 rounded-(--r-bar) bg-input";
 /** The browser's own scrolling with a thin bar that shows when it is needed. */
 export function ScrollArea({

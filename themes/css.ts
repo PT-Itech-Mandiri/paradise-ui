@@ -8,7 +8,7 @@ import {
   type StyleId,
   styleColours,
 } from "./colours.ts";
-import { FONT_IDS, FONTS, ruleCss, stack, themeVars, typeUtilities } from "./foundations.ts";
+import { FONT_IDS, FONTS, stack, themeVars, typeUtilities } from "./foundations.ts";
 import { scaleVars } from "./scale.ts";
 import { CORE, DENSITY, DENSITY_IDS, DROP, SHAPE, STYLE_DENSITY } from "./shape.ts";
 /** The values of one style, ready for `:root` and `.dark`. */
@@ -57,6 +57,34 @@ export const coreVars = () => ({
   },
   dark: signals("dark"),
 });
+/** A reader who asked their computer for less movement gets fades and no ways. `--motion` stays what the app says. */
+export const CALM = "@media (prefers-reduced-motion: reduce)";
+/** A button that could not do it. */
+export const SHAKE = Object.fromEntries(
+  Object.entries({ "0%, 100%": 0, "20%": -1, "45%": 0.8, "65%": -0.5, "85%": 0.25 }).map(
+    ([at, k]) => [at, { transform: `translateX(calc(var(--m-shake) * ${k}))` }],
+  ),
+);
+type Rules = { [name: string]: string | number | Rules };
+/** What the parts need beside values. The registry and our own command both write it from here. */
+export const CORE_CSS = {
+  [CALM]: { ":root": { "--travel": "0" } },
+  "@keyframes paradise-slide": { from: { translate: "-110%" }, to: { translate: "330%" } },
+  "@keyframes paradise-shake": SHAKE,
+} satisfies Rules;
+/** Rules as CSS text. */
+export const ruleCss = (rules: Rules, deep = ""): string =>
+  Object.entries(rules)
+    .map(([k, v]) =>
+      typeof v === "object"
+        ? `${deep}${k} {\n${ruleCss(v, `${deep}  `)}${deep}}\n`
+        : `${deep}${k}: ${v};\n`,
+    )
+    .join("");
+/** One look fades into the next, and nothing under it waits for that. */
+export const LOOK_FADE = `::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: calc(160ms * var(--motion, 1)); }
+`;
 /** Colours that are ours, as Tailwind names. The others come with shadcn's own theme. */
 export const OWN_COLOURS = [
   "primary-hover",
@@ -88,6 +116,8 @@ export function switchCss(): string {
       ];
     }),
     ...DENSITY_IDS.map((id) => block(`[data-density="${id}"]`, DENSITY[id])),
+    `${CALM} {\n${block(":root", { travel: "0" })}}\n`,
+    LOOK_FADE,
   ].join("\n");
 }
 /** Every value as plain CSS: the first style in `:root`, the others behind their attributes. */

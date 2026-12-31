@@ -8,16 +8,17 @@ import { ADDRESS, ITEM_URL, NAMESPACE } from "../address.ts";
 import { ITEMS } from "../docs/items.ts";
 import { ACCENT_IDS, accentColours, STYLE_IDS } from "../themes/colours.ts";
 import {
+  CORE_CSS,
   coreVars,
   FONT_PACKAGES,
   FONT_VARS,
   foundationCss,
-  tailwindCss,
-  tokensCss,
   OWN_COLOURS,
   scaleNames,
   styleVars,
   switchCss,
+  tailwindCss,
+  tokensCss,
 } from "../themes/css.ts";
 import { themeVars, typeUtilities } from "../themes/foundations.ts";
 import { DENSITY, DENSITY_IDS, STYLES } from "../themes/shape.ts";
@@ -142,7 +143,7 @@ const themes: Item[] = [
     cssVars: { theme: { ...colourNames, ...FONT_VARS } },
     css: {
       "@layer base": { ":where(:root)": vars(core.light), ":where(.dark)": vars(core.dark) },
-      "@keyframes paradise-slide": { from: { translate: "-110%" }, to: { translate: "330%" } },
+      ...CORE_CSS,
     },
   },
   font("font", "Plus Jakarta Sans", "sans"),

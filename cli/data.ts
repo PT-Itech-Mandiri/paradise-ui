@@ -41,6 +41,8 @@ export type Data = {
   theme: Vars;
   /** A class for each role of text, as CSS. */
   utilities: string;
+  /** Movements the parts name, and less of them for who asked for that, as CSS. */
+  motion: string;
   /** Packages the theme needs, with their range. */
   fonts: Vars;
   /** Ranges for a new app. */

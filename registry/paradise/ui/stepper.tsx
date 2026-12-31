@@ -1,6 +1,7 @@
 import { IconCheck } from "@tabler/icons-react";
 import { cn } from "cn";
 import type * as React from "react";
+import { Turn } from "@/registry/paradise/lib/motion";
 
 /** Where someone is in a task with a fixed order. */
 export function Stepper({
@@ -25,18 +26,25 @@ export function Stepper({
           <>
             <span
               className={cn(
-                "flex size-[calc(var(--h-sm)*0.92)] shrink-0 items-center justify-center rounded-[max(var(--r-control),var(--r-check))] border-2 text-(length:--fs-small) font-bold tabular-nums [&_svg]:size-4",
+                "flex size-[calc(var(--h-sm)*0.92)] shrink-0 items-center justify-center rounded-[max(var(--r-control),var(--r-check))] border-2 text-(length:--fs-small) font-bold tabular-nums transition-colors duration-(--m-fast) [&_svg]:size-4",
                 done && "border-primary bg-primary text-primary-foreground",
                 now && "border-link bg-card text-link",
                 !done && !now && "border-input bg-card text-muted-foreground",
               )}
             >
-              {done ? <IconCheck aria-hidden stroke={3} /> : i + 1}
+              <Turn on={done} way="pop" className="flex">
+                {done ? <IconCheck aria-hidden stroke={3} /> : i + 1}
+              </Turn>
             </span>
-            <span className={cn("flex min-w-0 flex-col leading-tight", !now && "max-sm:sr-only")}>
+            <span
+              className={cn(
+                "flex min-w-0 flex-col pt-[calc((var(--h-sm)*0.92-1.25*var(--fs-control))/2)] leading-tight",
+                !now && "max-sm:sr-only",
+              )}
+            >
               <span
                 className={cn(
-                  "truncate text-(length:--fs-control) font-semibold",
+                  "line-clamp-2 text-(length:--fs-control) font-semibold hyphens-auto wrap-break-word transition-colors duration-(--m-fast)",
                   !now && !done && "text-muted-foreground",
                 )}
               >
@@ -49,12 +57,15 @@ export function Stepper({
             </span>
           </>
         );
-        const look = "flex min-w-0 items-center gap-2.5 rounded-(--r-item) text-left";
+        const look = "flex min-w-0 items-start gap-2.5 rounded-(--r-item) text-left";
         return (
           <li
             key={s.label}
             aria-current={now ? "step" : undefined}
-            className="flex min-w-0 items-center not-last:flex-1"
+            className={cn(
+              "flex min-w-0 items-start not-last:flex-1",
+              now ? "max-sm:not-last:grow-4" : "max-sm:min-w-fit",
+            )}
           >
             {done && onStep ? (
               <button
@@ -73,11 +84,15 @@ export function Stepper({
             {i < steps.length - 1 && (
               <span
                 aria-hidden
-                className={cn(
-                  "mx-3 h-0.5 min-w-4 flex-1 rounded-full",
-                  done ? "bg-primary" : "bg-border",
-                )}
-              />
+                className="mx-3 max-sm:mx-2 mt-[calc(var(--h-sm)*0.46-1px)] h-0.5 min-w-4 flex-1 overflow-hidden rounded-full bg-border"
+              >
+                <span
+                  className={cn(
+                    "block h-full origin-left bg-primary transition-[scale] duration-(--m-glide) ease-(--ease-glide)",
+                    !done && "scale-x-0",
+                  )}
+                />
+              </span>
             )}
           </li>
         );

@@ -103,7 +103,7 @@ export function DownloadMorphButton({
     frame.current = requestAnimationFrame(tick);
   };
   const part =
-    "col-start-1 row-start-1 flex items-center justify-center gap-2 transition-[translate,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none";
+    "col-start-1 row-start-1 flex items-center justify-center gap-2 transition-[translate,opacity] duration-(--m-pop) ease-(--ease) motion-reduce:transition-none";
   return (
     <button
       type="button"
@@ -129,7 +129,7 @@ export function DownloadMorphButton({
             aria-hidden
             className={cn(
               slot,
-              "absolute inset-[9px] overflow-hidden rounded-[calc(var(--round)-6px)] bg-(--foot) transition-[opacity,scale] duration-220 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+              "absolute inset-[9px] overflow-hidden rounded-[calc(var(--round)-6px)] bg-(--foot) transition-[opacity,scale] duration-(--m-pop) ease-(--ease) motion-reduce:transition-none",
               phase !== "loading" && "scale-y-50 opacity-0",
             )}
           >

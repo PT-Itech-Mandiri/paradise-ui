@@ -130,7 +130,7 @@ export function RockerSwitch({
             >
               <span
                 className={cn(
-                  "h-4 w-1 rounded-full transition-colors duration-150 motion-reduce:transition-none",
+                  "h-4 w-1 rounded-full transition-colors duration-(--m-fast) motion-reduce:transition-none",
                   checked ? "bg-[#7fe0a2] shadow-[0_0_7px_#4fc97b]" : "bg-(--foot)",
                 )}
               />

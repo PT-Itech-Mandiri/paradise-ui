@@ -4,15 +4,23 @@ import { Fieldset as Set } from "@base-ui/react/fieldset";
 import { IconAlertCircle } from "@tabler/icons-react";
 import { cn } from "cn";
 import type * as React from "react";
+import { Room } from "@/registry/paradise/lib/motion";
 
 /** One question of a form: label, control, help and error, tied together for a screen reader. */
-export function Field({ className, ...props }: Primitive.Root.Props) {
+export function Field({
+  className,
+  children,
+  ...props
+}: Primitive.Root.Props & { children?: React.ReactNode }) {
   return (
     <Primitive.Root
       data-slot="field"
-      className={cn("flex min-w-0 flex-col gap-1.5", className)}
+      className={cn("flex min-w-0 flex-col gap-1.5 data-moving:overflow-y-clip", className)}
       {...props}
-    />
+    >
+      {children}
+      <Room />
+    </Primitive.Root>
   );
 }
 export function FieldLabel({
@@ -52,7 +60,7 @@ export function FieldError({
   ...props
 }: Primitive.Error.Props & { reserve?: boolean }) {
   const text =
-    "flex items-start gap-1.5 text-(length:--fs-small) font-medium leading-normal text-destructive";
+    "flex items-start gap-1.5 text-(length:--fs-small) font-medium leading-normal text-destructive transition-[opacity,translate] duration-(--m-pop) ease-(--ease) data-starting-style:-translate-y-[calc(var(--m-pop-shift)*0.5)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--m-out)";
   const error = (
     <Primitive.Error data-slot="field-error" className={cn(text, className)} {...props}>
       {children}
@@ -70,7 +78,7 @@ export function FieldItem({ className, ...props }: Primitive.Root.Props) {
       data-slot="field-item"
       render={<Primitive.Item />}
       className={cn(
-        "grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-0.5 [&>[data-slot=field-help]]:col-start-2 [&>[data-slot=field-label]]:font-medium pointer-coarse:min-h-11",
+        "grid grid-cols-[auto_1fr] content-center items-start gap-x-2.5 gap-y-0.5 has-[[role=switch]]:items-center [&>[data-slot=field-label]]:leading-[1.35] [&>[data-slot=field-help]]:col-start-2 [&>[data-slot=field-label]]:font-medium pointer-coarse:min-h-11",
         className,
       )}
       {...props}

@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { field, fieldText, focusWithin } from "@/registry/paradise/lib/look";
 
 const step =
-  "flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-colors duration-(--t-fast) hover:not-data-disabled:bg-accent hover:not-data-disabled:text-foreground active:not-data-disabled:bg-muted data-disabled:cursor-not-allowed data-disabled:opacity-40 pointer-coarse:min-w-11 [&_svg]:size-4";
+  "flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-colors duration-(--m-fast) hover:not-data-disabled:bg-accent hover:not-data-disabled:text-foreground active:not-data-disabled:bg-muted data-disabled:cursor-not-allowed data-disabled:opacity-40 pointer-coarse:min-w-11 [&_svg]:size-4 [&_svg]:transition-[scale] [&_svg]:duration-(--m-fast) active:not-data-disabled:[&_svg]:scale-80";
 /** A number with steps. Arrows go by one, with Shift by ten. `unit` stands behind it. */
 export function NumberField({
   className,

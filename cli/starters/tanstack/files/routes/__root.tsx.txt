@@ -1,0 +1,42 @@
+import { createRootRoute, HeadContent, Link, Outlet, Scripts, useLocation } from "@tanstack/react-router";
+import type * as React from "react";
+import { Frame } from "@/registry/paradise/components/frame";
+import { LOOK_ATTRIBUTES, LOOK_SCRIPT } from "@/registry/paradise/lib/first-look";
+import css from "../styles.css?url";
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { title: "{{title}}" },
+    ],
+    links: [
+      { rel: "stylesheet", href: css },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+    ],
+  }),
+  shellComponent: Page,
+  component: App,
+});
+function App() {
+  return (
+    <Frame path={useLocation().pathname} link={(href) => <Link to={href} />}>
+      <Outlet />
+    </Frame>
+  );
+}
+function Page({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning {...LOOK_ATTRIBUTES}>
+      <head>
+        <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}

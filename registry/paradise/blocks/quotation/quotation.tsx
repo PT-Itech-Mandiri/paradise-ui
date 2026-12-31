@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
+import { Presence, Turn } from "@/registry/paradise/lib/motion";
 import { cheer } from "@/registry/paradise/lib/pipo-poses";
 import {
   Autocomplete,
@@ -267,40 +268,46 @@ export function Quotation() {
                 <CardText>{lines.length === 1 ? "1 line" : `${lines.length} lines`}</CardText>
               </CardHeader>
               <CardBody className="flex flex-col gap-3">
-                {lines.map((l) => {
-                  const g = GOODS.find((x) => x.value === l.goods);
-                  return (
-                    <div
-                      key={l.key}
-                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border pb-3 sm:grid-cols-[1fr_10rem_6rem_auto]"
-                    >
-                      <SelectField
-                        aria-label="Goods"
-                        value={l.goods}
-                        onValueChange={(v) => v && change(l.key, { goods: v })}
-                        options={GOODS}
-                      />
-                      <NumberField
-                        aria-label="How many"
-                        unit={g?.unit}
-                        min={1}
-                        value={l.count}
-                        onValueChange={(n) => change(l.key, { count: n ?? 1 })}
-                        className="max-sm:order-1"
-                      />
-                      <span className="text-right text-(length:--fs-control) font-semibold tabular-nums max-sm:order-2">
-                        {money(l.count * (g?.price ?? 0))}
-                      </span>
-                      <IconButton
-                        label={`Remove ${g?.label}`}
-                        disabled={lines.length === 1}
-                        onClick={() => setLines((all) => all.filter((x) => x.key !== l.key))}
+                <Presence>
+                  {lines.map((l) => {
+                    const g = GOODS.find((x) => x.value === l.goods);
+                    return (
+                      <div
+                        key={l.key}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border pb-3 sm:grid-cols-[1fr_10rem_6rem_auto]"
                       >
-                        <IconTrash />
-                      </IconButton>
-                    </div>
-                  );
-                })}
+                        <SelectField
+                          aria-label="Goods"
+                          value={l.goods}
+                          onValueChange={(v) => v && change(l.key, { goods: v })}
+                          options={GOODS}
+                        />
+                        <NumberField
+                          aria-label="How many"
+                          unit={g?.unit}
+                          min={1}
+                          value={l.count}
+                          onValueChange={(n) => change(l.key, { count: n ?? 1 })}
+                          className="max-sm:order-1"
+                        />
+                        <Turn
+                          on={l.goods}
+                          way="fade"
+                          className="text-right text-(length:--fs-control) font-semibold tabular-nums max-sm:order-2"
+                        >
+                          {money(l.count * (g?.price ?? 0))}
+                        </Turn>
+                        <IconButton
+                          label={`Remove ${g?.label}`}
+                          disabled={lines.length === 1}
+                          onClick={() => setLines((all) => all.filter((x) => x.key !== l.key))}
+                        >
+                          <IconTrash />
+                        </IconButton>
+                      </div>
+                    );
+                  })}
+                </Presence>
                 <Button
                   variant="outline"
                   className="self-start"
@@ -417,8 +424,8 @@ export function Quotation() {
                     })
                   }
                 />
-                {files.length > 0 && (
-                  <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2 empty:hidden">
+                  <Presence>
                     {files.map((f) => (
                       <FileItem
                         key={f.name}
@@ -426,8 +433,8 @@ export function Quotation() {
                         onRemove={() => setFiles((all) => all.filter((x) => x.name !== f.name))}
                       />
                     ))}
-                  </div>
-                )}
+                  </Presence>
+                </div>
               </CardBody>
             </Card>
           </div>
@@ -453,7 +460,9 @@ export function Quotation() {
               <p className="flex items-baseline justify-between border-t-2 border-foreground pt-3">
                 <span className="font-semibold">Total</span>
                 <output className="text-2xl font-heading font-(weight:--w-title) tracking-(--track-title) tabular-nums">
-                  {money(total)}
+                  <Turn on={lines.length} className="inline-block">
+                    {money(total)}
+                  </Turn>
                 </output>
               </p>
               <FieldItem>

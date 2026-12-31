@@ -203,10 +203,10 @@ export function BallValve({
       </label>
       <span
         aria-hidden
-        className="grid text-xs font-semibold text-foreground/75 *:col-start-1 *:row-start-1 *:text-center"
+        className="grid text-xs font-semibold text-foreground/75 *:col-start-1 *:row-start-1 *:text-center *:transition-opacity *:duration-(--m-fast)"
       >
-        <span className={cn(open && "invisible")}>{hint[0]}</span>
-        <span className={cn(!open && "invisible")}>{hint[1]}</span>
+        <span className={cn(open && "opacity-0")}>{hint[0]}</span>
+        <span className={cn(!open && "opacity-0")}>{hint[1]}</span>
       </span>
     </div>
   );

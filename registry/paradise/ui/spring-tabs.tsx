@@ -161,7 +161,7 @@ export function SpringTabs({
             }}
             className={cn(
               ring,
-              "relative z-1 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[max(3px,min(var(--r-control),11px))] px-3.5 py-1.5 text-sm font-extrabold transition-colors duration-140 focus-visible:outline-offset-1 active:[&>span]:translate-y-px pointer-coarse:min-h-11",
+              "relative z-1 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[max(3px,min(var(--r-control),11px))] px-3.5 py-1.5 text-sm font-extrabold transition-colors duration-(--m-fast) focus-visible:outline-offset-1 active:[&>span]:translate-y-px pointer-coarse:min-h-11",
               active ? "text-(--on)" : "text-foreground/80 hover:text-foreground",
             )}
           >

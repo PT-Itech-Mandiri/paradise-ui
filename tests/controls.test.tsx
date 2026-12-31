@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import type * as React from "react";
@@ -68,15 +68,22 @@ const less = (on: boolean) =>
         removeEventListener: () => undefined,
       }) as unknown as MediaQueryList,
   );
+/** Pulls at one speed, 30 ms a step: by the real clock a busy machine makes a throw out of it now and then. */
 const pull = (el: Element, [dx, dy]: [number, number], steps = 6) => {
-  fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
-  for (let i = 1; i <= steps; i++)
-    fireEvent.pointerMove(el, {
+  let at = 1000;
+  const send = (kind: "pointerDown" | "pointerMove" | "pointerUp", part: number) => {
+    const event = createEvent[kind](el, {
+      button: 0,
       pointerId: 1,
-      clientX: (dx * i) / steps,
-      clientY: (dy * i) / steps,
+      clientX: dx * part,
+      clientY: dy * part,
     });
-  fireEvent.pointerUp(el, { pointerId: 1, clientX: dx, clientY: dy });
+    Object.defineProperty(event, "timeStamp", { value: (at += 30) });
+    fireEvent(el, event);
+  };
+  send("pointerDown", 0);
+  for (let i = 1; i <= steps; i++) send("pointerMove", i / steps);
+  send("pointerUp", 1);
 };
 beforeEach(() => void less(false));
 afterEach(() => {

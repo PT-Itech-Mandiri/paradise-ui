@@ -71,6 +71,24 @@
     translate: 330%;
   }
 }
+@keyframes paradise-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(calc(var(--m-shake) * -1));
+  }
+  45% {
+    transform: translateX(calc(var(--m-shake) * 0.8));
+  }
+  65% {
+    transform: translateX(calc(var(--m-shake) * -0.5));
+  }
+  85% {
+    transform: translateX(calc(var(--m-shake) * 0.25));
+  }
+}
 @layer base {
   * {
     border-color: var(--border);

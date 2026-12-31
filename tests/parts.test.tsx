@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vite-plus/test";
+import { initials } from "@/registry/paradise/ui/avatar";
 import { Button } from "@/registry/paradise/ui/button";
 import { type Column, DataTable, sortRows } from "@/registry/paradise/ui/data-table";
 import { FileUpload, sortFiles } from "@/registry/paradise/ui/file-upload";
-import { pageList } from "@/registry/paradise/ui/pagination";
+import { pageList, Pagination } from "@/registry/paradise/ui/pagination";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 import { Tag } from "@/registry/paradise/ui/tag";
 import { Tree } from "@/registry/paradise/ui/tree";
@@ -164,4 +165,22 @@ test("the cross of a tag says what it takes away", async () => {
   render(<Tag onRemove={gone}>Late</Tag>);
   await userEvent.click(screen.getByRole("button", { name: "Remove Late" }));
   expect(gone).toHaveBeenCalledOnce();
+});
+test("the letters of a face are whole ones", () => {
+  expect(
+    ["Aleksandra Wiśniewska-Kowalczyk", "🚚 Truck seven", "Jo", "ท่อเหล็ก", "Élodie", "🚚", ""].map(
+      initials,
+    ),
+  ).toEqual(["AW", "TS", "J", "ท่", "É", "?", "?"]);
+});
+test("one row is a row", () => {
+  const { rerender } = render(
+    <Pagination page={1} total={1} size={10} onPageChange={() => undefined} />,
+  );
+  const says = () => screen.getByText(/row/).textContent;
+  expect(says()).toBe("1–1 of 1 row");
+  rerender(<Pagination page={1} total={0} size={10} onPageChange={() => undefined} />);
+  expect(says()).toBe("No rows");
+  rerender(<Pagination page={2} total={1204} size={10} onPageChange={() => undefined} />);
+  expect(says()).toBe("11–20 of 1,204 rows");
 });

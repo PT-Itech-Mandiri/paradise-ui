@@ -267,17 +267,3 @@ export function typeUtilities(): Record<`@utility type-${string}`, Rule> {
     ]),
   );
 }
-/** Rules as text. */
-export const ruleCss = (rules: Record<string, Rule>): string =>
-  Object.entries(rules)
-    .map(([head, body]) => {
-      const lines = Object.entries(body).map(([k, v]) =>
-        typeof v === "string"
-          ? `  ${k}: ${v};`
-          : `  ${k} {\n${Object.entries(v)
-              .map(([a, b]) => `    ${a}: ${b};`)
-              .join("\n")}\n  }`,
-      );
-      return `${head} {\n${lines.join("\n")}\n}\n`;
-    })
-    .join("");

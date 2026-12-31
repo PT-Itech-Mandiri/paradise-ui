@@ -8,6 +8,7 @@ import {
   IconLayoutDashboard,
   IconLoader,
   IconLayoutGrid,
+  IconLicense,
   IconPalette,
   IconRocket,
   IconSearch,
@@ -16,6 +17,7 @@ import {
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
 import { mark } from "@/registry/paradise/lib/glyphs";
+import { Turn } from "@/registry/paradise/lib/motion";
 import { FeelProvider } from "@/registry/paradise/lib/click-sound";
 import { Button } from "@/registry/paradise/ui/button";
 import { CommandPalette } from "@/registry/paradise/ui/command";
@@ -44,21 +46,23 @@ const Colours = React.lazy(() => import("./pages/colours"));
 const Type = React.lazy(() => import("./pages/type"));
 const Loading = React.lazy(() => import("./pages/loading"));
 const LoadingDemo = React.lazy(() => import("./pages/loading-demo"));
+const Licence = React.lazy(() => import("./pages/licence"));
 const Themes = React.lazy(() => import("./pages/themes"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
 const Products = React.lazy(() => import("./pages/products"));
+const Worst = React.lazy(() => import("./pages/worst"));
 const View = React.lazy(() => import("./pages/view"));
 const ComponentPage = React.lazy(() => import("./pages/component"));
 
 function usePath() {
-  const hash = React.useSyncExternalStore(
-    (tell) => {
-      addEventListener("hashchange", tell);
-      return () => removeEventListener("hashchange", tell);
-    },
-    () => location.hash,
-  );
+  const [hash, setHash] = React.useState(() => location.hash);
+  // The page that is there stays until the next one is loaded, so no grey block flashes between them.
+  React.useEffect(() => {
+    const go = () => React.startTransition(() => setHash(location.hash));
+    addEventListener("hashchange", go);
+    return () => removeEventListener("hashchange", go);
+  }, []);
   return hash.replace(/^#\//, "").split("/");
 }
 const PARTS = (Object.keys(GROUPS) as GroupId[])
@@ -77,6 +81,7 @@ const PAGES = [
   { path: "products", label: "Product presets", icon: <IconBriefcase /> },
   { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
+  { path: "licence", label: "Licence", icon: <IconLicense /> },
 ];
 
 const FOUNDATIONS = [
@@ -176,6 +181,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Type />
     ) : area === "loading" ? (
       <Loading />
+    ) : area === "licence" ? (
+      <Licence />
     ) : area === "themes" ? (
       <Themes />
     ) : area === "products" ? (
@@ -184,6 +191,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Feel />
     ) : area === "board" ? (
       <Board />
+    ) : area === "worst" ? (
+      <Worst />
     ) : (
       <Home />
     );
@@ -266,7 +275,9 @@ function Shell({ area, id }: { area: string; id: string }) {
         </TopBar>
         <main className="flex min-w-0 flex-1 flex-col px-4 py-6 sm:px-8 sm:py-9">
           <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>
-            {page}
+            <Turn as="div" way="fade" on={`${area}/${id}`} className="flex min-w-0 flex-1 flex-col">
+              {page}
+            </Turn>
           </React.Suspense>
         </main>
       </div>

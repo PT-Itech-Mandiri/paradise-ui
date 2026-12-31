@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
+import { Presence, Turn } from "@/registry/paradise/lib/motion";
 import { Avatar } from "@/registry/paradise/ui/avatar";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
@@ -75,7 +76,7 @@ const SAMPLE_ITEMS: WorkItem[] = [
     state: "progress",
     priority: "urgent",
     labels: ["Quality", "Yard"],
-    assignee: "Rina Hartono",
+    assignee: "Sari Weldneck",
     due: "Today",
     comments: 4,
   },
@@ -85,7 +86,7 @@ const SAMPLE_ITEMS: WorkItem[] = [
     state: "review",
     priority: "high",
     labels: ["Catalogue", "Pricing"],
-    assignee: "Budi Santoso",
+    assignee: "Budi Reducer",
     due: "Tomorrow",
     comments: 2,
   },
@@ -95,7 +96,7 @@ const SAMPLE_ITEMS: WorkItem[] = [
     state: "backlog",
     priority: "medium",
     labels: ["Safety"],
-    assignee: "Dian Kusuma",
+    assignee: "Mira Gasket",
     due: "18 Jan",
     comments: 1,
   },
@@ -105,7 +106,7 @@ const SAMPLE_ITEMS: WorkItem[] = [
     state: "done",
     priority: "low",
     labels: ["Dispatch"],
-    assignee: "Adi Pratama",
+    assignee: "Rudi Elbow",
     due: "14 Jan",
     comments: 3,
   },
@@ -118,7 +119,7 @@ const NEXT_STATE: Record<WorkState, WorkState> = {
   done: "backlog",
 };
 
-/** One work item row as shown in Paradise Space. */
+/** One work item as a row. */
 export function WorkItemRow({
   item,
   selected = false,
@@ -137,7 +138,7 @@ export function WorkItemRow({
       data-slot="work-item-row"
       data-selected={selected || undefined}
       className={cn(
-        "group flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2.5 text-(length:--fs-control) transition-colors duration-(--t-fast) last:border-b-0 hover:bg-accent/60 data-selected:bg-accent",
+        "group flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-(length:--fs-control) transition-colors duration-(--m-fast) hover:bg-accent/60 data-selected:bg-accent",
       )}
     >
       <Checkbox
@@ -150,18 +151,20 @@ export function WorkItemRow({
         onClick={onCycleState}
         aria-label={`${item.id} status: ${st.label}. Activate to advance`}
         className={cn(
-          "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-(--r-item) outline-ring transition-transform hover:scale-110 focus-visible:outline-2",
+          "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-(--r-item) outline-ring transition-[scale,color,background-color] duration-(--m-fast) hover:bg-muted focus-visible:outline-2 active:scale-90 pointer-coarse:size-11",
           st.tone,
         )}
       >
-        {st.icon}
+        <Turn on={item.state} way="pop" className="flex">
+          {st.icon}
+        </Turn>
       </button>
       <span className="shrink-0 font-mono text-xs font-semibold text-muted-foreground tabular-nums">
         {item.id}
       </span>
       <span
         className={cn(
-          "min-w-44 flex-1 font-medium text-foreground",
+          "min-w-44 flex-1 font-medium text-foreground transition-colors duration-(--m-fast) wrap-anywhere",
           item.state === "done" && "text-muted-foreground line-through",
         )}
       >
@@ -193,7 +196,7 @@ export function WorkItemRow({
   );
 }
 
-/** Ready-made Space work item list block with filter tabs, selection and quick status cycling. */
+/** A work item list with filter tabs, selection and quick status cycling. */
 export function WorkItemList({ items: initial = SAMPLE_ITEMS }: { items?: WorkItem[] }) {
   const [items, setItems] = React.useState(initial);
   const [filter, setFilter] = React.useState("all");
@@ -249,16 +252,18 @@ export function WorkItemList({ items: initial = SAMPLE_ITEMS }: { items?: WorkIt
         </div>
       </CardHeader>
       <div role="list" aria-label="Work items">
-        {visible.map((item) => (
-          <div key={item.id} role="listitem">
-            <WorkItemRow
-              item={item}
-              selected={selected.has(item.id)}
-              onSelect={(checked) => toggle(item.id, checked)}
-              onCycleState={() => cycle(item.id)}
-            />
-          </div>
-        ))}
+        <Presence className="min-w-0 border-b border-border last:border-b-0">
+          {visible.map((item) => (
+            <div key={item.id} role="listitem">
+              <WorkItemRow
+                item={item}
+                selected={selected.has(item.id)}
+                onSelect={(checked) => toggle(item.id, checked)}
+                onCycleState={() => cycle(item.id)}
+              />
+            </div>
+          ))}
+        </Presence>
       </div>
     </Card>
   );

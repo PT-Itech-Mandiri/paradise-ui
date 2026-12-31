@@ -99,14 +99,16 @@ function Key({
           <span className="absolute h-full w-4 rounded-full bg-black/22" />
           <span
             className={cn(
-              "absolute h-full w-4 rounded-full bg-(--cap) transition-opacity duration-120 motion-reduce:transition-none",
+              "absolute h-full w-4 rounded-full bg-(--cap) transition-opacity duration-(--m-fast) motion-reduce:transition-none",
               !on && "opacity-0",
             )}
           />
         </span>
         {option.icon}
         {!option.iconOnly && (
-          <span className={cn("pt-1", !on && "opacity-85")}>{option.label}</span>
+          <span className={cn("pt-1 transition-opacity duration-(--m-fast)", !on && "opacity-85")}>
+            {option.label}
+          </span>
         )}
       </span>
     </Toggle>

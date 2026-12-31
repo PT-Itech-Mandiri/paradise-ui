@@ -4,8 +4,9 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { cn } from "cn";
 import type * as React from "react";
 import { focus } from "@/registry/paradise/lib/look";
+import { Glide } from "@/registry/paradise/lib/motion";
 
-/** One of two to five short choices, all in sight. The segments are equally wide, so the mark only has to slide. */
+/** One of two to five short choices, all in sight. The segments are equally wide while there is room for it. */
 export function SegmentedControl<Value extends string>({
   options,
   value,
@@ -31,7 +32,6 @@ export function SegmentedControl<Value extends string>({
   disabled?: boolean;
   name?: string;
 }) {
-  const at = options.findIndex((o) => o.value === value);
   return (
     <RadioGroup
       data-slot="segmented-control"
@@ -40,24 +40,17 @@ export function SegmentedControl<Value extends string>({
       onValueChange={(v) => onValueChange(v)}
       disabled={disabled}
       name={name}
-      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(min-content, 1fr))` }}
       className={cn(
-        "relative isolate grid w-fit rounded-[calc(var(--r-control)+1px)] border-(length:--bw-control) border-edge bg-muted p-[3px] shadow-(--sh-well)",
+        "group/segments relative isolate grid w-fit rounded-[calc(var(--r-control)+1px)] border-(length:--bw-control) border-edge bg-muted p-[3px] shadow-(--sh-well)",
         size === "sm" ? "h-(--h-sm)" : "h-(--h-md)",
         disabled && "opacity-50",
         className,
       )}
     >
-      <span
-        aria-hidden
-        style={{
-          width: `calc((100% - 6px) / ${options.length})`,
-          translate: `${Math.max(at, 0) * 100}%`,
-        }}
-        className={cn(
-          "absolute inset-y-[3px] left-[3px] -z-1 rounded-[calc(var(--r-control)-3px)] bg-(--raise) shadow-(--sh-key) ring-1 ring-edge transition-[translate] duration-(--t-pop) ease-(--ease) motion-reduce:transition-none",
-          at < 0 && "opacity-0",
-        )}
+      <Glide
+        to="[data-checked]"
+        className="rounded-[calc(var(--r-control)-3px)] bg-(--raise) shadow-(--sh-key) ring-1 ring-edge"
       />
       {options.map((o) => (
         <Radio.Root
@@ -66,7 +59,7 @@ export function SegmentedControl<Value extends string>({
           disabled={o.disabled}
           aria-label={o.label}
           className={cn(
-            "flex cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--r-control)-3px)] px-3 text-(length:--fs-small) font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-(--t-fast) select-none hover:text-foreground data-checked:text-foreground data-disabled:cursor-not-allowed data-disabled:opacity-45 [&_svg]:size-4",
+            "flex cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--r-control)-3px)] px-3 text-(length:--fs-small) font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-(--m-fast) select-none hover:text-foreground active:not-data-disabled:text-foreground data-checked:bg-card data-checked:text-foreground group-data-glides/segments:bg-transparent data-disabled:cursor-not-allowed data-disabled:opacity-45 [&_svg]:size-4",
             focus,
             "focus-visible:-outline-offset-1",
             o.iconOnly && "px-2",

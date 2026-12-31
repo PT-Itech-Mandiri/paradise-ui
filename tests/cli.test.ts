@@ -5,15 +5,20 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, beforeEach, expect, test } from "vite-plus/test";
 import { audit } from "../cli/audit";
-import { app, create } from "../cli/create";
-import { valuesOf } from "../cli/css";
+import { create, dress, framework, frameworkAt, official } from "../cli/create";
+import { themeCss, valuesOf } from "../cli/css";
 import { FIRST, type Look } from "../cli/data";
+import { ALL_FRAMEWORKS, FRAMEWORK_GROUPS, FRAMEWORKS, startWords } from "../cli/frameworks";
 import { llms, llmsFull } from "../cli/llms";
 import { diff, init, migrate, plan, write } from "../cli/migrate";
 import { add, type Changes } from "../cli/parts";
+import { setupReact } from "../cli/react";
+import { context } from "../cli/starter";
 import { project } from "../cli/project";
 import { PROMPTS, promptFor, promptForPart, wordsFor } from "../cli/prompts";
-import { WORDS } from "../docs/words";
+import { ITEMS } from "../docs/items";
+import { OTHER_LETTERS, PART_IDS, WORDS } from "../docs/words";
+import { CORE_CSS } from "../themes/css";
 import { data } from "../tools/cli";
 
 const DATA = data();
@@ -197,8 +202,12 @@ export const L = ({ busy }: { busy: boolean }) => (
   });
   expect(go(root).swapped).toContain("button");
   const code = read(root, "src/links.tsx");
-  expect(code).toMatch(/<a aria-label="Back" className=\{buttonVariants\(\{ size: "icon" \}\)\} href="\/">/);
-  expect(code).toMatch(/<button disabled=\{busy\} className=\{buttonVariants\(\)\} type="submit" data-test="go">/);
+  expect(code).toMatch(
+    /<a aria-label="Back" className=\{buttonVariants\(\{ size: "icon" \}\)\} href="\/">/,
+  );
+  expect(code).toMatch(
+    /<button disabled=\{busy\} className=\{buttonVariants\(\)\} type="submit" data-test="go">/,
+  );
 });
 test("puts a part in, and moves the old one aside with everybody who uses it", () => {
   const root = shop();
@@ -214,6 +223,48 @@ test("puts a part in, and moves the old one aside with everybody who uses it", (
   expect(read(root, "src/components/ui/dialog.tsx")).toContain("DialogBody");
   // Ours do not follow the old one, though it is they who import it.
   expect(read(root, "src/components/ui/alert-dialog.tsx")).toContain('"@/components/ui/dialog"');
+});
+test("a panel in the colour of a light sidebar stays readable when the new sidebar is dark", () => {
+  const panel = `export const Panel = () => (
+  <aside className="border-l border-sidebar-border bg-sidebar p-4">
+    <p className="text-muted-foreground">Size</p>
+  </aside>
+)
+`;
+  const menu = `export const Menu = () => <nav className="bg-sidebar text-sidebar-foreground">Home</nav>\n`;
+  const css = (FILES["src/index.css"] ?? "")
+    .replace(
+      ":root {",
+      ":root { --background: #faf9f5; --card: #ffffff; --muted: #eeeeee; --sidebar: #fdfdfc;",
+    )
+    .replace("--color-paper", "--color-sidebar: var(--sidebar); --color-paper");
+  const files = { "src/index.css": css, "src/panel.tsx": panel, "src/menu.tsx": menu };
+  const dark = (root: string) =>
+    audit(project(root), DATA).findings.filter(
+      (f) => f.area === "contrast" && f.file === "src/panel.tsx",
+    );
+  const root = shop(files);
+  expect(dark(root)).toEqual([]);
+  const r = go(root);
+  expect(read(root, "src/panel.tsx")).toContain("border-l border-border bg-card p-4");
+  expect(read(root, "src/menu.tsx")).toBe(menu);
+  expect(r.done.join()).toContain("src/panel.tsx");
+  expect(dark(root)).toEqual([]);
+  // Without that step the audit would have said so, for the words inside and for those that only inherit.
+  writeFileSync(join(root, "src/panel.tsx"), panel);
+  expect(dark(root).length).toBe(2);
+});
+test("the contrast of a thin colour is measured as thin", () => {
+  const root = shop({
+    "src/thin.tsx": `export const A = () => (
+  <><p className="bg-black/[0.07] text-black">a</p><p className="bg-black/[7%] text-black">b</p><p className="bg-black/7 text-black">c</p><p className="bg-black/90 text-black">d</p></>
+)
+`,
+  });
+  const low = audit(project(root), DATA).findings.filter(
+    (f) => f.area === "contrast" && f.file === "src/thin.tsx",
+  );
+  expect(low.map((f) => f.now.split(",")[0])).toEqual(["text-black on bg-black/90"]);
 });
 test("stops with a reason where it cannot help", () => {
   const none = mkdtempSync(join(tmpdir(), "paradise-none-"));
@@ -258,21 +309,191 @@ test("the audit names what is there, where, and what takes its place", () => {
   expect(after.score).toBeGreaterThan(before.score);
   expect(after.areas.parts.score).toBeGreaterThan(before.areas.parts.score ?? 0);
 });
-test("a new app is one that the audit has nothing to say about", () => {
+/** What `create-vite --template react-ts` makes, as far as the starter touches it. */
+const VITE: Record<string, string> = {
+  "package.json": JSON.stringify({
+    name: "app",
+    private: true,
+    type: "module",
+    scripts: { dev: "vite", build: "tsc -b && vite build" },
+    dependencies: { react: "^19.2.0", "react-dom": "^19.2.0" },
+    devDependencies: { "@vitejs/plugin-react": "^6.0.0", typescript: "~6.0.0", vite: "^8.0.0" },
+  }),
+  "index.html": `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>app</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+`,
+  "tsconfig.json": `{
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }]
+}
+`,
+  "tsconfig.app.json": `{
+  "compilerOptions": {
+    /* Bundler mode */
+    "jsx": "react-jsx"
+  },
+  "include": ["src"]
+}
+`,
+  "vite.config.ts": `import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+})
+`,
+  "src/main.tsx": `import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+`,
+  "src/index.css": ":root { --accent: #aa3bff; }\n",
+  "src/App.css": ".counter { color: #aa3bff; }\n",
+  "src/App.tsx": "export default function App() { return <button>0</button> }\n",
+};
+function folder(files: Record<string, string>) {
+  const root = join(mkdtempSync(join(tmpdir(), "paradise-new-")), "app");
+  made.push(dirname(root));
+  for (const [f, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, f)), { recursive: true });
+    writeFileSync(join(root, f), text);
+  }
+  return root;
+}
+test("a new app is one that the audit has nothing to say about", { timeout: 120_000 }, async () => {
   for (const style of DATA.styles.map((s) => s.id)) {
-    const root = mkdtempSync(join(tmpdir(), "paradise-new-"));
-    made.push(root);
-    create(DATA, join(root, "app"), { ...LOOK, style, mode: style === "pop" ? "dark" : "light" });
-    const r = audit(project(join(root, "app")), DATA);
+    const root = folder(VITE);
+    const mode = style === "pop" ? "dark" : "light";
+    const c = await dress(DATA, root, framework("vite"), { ...LOOK, style, mode }, "pnpm");
+    const r = audit(project(root), DATA);
     expect(
       r.findings.filter((f) => f.sure !== "look").map((f) => `${f.file}:${f.line} ${f.now}`),
       style,
     ).toEqual([]);
     expect(r.score).toBe(100);
+    const texts = [...c.changes].filter((e): e is [string, string] => e[1] !== null);
+    expect(texts.filter(([, t]) => /\{\{\w+\}\}/.test(t)).map(([f]) => f)).toEqual([]);
+    expect(read(root, "README.md")).toContain("## Licence");
+    // What was made is there to `init` as well, and it finds nothing left to do.
+    expect(init(project(root), DATA, {}).changes.size).toBe(0);
   }
-  const files = app(DATA, "x", LOOK);
-  expect([...files.values()].filter((t) => /\{\{\w+\}\}/.test(t))).toEqual([]);
-  expect(() => create(DATA, shop(), LOOK)).toThrow(/not empty/);
+});
+test("makes nothing in a folder that has something in it, or with a name npm refuses", async () => {
+  const vite = framework("vite");
+  const none = () => undefined;
+  await expect(create(DATA, shop(), vite, LOOK, "pnpm", none)).rejects.toThrow(
+    /not empty|cannot be the name/,
+  );
+  await expect(create(DATA, "/tmp/My App", vite, LOOK, "pnpm", none)).rejects.toThrow(
+    /small letters/,
+  );
+  expect(() => framework("angular")).toThrow(/no starter "angular"[\s\S]*vite/);
+});
+test("every framework in the list has what the command and the site need", async () => {
+  const ids = ALL_FRAMEWORKS.map((f) => f.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const f of ALL_FRAMEWORKS) {
+    expect(Object.keys(FRAMEWORK_GROUPS), f.id).toContain(f.group);
+    expect([f.about, f.added, ...f.works, ...f.not].join(" "), f.id).not.toMatch(/[\u2013\u2014]/);
+    expect(f.docs).toMatch(/^https:/);
+    if (f.made.by !== "own") expect(f.made.args.join(" "), f.id).toContain("{name}");
+    for (const pm of ["pnpm", "npm", "bun"] as const) {
+      expect(official(f, "shop", pm).join(" ")).not.toMatch(/[{}]/);
+      expect(startWords(f, pm)).not.toMatch(/[{}]/);
+    }
+    if (!f.ready) continue;
+    const text = promptFor("new", wordsFor(DATA), FIRST, { tool: "npm", fw: f });
+    expect(text, f.id).toContain(`--framework ${f.id}`);
+    expect(text).toContain(startWords(f, "npm"));
+  }
+  expect(FRAMEWORKS[0]?.id).toBe("vite");
+});
+test("init puts the path @/ into a Vite project that has none, and leaves one alone that has its own", () => {
+  const tailwind = { ...VITE, "src/index.css": '@import "tailwindcss";\n' };
+  const pkg = JSON.parse(VITE["package.json"] ?? "") as { devDependencies: Record<string, string> };
+  const on = (files: Record<string, string>) => {
+    const root = folder(files);
+    const fw = framework("vite");
+    const c = context({
+      data: DATA,
+      fw,
+      look: LOOK,
+      asked: {},
+      pm: "pnpm",
+      root,
+      name: "app",
+      run: "x",
+    });
+    return { c, run: () => setupReact(c) };
+  };
+  const with4 = (vite: string) => ({
+    ...tailwind,
+    "package.json": JSON.stringify({
+      ...pkg,
+      devDependencies: { ...pkg.devDependencies, vite, tailwindcss: "^4.1.0" },
+    }),
+  });
+  const now = on(with4("^8.0.0"));
+  now.run();
+  expect(now.c.changes.get("vite.config.ts")).toContain("tsconfigPaths: true");
+  expect(now.c.changes.get("tsconfig.app.json")).toContain('"@/*": ["./src/*"]');
+  expect(now.c.changes.get("components.json")).toContain("@/components");
+  // The commands themselves, which come without the notes of a starter.
+  const root = folder(with4("^8.0.0"));
+  const r = init(project(root), DATA, LOOK);
+  expect(r.done.join()).toContain('the path "@/"');
+  write(project(root), r.changes);
+  expect(read(root, "vite.config.ts")).toContain("tsconfigPaths: true");
+  expect(init(project(root), DATA, {}).changes.size).toBe(0);
+  const moved = plan(project(folder(with4("^8.0.0"))), DATA, LOOK, {
+    take: new Set(),
+    types: false,
+  });
+  expect(moved.changes.get("tsconfig.json")).toContain('"@/*": ["./src/*"]');
+  const seven = on(with4("^7.1.0"));
+  seven.run();
+  expect(seven.c.changes.get("vite.config.ts")).toContain('fileURLToPath(new URL("./src"');
+  const own = on({
+    ...with4("^8.0.0"),
+    "tsconfig.app.json": '{ "compilerOptions": { "paths": { "app/*": ["./src/*"] } } }',
+  });
+  expect(own.run).toThrow(/Nothing was changed/);
+  expect(own.c.changes.size).toBe(0);
+});
+test("no part needs a newer language than ES2022, which most frameworks set", () => {
+  const newer =
+    /\.(?:toSorted|toReversed|toSpliced|findLast|findLastIndex)\(|\b(?:Object|Map)\.groupBy\(|Promise\.withResolvers/;
+  const at = Object.entries(DATA.parts).filter(([, p]) => p.files.some((f) => newer.test(f.text)));
+  expect(at.map(([id]) => id)).toEqual([]);
+});
+test("knows what a project is made with", () => {
+  const made = (deps: object, more: Record<string, string> = {}) =>
+    frameworkAt(folder({ "package.json": JSON.stringify({ dependencies: deps }), ...more }))?.id;
+  expect(made({ vite: "8" })).toBe("vite");
+  expect(made({ vite: "8", next: "16" })).toBe("next");
+  expect(made({ vite: "8", astro: "6" })).toBe("astro");
+  expect(made({ vite: "8", "@react-router/dev": "7" })).toBe("react-router");
+  expect(made({ vite: "8", "@tanstack/react-start": "1" })).toBe("tanstack");
+  expect(made({ vite: "8", "@inertiajs/react": "2" })).toBe("laravel-react");
+  expect(made({ express: "5" })).toBeUndefined();
 });
 test("the theme gives every value the style has, once", () => {
   const root = shop();
@@ -323,4 +544,25 @@ test("the showcase gives the same prompts as the command", () => {
   const one = promptForPart(WORDS, { id: "dialog", ...p, example: DATA.examples.dialog ?? "" });
   expect(one).toContain("add dialog");
   expect(one).toContain("`size`");
+});
+test("the showcase and the command read one list of parts, and letters in place of the usual ones are in neither", () => {
+  expect(Object.keys(DATA.parts)).toEqual(PART_IDS);
+  expect(WORDS.parts.map((p) => p.id)).toEqual(PART_IDS);
+  expect([...PART_IDS, ...OTHER_LETTERS].sort()).toEqual(Object.keys(ITEMS).sort());
+  expect(OTHER_LETTERS).toEqual(["font-geist", "font-bricolage"]);
+  for (const id of ["fonts", "font", "font-heading", "font-mono", "font-serif"])
+    expect(PART_IDS).toContain(id);
+});
+test("a theme file has every movement of the registry, and less of them for who asked for that", () => {
+  const css = themeCss(DATA, LOOK);
+  for (const rule of Object.keys(CORE_CSS)) expect(css).toContain(`${rule} {`);
+  expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s+:root \{\s+--travel: 0;/);
+});
+test("every prompt offers all styles, by the name people read", () => {
+  for (const id of PROMPTS) {
+    const text = promptFor(id, wordsFor(DATA), { ...FIRST, style: "space" });
+    for (const s of DATA.styles)
+      expect(text, `${id} ${s.id}`).toContain(`\`${s.name.toLowerCase()}\`: ${s.about}`);
+    expect(text).toContain("--style linen");
+  }
 });
