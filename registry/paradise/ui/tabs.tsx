@@ -19,7 +19,7 @@ export function TabsList({ className, children, ...props }: Primitive.List.Props
       <Primitive.List
         data-slot="tabs-list"
         className={cn(
-          "relative isolate flex w-max min-w-full items-stretch gap-(--tab-gap) rounded-(--tab-list-r) border-(length:--tab-line) border-solid border-edge bg-(--tab-list) p-(--tab-pad) sm:min-w-0",
+          "relative isolate flex w-max min-w-full items-stretch gap-(--tab-gap) rounded-(--tab-list-r) border-(length:--tab-line) border-solid border-edge bg-(--tab-list) p-(--tab-pad) shadow-(--sh-well) sm:min-w-0",
           className,
         )}
         {...props}

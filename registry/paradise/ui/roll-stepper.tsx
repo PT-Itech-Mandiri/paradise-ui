@@ -2,6 +2,8 @@
 import { IconMinus, IconPlus } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
+import { useFeel } from "@/registry/paradise/lib/click-sound";
+import { housing, plate, ring } from "@/registry/paradise/lib/paint";
 import { SPRINGS, useSpring } from "@/registry/paradise/lib/spring";
 import { PushButton, type Tone } from "@/registry/paradise/ui/push-button";
 
@@ -31,7 +33,10 @@ function Wheel({ digit, up }: { digit: number; up: boolean }) {
     spring.to(nextTurn(spring.target, digit, up));
   }, [digit, up, spring]);
   return (
-    <span ref={strip} className="relative block h-full w-7 overflow-hidden border-r-2 border-[#241d3d] last:border-r-0">
+    <span
+      ref={strip}
+      className="relative block h-full w-7 overflow-hidden border-r-2 border-black/70 last:border-r-0"
+    >
       {Array.from({ length: 10 }, (_, i) => (
         // oxlint-disable-next-line react/no-array-index-key
         <span key={i} className="absolute inset-0 flex items-center justify-center">
@@ -68,11 +73,13 @@ export function RollStepper({
     latest.current = value;
   });
   const [up, setUp] = React.useState(true);
+  const play = useFeel();
   const set = (to: number) => {
     const next = Math.max(min, Math.min(max, to));
     if (next === latest.current) return;
     setUp(next > latest.current);
     latest.current = next;
+    play("notch", { at: 0.3 + (next % 10) / 25, loud: 0.8 });
     setOwn(next);
     onValueChange?.(next);
   };
@@ -93,17 +100,33 @@ export function RollStepper({
     timer.current = window.setTimeout(go, wait);
   };
   const button = (by: number, name: string, icon: React.ReactNode, off: boolean) => (
-    <span onPointerDown={() => run(by)} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}>
-      <PushButton square tone={tone} aria-label={name} tabIndex={-1} disabled={off} onClick={() => {
-          if (!ran.current) set(value + by);
-        }}>
+    <span
+      onPointerDown={() => run(by)}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
+    >
+      <PushButton
+        square
+        tone={tone}
+        aria-label={name}
+        tabIndex={-1}
+        disabled={off}
+        onClick={() => {
+          if (!ran.current) set(latest.current + by);
+        }}
+      >
         {icon}
       </PushButton>
     </span>
   );
   const digits = String(value).padStart(String(max).length, "0");
   return (
-    <div data-slot="roll-stepper" className={cn("inline-flex items-center gap-2.5", className)}>
+    <div
+      data-slot="roll-stepper"
+      data-feel=""
+      className={cn(housing, "inline-flex items-center gap-2.5", className)}
+    >
       {button(-1, `Less ${label}`, <IconMinus stroke={3.4} />, value <= min)}
       <span
         role="spinbutton"
@@ -113,21 +136,36 @@ export function RollStepper({
         aria-valuemin={min}
         aria-valuemax={max}
         onKeyDown={(e) => {
-          const to = { ArrowUp: value + 1, ArrowRight: value + 1, ArrowDown: value - 1, ArrowLeft: value - 1, PageUp: value + 10, PageDown: value - 10, Home: min, End: max }[e.key];
+          const to = {
+            ArrowUp: value + 1,
+            ArrowRight: value + 1,
+            ArrowDown: value - 1,
+            ArrowLeft: value - 1,
+            PageUp: value + 10,
+            PageDown: value - 10,
+            Home: min,
+            End: max,
+          }[e.key];
           if (to === undefined) return;
           e.preventDefault();
           set(to);
         }}
-        className="relative rounded-[13px] bg-[#9aa0a8] p-[5px] pb-[8px] shadow-[inset_0_2px_0_#c3c7cc,inset_0_-3px_0_#7d7a92,0_4px_0_#2c1e5230] outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring"
+        className={cn(
+          plate,
+          ring,
+          "relative rounded-[max(5px,min(var(--r-control)*1.1,13px))] p-[5px] pb-[7px]",
+        )}
       >
-        <span aria-hidden className="relative flex h-10 overflow-hidden rounded-[8px] bg-[#fbf6ec] text-2xl leading-none font-extrabold text-[#15181e] tabular-nums">
+        <span
+          aria-hidden
+          className="relative flex h-10 overflow-hidden rounded-[max(3px,min(var(--r-control)*0.7,8px))] bg-[#1b1a1c] text-2xl leading-none font-extrabold text-[#f3eee4] tabular-nums"
+        >
           {digits.split("").map((d, i) => (
             <Wheel key={digits.length - i} digit={Number(d)} up={up} />
           ))}
-          {/* The wheel turns away at the top and at the bottom: two steps of shade, not a blur. */}
-          <span className="absolute inset-x-0 top-0 h-[8px] bg-[#2c1e52]/28" />
-          <span className="absolute inset-x-0 top-[8px] h-[4px] bg-[#2c1e52]/10" />
-          <span className="absolute inset-x-0 bottom-0 h-[6px] bg-[#2c1e52]/18" />
+          {/* The wheel turns away at the top and at the bottom. */}
+          <span className="absolute inset-0 bg-[linear-gradient(rgb(0_0_0/0.62),transparent_32%,transparent_72%,rgb(0_0_0/0.5))]" />
+          <span className="absolute inset-0 rounded-[inherit] shadow-[inset_0_2px_3px_rgb(0_0_0/0.6)]" />
         </span>
       </span>
       {button(1, `More ${label}`, <IconPlus stroke={3.4} />, value >= max)}
