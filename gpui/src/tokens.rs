@@ -1,4 +1,4 @@
-// Written by ui/gpui/tools/tokens.ts from ui/themes. Change it there, then run the script again.
+// Written by ui/gpui/tools/tokens.ts from ui/tokens/paradise.tokens.json. Never change it by hand.
 use crate::colour::{CLEAR, hex, shadow};
 use gpui::{BoxShadow, Corners, Edges, Hsla, Pixels, px};
 use std::time::Duration;
@@ -39,7 +39,7 @@ impl StyleId {
             Self::Steel => "Steel",
             Self::Outline => "Outline",
             Self::Pop => "Pop",
-            Self::Space => "Space",
+            Self::Space => "Linen",
             Self::Foundry => "Foundry",
             Self::Brand => "Brand",
         }
@@ -51,9 +51,9 @@ impl StyleId {
             Self::Steel => "Square, tight and dense, for screens full of data.",
             Self::Outline => "Thin lines on plain ground. Fields are a line, cards a rule.",
             Self::Pop => "Thick lines and hard shadows that a press pushes flat.",
-            Self::Space => "Matched to Paradise Space: warm tinted neutrals, crisp 6px controls, compact issue density.",
-            Self::Foundry => "Matched to the 3D landing page: square mill-scale geometry, daylight slate and cap orange.",
-            Self::Brand => "Matched to the brand site: paper ground, tight display weight and pill actions.",
+            Self::Space => "Warm tinted neutrals, crisp 6px controls and tight rows.",
+            Self::Foundry => "Square and dark as mill scale, with a cap orange lead.",
+            Self::Brand => "Paper ground, tight display weight and pill actions.",
         }
     }
     /// The density it comes with.
@@ -121,6 +121,7 @@ impl DensityId {
 /// Every colour of a look, with the names of the web version.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Colours {
+    pub edge: Hsla,
     pub background: Hsla,
     pub foreground: Hsla,
     pub card: Hsla,
@@ -132,7 +133,6 @@ pub struct Colours {
     pub secondary_foreground: Hsla,
     pub border: Hsla,
     pub input: Hsla,
-    pub edge: Hsla,
     pub sidebar: Hsla,
     pub sidebar_foreground: Hsla,
     pub sidebar_primary: Hsla,
@@ -157,12 +157,12 @@ pub struct Colours {
     pub chart_3: Hsla,
     pub chart_4: Hsla,
     pub chart_5: Hsla,
+    pub drop: Hsla,
     pub primary: Hsla,
     pub primary_hover: Hsla,
     pub primary_foreground: Hsla,
     pub link: Hsla,
     pub ring: Hsla,
-    pub drop: Hsla,
 }
 /// Heights, room inside and size of the letters.
 #[derive(Clone, Debug, PartialEq)]
@@ -238,6 +238,28 @@ pub struct Shape {
     pub box_head_line: Pixels,
 }
 
+/// The steps of text: size and height of a line.
+pub mod text {
+    use gpui::{Pixels, px};
+    pub const MICRO: (Pixels, Pixels) = (px(11.), px(16.));
+    pub const XS: (Pixels, Pixels) = (px(12.), px(16.));
+    pub const SM: (Pixels, Pixels) = (px(14.), px(20.));
+    pub const BASE: (Pixels, Pixels) = (px(16.), px(24.));
+    pub const LG: (Pixels, Pixels) = (px(18.), px(28.));
+    pub const XL: (Pixels, Pixels) = (px(20.), px(28.));
+    pub const X2L: (Pixels, Pixels) = (px(24.), px(32.));
+    pub const X3L: (Pixels, Pixels) = (px(30.), px(36.));
+    pub const X4L: (Pixels, Pixels) = (px(36.), px(40.));
+    pub const X5L: (Pixels, Pixels) = (px(48.), px(48.));
+    pub const X6L: (Pixels, Pixels) = (px(60.), px(60.));
+}
+/// The names of the fonts.
+pub mod font {
+    pub const HEADING: &str = "Archivo";
+    pub const TEXT: &str = "Plus Jakarta Sans";
+    pub const MONO: &str = "Geist Mono";
+}
+
 pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
     let [primary, primary_hover, primary_foreground, link, ring] = match (accent, dark) {
         (AccentId::Red, false) => [hex(0xD8141C), hex(0xBC1018), hex(0xFFFFFF), hex(0xB3141C), hex(0xB3141C)],
@@ -251,6 +273,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
     };
     match (style, dark) {
         (StyleId::Lobby, false) => Colours {
+            edge: hex(0xD9CDB5),
             background: hex(0xFBF6EC),
             foreground: hex(0x15181E),
             card: hex(0xFFFFFF),
@@ -262,7 +285,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0xFFFFFF),
             border: hex(0xE6DCC9),
             input: hex(0x94896F),
-            edge: hex(0xD9CDB5),
             sidebar: hex(0x22426F),
             sidebar_foreground: hex(0xE6ECF5),
             sidebar_primary: hex(0xFBF6EC),
@@ -291,6 +313,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Lobby, true) => Colours {
+            edge: hex(0x454D5A),
             background: hex(0x15181E),
             foreground: hex(0xF7F3EA),
             card: hex(0x1F242D),
@@ -302,7 +325,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0xFFFFFF),
             border: hex(0x343B47),
             input: hex(0x7C8594),
-            edge: hex(0x454D5A),
             sidebar: hex(0x1A2638),
             sidebar_foreground: hex(0xD5DEEB),
             sidebar_primary: hex(0xF3E9D6),
@@ -331,6 +353,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Steel, false) => Colours {
+            edge: hex(0xA9B0BA),
             background: hex(0xEEF0F3),
             foreground: hex(0x15181E),
             card: hex(0xFFFFFF),
@@ -342,7 +365,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0x1B2530),
             border: hex(0xCBD0D7),
             input: hex(0x7B838E),
-            edge: hex(0xA9B0BA),
             sidebar: hex(0x1C222B),
             sidebar_foreground: hex(0xC9D0D9),
             sidebar_primary: hex(0x343D4A),
@@ -371,6 +393,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Steel, true) => Colours {
+            edge: hex(0x48515E),
             background: hex(0x0F1216),
             foreground: hex(0xE8EBEF),
             card: hex(0x171B21),
@@ -382,7 +405,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0xE8EBEF),
             border: hex(0x2E353F),
             input: hex(0x717A87),
-            edge: hex(0x48515E),
             sidebar: hex(0x0A0D10),
             sidebar_foreground: hex(0xB8C0CA),
             sidebar_primary: hex(0x29313C),
@@ -411,6 +433,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Outline, false) => Colours {
+            edge: hex(0x15181E),
             background: hex(0xFFFFFF),
             foreground: hex(0x15181E),
             card: hex(0xFFFFFF),
@@ -422,7 +445,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0x15181E),
             border: hex(0xDEDCD6),
             input: hex(0x767C86),
-            edge: hex(0x15181E),
             sidebar: hex(0xFFFFFF),
             sidebar_foreground: hex(0x3E444D),
             sidebar_primary: hex(0xFFFFFF),
@@ -451,6 +473,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Outline, true) => Colours {
+            edge: hex(0xC9CCD1),
             background: hex(0x111317),
             foreground: hex(0xF7F3EA),
             card: hex(0x111317),
@@ -462,7 +485,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0xF7F3EA),
             border: hex(0x30353E),
             input: hex(0x7F8794),
-            edge: hex(0xC9CCD1),
             sidebar: hex(0x111317),
             sidebar_foreground: hex(0xC4C9D0),
             sidebar_primary: hex(0x111317),
@@ -491,6 +513,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Pop, false) => Colours {
+            edge: hex(0x15181E),
             background: hex(0xF7EBD0),
             foreground: hex(0x15181E),
             card: hex(0xFFFFFF),
@@ -502,7 +525,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0x15181E),
             border: hex(0x15181E),
             input: hex(0x15181E),
-            edge: hex(0x15181E),
             sidebar: hex(0xF5C400),
             sidebar_foreground: hex(0x15181E),
             sidebar_primary: hex(0x15181E),
@@ -531,6 +553,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Pop, true) => Colours {
+            edge: hex(0xCFC9BB),
             background: hex(0x1B2130),
             foreground: hex(0xF7F3EA),
             card: hex(0x262E40),
@@ -542,7 +565,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0x15181E),
             border: hex(0xCFC9BB),
             input: hex(0xCFC9BB),
-            edge: hex(0xCFC9BB),
             sidebar: hex(0x121723),
             sidebar_foreground: hex(0xF7F3EA),
             sidebar_primary: hex(0xF5C400),
@@ -571,6 +593,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Space, false) => Colours {
+            edge: hex(0xD2C4BA),
             background: hex(0xFAF6F4),
             foreground: hex(0x211A17),
             card: hex(0xFFFFFF),
@@ -582,7 +605,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0x211A17),
             border: hex(0xE2D6CE),
             input: hex(0x897B73),
-            edge: hex(0xD2C4BA),
             sidebar: hex(0xF4ECE7),
             sidebar_foreground: hex(0x211A17),
             sidebar_primary: hex(0x211A17),
@@ -611,6 +633,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Space, true) => Colours {
+            edge: hex(0x4B413D),
             background: hex(0x151211),
             foreground: hex(0xF6F1EE),
             card: hex(0x1D1917),
@@ -622,7 +645,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0xF6F1EE),
             border: hex(0x362E2B),
             input: hex(0x827670),
-            edge: hex(0x4B413D),
             sidebar: hex(0x191514),
             sidebar_foreground: hex(0xDFD6D1),
             sidebar_primary: hex(0xF6F1EE),
@@ -651,6 +673,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Foundry, false) => Colours {
+            edge: hex(0x98A3AC),
             background: hex(0xE8EDF0),
             foreground: hex(0x11161B),
             card: hex(0xF5F7F8),
@@ -662,7 +685,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0x11161B),
             border: hex(0xBFC8CE),
             input: hex(0x6B767F),
-            edge: hex(0x98A3AC),
             sidebar: hex(0x0B0D10),
             sidebar_foreground: hex(0xD1D7DC),
             sidebar_primary: hex(0xF26A14),
@@ -691,6 +713,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Foundry, true) => Colours {
+            edge: hex(0x47505A),
             background: hex(0x0B0D10),
             foreground: hex(0xEEF1F2),
             card: hex(0x161A1F),
@@ -702,7 +725,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0xEEF1F2),
             border: hex(0x2E353D),
             input: hex(0x79838D),
-            edge: hex(0x47505A),
             sidebar: hex(0x07090B),
             sidebar_foreground: hex(0xC8CFD5),
             sidebar_primary: hex(0xF26A14),
@@ -731,6 +753,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Brand, false) => Colours {
+            edge: hex(0xD3C5AC),
             background: hex(0xFBF6EC),
             foreground: hex(0x15181E),
             card: hex(0xFFFFFF),
@@ -742,7 +765,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0xFFFFFF),
             border: hex(0xE0D5C0),
             input: hex(0x8A8171),
-            edge: hex(0xD3C5AC),
             sidebar: hex(0xF3E9D6),
             sidebar_foreground: hex(0x15181E),
             sidebar_primary: hex(0xD8141C),
@@ -771,6 +793,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             primary, primary_hover, primary_foreground, link, ring,
         },
         (StyleId::Brand, true) => Colours {
+            edge: hex(0x4B5260),
             background: hex(0x15181E),
             foreground: hex(0xF7F3EA),
             card: hex(0x1E222A),
@@ -782,7 +805,6 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             secondary_foreground: hex(0xFFFFFF),
             border: hex(0x3A404C),
             input: hex(0x7E8591),
-            edge: hex(0x4B5260),
             sidebar: hex(0x101318),
             sidebar_foreground: hex(0xE5E0D6),
             sidebar_primary: hex(0xFF5A55),
@@ -858,9 +880,9 @@ pub fn metrics(density: DensityId) -> Metrics {
         },
     }
 }
-pub fn shape(style: StyleId, c: &Colours, m: &Metrics) -> Shape {
-    match style {
-        StyleId::Lobby => Shape {
+pub fn shape(style: StyleId, dark: bool, c: &Colours, m: &Metrics) -> Shape {
+    match (style, dark) {
+        (StyleId::Lobby, _) => Shape {
             r_control: px(12.),
             r_field: px(12.),
             r_item: px(8.),
@@ -911,7 +933,7 @@ pub fn shape(style: StyleId, c: &Colours, m: &Metrics) -> Shape {
             box_head: CLEAR,
             box_head_line: px(0.),
         },
-        StyleId::Steel => Shape {
+        (StyleId::Steel, _) => Shape {
             r_control: px(3.),
             r_field: px(3.),
             r_item: px(2.),
@@ -962,7 +984,7 @@ pub fn shape(style: StyleId, c: &Colours, m: &Metrics) -> Shape {
             box_head: c.muted,
             box_head_line: px(1.),
         },
-        StyleId::Outline => Shape {
+        (StyleId::Outline, _) => Shape {
             r_control: px(999.),
             r_field: px(0.),
             r_item: px(0.),
@@ -1013,7 +1035,7 @@ pub fn shape(style: StyleId, c: &Colours, m: &Metrics) -> Shape {
             box_head: CLEAR,
             box_head_line: px(0.),
         },
-        StyleId::Pop => Shape {
+        (StyleId::Pop, _) => Shape {
             r_control: px(10.),
             r_field: px(10.),
             r_item: px(7.),
@@ -1064,7 +1086,7 @@ pub fn shape(style: StyleId, c: &Colours, m: &Metrics) -> Shape {
             box_head: CLEAR,
             box_head_line: px(2.),
         },
-        StyleId::Space => Shape {
+        (StyleId::Space, _) => Shape {
             r_control: px(6.),
             r_field: px(6.),
             r_item: px(8.),
@@ -1115,7 +1137,7 @@ pub fn shape(style: StyleId, c: &Colours, m: &Metrics) -> Shape {
             box_head: CLEAR,
             box_head_line: px(0.),
         },
-        StyleId::Foundry => Shape {
+        (StyleId::Foundry, _) => Shape {
             r_control: px(0.),
             r_field: px(0.),
             r_item: px(0.),
@@ -1166,7 +1188,7 @@ pub fn shape(style: StyleId, c: &Colours, m: &Metrics) -> Shape {
             box_head: c.muted,
             box_head_line: px(1.),
         },
-        StyleId::Brand => Shape {
+        (StyleId::Brand, _) => Shape {
             r_control: px(999.),
             r_field: px(12.),
             r_item: px(10.),
