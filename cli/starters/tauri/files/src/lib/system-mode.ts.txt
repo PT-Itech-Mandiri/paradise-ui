@@ -1,0 +1,28 @@
+import * as React from "react";
+import { FIRST } from "@/registry/paradise/lib/first-look";
+import { type Look, useLook } from "@/registry/paradise/lib/theme-switch";
+
+const KEY = "paradise-follows";
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const system = (): Look["mode"] => (dark.matches ? "dark" : "light");
+/** An app made with `--mode dark` starts dark, any other starts as the system is. */
+const follows = () =>
+  (localStorage.getItem(KEY) ?? (FIRST.mode === "dark" ? "no" : "yes")) === "yes";
+
+/** Somebody chose: another mode than the system's stays, the same one goes along with the system again. */
+export function chosen(look: Look) {
+  localStorage.setItem(KEY, look.mode === system() ? "yes" : "no");
+}
+/** Turns light and dark together with the system, also while the app runs. */
+export function FollowSystem() {
+  const { look, setLook } = useLook();
+  React.useEffect(() => {
+    const go = () => {
+      if (follows() && look.mode !== system()) setLook({ mode: system() });
+    };
+    go();
+    dark.addEventListener("change", go);
+    return () => dark.removeEventListener("change", go);
+  }, [look.mode, setLook]);
+  return null;
+}

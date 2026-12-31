@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "./paradise.css";
+
+/* Styles of this app go here. Colours, corners and shadows are in paradise.css. */
+
+/* The pages move below the title bar, so the bar and the menu keep to the window. */
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+}
+.window-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.window-body [data-slot="sidebar-provider"] {
+  min-height: 100%;
+}
+.window-body [data-slot="sidebar"] {
+  height: auto;
+  max-height: calc(100dvh - var(--title-bar, 0px));
+}

@@ -387,6 +387,11 @@ test("knows what a project is made with", () => {
   expect(made({ vite: "8", "@tanstack/react-start": "1" })).toBe("tanstack");
   expect(made({ vite: "8", "@inertiajs/react": "2" })).toBe("laravel-react");
   expect(made({ express: "5" })).toBeUndefined();
+  // A desktop app has Vite in it as well, and Next.js may stand inside one: then its own way of adding parts counts.
+  const window = { "src-tauri/tauri.conf.json": "{}" };
+  expect(made({ vite: "8", react: "19", "@tauri-apps/api": "2" }, window)).toBe("tauri");
+  expect(made({ vite: "8", next: "16", react: "19" }, window)).toBe("next");
+  expect(made({ vite: "8", react: "19" })).toBe("vite");
 });
 test("the theme gives every value the style has, once", () => {
   const root = shop();

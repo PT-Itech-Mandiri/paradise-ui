@@ -2,11 +2,12 @@
  * Every framework Paradise UI starts from, one entry each, for the command, the docs and the prompts. No Node in here: the
  * site reads it too. What an entry does beyond its official command is in `starters/<id>.ts`, its files in `starters/<id>/files/`.
  */
-export type Group = "react" | "html" | "native";
+export type Group = "react" | "html" | "native" | "desktop";
 export const FRAMEWORK_GROUPS: Record<Group, string> = {
   react: "React",
   html: "HTML and CSS",
   native: "Phone apps",
+  desktop: "Desktop apps",
 };
 export type Framework = {
   /** As in `paradise-ui new my-app --framework <id>`. */
@@ -33,8 +34,8 @@ export type Framework = {
   opens: string | null;
   /** Which parts `add` puts in: the React ones, plain CSS classes, or the ones for React Native. */
   parts: "react" | "css" | "native";
-  /** How `init`, `add` and `audit` know it: the first entry with one of these packages or files. */
-  find: { deps?: string[]; files?: string[] };
+  /** How `init`, `add` and `audit` know it: the first entry with one of these packages or files, and with every package of `also`. */
+  find: { deps?: string[]; files?: string[]; also?: string[] };
   /** Plain sentences for the docs. `not` says honestly what is missing. */
   works: string[];
   not: string[];
@@ -260,18 +261,64 @@ const HTML: Framework[] = [];
 /* Phone apps: branch wip/ui-native. */
 const NATIVE: Framework[] = [];
 
-export const ALL_FRAMEWORKS: Framework[] = [...REACT, ...HTML, ...NATIVE];
+/* Desktop apps: branch wip/ui-desktop. */
+const DESKTOP: Framework[] = [
+  {
+    id: "tauri",
+    name: "Tauri",
+    group: "desktop",
+    about: "A small desktop app for Windows, macOS and Linux, with React inside.",
+    language: "TypeScript and Rust",
+    ready: true,
+    needs: ["Rust", "the system packages of tauri.app/start/prerequisites"],
+    made: {
+      by: "npm",
+      args: [
+        "create-tauri-app@latest",
+        "{name}",
+        "--manager",
+        "{pm}",
+        "--template",
+        "react-ts",
+        "--identifier",
+        "com.example.app",
+        "--tauri-version",
+        "2",
+        "--yes",
+      ],
+    },
+    added: REACT_ADDED,
+    run: "{run} tauri dev",
+    opens: null,
+    parts: "react",
+    find: { files: ["src-tauri/tauri.conf.json"], also: ["react"] },
+    works: [
+      "Every part",
+      "A title bar of its own on each system",
+      "Light and dark together with the system",
+      "A tray and a window that opens where it was closed, as options",
+    ],
+    not: [
+      "The snap menu of Windows 11 over our maximise button. Dragging to an edge and the keys work.",
+      "Installers for another system than the one you build on.",
+    ],
+    docs: "https://tauri.app/start/",
+  },
+];
+
+export const ALL_FRAMEWORKS: Framework[] = [...REACT, ...HTML, ...NATIVE, ...DESKTOP];
 export const FRAMEWORKS: Framework[] = ALL_FRAMEWORKS.filter((f) => f.ready);
 /** How an app is started, in the words of the package manager. */
 export const startWords = (f: Framework, pm: string) =>
   f.run.replace("{run}", pm === "npm" || pm === "bun" ? `${pm} run` : pm);
-/** Special ones first: a project with Next.js, Astro or Vite+ in it may have `vite` as well. */
+/** Special ones first: a project with Next.js, Astro, Vite+ or Tauri in it may have `vite` as well. */
 export function frameworkOf(
   deps: Record<string, string>,
   has: (file: string) => boolean,
 ): Framework | null {
-  const fits = (f: Framework) =>
-    f.find.deps?.some((d) => d in deps) || f.find.files?.some((n) => has(n));
+  const fits = ({ find }: Framework) =>
+    (find.deps?.some((d) => d in deps) || find.files?.some((n) => has(n))) &&
+    (find.also ?? []).every((d) => d in deps);
   const last = ["vite"];
   return (
     ALL_FRAMEWORKS.find((f) => !last.includes(f.id) && fits(f)) ??
