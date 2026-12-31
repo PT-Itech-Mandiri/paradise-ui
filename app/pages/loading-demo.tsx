@@ -3,7 +3,7 @@ import { LoadingApp } from "@/registry/paradise/blocks/loading-app/loading-app";
 import { LoadingBar } from "@/registry/paradise/blocks/loading-bar/loading-bar";
 import { day, ORDERS } from "@/registry/paradise/blocks/orders/data";
 import { AppShell } from "@/registry/paradise/components/app-shell";
-import { mark } from "@/registry/paradise/lib/glyphs";
+import { pipestack } from "@/registry/paradise/lib/glyphs";
 import { loadingAt, loadingDone } from "@/registry/paradise/lib/loading";
 import { Card } from "@/registry/paradise/ui/card";
 import { Glyph } from "@/registry/paradise/ui/glyph";
@@ -89,7 +89,7 @@ export default function LoadingDemo({ id, hold }: { id: string; hold: boolean })
       ) : (
         <LoadingBar
           name="Example Pipe Co."
-          logo={<Glyph icon={mark} filled className="text-primary" />}
+          logo={<Glyph icon={pipestack} filled className="text-primary" />}
         />
       )}
     </>
