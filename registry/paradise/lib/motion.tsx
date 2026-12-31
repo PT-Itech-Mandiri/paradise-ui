@@ -141,7 +141,8 @@ export function Room({ clip = true }: { clip?: boolean }) {
   React.useEffect(() => {
     const box = ref.current?.parentElement;
     if (!box || typeof ResizeObserver === "undefined") return;
-    let [w, h] = [box.offsetWidth, box.offsetHeight];
+    // The observer tells the first size with the next picture. To ask for it here would cost a layout on the way to that picture.
+    let [w, h] = [0, 0];
     let run: Animation | null = null;
     let watched = true;
     const typing = () =>

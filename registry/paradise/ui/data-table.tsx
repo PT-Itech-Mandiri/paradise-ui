@@ -3,7 +3,7 @@ import { IconArrowsSort, IconArrowUp, IconChevronRight } from "@tabler/icons-rea
 import { cn } from "cn";
 import * as React from "react";
 import { focus } from "@/registry/paradise/lib/look";
-import { Presence, useOrder } from "@/registry/paradise/lib/motion";
+import { play, Presence, useOrder } from "@/registry/paradise/lib/motion";
 import { Button } from "@/registry/paradise/ui/button";
 import { Checkbox } from "@/registry/paradise/ui/checkbox";
 import { Pagination } from "@/registry/paradise/ui/pagination";
@@ -97,6 +97,15 @@ export function DataTable<Row>({
   const shown = sorted.slice((page - 1) * size, page * size);
   // A row that moves makes the browser look at every cell in it again, so only a short table lets each row go its own way.
   const body = useOrder<HTMLTableSectionElement>(loading || sorted, { most: 12 });
+  // Other columns, and with them another width for each: nothing can glide there, so the table fades over to it.
+  const heads = columns.map((c) => c.id).join(" ");
+  const had = React.useRef(heads);
+  React.useLayoutEffect(() => {
+    if (had.current === heads) return;
+    had.current = heads;
+    const table = body.current?.parentElement;
+    if (table) play(table, [{ opacity: 0.35 }, { opacity: 1 }], "--m-pop", "--ease");
+  }, [heads, body]);
   const [opened, setOpened] = React.useState<ReadonlySet<string>>(new Set());
   const fold = (id: string) =>
     setOpened((o) => {

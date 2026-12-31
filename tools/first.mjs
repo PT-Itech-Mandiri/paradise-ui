@@ -21,6 +21,7 @@ const WHAT = {
   ],
   tabs: ["components/tabs", "tab", /Papers/],
   sort: ["screens/orders", "button", "Value"],
+  row: ["screens/orders", "row", /SO-1050/],
 };
 const PORT = Number(process.env.PORT ?? 4640);
 const servers = builds.split(",").map((dist, i) =>
@@ -84,6 +85,7 @@ const once = async ({ p, cdp }, target, id, box) => {
   cdp.off("Tracing.dataCollected", take);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   if (id === "tabs") await p.getByRole("tab").first().click();
+  else if (id === "row") await p.getByRole("button", { name: "Close the order" }).click();
   else if (id !== "sort") await p.keyboard.press("Escape");
   await p.waitForTimeout(350);
   const press = events.find((e) => e.name === "press" && e.cat.includes("user_timing"));
