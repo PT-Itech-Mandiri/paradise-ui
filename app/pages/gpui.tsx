@@ -104,9 +104,9 @@ export default function Gpui() {
       <Text>The same by hand:</Text>
       <Code title=".cargo/config.toml" plain code={CARGO} />
       <Code title="Cargo.toml, under [dependencies]" plain code={NEEDS} />
-      <Code title="src/main.rs" code={HELLO} />
+      <Code title="src/main.rs" plain code={HELLO} />
       <Heading>The look</Heading>
-      <Code code={LOOK} />
+      <Code plain code={LOOK} />
       <Heading>Not as on the web</Heading>
       <Lines>
         {[
@@ -131,7 +131,7 @@ export default function Gpui() {
             )}
           </Text>
           <Picture id={id} part={part} />
-          <Code code={gpuiCode(id)} />
+          <Code plain code={gpuiCode(id)} />
           {part.differs.length > 0 && <Lines>{part.differs}</Lines>}
         </section>
       ))}
