@@ -28,9 +28,9 @@ const prompt = () =>
 test("the command and the prompt hold what was chosen", async () => {
   const user = userEvent.setup();
   page(<Start />);
-  expect(screen.getAllByRole("radio").filter((r) => r.getAttribute("name") === "style")).toHaveLength(
-    STYLE_IDS.length,
-  );
+  expect(
+    screen.getAllByRole("radio").filter((r) => r.getAttribute("name") === "style"),
+  ).toHaveLength(STYLE_IDS.length);
   await user.click(screen.getByRole("radio", { name: "Steel" }));
   await user.click(screen.getByRole("radio", { name: "Navy" }));
   expect(document.documentElement.dataset.style).toBe("steel");
@@ -77,7 +77,7 @@ test("every framework can be chosen, and the command and the prompt follow", asy
     await user.click(screen.getByRole("radio", { name: f.name }));
     expect(lines()[0]).toContain(` --framework ${f.id} `);
     expect(prompt()).toContain(`--framework ${f.id}`);
-    expect(screen.getByRole("region", { name: "What you get" }).textContent).toContain(f.about);
+    expect(document.querySelector("[data-shown]")?.textContent).toContain(f.about);
   }
 });
 test("the licence page says what may and may not be done", () => {
@@ -85,7 +85,9 @@ test("the licence page says what may and may not be done", () => {
   expect(screen.getByRole("heading", { name: "You may" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "You may not" })).toBeTruthy();
   expect(document.body.textContent).toContain("not open source");
-  expect(screen.getByRole("link", { name: "The whole licence" }).getAttribute("href")).toMatch(/LICENSE\.txt$/);
+  expect(screen.getByRole("link", { name: "The whole licence" }).getAttribute("href")).toMatch(
+    /LICENSE\.txt$/,
+  );
 });
 test("a component has a prompt of its own", () => {
   page(<ComponentPage id="dialog" />);

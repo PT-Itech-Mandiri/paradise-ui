@@ -18,6 +18,7 @@ const LOOKS = [
   ["foundry", "navy", "compact", "light"],
   ["outline", "teal", "regular", "light"],
   ["brand", "red", "roomy", "light"],
+  ["console", "teal", "regular", "light"],
 ];
 /** How the built app is served, and what checks its types when the build does not. */
 const SERVE = {
@@ -140,7 +141,7 @@ for (const [n, id] of ids.entries()) {
       said(id, `an empty name keeps the dialog open, ${w}`, await p.getByRole("dialog").isVisible());
       await p.getByLabel("Customer").fill("Acme");
       await p.getByRole("button", { name: "Save order" }).click();
-      await p.getByRole("cell", { name: "Acme", exact: true }).first().waitFor({ timeout: 5000 });
+      await p.getByText("Acme", { exact: true }).first().waitFor({ timeout: 5000 });
       for (const m of how.more ?? []) {
         await p.goto(url + m, { waitUntil: "networkidle" });
         await look(m, false);

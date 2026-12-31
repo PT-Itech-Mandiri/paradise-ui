@@ -1,5 +1,5 @@
 import type { Data } from "./data.ts";
-import { runner } from "./prompts.ts";
+import { runner, styleWord } from "./prompts.ts";
 
 const groups = (d: Data) =>
   Object.entries(d.groups)
@@ -11,7 +11,7 @@ const groups = (d: Data) =>
 const facts = (d: Data) => `- Address: ${d.address}
 - Command: \`${runner(d.address)} <new | init | add | audit | migrate | prompt | list | show>\`
 - Registry for shadcn: \`${d.namespace}\` = ${d.itemUrl}
-- Styles: ${d.styles.map((s) => s.id).join(", ")}. Accents: ${d.accents.map((a) => a.id).join(", ")}. Densities: ${d.densities.map((a) => a.id).join(", ")}.
+- Styles: ${d.styles.map((s) => styleWord(d.styles, s.id)).join(", ")}. Accents: ${d.accents.map((a) => a.id).join(", ")}. Densities: ${d.densities.map((a) => a.id).join(", ")}.
 - It needs React 19, Tailwind 4 and TypeScript. Built on Base UI, so parts take \`render\` and not \`asChild\`. Icons are @tabler/icons-react.`;
 /** https://llmstxt.org */
 export const llms = (d: Data) => `# Paradise UI

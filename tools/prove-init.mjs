@@ -25,7 +25,9 @@ const BEFORE = {
   viteplus: viteTailwind,
   astro: (dir) => run(["pnpm", "exec", "astro", "add", "react", "tailwind", "--yes"], dir),
 };
-const TYPES = { "react-router": ["pnpm", "typecheck"], "laravel-react": ["pnpm", "types:check"] };
+const TYPES = {
+  astro: ["pnpm", "--package=typescript", "dlx", "tsc", "--noEmit"],
+  "react-router": ["pnpm", "typecheck"], "laravel-react": ["pnpm", "types:check"] };
 let bad = 0;
 const said = (id, what, r, text = "") => {
   if (!r) bad++;
@@ -60,7 +62,12 @@ for (const id of process.argv.slice(2)) {
   const init = run(["pnpm", "dlx", TGZ, "init", "--style", "steel", "--accent", "navy"], dir);
   said(id, "init", init.ok, init.ok ? "" : init.text);
   console.log(`      changed: ${git("status", "--porcelain", "-uall").text.trim().split("\n").map((l) => l.trim()).join(", ")}`);
-  const add = run(["pnpm", "dlx", TGZ, "add", "dialog", "data-table", "tabs"], dir);
+  let add = run(["pnpm", "dlx", TGZ, "add", "dialog", "data-table", "tabs"], dir);
+  // A framework that brings parts of shadcn along: ours says that it left them, and how to go on.
+  if (/NOT replaced/.test(add.text)) {
+    console.log(`      its own parts were left: ${/NOT replaced[^:]*: ([^\n]+)/.exec(add.text)?.[1]}`);
+    add = run(["pnpm", "dlx", TGZ, "add", "dialog", "data-table", "tabs", "--aside"], dir);
+  }
   said(id, "add dialog data-table tabs", add.ok, add.ok ? "" : add.text);
   run(["pnpm", "install", "--no-frozen-lockfile"], dir);
   const now = run(["pnpm", "build"], dir);

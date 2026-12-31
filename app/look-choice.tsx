@@ -182,7 +182,7 @@ export function LookPreview() {
           <CardBody className="grid gap-(--gap-box)">
             <Field>
               <FieldLabel>Deliver to</FieldLabel>
-              <Input defaultValue="Gate 3, Cilegon" />
+              <Input defaultValue="Gate 3, Port Example" />
             </Field>
             <FieldItem>
               <Switch defaultChecked />

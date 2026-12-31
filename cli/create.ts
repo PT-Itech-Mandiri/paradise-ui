@@ -45,6 +45,21 @@ export function official(fw: Framework, name: string, pm: Project["pm"]): string
 /** Only the pieces a shell of Windows would take apart need quotes. */
 const quoted = (a: string) => (/^[\w@./:=~-]+$/.test(a) ? a : `"${a}"`);
 
+/** What a command said last, without the lines about its download. */
+const reason = (text: string) =>
+  text
+    // oxlint-disable-next-line no-control-regex -- the colours of a terminal
+    .replaceAll(/\u001B\[[\d;]*m/g, "")
+    .split("\n")
+    .filter(
+      (l) =>
+        l.trim() &&
+        !/Progress: resolved|^Pack(?:ages|ing)|^[+\u2191\u2193]|store is at|^dependencies:/.test(
+          l.trim(),
+        ),
+    )
+    .slice(-15)
+    .join("\n");
 function call([cmd, ...args]: string[], cwd: string, fw: Framework) {
   const win = process.platform === "win32";
   const r = spawnSync(cmd as string, win ? args.map(quoted) : args, {
@@ -52,15 +67,20 @@ function call([cmd, ...args]: string[], cwd: string, fw: Framework) {
     stdio: ["ignore", "pipe", "pipe"],
     encoding: "utf8",
     shell: win,
-    env: { ...process.env, ...fw.made.env, CI: "1", npm_config_user_agent: undefined } as NodeJS.ProcessEnv,
+    env: {
+      ...process.env,
+      ...fw.made.env,
+      CI: "1",
+      npm_config_user_agent: undefined,
+    } as NodeJS.ProcessEnv,
   });
   if ((r.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT")
     throw new Stop(
-      `${cmd} is not on this computer. ${fw.name} needs ${[...fw.needs, cmd].join(", ")}: ${fw.docs}`,
+      `${cmd} is not on this computer. ${fw.name} needs ${(fw.needs.length ? fw.needs : [cmd]).join(" and ")}: ${fw.docs}`,
     );
   if (r.error || r.status !== 0)
     throw new Stop(
-      `The command of ${fw.name} did not work:\n  ${[cmd, ...args].join(" ")}\n\n${`${r.stdout ?? ""}\n${r.stderr ?? r.error ?? ""}`.trim().split("\n").slice(-15).join("\n")}`,
+      `The command of ${fw.name} did not work:\n  ${[cmd, ...args].join(" ")}\n\n${reason(`${r.stdout ?? ""}\n${r.stderr ?? r.error ?? ""}`)}`,
     );
 }
 /** Puts Paradise UI on an app that its framework's command has just made. */

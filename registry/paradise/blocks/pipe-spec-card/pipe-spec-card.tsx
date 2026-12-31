@@ -4,7 +4,15 @@ import * as React from "react";
 import { certificate, pipe } from "@/registry/paradise/lib/glyphs";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
-import { Card, CardAction, CardBody, CardFooter, CardHeader, CardText, CardTitle } from "@/registry/paradise/ui/card";
+import {
+  Card,
+  CardAction,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  CardText,
+  CardTitle,
+} from "@/registry/paradise/ui/card";
 import { DescriptionList } from "@/registry/paradise/ui/description-list";
 import { Glyph } from "@/registry/paradise/ui/glyph";
 import { Meter } from "@/registry/paradise/ui/meter";
@@ -23,10 +31,46 @@ type PipeSpec = {
 };
 
 const SPECS: PipeSpec[] = [
-  { id: "8-s40", label: '8" S40', nps: '8"', schedule: "SCH 40", od: 219.1, wt: 8.18, stock: 148, maxStock: 200 },
-  { id: "10-s40", label: '10" S40', nps: '10"', schedule: "SCH 40", od: 273.0, wt: 9.27, stock: 92, maxStock: 200 },
-  { id: "12-s80", label: '12" S80', nps: '12"', schedule: "SCH 80", od: 323.9, wt: 17.48, stock: 64, maxStock: 120 },
-  { id: "16-s80", label: '16" S80', nps: '16"', schedule: "SCH 80", od: 406.4, wt: 21.44, stock: 24, maxStock: 100 },
+  {
+    id: "8-s40",
+    label: '8" S40',
+    nps: '8"',
+    schedule: "SCH 40",
+    od: 219.1,
+    wt: 8.18,
+    stock: 148,
+    maxStock: 200,
+  },
+  {
+    id: "10-s40",
+    label: '10" S40',
+    nps: '10"',
+    schedule: "SCH 40",
+    od: 273.0,
+    wt: 9.27,
+    stock: 92,
+    maxStock: 200,
+  },
+  {
+    id: "12-s80",
+    label: '12" S80',
+    nps: '12"',
+    schedule: "SCH 80",
+    od: 323.9,
+    wt: 17.48,
+    stock: 64,
+    maxStock: 120,
+  },
+  {
+    id: "16-s80",
+    label: '16" S80',
+    nps: '16"',
+    schedule: "SCH 80",
+    od: 406.4,
+    wt: 21.44,
+    stock: 24,
+    maxStock: 100,
+  },
 ];
 
 /** Steel pipe mass in kg per metre from outside diameter and wall thickness in mm. */
@@ -46,24 +90,96 @@ function PipeSectionDiagram({ spec }: { spec: PipeSpec }) {
     >
       <defs>
         <pattern id="pipe-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d="M20 0H0V20" fill="none" stroke="currentColor" strokeOpacity={0.12} strokeWidth={1} />
+          <path
+            d="M20 0H0V20"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity={0.12}
+            strokeWidth={1}
+          />
         </pattern>
-        <pattern id="steel-hatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-          <line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" strokeOpacity={0.42} strokeWidth={1.4} />
+        <pattern
+          id="steel-hatch"
+          width="8"
+          height="8"
+          patternTransform="rotate(45)"
+          patternUnits="userSpaceOnUse"
+        >
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="8"
+            stroke="currentColor"
+            strokeOpacity={0.42}
+            strokeWidth={1.4}
+          />
         </pattern>
       </defs>
       <rect width="320" height="180" fill="url(#pipe-grid)" />
-      <rect x="6" y="6" width="308" height="168" fill="none" stroke="currentColor" strokeOpacity={0.35} strokeWidth={1.2} />
+      <rect
+        x="6"
+        y="6"
+        width="308"
+        height="168"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity={0.35}
+        strokeWidth={1.2}
+      />
       {/* Centerlines */}
-      <line x1="34" y1={cy} x2="196" y2={cy} stroke="currentColor" strokeOpacity={0.35} strokeDasharray="8 4 2 4" />
-      <line x1={cx} y1="30" x2={cx} y2="164" stroke="currentColor" strokeOpacity={0.35} strokeDasharray="8 4 2 4" />
+      <line
+        x1="34"
+        y1={cy}
+        x2="196"
+        y2={cy}
+        stroke="currentColor"
+        strokeOpacity={0.35}
+        strokeDasharray="8 4 2 4"
+      />
+      <line
+        x1={cx}
+        y1="30"
+        x2={cx}
+        y2="164"
+        stroke="currentColor"
+        strokeOpacity={0.35}
+        strokeDasharray="8 4 2 4"
+      />
       {/* Pipe wall cross section */}
-      <circle cx={cx} cy={cy} r={outer} fill="url(#steel-hatch)" stroke="currentColor" strokeWidth={2.2} />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={outer}
+        fill="url(#steel-hatch)"
+        stroke="currentColor"
+        strokeWidth={2.2}
+      />
       <circle cx={cx} cy={cy} r={inner} fill="#10202e" stroke="currentColor" strokeWidth={1.8} />
       {/* Dimension callouts in cap orange */}
-      <g stroke="#ff8a3c" fill="#ff8a3c" fontSize="11" fontFamily="var(--font-mono)" fontWeight={700}>
-        <line x1={cx} y1={cy - outer} x2="210" y2={cy - outer} strokeWidth={1} strokeOpacity={0.7} />
-        <line x1={cx} y1={cy + outer} x2="210" y2={cy + outer} strokeWidth={1} strokeOpacity={0.7} />
+      <g
+        stroke="#ff8a3c"
+        fill="#ff8a3c"
+        fontSize="11"
+        fontFamily="var(--font-mono)"
+        fontWeight={700}
+      >
+        <line
+          x1={cx}
+          y1={cy - outer}
+          x2="210"
+          y2={cy - outer}
+          strokeWidth={1}
+          strokeOpacity={0.7}
+        />
+        <line
+          x1={cx}
+          y1={cy + outer}
+          x2="210"
+          y2={cy + outer}
+          strokeWidth={1}
+          strokeOpacity={0.7}
+        />
         <line x1="202" y1={cy - outer} x2="202" y2={cy + outer} strokeWidth={1.5} />
         <text x="214" y={cy - 6} stroke="none">
           OD {spec.od.toFixed(1)}
@@ -76,7 +192,14 @@ function PipeSectionDiagram({ spec }: { spec: PipeSpec }) {
           BEVEL 37.5°
         </text>
       </g>
-      <text x="16" y="22" fill="currentColor" opacity={0.82} fontSize="10" fontFamily="var(--font-mono)">
+      <text
+        x="16"
+        y="22"
+        fill="currentColor"
+        opacity={0.82}
+        fontSize="10"
+        fontFamily="var(--font-mono)"
+      >
         ASME B36.10M · SMLS BE 6M
       </text>
     </svg>

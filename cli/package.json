@@ -2,12 +2,12 @@
   "name": "paradise-ui",
   "version": "1.0.0",
   "description": "Starts an app with Paradise UI, or moves an app to it",
-  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
   "bin": {
     "paradise-ui": "bin.js"
   },
+  "type": "module",
   "engines": {
     "node": ">=20.12"
-  },
-  "license": "SEE LICENSE IN LICENSE"
+  }
 }

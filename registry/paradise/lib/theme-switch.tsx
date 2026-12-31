@@ -48,7 +48,8 @@ export function LookProvider({
   const [asked, setAsked] = React.useState(false);
   React.useLayoutEffect(() => {
     try {
-      const kept = remember && (JSON.parse(localStorage.getItem(remember) ?? "null") as Look | null);
+      const kept =
+        remember && (JSON.parse(localStorage.getItem(remember) ?? "null") as Look | null);
       if (kept) set((l) => ({ ...l, ...kept }));
     } catch {
       // Nothing readable is remembered.

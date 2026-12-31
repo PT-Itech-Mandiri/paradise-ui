@@ -2,14 +2,16 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { pathed } from "./alias.ts";
 import { colourOf, exact, tokens } from "./classes.ts";
-import { parse } from "./colour.ts";
+import { contrast, parse } from "./colour.ts";
 import { darkOf, look as varsOf, lookOf, wear } from "./css.ts";
 import { type Data, FIRST, type Look, Stop, type Vars } from "./data.ts";
 import { BY_ITSELF, STOCK, WORDS } from "./map.ts";
 import { foundationCss, foundationPackages } from "./foundations.ts";
 import { add, type Changes, depend, isOurs, now, target, users, whose } from "./parts.ts";
 import { files, folder, git, json, place, type Project, quiet, ready } from "./project.ts";
+import { styleWord } from "./prompts.ts";
 import { type Element, type Node, scan, shape, within } from "./scan.ts";
 
 export type Left = { what: string; where: string[]; why: string };
@@ -28,14 +30,10 @@ export function settle(p: Project, c: Changes) {
   for (const [f, t] of c) if (t === null ? !p.has(f) : p.has(f) && p.read(f) === t) c.delete(f);
 }
 /** The theme, the address of the registry and the core. */
-export function init(
-  p: Project,
-  data: Data,
-  ask: Partial<Look>,
-  c: Changes = new Map(),
-): Plan {
-  ready(p);
+export function init(p: Project, data: Data, ask: Partial<Look>, c: Changes = new Map()): Plan {
   const done: string[] = [];
+  p = pathed(p, c, done);
+  ready(p);
   const left: Left[] = [];
   const css = p.css as string;
   const file = `${dirname(css) === "." ? "" : `${dirname(css)}/`}paradise.css`;
@@ -54,7 +52,7 @@ export function init(
     was && was.style === next.style && was.accent === next.accent && was.density === next.density;
   if (!same) {
     c.set(file, foundationCss(data, next, dark, !darkOf(text)));
-    done.push(`${file}: the theme, ${next.style} with ${next.accent}`);
+    done.push(`${file}: the theme, ${styleWord(data.styles, next.style)} with ${next.accent}`);
   }
   const worn = wear(text, data, vars, "./paradise.css");
   if (worn.css !== text) {
@@ -113,6 +111,11 @@ export function init(
       why: "A file of this name is yours, and every part needs ours there. Give yours another name first.",
     });
   else if (core.wrote.length) done.push(`${core.wrote.join(", ")}: what all parts share`);
+  const flat = panels(p, data, c, worn.old.light);
+  if (flat.files.length)
+    done.push(
+      `${flat.files.join(", ")}: panels in the colour of the sidebar are bg-${flat.to} now. It was as light as the page, and in our styles it can be dark`,
+    );
   const npm = [...foundationPackages(data), ...core.npm];
   return { changes: c, look: next, done, swapped: [], left, npm, old: worn.old };
 }
@@ -376,7 +379,7 @@ function swap(
           edits.push([afterName(e), afterName(e), ` ${words.prop}="${to}"`]);
       }
       if (plain && what === "Button" && !e.attrs.has("type") && !e.spread) {
-        if (within(e, (x) => x.name === "form" || x.name.endsWith('Form')))
+        if (within(e, (x) => x.name === "form" || x.name.endsWith("Form")))
           edits.push([afterName(e), afterName(e), ' type="submit"']);
         else if (
           !e.attrs.has("onClick") &&
@@ -429,7 +432,7 @@ function colours(
               : null
             : exact(k.util, col.rgb, dark ? [old.dark, next.dark] : [old.light, next.light], data);
         if (!name) continue;
-        const to = `${[...k.variants, ""].join(":")}${k.bang && !k.whole.endsWith('!') ? "!" : ""}${k.util}-${name}${k.opacity}${k.whole.endsWith('!') ? "!" : ""}`;
+        const to = `${[...k.variants, ""].join(":")}${k.bang && !k.whole.endsWith("!") ? "!" : ""}${k.util}-${name}${k.opacity}${k.whole.endsWith("!") ? "!" : ""}`;
         raw = raw
           .split(/(\s+)/)
           .map((w) => (w.replaceAll(/^["'`]|["'`]$/g, "") === k.whole ? w.replace(k.whole, to) : w))
@@ -463,6 +466,50 @@ function colours(
   }
   return n;
 }
+/**
+ * Many themes give the sidebar nearly the colour of the page, so it gets used for any panel. Ours can be dark in light mode, and
+ * the words of such a panel would drown. Where nothing in the file speaks of the words of a sidebar, the panel gets the value
+ * that was nearest to it.
+ */
+function panels(p: Project, data: Data, c: Changes, old: Vars) {
+  const of = (n: string) => parse(old[n] ?? "");
+  const [side, page] = [of("sidebar"), of("background")];
+  const out: { files: string[]; to: string } = { files: [], to: "" };
+  if (!side || !page || contrast(side, page) > 1.6) return out;
+  const far = (n: string) => {
+    const v = of(n);
+    return v ? Math.hypot(...[0, 1, 2].map((i) => (v[i] ?? 0) - (side[i] ?? 0))) : 9;
+  };
+  out.to = ["card", "background", "muted"].sort((a, b) => far(a) - far(b))[0] ?? "card";
+  for (const f of files(p.root).filter((x) => /\.(tsx|jsx)$/.test(x))) {
+    const text = now(p, c, f);
+    if (!text || !/\bbg-sidebar(?![\w-])/.test(text) || /\btext-sidebar-/.test(text)) continue;
+    if (whose(p, data, f, text) || isOurs(text)) continue;
+    let s;
+    try {
+      s = scan(f, text);
+    } catch {
+      continue;
+    }
+    const edits = s.texts.flatMap((t): Edit[] => {
+      const raw = text.slice(t.start, t.end);
+      if (!/\bbg-sidebar(?![\w-])/.test(raw)) return [];
+      return [
+        [
+          t.start,
+          t.end,
+          raw
+            .replaceAll(/\bbg-sidebar(?![\w-])/g, `bg-${out.to}`)
+            .replaceAll(/\b(border(?:-[xytrbl])?)-sidebar-border\b/g, "$1-border"),
+        ],
+      ];
+    });
+    if (!edits.length) continue;
+    c.set(f, apply(text, edits));
+    out.files.push(f);
+  }
+  return out;
+}
 /** Everything that can be done by itself, as changes that are not written yet. `skip` holds parts whose types did not fit. */
 export function plan(
   p: Project,
@@ -471,6 +518,7 @@ export function plan(
   o: { take: ReadonlySet<string>; skip?: ReadonlyMap<string, string[]>; types: boolean },
 ): Plan {
   const r = init(p, data, ask);
+  p = pathed(p);
   const { changes: c } = r;
   for (const t of o.take)
     if (t !== "all" && !BY_ITSELF.includes(t))
@@ -569,7 +617,8 @@ const INSTALL = {
   bun: ["bun", "install"],
 } as const;
 export const installWords = (pm: Project["pm"]) => `${pm} install`;
-export function install(root: string, pm: Project["pm"]) {
+/** Installs, and gives back a line for the person when something is left to them. */
+export function install(root: string, pm: Project["pm"]): string | null {
   const [cmd, ...args] = INSTALL[pm];
   const r = spawnSync(cmd as string, args as string[], {
     cwd: root,
@@ -577,10 +626,16 @@ export function install(root: string, pm: Project["pm"]) {
     encoding: "utf8",
     shell: process.platform === "win32",
   });
+  const said = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
+  // pnpm ends with an error when a package wants to run a script that nobody allowed. All packages are in place by then.
+  const asks = /ERR_PNPM_IGNORED_BUILDS/.test(said);
+  if (asks)
+    return `pnpm did not run the scripts of ${/Ignored build scripts: ([^\n]+)/.exec(said)?.[1]?.trim() ?? "some packages"}. Everything is installed. Allow what you trust with: pnpm approve-builds`;
   if (r.error || r.status !== 0)
     throw new Stop(
       `${INSTALL[pm].join(" ")} did not work:\n${(r.stderr || r.stdout || String(r.error)).trim().split("\n").slice(-12).join("\n")}`,
     );
+  return null;
 }
 const tsc = (root: string) => {
   for (let d = root; ; d = dirname(d)) {
@@ -641,6 +696,7 @@ export function migrate(
   ask: Partial<Look>,
   o: { take: ReadonlySet<string>; branch: string; install: boolean; say: (s: string) => void },
 ): Run {
+  p = pathed(p);
   ready(p);
   clean(p);
   const here = quiet(p.root, "branch", "--show-current") ?? "";
@@ -681,7 +737,8 @@ export function migrate(
     write(p, r.changes);
     if (o.install && r.changes.has("package.json")) {
       o.say(`Installing with ${p.pm}`);
-      install(p.root, p.pm);
+      const more = install(p.root, p.pm);
+      if (more) o.say(more);
     }
     for (let round = 0; types && round < 4; round++) {
       o.say(round ? "Checking the types again" : "Checking the types");

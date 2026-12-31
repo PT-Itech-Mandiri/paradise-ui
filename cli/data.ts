@@ -39,6 +39,8 @@ export type Data = {
   densities: { id: string; vars: Vars }[];
   /** Tailwind names and what they read: `color-primary` is `var(--primary)`. */
   theme: Vars;
+  /** Movements the parts name, and less of them for who asked for that, as CSS. */
+  motion: string;
   /** Packages the theme needs, with their range. */
   fonts: Vars;
   /** Ranges for a new app. */

@@ -79,7 +79,7 @@ const REACT: Framework[] = [
       by: "npm",
       args: [
         "create-vite-plus@latest",
-        "vite",
+        "vite:application",
         "--directory",
         "{name}",
         "--package-manager",
@@ -240,7 +240,13 @@ const REACT: Framework[] = [
     needs: ["PHP 8.4", "Composer"],
     made: {
       by: "composer",
-      args: ["create-project", "laravel/react-starter-kit", "{name}", "--stability=dev", "--no-interaction"],
+      args: [
+        "create-project",
+        "laravel/react-starter-kit",
+        "{name}",
+        "--stability=dev",
+        "--no-interaction",
+      ],
       // We install after our own files are in, with the package manager that was asked for.
       env: { LARAVEL_INSTALLER_NO_NODE: "1" },
     },

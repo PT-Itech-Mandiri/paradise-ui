@@ -28,10 +28,12 @@ const astro: Starter = {
         ),
     );
     c.edit("tsconfig.json", (t) =>
-      t.replace(
-        /\}\s*$/,
-        ',\n  "compilerOptions": {\n    "jsx": "react-jsx",\n    "jsxImportSource": "react",\n    "paths": { "@/*": ["./src/*"] }\n  }\n}\n',
-      ).replace(/\s*,\n {2}"compilerOptions"/, ',\n  "compilerOptions"'),
+      t
+        .replace(
+          /\}\s*$/,
+          ',\n  "compilerOptions": {\n    "jsx": "react-jsx",\n    "jsxImportSource": "react",\n    "paths": { "@/*": ["./src/*"] }\n  }\n}\n',
+        )
+        .replace(/\s*,\n {2}"compilerOptions"/, ',\n  "compilerOptions"'),
     );
     c.put("src/styles/global.css", '@import "tailwindcss";\n');
   },
