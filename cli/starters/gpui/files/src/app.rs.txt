@@ -1,0 +1,128 @@
+use crate::look::LookPage;
+use crate::orders::OrdersPage;
+use gpui::prelude::*;
+use gpui::{Context, Entity, FontWeight, Window, div, px};
+use paradise_gpui::theme::change;
+use paradise_gpui::{Icon, IconButton, Mode, Sidebar, SidebarItem, Theme, TitleBar, Tooltip};
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Page {
+    Orders,
+    Look,
+}
+/// What stands round every page: the bar of the window, the menu, and the page itself.
+pub struct App {
+    page: Page,
+    narrow: bool,
+    pub orders: Entity<OrdersPage>,
+    look: Entity<LookPage>,
+}
+impl App {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            page: Page::Orders,
+            narrow: false,
+            orders: cx.new(|cx| OrdersPage::new(window, cx)),
+            look: cx.new(|_| LookPage),
+        }
+    }
+    fn item(&self, page: Page, name: &'static str, icon: Icon, cx: &mut Context<Self>) -> SidebarItem {
+        let this = cx.entity();
+        SidebarItem::new(name, name, icon).active(self.page == page).on_click(move |_, cx| {
+            this.update(cx, |this, cx| {
+                this.page = page;
+                cx.notify();
+            })
+        })
+    }
+}
+impl Render for App {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let t = Theme::of(cx);
+        let (dark, narrow) = (t.dark, self.narrow);
+        let (picture, words) = if dark { (Icon::Sun, "Light") } else { (Icon::Moon, "Dark") };
+        let name = div()
+            .truncate()
+            .font_family(t.fonts.heading.clone())
+            .font_weight(FontWeight(t.shape.w_title))
+            .child("{{title}}");
+        let bar = div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_between()
+            .h(t.metrics.h_md + px(16.))
+            .px(px(24.))
+            .border_b_1()
+            .border_color(t.colours.border)
+            .child(
+                IconButton::new("fold", Icon::Sidebar, if narrow { "Widen the menu" } else { "Fold the menu" }).on_click(
+                    cx.listener(|this, _, _, cx| {
+                        this.narrow = !this.narrow;
+                        cx.notify();
+                    }),
+                ),
+            )
+            .child(Tooltip::new(
+                "mode-tip",
+                words,
+                IconButton::new("mode", picture, words).on_click(move |_, _, cx| {
+                    change(cx, |look| look.mode = if dark { Mode::Light } else { Mode::Dark })
+                }),
+            ));
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .child(TitleBar::new("{{title}}"))
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .min_h_0()
+                    .child(
+                        Sidebar::new("menu", "Pages")
+                            .narrow(narrow)
+                            .when(!narrow, |s| s.header(name))
+                            .item(self.item(Page::Orders, "Orders", Icon::Truck, cx))
+                            .item(self.item(Page::Look, "Look", Icon::Settings, cx)),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .flex_1()
+                            .min_w_0()
+                            .child(bar)
+                            .child(match self.page {
+                                Page::Orders => self.orders.clone().into_any_element(),
+                                Page::Look => self.look.clone().into_any_element(),
+                            }),
+                    ),
+            )
+    }
+}
+/// The same head on every page: its name, a quiet line, and what can be done on it.
+pub fn page(title: &'static str, note: String, action: impl IntoElement, cx: &gpui::App) -> gpui::Div {
+    let t = Theme::of(cx);
+    div().flex().flex_col().flex_1().min_h_0().gap(t.metrics.gap_box).p(px(24.)).child(
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_between()
+            .child(
+                div()
+                    .child(
+                        div()
+                            .font_family(t.fonts.heading.clone())
+                            .font_weight(FontWeight(t.shape.w_title))
+                            .text_size(px(24.))
+                            .line_height(px(32.))
+                            .child(title),
+                    )
+                    .child(div().text_color(t.colours.muted_foreground).child(note)),
+            )
+            .child(action),
+    )
+}

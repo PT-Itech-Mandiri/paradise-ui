@@ -4,7 +4,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 const OUT = resolve(import.meta.dirname, "../src/tokens.rs");
 const EXT = "com.paradiseperkasa.ui";
-type Extra = { from?: string[]; unit?: string; name?: string; density?: string; leftOut?: string[] };
+type Extra = {
+  from?: string[]; unit?: string; name?: string; density?: string; leftOut?: string[];
+  css?: { light?: Record<string, string> };
+};
 type Token = { $type: string; $value: unknown; $description?: string; $extensions?: { [EXT]?: Extra } };
 type Group = { [key: string]: Token & Group };
 const file = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../tokens/paradise.tokens.json"), "utf8")) as Group;
@@ -21,13 +24,25 @@ const px = (n: number) => `px(${f32(n)})`;
 
 /** What each value of a style becomes. A name that is not here stops the script. */
 type Kind = "px" | "edges" | "corners" | "shadow" | "number" | "ms" | "ease" | "paint" | "height" | "pad";
+/** What GPUI has no use for, and why. */
+const SKIPPED: Record<string, string> = {
+  radius: "the names of Tailwind",
+  "knob-edge": "of the slider, which is not here", "knob-line": "the same", "knob-h": "the same", "knob-r": "the same", "knob-mark": "the same",
+  "box-clip": "GPUI cuts at a rectangle only",
+  slide: "a panel of tabs is yours to draw", shake: "a wrong field does not shake",
+};
+const skipped = (k: string) => k in SKIPPED || k.startsWith("m-");
 const KINDS: Record<string, Kind> = {
   "r-control": "px", "r-field": "px", "r-item": "px", "r-box": "px", "r-pop": "px", "r-tag": "px", "r-check": "px", "r-bar": "px",
   "fill-line": "paint", "side-mark": "px", "bw-control": "px", "bw-field": "edges", "bw-box": "edges", "bw-pop": "px",
   "sh-control": "shadow", "sh-lift": "shadow", "sh-field": "shadow", "sh-box": "shadow", "sh-pop": "shadow",
   "w-label": "number", "w-title": "number", "track-title": "number",
-  "press-scale": "number", "press-shift": "px", "lift-shift": "px", "pop-scale": "number", "pop-shift": "px",
-  "t-fast": "ms", "t-pop": "ms", ease: "ease",
+  wall: "px", rim: "px", "sh-press": "shadow", "sh-well": "shadow", "sh-knob": "shadow", "sh-key": "shadow", "sh-pick": "shadow",
+  raise: "paint", pick: "paint", knob: "paint", "knob-on": "paint",
+  "press-scale": "number", "press-shift": "px", "press-drop": "px", "press-tone": "number", "lift-shift": "px", "pop-scale": "number", "pop-shift": "px",
+  "box-scale": "number", "box-shift": "px",
+  "t-press": "ms", "t-fast": "ms", "t-pop": "ms", "t-out": "ms", "t-box": "ms", "t-glide": "ms", beat: "ms",
+  ease: "ease", "ease-glide": "ease", "ease-mark": "ease",
   "tab-list": "paint", "tab-pad": "px", "tab-gap": "px", "tab-line": "edges", "tab-list-r": "px", "tab-mark": "paint",
   "tab-mark-r": "corners", "tab-mark-h": "height", "tab-mark-line": "px", "tab-mark-sh": "shadow", "tab-on": "paint",
   "th-bg": "paint", "th-ink": "paint", "cell-line": "px", "row-line": "px", "row-alt": "paint",
@@ -39,10 +54,15 @@ const NOTES: Record<string, string> = {
   "tab-mark-h": "`None` is as high as the tab.",
   "press-scale": "GPUI does not scale elements. A button draws its ground smaller instead.",
   "pop-scale": "Not used by GPUI: what opens moves by `pop_shift` and fades.",
+  "box-scale": "Not used by GPUI: a dialog moves by `box_shift` and fades.",
+  wall: "The side of a cap: how far a raised button stands off the page.",
+  rim: "The light line along the top of a cap.",
+  raise: "The ground of an outline button.",
+  pick: "The ground of a select.",
 };
 const TYPE: Record<Kind, string> = {
   px: "Pixels", pad: "Pixels", edges: "Edges<Pixels>", corners: "Corners<Pixels>", shadow: "Vec<BoxShadow>",
-  number: "f32", ms: "Duration", ease: "[f32; 4]", paint: "Hsla", height: "Option<Pixels>",
+  number: "f32", ms: "Duration", ease: "Curve", paint: "Hsla", height: "Option<Pixels>",
 };
 const STYLE_IDS = keys(file.style!), ACCENT_IDS = keys(file.accent!), DENSITY_IDS = keys(file.density!);
 const MODES = ["light", "dark"] as const;
@@ -93,20 +113,29 @@ function value(kind: Kind, t: Token & Group): string {
     case "shadow": return shadows(t);
     case "number": return f32(Number(t.$value));
     case "ms": { const v = t.$value as Dimension; return v.unit === "ms" ? `Duration::from_millis(${v.value})` : fail(v); }
-    case "ease": return `[${(t.$value as number[]).map(f32).join(", ")}]`;
+    case "ease": return `Curve::Bezier([${(t.$value as number[]).map(f32).join(", ")}])`;
     case "paint": return paint(t.$value, source(t, COLOURS));
     case "height": return t.$type === "number" && t.$value === 1 ? "None" : `Some(${px(length(t.$value))})`;
   }
 }
 
 const shapeKeys = Object.keys(KINDS);
+/** A spring, which the token file can only give as CSS: `linear(0, 0.04, …)`. */
+function spring(css: string | undefined) {
+  const points = /^linear\(([\d., -]+)\)$/.exec(css ?? "")?.[1];
+  return points ? `Curve::Points(&[${points.split(",").map((p) => f32(Number(p))).join(", ")}])` : fail(css);
+}
 /** Every value of one style in one mode, with the ones that do not change between light and dark. */
 function shapeOf(id: string, mode: string) {
   const s = file.style![id]!;
-  if (extra(s).leftOut?.length) throw new Error(`${id} has values the token file cannot say: ${extra(s).leftOut!.join(", ")}`);
+  const { leftOut = [], css } = extra(s);
+  const points: Record<string, string> = {};
+  for (const k of leftOut.filter((k) => !skipped(k)))
+    if (KINDS[k] === "ease") points[k] = spring(css?.light?.[k]);
+    else throw new Error(`${id} has a value the token file cannot say: ${k}`);
   const all = { ...s.shape, ...s[mode]!.paint, ...s[mode]!.shadow } as Group;
-  for (const k of keys(all)) if (!KINDS[k] && k !== "radius") throw new Error(`a new value, ${k}: say in tools/tokens.ts what it is`);
-  return shapeKeys.map((k) => `            ${snake(k)}: ${value(KINDS[k]!, all[k] ?? fail(k))},`).join("\n");
+  for (const k of keys(all)) if (!KINDS[k] && !skipped(k)) throw new Error(`a new value, ${k}: say in tools/tokens.ts what it is`);
+  return shapeKeys.map((k) => `            ${snake(k)}: ${points[k] ?? value(KINDS[k]!, all[k] ?? fail(k))},`).join("\n");
 }
 /** The first name in a list of fonts that is not the variable web font. */
 const family = (id: string) => (file.font![id]!.$value as string[]).find((n) => !n.endsWith(" Variable")) ?? fail(id);
@@ -144,12 +173,20 @@ use crate::colour::{CLEAR, hex, shadow};
 use gpui::{BoxShadow, Corners, Edges, Hsla, Pixels, px};
 use std::time::Duration;
 
-${enumOf("StyleId", "The seven looks. Each is a list of values, never a second set of parts.", STYLE_IDS, "lobby",
+${enumOf("StyleId", "The looks. Each is a list of values, never a second set of parts.", STYLE_IDS, "lobby",
   match("name", "&'static str", (i) => JSON.stringify(extra(file.style![i]!).name), "The name to show.") +
   match("about", "&'static str", (i) => JSON.stringify(file.style![i]!.$description), "What it is for, in one line.") +
   match("density", "DensityId", (i) => `DensityId::${pascal(extra(file.style![i]!).density!)}`, "The density it comes with."))}
 ${enumOf("AccentId", "The colour of what is most important.", ACCENT_IDS, "red")}
 ${enumOf("DensityId", "How much fits on the screen.", DENSITY_IDS, "regular")}
+/// How something moves over its time.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Curve {
+    /// \`cubic-bezier\` of CSS.
+    Bezier([f32; 4]),
+    /// \`linear\` of CSS: points at even times, for a spring that goes a little too far and comes back.
+    Points(&'static [f32]),
+}
 /// Every colour of a look, with the names of the web version.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Colours {

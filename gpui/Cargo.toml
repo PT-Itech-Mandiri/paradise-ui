@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 # GPUI 0.3.0 says nothing about it, but does not compile on Linux with an older one.
 rust-version = "1.100"
-description = "Paradise UI for GPUI: matte controls you can feel, in seven styles, light and dark."
+description = "Paradise UI for GPUI: matte controls you can feel, in eight styles, light and dark."
 license-file = "LICENSE"
 homepage = "https://ui.paradiseperkasa.com"
 publish = false

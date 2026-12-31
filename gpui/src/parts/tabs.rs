@@ -77,7 +77,7 @@ impl RenderOnce for Tabs {
             Some((b.left() - p.list.left() - RING, b.size.width + RING * 2.))
         });
         let mark = place.map(|(left, wide)| {
-            let left = transition((self.id.clone(), "mark"), left, t.slow(), window, cx);
+            let left = transition((self.id.clone(), "mark"), left, t.mark(), window, cx);
             div()
                 .absolute()
                 .bottom(s.tab_pad)
@@ -87,19 +87,7 @@ impl RenderOnce for Tabs {
                 .corners(&s.tab_mark_r)
                 .line(s.tab_mark_line, c.edge)
                 .bg(s.tab_mark)
-                // A shadow inside counts from the inside of the line in CSS, and from its outside here.
-                .shadow(
-                    s.tab_mark_sh
-                        .iter()
-                        .map(|one| {
-                            let mut one = one.clone();
-                            if one.inset {
-                                one.spread_radius += s.tab_mark_line;
-                            }
-                            one
-                        })
-                        .collect::<Vec<_>>(),
-                )
+                .shadow(inside(&s.tab_mark_sh, s.tab_mark_line))
         });
         let measure = |index: Option<usize>| {
             let places = places.clone();
@@ -168,6 +156,7 @@ impl RenderOnce for Tabs {
                 .rounded(s.tab_list_r)
                 .lines(&s.tab_line, line)
                 .bg(s.tab_list)
+                .shadow(inside(&s.sh_well, s.tab_line.top))
                 .children(mark)
                 .children(tabs)
                 .on_prepaint(measure(None)),

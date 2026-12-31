@@ -1,0 +1,4 @@
+use paradise_gpui::{AccentId, DensityId, Look, Mode, StyleId};
+
+/// How the app looks before anybody chooses. An app with one fixed look needs only this, and not `look.rs`.
+pub const FIRST: Look = Look { style: {{style}}, accent: {{accent}}, density: {{density}}, mode: Mode::System };

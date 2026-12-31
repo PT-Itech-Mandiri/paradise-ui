@@ -2,82 +2,15 @@
 //! On Linux a software Vulkan driver is enough: VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
 #[path = "support/board.rs"]
 mod board;
+#[path = "support/shots.rs"]
+mod shots;
 
 use board::Board;
 use gpui::prelude::*;
-use gpui::{
-    AnyWindowHandle, Entity, Focusable as _, HeadlessAppContext, KeyUpEvent, Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, Pixels, PlatformInput, Point, point, px, size,
-};
+use gpui::Focusable as _;
 use paradise_gpui::{self as ui, Look, Mode, StyleId};
-use std::sync::Arc;
-use std::time::Duration;
+use shots::{Shots, headless};
 
-struct Shots {
-    cx: HeadlessAppContext,
-    window: AnyWindowHandle,
-    to: String,
-}
-impl Shots {
-    /// Lets everything that moves come to rest, frame by frame.
-    fn settle(&mut self, frames: usize) {
-        for _ in 0..frames {
-            self.cx
-                .update_window(self.window, |_, window, cx| {
-                    window.simulate_next_frame(cx);
-                    window.refresh();
-                })
-                .expect("the window");
-            self.cx.run_until_parked();
-            self.cx.advance_clock(Duration::from_millis(40));
-        }
-    }
-    fn send(&mut self, event: PlatformInput) {
-        self.cx
-            .update_window(self.window, |_, window, cx| {
-                window.dispatch_event(event, cx);
-            })
-            .expect("the window");
-        self.cx.run_until_parked();
-    }
-    fn over(&mut self, position: Point<Pixels>) {
-        self.send(PlatformInput::MouseMove(MouseMoveEvent { position, ..Default::default() }));
-    }
-    fn down(&mut self, position: Point<Pixels>) {
-        self.send(PlatformInput::MouseDown(MouseDownEvent {
-            position,
-            button: MouseButton::Left,
-            modifiers: Modifiers::default(),
-            click_count: 1,
-            first_mouse: false,
-        }));
-    }
-    fn up(&mut self, position: Point<Pixels>) {
-        self.send(PlatformInput::MouseUp(MouseUpEvent {
-            position,
-            button: MouseButton::Left,
-            modifiers: Modifiers::default(),
-            click_count: 1,
-        }));
-    }
-    /// Down and up again: a control is pressed when the key comes up.
-    fn keys(&mut self, keys: &'static str) {
-        for key in keys.split(' ') {
-            let key = Keystroke::parse(key).expect("a key");
-            self.cx
-                .update_window(self.window, |_, window, cx| window.dispatch_keystroke(key.clone(), cx))
-                .expect("the window");
-            self.cx.run_until_parked();
-            self.send(PlatformInput::KeyUp(KeyUpEvent { keystroke: key }));
-        }
-    }
-    fn save(&mut self, name: &str) {
-        let picture = self.cx.capture_screenshot(self.window).expect("a picture");
-        let file = format!("{}/{name}.png", self.to);
-        picture.save(&file).expect("a file");
-        println!("{file} {}x{}", picture.width(), picture.height());
-    }
-}
 fn main() {
     let mut args = std::env::args().skip(1);
     let to = args.next().unwrap_or_else(|| ".".into());
@@ -86,28 +19,8 @@ fn main() {
         Some(some) => some.split(',').filter_map(StyleId::from_id).collect(),
     };
     std::fs::create_dir_all(&to).expect("the folder");
-    let letters = gpui_platform::current_platform(true).text_system();
-    let mut cx = HeadlessAppContext::with_platform(letters, Arc::new(()), gpui_platform::current_headless_renderer);
-    cx.update(|cx| ui::init(Look { mode: Mode::Light, ..Look::default() }, cx)).expect("the fonts");
-    let mut board: Option<Entity<Board>> = None;
-    let window = cx
-        .open_window(size(px(1140.), px(600.)), |window, cx| {
-            ui::root(
-                |window, cx| {
-                    let one = cx.new(|cx| Board::new(window, cx));
-                    board = Some(one.clone());
-                    one
-                },
-                window,
-                cx,
-            )
-        })
-        .expect("a window")
-        .into();
-    let board = board.expect("the board");
-    cx.simulate_window_scale_factor_change(window, 2.);
-    let mut shots = Shots { cx, window, to };
-    shots.settle(4);
+    let mut cx = headless();
+    let (mut shots, board) = Shots::open(&mut cx, &to, (1140., 600.), |window, cx| cx.new(|cx| Board::new(window, cx)));
     for style in styles {
         for mode in [Mode::Light, Mode::Dark] {
             shots.cx.update(|cx| ui::theme::change(cx, |look| (look.style, look.mode) = (style, mode)));
@@ -118,20 +31,21 @@ fn main() {
     }
 
     // The same parts under the hand. "Send order" is the first button on the right.
-    shots.cx.update(|cx| ui::theme::change(cx, |look| (look.style, look.mode) = (StyleId::Pop, Mode::Light)));
-    shots.settle(12);
-    let send = point(px(28. + 380. + 28. + 40.), px(28. + 20.));
-    shots.over(send);
-    shots.settle(12);
-    shots.save("hand-over");
-    shots.down(send);
-    shots.settle(12);
-    shots.save("hand-down");
-    shots.up(send);
-    shots.over(point(px(5.), px(5.)));
-    shots.settle(12);
+    for style in [StyleId::Pop, StyleId::Console] {
+        shots.cx.update(|cx| ui::theme::change(cx, |look| *look = Look { style, mode: Mode::Light, ..*look }));
+        shots.settle(12);
+        shots.over(476., 48.);
+        shots.settle(12);
+        shots.save(&format!("hand-over-{}", style.id()));
+        shots.down(476., 48.);
+        shots.settle(12);
+        shots.save(&format!("hand-down-{}", style.id()));
+        shots.up(476., 48.);
+        shots.over(5., 5.);
+        shots.settle(12);
+    }
     let clicks = shots.cx.update(|cx| board.read(cx).clicks);
-    assert_eq!(clicks, 1, "one press is one click");
+    assert_eq!(clicks, 2, "one press is one click");
 
     // Tab to the first field, type, and go on to the switch, which space turns.
     shots.cx.update(|cx| ui::theme::change(cx, |look| look.style = StyleId::Lobby));
@@ -152,11 +66,7 @@ fn main() {
     assert!(!shots.cx.update(|cx| board.read(cx).late()), "space turns the switch");
 
     // The mark goes along with the tab that is pressed.
-    let papers = point(px(600.), px(176.));
-    shots.over(papers);
-    shots.down(papers);
-    shots.up(papers);
-    shots.settle(12);
+    shots.press(600., 176.);
     assert_eq!(shots.cx.update(|cx| board.read(cx).tab().to_string()), "papers");
     shots.save("hand-tab");
 

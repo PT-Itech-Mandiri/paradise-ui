@@ -1,6 +1,6 @@
 use crate::colour::mix;
 use crate::feel::Feel;
-use crate::skin::{Skin as _, ring};
+use crate::skin::{Skin as _, inside, ring};
 use crate::{Icon, Theme};
 use gpui::prelude::*;
 use gpui::{App, ElementId, Entity, Role, SharedString, Window, div, px};
@@ -71,7 +71,7 @@ impl RenderOnce for TextInput {
             .rounded(s.r_field)
             .lines(&s.bw_field, line)
             .bg(if readonly { c.muted } else { c.card })
-            .shadow(s.sh_field.clone())
+            .shadow(inside(&s.sh_field, s.bw_field.top))
             .text_size(m.fs_control)
             .line_height(m.fs_control * 1.43)
             .text_color(c.foreground)

@@ -1,6 +1,7 @@
+use crate::colour::toned;
 use crate::theme::Theme;
 use gpui::prelude::*;
-use gpui::{App, ElementId, Entity, MouseButton, Pixels, Size, Window, size};
+use gpui::{App, ElementId, Entity, Hsla, MouseButton, Pixels, Size, Window, size};
 use gpui_base::{ElementExt as _, transition};
 
 #[derive(Default)]
@@ -24,10 +25,16 @@ impl Feel {
             let h = hand.read(cx);
             (live && h.over, live && h.down, h.size)
         };
-        let mut go = |name: &'static str, on: bool| {
-            transition((id.clone(), name), if on { 1_f32 } else { 0. }, t.fast(), window, cx)
+        let mut go = |name: &'static str, on: bool, how| {
+            transition((id.clone(), name), if on { 1_f32 } else { 0. }, how, window, cx)
         };
-        Self { hover: go("over", over), press: go("down", down), size, hand, live }
+        // Down at once, up a little slower.
+        let press = go("down", down, if down { t.press() } else { t.fast() });
+        Self { hover: go("over", over, t.fast()), press, size, hand, live }
+    }
+    /// A colour while the control is pressed: a little darker, all of it.
+    pub fn tone(&self, colour: Hsla, t: &Theme) -> Hsla {
+        toned(colour, 1. - (1. - t.shape.press_tone) * self.press)
     }
     /// How much smaller the ground of a control is drawn on each side while it is pressed. The letters keep their size.
     pub fn sink(&self, t: &Theme) -> Size<Pixels> {

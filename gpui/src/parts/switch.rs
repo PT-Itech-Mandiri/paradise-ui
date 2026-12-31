@@ -1,5 +1,6 @@
-use crate::colour::{between, faded, mix, shadow};
-use crate::skin::{Skin as _, ring};
+use crate::colour::{between, faded, mix};
+use crate::feel::Feel;
+use crate::skin::{Skin as _, focus_of, inside, ring};
 use crate::Theme;
 use gpui::prelude::*;
 use gpui::{App, ElementId, FontWeight, SharedString, Window, div, px};
@@ -45,17 +46,16 @@ impl RenderOnce for Switch {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = Theme::of(cx);
         let (c, m, s) = (&t.colours, &t.metrics, &t.shape);
-        let focus = window
-            .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
-            .read(cx)
-            .clone();
-        let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
+        let feel = Feel::of(&self.id, !self.disabled, &t, window, cx);
+        let (focus, ringed) = focus_of(&self.id, window, cx);
         let to = if self.on { 1_f32 } else { 0. };
         let colour = transition((self.id.clone(), "colour"), to, t.fast(), window, cx);
-        let way = transition((self.id.clone(), "way"), to, t.slow(), window, cx);
+        let way = transition((self.id.clone(), "way"), to, t.mark(), window, cx);
 
         let (height, width) = (m.h_sm * 0.75, m.h_sm * 1.32);
         let inner = height - (s.bw_control + px(2.)) * 2.;
+        // The knob is a tenth smaller under the hand.
+        let sink = inner * (0.05 * feel.press);
         let off = |colour| if self.disabled { faded(colour, 0.5, c.card) } else { colour };
         let track = div()
             .relative()
@@ -66,18 +66,20 @@ impl RenderOnce for Switch {
             .rounded(s.r_bar)
             .line(s.bw_control, off(mix(c.input, c.primary, colour)))
             .bg(off(mix(mix(c.card, c.input, 0.82), c.primary, colour)))
+            .shadow(inside(&s.sh_well, s.bw_control))
             .child(
                 div()
                     .relative()
-                    .left(between(px(0.), m.h_sm * 0.57, way))
-                    .size(inner)
+                    .left(between(px(0.), m.h_sm * 0.57, way) + sink)
+                    .top(sink)
+                    .size(inner - sink * 2.)
                     .rounded(s.r_bar)
-                    .bg(off(mix(c.card, c.primary_foreground, colour)))
-                    .shadow(vec![shadow(0., 1., 2., 0., gpui::black().opacity(0.25), false)]),
+                    .bg(off(mix(s.knob, s.knob_on, colour)))
+                    .shadow(s.sh_knob.clone()),
             )
             .when(ringed, |d| d.child(ring(&t, s.r_bar, px(2.) + s.bw_control)));
 
-        gpui_base::Switch::new(self.id)
+        let switch = gpui_base::Switch::new(self.id)
             .track_focus(&focus)
             .checked(self.on)
             .disabled(self.disabled)
@@ -92,6 +94,7 @@ impl RenderOnce for Switch {
             .when(!self.silent, |d| {
                 let words = div().font_weight(FontWeight::MEDIUM).child(self.label);
                 d.child(if self.disabled { words.opacity(0.6) } else { words })
-            })
+            });
+        feel.wire(switch)
     }
 }

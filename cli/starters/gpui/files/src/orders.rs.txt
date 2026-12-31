@@ -1,0 +1,234 @@
+use crate::app::page;
+use crate::data::{Order, State, orders};
+use gpui::prelude::*;
+use gpui::{Context, Entity, FontWeight, SharedString, Subscription, Window, div, px};
+use paradise_gpui::{
+    self as ui, Badge, Button, ButtonVariant, Card, Choice, Column, Dialog, DialogState, Icon, InputEvent, InputState, ListState,
+    Menu, MenuItem, Place, Select, Sort, Table, TextInput, Theme, Toast, Tone,
+};
+
+pub struct OrdersPage {
+    all: Vec<Order>,
+    /// Which of them are shown, in the order they are shown in.
+    shown: Vec<usize>,
+    list: Entity<ListState>,
+    search: Entity<InputState>,
+    state: SharedString,
+    sort: Option<(usize, Sort)>,
+    pub new: Entity<DialogState>,
+    customer: Entity<InputState>,
+    tons: Entity<InputState>,
+    wrong: bool,
+    _typed: Subscription,
+}
+impl OrdersPage {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let search = cx.new(|cx| InputState::new(window, cx).placeholder("Number or customer"));
+        let typed = cx.subscribe(&search, |this: &mut Self, _, event: &InputEvent, cx| {
+            if matches!(event, InputEvent::Change) {
+                this.filter(cx)
+            }
+        });
+        let all = orders();
+        Self {
+            shown: (0..all.len()).collect(),
+            list: cx.new(|cx| ListState::new(all.len(), cx)),
+            all,
+            search,
+            state: "all".into(),
+            sort: None,
+            new: cx.new(DialogState::new),
+            customer: cx.new(|cx| InputState::new(window, cx)),
+            tons: cx.new(|cx| InputState::new(window, cx).default_value("1.0")),
+            wrong: false,
+            _typed: typed,
+        }
+    }
+    fn filter(&mut self, cx: &mut Context<Self>) {
+        let words = self.search.read(cx).value().trim().to_lowercase();
+        let state = State::ALL.into_iter().find(|s| s.name() == self.state.as_ref());
+        self.shown = (0..self.all.len())
+            .filter(|i| {
+                let o = &self.all[*i];
+                state.is_none_or(|s| s == o.state) && format!("{} {}", o.id, o.customer).to_lowercase().contains(&words)
+            })
+            .collect();
+        if let Some((column, way)) = self.sort {
+            let all = &self.all;
+            self.shown.sort_by(|a, b| {
+                let (a, b) = (&all[*a], &all[*b]);
+                let by = match column {
+                    0 => a.id.cmp(&b.id),
+                    1 => a.customer.cmp(&b.customer),
+                    2 => a.tons.total_cmp(&b.tons),
+                    3 => a.due.cmp(&b.due),
+                    _ => a.state.cmp(&b.state),
+                };
+                if way == Sort::Up { by } else { by.reverse() }
+            });
+        }
+        let count = self.shown.len();
+        self.list.update(cx, |list, cx| {
+            list.choose(None, cx);
+            list.set_count(count, cx);
+        });
+        cx.notify();
+    }
+    /// Says whether the dialog can close.
+    fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let customer = self.customer.read(cx).value().trim().to_string();
+        self.wrong = customer.is_empty();
+        cx.notify();
+        if self.wrong {
+            return false;
+        }
+        let tons = self.tons.read(cx).value().trim().parse().unwrap_or(1.);
+        let id = format!("SO-{}", 996 + self.all.len());
+        self.all.insert(0, Order { id: id.clone(), customer, tons, due: 14, state: State::Open });
+        self.filter(cx);
+        self.customer.update(cx, |field, cx| field.set_value("", window, cx));
+        ui::toast(Toast::new(format!("{id} is in the list")).tone(Tone::Success), window, cx);
+        true
+    }
+    fn dialog(&self, cx: &mut Context<Self>) -> Dialog {
+        let t = Theme::of(cx);
+        let field = |label: &'static str, field: TextInput, wrong: Option<&'static str>| {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(6.))
+                .child(div().font_weight(FontWeight::SEMIBOLD).child(label))
+                .child(field.label(label).invalid(wrong.is_some()))
+                .child(
+                    div()
+                        .h(t.metrics.fs_small * 1.5)
+                        .text_size(t.metrics.fs_small)
+                        .text_color(t.colours.destructive)
+                        .children(wrong),
+                )
+        };
+        let (this, new) = (cx.entity(), self.new.clone());
+        Dialog::new(&self.new, "New order")
+            .text("It is due in two weeks. You can change that later.")
+            .child(field("Customer", TextInput::new(&self.customer), self.wrong.then_some("Write who it is for")))
+            .child(field("Weight in tons", TextInput::new(&self.tons), None))
+            .on_confirm(move |window, cx| this.update(cx, |this, cx| this.save(window, cx)))
+            .footer(
+                Button::new("cancel", "Cancel")
+                    .variant(ButtonVariant::Outline)
+                    .on_click(move |_, window, cx| new.update(cx, |d, cx| d.close(window, cx))),
+            )
+            .footer(Button::new("save", "Save order").on_click(cx.listener(|this, _, window, cx| {
+                if this.save(window, cx) {
+                    this.new.update(cx, |d, cx| d.close(window, cx))
+                }
+            })))
+    }
+    fn table(&self, cx: &mut Context<Self>) -> Table {
+        let rows: Vec<Order> = self.shown.iter().map(|i| self.all[*i].clone()).collect();
+        let sort = |i: usize| self.sort.filter(|now| now.0 == i).map(|now| now.1);
+        let this = cx.entity();
+        Table::new(&self.list, "Orders", move |row, column, _, _| {
+            let o = &rows[row];
+            match column {
+                0 => div().font_weight(FontWeight::BOLD).child(o.id.clone()).into_any_element(),
+                1 => div().truncate().child(o.customer.clone()).into_any_element(),
+                2 => format!("{:.1}", o.tons).into_any_element(),
+                3 => o.due().into_any_element(),
+                _ => Badge::new(o.state.name()).dot().variant(o.state.colour()).into_any_element(),
+            }
+        })
+        .column(Column::new("Order").width(px(130.)).sort(sort(0)))
+        .column(Column::new("Customer").sort(sort(1)))
+        .column(Column::new("Tons").width(px(110.)).end().sort(sort(2)))
+        .column(Column::new("Due").width(px(150.)).sort(sort(3)))
+        .column(Column::new("State").width(px(130.)).sort(sort(4)))
+        .on_choose(|_, _, _| {})
+        .on_sort(move |column, _, cx| {
+            this.update(cx, |this, cx| {
+                this.sort = match this.sort {
+                    Some((now, Sort::Up)) if now == column => Some((column, Sort::Down)),
+                    Some((now, Sort::Down)) if now == column => None,
+                    _ => Some((column, Sort::Up)),
+                };
+                this.filter(cx);
+            })
+        })
+    }
+}
+impl Render for OrdersPage {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let t = Theme::of(cx);
+        let this = cx.entity();
+        let state = State::ALL.into_iter().fold(
+            Select::new("state", "State").chosen(self.state.clone()).choice(Choice::new("all", "All orders")),
+            |select, one| select.choice(Choice::new(one.name(), one.name())),
+        );
+        let more = Menu::new(
+            "more",
+            Button::new("more-button", "More").variant(ButtonVariant::Outline).icon_end(Icon::ChevronDown),
+        )
+        .place(Place::BelowEnd)
+        .item(MenuItem::new("Copy the numbers").icon(Icon::Copy).keys("Ctrl+C").on_click({
+            let this = this.clone();
+            move |window, cx| {
+                let numbers: Vec<String> = this.read(cx).shown.iter().map(|i| this.read(cx).all[*i].id.clone()).collect();
+                cx.write_to_clipboard(gpui::ClipboardItem::new_string(numbers.join("\n")));
+                ui::toast(Toast::new(format!("{} numbers copied", numbers.len())), window, cx);
+            }
+        }))
+        .line()
+        .item(MenuItem::new("Clear the search").icon(Icon::X).on_click({
+            let this = this.clone();
+            move |window, cx| {
+                this.update(cx, |this, cx| {
+                    this.state = "all".into();
+                    this.search.update(cx, |field, cx| field.set_value("", window, cx));
+                    this.filter(cx);
+                })
+            }
+        }));
+        let actions = div().flex().gap(px(8.)).child(more).child(
+            Button::new("new", "New order")
+                .icon(Icon::Plus)
+                .on_click(cx.listener(|this, _, window, cx| this.new.update(cx, |d, cx| d.open(window, cx)))),
+        );
+        let empty = self.shown.is_empty().then(|| {
+            div()
+                .absolute()
+                .inset_0()
+                .flex()
+                .flex_col()
+                .items_center()
+                .justify_center()
+                .child(div().font_weight(FontWeight::SEMIBOLD).child("No order fits"))
+                .child(div().text_color(t.colours.muted_foreground).child("Try another word or another state."))
+        });
+        page("Orders", format!("{} orders, invented for this example", self.all.len()), actions, cx)
+            .child(
+                Card::new()
+                    .flush()
+                    .fill()
+                    .child(
+                        div()
+                            .flex()
+                            .flex_none()
+                            .gap(px(12.))
+                            .p(t.metrics.pad_box)
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .child(TextInput::new(&self.search).label("Search orders").icon(Icon::Search)),
+                            )
+                            .child(div().w(px(160.)).child(state.on_change(move |state, _, cx| {
+                                this.update(cx, |this, cx| {
+                                    this.state = state.clone();
+                                    this.filter(cx);
+                                })
+                            }))),
+                    )
+                    .child(div().relative().flex_1().min_h_0().child(self.table(cx)).children(empty)),
+            )
+            .child(self.dialog(cx))
+    }
+}

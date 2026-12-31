@@ -1,6 +1,6 @@
 use crate::theme::Theme;
 use gpui::prelude::*;
-use gpui::{Corners, Div, Edges, Hsla, Pixels, Styled, div, px};
+use gpui::{App, BoxShadow, Corners, Div, Edges, ElementId, FocusHandle, Hsla, Pixels, Styled, Window, div, px};
 
 /// Lines and corners that differ from side to side, which GPUI's own helpers cannot take in one go.
 pub(crate) trait Skin: Styled + Sized {
@@ -39,6 +39,20 @@ pub(crate) trait Skin: Styled + Sized {
 }
 impl<T: Styled> Skin for T {}
 
+/// Shadows for something with a line. In CSS an inner shadow counts from the inside of the line, here from its outside.
+pub(crate) fn inside(shadows: &[BoxShadow], line: Pixels) -> Vec<BoxShadow> {
+    let mut all = shadows.to_vec();
+    for one in all.iter_mut().filter(|one| one.inset) {
+        one.spread_radius += line;
+    }
+    all
+}
+/// The focus of a control that is made anew with every drawing, and whether its ring shows.
+pub(crate) fn focus_of(id: &ElementId, window: &mut Window, cx: &mut App) -> (FocusHandle, bool) {
+    let focus = window.use_keyed_state((id.clone(), "focus"), cx, |_, cx| cx.focus_handle()).read(cx).clone();
+    let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
+    (focus, ringed)
+}
 /// The ring of the keyboard, over the parent: two pixels of colour, `gap` pixels away from it, so it shows on every ground.
 pub(crate) fn ring(t: &Theme, corner: Pixels, gap: Pixels) -> Div {
     let out = gap + px(2.);

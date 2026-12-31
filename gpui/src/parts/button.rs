@@ -1,6 +1,6 @@
-use crate::colour::{CLEAR, between, blend_shadows, faded, mix};
+use crate::colour::{CLEAR, between, blend_shadows, faded, mix, shadow};
 use crate::feel::Feel;
-use crate::skin::{Skin as _, ring};
+use crate::skin::{Skin as _, focus_of, ring};
 use crate::theme::visible;
 use crate::{Icon, Theme};
 use gpui::prelude::*;
@@ -40,6 +40,7 @@ pub struct Button {
     loading: bool,
     disabled: bool,
     full: bool,
+    open: bool,
     on_click: Option<Click>,
 }
 impl Button {
@@ -55,6 +56,7 @@ impl Button {
             loading: false,
             disabled: false,
             full: false,
+            open: false,
             on_click: None,
         }
     }
@@ -93,6 +95,30 @@ impl Button {
     pub fn on_click(mut self, then: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.on_click = Some(Rc::new(then));
         self
+    }
+}
+
+/// What can open a menu or a popover: a [`Button`] or an [`IconButton`].
+pub trait Opens: IntoElement {
+    /// Keeps the ground it has under the pointer while something of it is open.
+    fn open(self, open: bool) -> Self;
+    fn then(self, then: impl Fn(&mut Window, &mut App) + 'static) -> Self;
+}
+impl Opens for Button {
+    fn open(mut self, open: bool) -> Self {
+        self.open = open;
+        self
+    }
+    fn then(self, then: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_click(move |_, window, cx| then(window, cx))
+    }
+}
+impl Opens for IconButton {
+    fn open(self, open: bool) -> Self {
+        Self(self.0.open(open))
+    }
+    fn then(self, then: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        Self(self.0.then(then))
     }
 }
 
@@ -140,7 +166,7 @@ fn colours(variant: ButtonVariant, t: &Theme) -> (Hsla, Hsla, Hsla, Hsla, bool) 
             line,
             true,
         ),
-        ButtonVariant::Outline => (c.card, c.accent, c.card_foreground, c.edge, true),
+        ButtonVariant::Outline => (t.shape.raise, c.accent, c.card_foreground, c.edge, true),
         ButtonVariant::Ghost => (c.accent.opacity(0.), c.accent, c.foreground, CLEAR, false),
         ButtonVariant::Destructive => (
             c.destructive_soft,
@@ -159,11 +185,7 @@ impl RenderOnce for Button {
         let (m, s) = (&t.metrics, &t.shape);
         let live = !self.disabled && !self.loading;
         let feel = Feel::of(&self.id, live, &t, window, cx);
-        let focus = window
-            .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
-            .read(cx)
-            .clone();
-        let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
+        let (focus, ringed) = focus_of(&self.id, window, cx);
 
         let link = self.variant == ButtonVariant::Link;
         let (height, room, gap, letters, icon) = match self.size {
@@ -173,17 +195,35 @@ impl RenderOnce for Button {
         };
         let (ground, over, ink, line, raised) = colours(self.variant, &t);
         let (width, line) = visible(s.bw_control, line);
-        let off = |colour| if self.disabled { faded(colour, 0.5, t.colours.card) } else { colour };
-        let (ink, line) = (off(ink), off(line));
-        // The ground alone can let the page through as in CSS. Under it nothing else is drawn then.
-        let ground = if self.disabled { ground.opacity(0.5) } else { ground };
-        let shadows = if !raised || self.disabled {
-            vec![]
-        } else {
-            blend_shadows(&blend_shadows(&s.sh_control, &s.sh_lift, feel.hover), &[], feel.press)
-        };
+        // GPUI draws a shadow under the ground too. So the ground of a faded button is the finished colour and lets nothing
+        // through, and only the shadow is half there.
+        let off = |colour| if self.disabled { faded(colour, 0.5, t.colours.card) } else { feel.tone(colour, &t) };
+        let cap = if self.open { over } else { mix(ground, over, feel.hover) };
+        let (ink, line, face) = (off(ink), off(line), off(cap));
+        let mut shadows = vec![];
+        if raised {
+            let wall = f32::from(s.wall - s.press_drop * feel.press).max(0.);
+            if wall > 0. {
+                shadows.push(shadow(0., wall, 0., 0., mix(cap, gpui::black(), 0.28), false));
+            }
+            let rest = blend_shadows(&s.sh_control, &s.sh_lift, feel.hover);
+            shadows.extend(blend_shadows(&rest, &s.sh_press, feel.press));
+            if self.disabled {
+                shadows.iter_mut().for_each(|one| one.color = one.color.opacity(0.5));
+            }
+        }
         let rise = if raised { s.lift_shift * feel.hover } else { px(0.) };
         let shift = between(rise, s.press_shift, feel.press);
+        let drop = between(rise, s.press_drop, feel.press);
+        // The line of light along the top of a cap goes out while it is down.
+        let rim = (raised && s.rim > px(0.)).then(|| {
+            let light = off(mix(cap, gpui::white(), 0.1)).opacity(1. - feel.press);
+            div()
+                .absolute()
+                .inset(s.bw_control - width)
+                .rounded(s.r_control - s.bw_control)
+                .shadow(vec![shadow(0., f32::from(s.rim), 0., 0., light, true)])
+        });
         let sink = feel.sink(&t);
 
         let face = div()
@@ -192,12 +232,13 @@ impl RenderOnce for Button {
             .bottom(sink.height)
             .left(sink.width)
             .right(sink.width)
-            .plate(&Edges::all(width), line, s.r_control, mix(ground, over, feel.hover))
+            .plate(&Edges::all(width), line, s.r_control, face)
+            .children(rim)
             .shadow(shadows);
         let sized = |i: Icon| i.size(icon).colour(ink);
         let body = div()
             .relative()
-            .top(shift)
+            .top(drop)
             .left(shift)
             .size_full()
             .flex()
@@ -256,6 +297,7 @@ impl RenderOnce for Button {
             .text_size(letters)
             .text_color(ink)
             .map(|b| if live { b.cursor_pointer() } else { b.cursor_not_allowed() })
+            .when(self.open, |b| b.aria_expanded(true))
             .when_some(self.on_click, |b, then| b.on_click(move |e, window, cx| then(e, window, cx)))
             .child(body);
         feel.wire(button)

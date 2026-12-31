@@ -46,6 +46,13 @@ impl ListState {
     pub fn at(&self) -> usize {
         self.at
     }
+    pub(super) fn parts(&self) -> (usize, FocusHandle, UniformListScrollHandle) {
+        (self.count, self.focus.clone(), self.scroll.clone())
+    }
+    /// The line of the keys, the chosen one, and whether the keys are here.
+    pub(super) fn now(&self, window: &Window) -> (usize, Option<usize>, bool) {
+        (self.at, self.chosen, self.focus.is_focused(window))
+    }
     fn go(&mut self, line: usize, cx: &mut Context<Self>) {
         self.at = line.min(self.count.saturating_sub(1));
         self.scroll.scroll_to_item(self.at, ScrollStrategy::Nearest);
@@ -109,6 +116,41 @@ impl ListLine {
 type Line = Rc<dyn Fn(usize, &mut Window, &mut App) -> ListLine>;
 type Choose = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 
+/// The keys that a list and a table have in common, and what chooses a line.
+pub(super) fn go_with_keys(
+    state: &Entity<ListState>,
+    then: Option<Choose>,
+) -> (impl Fn(&gpui::KeyDownEvent, &mut Window, &mut App) + 'static, Choose) {
+    let choose: Choose = {
+        let state = state.clone();
+        Rc::new(move |i, window, cx| {
+            state.update(cx, |s, cx| s.choose(Some(i), cx));
+            if let Some(then) = &then {
+                then(i, window, cx)
+            }
+        })
+    };
+    let (state, pick) = (state.clone(), choose.clone());
+    let keys = move |e: &gpui::KeyDownEvent, window: &mut Window, cx: &mut App| {
+        if e.keystroke.modifiers.modified() {
+            return;
+        }
+        let key = e.keystroke.key.as_str();
+        let (to, at, empty) = {
+            let s = state.read(cx);
+            (s.step(key), s.at, s.count == 0)
+        };
+        if let Some(to) = to {
+            state.update(cx, |s, cx| s.go(to, cx));
+        } else if matches!(key, "enter" | "space") && !empty {
+            pick(at, window, cx);
+        } else {
+            return;
+        }
+        cx.stop_propagation();
+    };
+    (keys, choose)
+}
 /// Lines to go through with the keys: up, down, page up and down, home and end. Enter, space or the mouse chooses.
 /// Only the lines in sight are made, so a hundred thousand are as quick as ten. Give it a height, or room to grow in.
 #[derive(IntoElement)]
@@ -135,48 +177,13 @@ impl RenderOnce for List {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = Theme::of(cx);
         let id: ElementId = ("list", self.state.entity_id()).into();
-        let (count, focus, scroll) = {
-            let s = self.state.read(cx);
-            (s.count, s.focus.clone(), s.scroll.clone())
-        };
+        let (count, focus, scroll) = self.state.read(cx).parts();
         let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
-        let choose = {
-            let (state, then) = (self.state.clone(), self.on_choose);
-            Rc::new(move |i: usize, window: &mut Window, cx: &mut App| {
-                state.update(cx, |s, cx| s.choose(Some(i), cx));
-                if let Some(then) = &then {
-                    then(i, window, cx)
-                }
-            })
-        };
-        let keys = {
-            let (state, choose) = (self.state.clone(), choose.clone());
-            move |e: &gpui::KeyDownEvent, window: &mut Window, cx: &mut App| {
-                if e.keystroke.modifiers.modified() {
-                    return;
-                }
-                let key = e.keystroke.key.as_str();
-                let (to, at, empty) = {
-                    let s = state.read(cx);
-                    (s.step(key), s.at, s.count == 0)
-                };
-                if let Some(to) = to {
-                    state.update(cx, |s, cx| s.go(to, cx));
-                } else if matches!(key, "enter" | "space") && !empty {
-                    choose(at, window, cx);
-                } else {
-                    return;
-                }
-                cx.stop_propagation();
-            }
-        };
+        let (keys, choose) = go_with_keys(&self.state, self.on_choose);
         let (state, line) = (self.state.clone(), self.line);
         let lines = uniform_list("lines", count, move |range, window, cx| {
             let t = Theme::of(cx);
-            let (at, chosen, focused) = {
-                let s = state.read(cx);
-                (s.at, s.chosen, s.focus.is_focused(window))
-            };
+            let (at, chosen, focused) = state.read(cx).now(window);
             range
                 .map(|i| {
                     let one = line(i, window, cx);
@@ -234,19 +241,6 @@ fn row(
         .when(chosen, |d| d.bg(c.accent).text_color(c.accent_foreground))
         .when(!chosen, |d| d.hover(move |d| d.bg(over.opacity(0.6))))
         .on_click(move |_, window, cx| choose(i, window, cx))
-        // The mark at the side of the dense styles, as in the sidebar of the web version.
-        .when(chosen && s.side_mark > px(0.), |d| {
-            d.child(
-                div()
-                    .absolute()
-                    .left(px(-2.))
-                    .top(px(4.))
-                    .bottom(px(4.))
-                    .w(s.side_mark)
-                    .rounded_full()
-                    .bg(c.primary),
-            )
-        })
         .children(line.icon.map(|i| i.colour(c.muted_foreground)))
         .child(
             div()

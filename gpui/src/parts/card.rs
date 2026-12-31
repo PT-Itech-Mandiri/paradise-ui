@@ -12,6 +12,7 @@ pub struct Card {
     body: Vec<AnyElement>,
     footer: Vec<AnyElement>,
     flush: bool,
+    fill: bool,
 }
 impl Card {
     pub fn new() -> Self {
@@ -40,6 +41,11 @@ impl Card {
         self.flush = true;
         self
     }
+    /// As high as the room it stands in, for a list or a table that scrolls in it.
+    pub fn fill(mut self) -> Self {
+        self.fill = true;
+        self
+    }
 }
 impl ParentElement for Card {
     fn extend(&mut self, more: impl IntoIterator<Item = AnyElement>) {
@@ -57,6 +63,7 @@ impl RenderOnce for Card {
             .flex()
             .flex_col()
             .min_w_0()
+            .when(self.fill, |d| d.flex_1().min_h_0())
             .plate(&s.bw_box, c.edge, s.r_box, c.card)
             .text_color(c.card_foreground)
             .text_size(m.fs_control)

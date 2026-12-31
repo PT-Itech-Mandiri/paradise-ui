@@ -1,4 +1,4 @@
-//! Paradise UI for GPUI, the framework of the Zed editor: matte controls you can feel, in seven styles, light and dark.
+//! Paradise UI for GPUI, the framework of the Zed editor: matte controls you can feel, in eight styles, light and dark.
 //!
 //! ```ignore
 //! use gpui::*;
@@ -23,6 +23,7 @@
 
 mod colour;
 mod feel;
+mod float;
 mod fonts;
 mod ground;
 mod icon;
@@ -39,9 +40,11 @@ pub use ground::{open, root};
 pub use icon::Icon;
 pub use parts::*;
 pub use theme::{Look, Mode, Theme};
-pub use tokens::{AccentId, Colours, DensityId, Metrics, Shape, StyleId, text};
+pub use tokens::{AccentId, Colours, Curve, DensityId, Metrics, Shape, StyleId, text};
 
 /// Call this once, before the first window: it loads the fonts and sets the look.
 pub fn init(look: Look, cx: &mut gpui::App) -> gpui::Result<()> {
-    theme::init(look, cx)
+    theme::init(look, cx)?;
+    float::init(cx);
+    Ok(())
 }

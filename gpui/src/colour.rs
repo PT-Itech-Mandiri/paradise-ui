@@ -74,6 +74,14 @@ pub(crate) fn faded(colour: Hsla, keep: f32, behind: Hsla) -> Hsla {
     Rgba { r: one(a.r, b.r), g: one(a.g, b.g), b: one(a.b, b.b), a: colour.a }.into()
 }
 
+/// `brightness` of CSS.
+pub(crate) fn toned(colour: Hsla, by: f32) -> Hsla {
+    if by >= 1. {
+        return colour;
+    }
+    let c = Rgba::from(colour);
+    Rgba { r: c.r * by, g: c.g * by, b: c.b * by, a: c.a }.into()
+}
 pub(crate) fn between(from: Pixels, to: Pixels, amount: f32) -> Pixels {
     from + (to - from) * amount
 }

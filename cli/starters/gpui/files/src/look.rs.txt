@@ -1,0 +1,87 @@
+use crate::app::page;
+use gpui::prelude::*;
+use gpui::{Context, FontWeight, SharedString, Window, div, px};
+use paradise_gpui::theme::change;
+use paradise_gpui::{AccentId, Card, Choice, DensityId, Mode, Radio, RadioGroup, Select, StyleId, Theme};
+
+pub struct LookPage;
+impl Render for LookPage {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let t = Theme::of(cx);
+        let look = t.look;
+        let field = |label: &'static str, one: gpui::AnyElement, help: Option<&'static str>| {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(6.))
+                .child(div().font_weight(FontWeight::SEMIBOLD).child(label))
+                .child(one)
+                .children(help.map(|help| {
+                    div().text_size(t.metrics.fs_small).text_color(t.colours.muted_foreground).child(help)
+                }))
+        };
+        let style = StyleId::ALL
+            .into_iter()
+            .fold(Select::new("style", "Style").chosen(look.style.id()), |s, one| s.choice(Choice::new(one.id(), one.name())))
+            .on_change(|to, _, cx| {
+                if let Some(style) = StyleId::from_id(to) {
+                    change(cx, |look| look.style = style)
+                }
+            });
+        let accent = AccentId::ALL
+            .into_iter()
+            .fold(Select::new("accent", "Lead colour").chosen(look.accent.id()), |s, one| {
+                s.choice(Choice::new(one.id(), first_large(one.id())))
+            })
+            .on_change(|to, _, cx| {
+                if let Some(accent) = AccentId::from_id(to) {
+                    change(cx, |look| look.accent = accent)
+                }
+            });
+        let density = DensityId::ALL
+            .into_iter()
+            .fold(
+                Select::new("density", "Density")
+                    .chosen(look.density.map_or("own", DensityId::id))
+                    .choice(Choice::new("own", "Of the style")),
+                |s, one| s.choice(Choice::new(one.id(), first_large(one.id()))),
+            )
+            .on_change(|to, _, cx| change(cx, |look| look.density = DensityId::from_id(to)));
+        let mode = RadioGroup::new("mode", "Light or dark")
+            .across()
+            .chosen(match look.mode {
+                Mode::Light => "light",
+                Mode::Dark => "dark",
+                Mode::System => "system",
+            })
+            .radio(Radio::new("light", "Light"))
+            .radio(Radio::new("dark", "Dark"))
+            .radio(Radio::new("system", "As the system"))
+            .on_change(|to, _, cx| {
+                let mode = match to.as_ref() {
+                    "light" => Mode::Light,
+                    "dark" => Mode::Dark,
+                    _ => Mode::System,
+                };
+                change(cx, |look| look.mode = mode)
+            });
+        page("Look", "It lasts until the app is closed".into(), div(), cx).child(
+            div().max_w(px(640.)).child(
+                Card::new().title("How this app looks").text("Every page follows at once").child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(16.))
+                        .child(field("Style", style.into_any_element(), Some(look.style.about())))
+                        .child(field("Lead colour", accent.into_any_element(), None))
+                        .child(field("Density", density.into_any_element(), None))
+                        .child(field("Light or dark", mode.into_any_element(), None)),
+                ),
+            ),
+        )
+    }
+}
+fn first_large(name: &str) -> SharedString {
+    let mut letters = name.chars();
+    letters.next().map(|first| first.to_uppercase().collect::<String>() + letters.as_str()).unwrap_or_default().into()
+}

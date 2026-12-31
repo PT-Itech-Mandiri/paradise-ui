@@ -1,7 +1,8 @@
 use crate::colour::CLEAR;
 use crate::fonts::{self, Fonts};
-use crate::tokens::{self, AccentId, Colours, DensityId, Metrics, Shape, StyleId};
+use crate::tokens::{self, AccentId, Colours, Curve, DensityId, Metrics, Shape, StyleId};
 use gpui::{App, Global, Pixels, Window, WindowAppearance, px};
+use gpui_base::motion::LinearStop;
 use gpui_base::{Easing, Transition};
 use std::rc::Rc;
 use std::time::Duration;
@@ -52,25 +53,47 @@ impl Theme {
         cx.try_global::<Current>()
             .map_or_else(|| Rc::new(Theme::new(Look::default(), false)), |c| c.theme.clone())
     }
-    fn ease(&self, time: Duration) -> Transition {
-        let [a, b, c, d] = self.shape.ease;
-        let way = Transition::new(time);
-        match Easing::cubic_bezier(a, b, c, d) {
-            Ok(curve) => way.easing(curve),
-            Err(_) => way,
-        }
+    /// How a control goes down under the hand.
+    pub fn press(&self) -> Transition {
+        way(self.shape.t_press, self.shape.ease)
     }
-    /// How something under the hand moves.
+    /// How it comes up again, and how a colour changes.
     pub fn fast(&self) -> Transition {
-        self.ease(self.shape.t_fast)
+        way(self.shape.t_fast, self.shape.ease)
     }
-    /// How something that opens or slides moves.
-    pub fn slow(&self) -> Transition {
-        self.ease(self.shape.t_pop)
+    /// How a menu or a list opens.
+    pub fn pop(&self) -> Transition {
+        way(self.shape.t_pop, self.shape.ease)
+    }
+    /// How anything goes away.
+    pub fn out(&self) -> Transition {
+        way(self.shape.t_out, self.shape.ease)
+    }
+    /// How a dialog or a toast comes.
+    pub fn boxed(&self) -> Transition {
+        way(self.shape.t_box, self.shape.ease_glide)
+    }
+    /// How something goes to another place, such as the edge of a sidebar.
+    pub fn glide(&self) -> Transition {
+        way(self.shape.t_glide, self.shape.ease_glide)
+    }
+    /// How a mark goes to what is chosen: a knob, the ground of a tab, a tick.
+    pub fn mark(&self) -> Transition {
+        way(self.shape.t_glide, self.shape.ease_mark)
     }
     /// The size of a title in a card or a window.
     pub fn title_size(&self) -> Pixels {
         self.metrics.fs_control * 1.12
+    }
+}
+fn way(time: Duration, curve: Curve) -> Transition {
+    let easing = match curve {
+        Curve::Bezier([a, b, c, d]) => Easing::cubic_bezier(a, b, c, d),
+        Curve::Points(points) => Easing::linear_stops(points.iter().map(|p| LinearStop::new(*p))),
+    };
+    match easing {
+        Ok(easing) => Transition::new(time).easing(easing),
+        Err(_) => Transition::new(time),
     }
 }
 
