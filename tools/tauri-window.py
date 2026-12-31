@@ -1,8 +1,9 @@
-# tauri-window.py <program> <folder>: opens a built Tauri app in a screen of its own (Xvfb), looks at it and presses its
+# tauri-window.py <program> <folder> [tray]: opens a built Tauri app in a screen of its own (Xvfb), looks at it and presses its
 # buttons. Linux only, without a window manager: so no maximise here. It needs Xvfb, libX11 and libXtst.
 import ctypes, os, shutil, struct, subprocess, sys, tempfile, time, zlib
 
 program, out = sys.argv[1:3]
+tray = sys.argv[3:] == ["tray"]
 os.makedirs(out, exist_ok=True)
 SCREEN = ":97"
 home = tempfile.mkdtemp(prefix="paradise-window-")
@@ -62,17 +63,22 @@ try:
         # The window stands in the middle: 1080 by 720 on a screen of 1280 by 800.
         ground = dot(raw, 700, 45)
         said(f"{mode}: opens with the ground of its style", (sum(ground) > 600) == (mode == "light") and sum(ground) != 0, f"{ground} after {time.time() - t:.1f} s")
-        press(1010, 145)
-        time.sleep(0.8)
-        now = picture(f"linux-window-{mode}-press")
-        said(f"{mode}: a press changes the page", now != raw)
-        # Close is the last button of the bar.
+        # "New order". Behind its dialog the page turns darker, which shows most on the chosen line of the menu.
+        press(1088, 199)
+        time.sleep(1)
+        now = picture(f"linux-window-{mode}-dialog")
+        said(f"{mode}: New order opens its dialog", sum(dot(now, 300, 170)) < sum(dot(raw, 300, 170)) * 0.8, f"{dot(raw, 300, 170)} {dot(now, 300, 170)}")
+        # Close is the last button of the bar, and it works while the dialog is open.
         press(1158, 58)
         try:
-            p.wait(5)
+            p.wait(4)
         except subprocess.TimeoutExpired:
             pass
-        said(f"{mode}: Close ends the app", p.poll() == 0, str(p.poll()))
+        if tray:
+            gone = dot(picture(f"linux-window-{mode}-tray"), 300, 170)
+            said(f"{mode}: Close hides the window and the app goes on", p.poll() is None and gone == (0, 0, 0), f"{p.poll()} {gone}")
+        else:
+            said(f"{mode}: Close ends the app", p.poll() == 0, str(p.poll()))
         if p.poll() is None:
             p.kill()
         print("     it said:", (p.stdout.read() or "nothing")[-600:].strip())
