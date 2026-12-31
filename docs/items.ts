@@ -1,3 +1,5 @@
+import { LOADING } from "../loading/screens.ts";
+import { LOADERS } from "./loaders.ts";
 /**
  * What the showcase and the registry say about each item. `props` are ours; the rest of a part goes through to Base UI,
  * whose page is in `base`.
@@ -12,6 +14,7 @@ export const GROUPS = {
   menu: "Menus",
   nav: "Finding the way",
   data: "Data",
+  loading: "Loading",
   message: "Messages",
   show: "Pieces",
   layout: "Layout",
@@ -20,6 +23,7 @@ export const GROUPS = {
   blocks: "Screens",
   code: "Code",
 } as const;
+/** Loaders and loading screens stand on their own page as well: app/pages/loading.tsx. */
 export type GroupId = keyof typeof GROUPS;
 export type Prop = readonly [name: string, type: string, standard: string, note: string];
 export type ItemDoc = {
@@ -49,6 +53,14 @@ const size = (list: string, standard = "default"): Prop => [
   "Height, from the density",
 ];
 
+const LOADER_PROPS: readonly Prop[] = [
+  ["value", "number | null", "", "0 to 100. Without it nobody knows how long it takes"],
+  ["size", "sm | default | lg | xl", "default", "18, 32, 56 and 96 pixels. Another one with className"],
+  ["tone", "text | theme", "text", "The colour of the words around it, or the colours of the theme"],
+  ["speed", "number", "1", "2 is twice as fast"],
+  ["label", "string", "Loading", "What a screen reader says"],
+];
+
 export const ITEMS: Record<string, ItemDoc> = {
   // Theme and code
   core: item(
@@ -56,10 +68,32 @@ export const ITEMS: Record<string, ItemDoc> = {
     "Core",
     "The values and class names every component reads. It takes your own colours and leaves them as they are.",
   ),
+  foundations: item(
+    "start",
+    "Foundations",
+    "Fonts, colour rows, sizes and text roles in one go. The usual start for a project with a look of its own.",
+  ),
+  colours: item(
+    "start",
+    "Colour rows",
+    "Red, orange, yellow, teal and navy from 50 to 950, as bg-pd-red-600. Tailwind's own colours stay.",
+  ),
+  sizes: item(
+    "start",
+    "Sizes and text roles",
+    "Text steps, room and widths, and a class for each kind of text: type-title, type-body.",
+  ),
+  fonts: item(
+    "start",
+    "Fonts",
+    "Archivo, Plus Jakarta Sans, Geist Mono and Newsreader from npm, so your own server sends them, with their licence.",
+  ),
+  "font-heading": item("start", "Archivo", "For titles. SIL Open Font License."),
+  "font-serif": item("start", "Newsreader", "For stories and quotes. SIL Open Font License."),
   font: item(
     "start",
     "Plus Jakarta Sans",
-    "The brand's letters, from npm, so no page asks another server for them. SIL Open Font License.",
+    "For everything people read and press, from npm, so no page asks another server for it. SIL Open Font License.",
   ),
   "font-mono": item("start", "Geist Mono", "For code and part numbers. SIL Open Font License."),
   "font-geist": item(
@@ -527,18 +561,24 @@ export const ITEMS: Record<string, ItemDoc> = {
     "toast",
   ),
   progress: item(
-    "message",
+    "loading",
     "Progress",
     "How far a task is.",
     [["value", "number | null", "", "null when nobody knows"]],
     "progress",
   ),
   spinner: item(
-    "message",
+    "loading",
     "Spinner",
     "For less than a second or two. Longer needs a skeleton or a progress.",
   ),
-  skeleton: item("message", "Skeleton", "Holds the place of what is loading, in its size."),
+  ...Object.fromEntries(
+    Object.entries(LOADERS).map(([id, l]) => [
+      `loader-${id}`,
+      item("loading", l.title, l.about, LOADER_PROPS.slice(l.value ? 0 : 1)),
+    ]),
+  ),
+  skeleton: item("loading", "Skeleton", "Holds the place of what is loading, in its size."),
   empty: item("message", "Empty state", "Who, why, and the one thing to do about it.", [
     ["picture", "ReactNode", "", "A Pipo"],
     ["title", "string", "", ""],
@@ -731,6 +771,12 @@ export const ITEMS: Record<string, ItemDoc> = {
   orders: item("blocks", "Orders", "A table with filters, choices and the order beside it."),
   product: item("blocks", "Product", "A flange with its measures, stock and papers."),
   quotation: item("blocks", "Quotation", "A long form in steps, with a server that answers."),
+  ...Object.fromEntries(LOADING.map((s) => [s.id, item("blocks", s.title, s.about)])),
+  loading: item(
+    "code",
+    "Loading",
+    "loadingAt(40) and loadingDone() for the screen that stands in the page before the app.",
+  ),
   settings: item("blocks", "Settings", "Profile, notices, looks and who may do what."),
   inbox: item("blocks", "Inbox", "Conversations and the one that is open."),
   "sign-in": item("blocks", "Sign in", "Mail and password, then a code."),

@@ -102,6 +102,7 @@ ${Object.keys(data.fonts)
   .map((f) => `@import "${f}";\n`)
   .join("")}
 ${variant ? `@custom-variant dark (&:is(${dark} *));\n\n` : ""}${block("@theme inline", data.theme)}
+${data.utilities}
 ${block(":root", v.light)}
 ${block(dark, v.dark)}
 @keyframes paradise-slide {
@@ -135,8 +136,11 @@ export function lookOf(css: string): Look | null {
  */
 export function wear(css: string, data: Data, vars: { light: Vars; dark: Vars }, file: string) {
   const old: { light: Vars; dark: Vars } = { light: {}, dark: {} };
+  // Text steps, room and widths a project set for itself stay: its rules come after ours and win.
   const has = (v: Value) =>
-    v.kind === "theme" ? v.name in data.theme : v.name in vars.light || v.name in vars.dark;
+    v.kind === "theme"
+      ? v.name in data.theme && !/^(spacing$|text-|breakpoint-)/.test(v.name)
+      : v.name in vars.light || v.name in vars.dark;
   let out = css;
   const gone = valuesOf(css).filter(has);
   for (const v of gone) {

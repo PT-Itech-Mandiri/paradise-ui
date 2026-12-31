@@ -305,6 +305,16 @@ test("the prompts name only parts and commands that exist, in plain words", () =
     expect(llmsFull(DATA, DATA.examples)).toContain(`Part \`${a}\``);
   expect(llms(DATA)).toMatch(/^# Paradise UI\n\n> /);
 });
+test("fonts, sizes and colours can be asked for by name, and the licence of the fonts comes along", () => {
+  const p = project(shop());
+  const c = init(p, DATA, {}).changes;
+  const r = add(p, DATA, ["foundations"], c);
+  expect(c.get("public/licences/fonts.txt")).toContain("SIL OPEN FONT LICENSE");
+  expect(r.npm.filter((n) => n.startsWith("@fontsource-variable/"))).toHaveLength(4);
+  const css = c.get("src/paradise.css") ?? "";
+  for (const one of ["--color-pd-red-600:", "--text-6xl:", "--spacing:", "@utility type-title"])
+    expect(css).toContain(one);
+});
 test("the showcase gives the same prompts as the command", () => {
   for (const k of PROMPTS)
     expect(promptFor(k, WORDS, LOOK)).toBe(promptFor(k, wordsFor(DATA), LOOK));
