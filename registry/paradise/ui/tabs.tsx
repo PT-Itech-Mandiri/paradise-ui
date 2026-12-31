@@ -1,7 +1,7 @@
 "use client";
 import { Tabs as Primitive } from "@base-ui/react/tabs";
 import { cn } from "cn";
-import type * as React from "react";
+import * as React from "react";
 import { focus } from "@/registry/paradise/lib/look";
 import { Room } from "@/registry/paradise/lib/motion";
 
@@ -14,10 +14,35 @@ export function Tabs({ className, ...props }: Primitive.Root.Props) {
     />
   );
 }
-/** The mark behind or under the chosen tab moves to the next one. A long list scrolls sideways. */
+/** Says on which side there is more to scroll to, so that side can fade. */
+function useMore() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const look = () => {
+      const at = Math.abs(el.scrollLeft);
+      el.toggleAttribute("data-before", at > 1);
+      el.toggleAttribute("data-after", el.scrollWidth - el.clientWidth - at > 1);
+    };
+    const size = new ResizeObserver(look);
+    for (const e of [el, el.firstElementChild]) if (e) size.observe(e);
+    el.addEventListener("scroll", look, { passive: true });
+    return () => {
+      size.disconnect();
+      el.removeEventListener("scroll", look);
+    };
+  }, []);
+  return ref;
+}
+/** The mark behind or under the chosen tab moves to the next one. A long list scrolls sideways, and fades where it goes on. */
 export function TabsList({ className, children, ...props }: Primitive.List.Props) {
+  const box = useMore();
   return (
-    <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
+    <div
+      ref={box}
+      className="max-w-full scroll-px-9 overflow-x-auto [scrollbar-width:none] data-after:[mask-image:linear-gradient(to_left,transparent,#000_2rem)] data-before:[mask-image:linear-gradient(to_right,transparent,#000_2rem)] data-before:data-after:[mask-image:linear-gradient(to_right,transparent,#000_2rem,#000_calc(100%-2rem),transparent)]"
+    >
       <Primitive.List
         data-slot="tabs-list"
         className={cn(

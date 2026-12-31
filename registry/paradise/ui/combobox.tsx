@@ -15,7 +15,7 @@ import {
   itemTick,
   popup,
 } from "@/registry/paradise/lib/look";
-import { Glide } from "@/registry/paradise/lib/motion";
+import { Glide, useOrder } from "@/registry/paradise/lib/motion";
 import { Spinner } from "@/registry/paradise/ui/spinner";
 
 /** A list you can type in. `multiple` keeps the choices as chips. For a server, give new `items` and `filter={null}`. */
@@ -62,22 +62,32 @@ export function ComboboxInput({
     </Primitive.InputGroup>
   );
 }
-/** The field of a `multiple` combobox: chips, and room to type behind them. */
-export function ComboboxChips<Value>({
-  className,
-  placeholder,
-  label = (v) => String(v),
-  id,
-  "aria-label": name,
-}: {
+type ChipsProps<Value> = {
   className?: string;
   "aria-label"?: string;
   placeholder?: string;
   label?: (value: Value) => string;
   id?: string;
-}) {
+};
+/** The field of a `multiple` combobox: chips, and room to type behind them. */
+export function ComboboxChips<Value>(props: ChipsProps<Value>) {
+  return (
+    <Primitive.Value>{(value: Value[]) => <Chips value={value} {...props} />}</Primitive.Value>
+  );
+}
+/** The chips behind one that goes away close up, unless a key took it. */
+function Chips<Value>({
+  value,
+  className,
+  placeholder,
+  label = (v) => String(v),
+  id,
+  "aria-label": name,
+}: ChipsProps<Value> & { value: Value[] }) {
+  const box = useOrder<HTMLDivElement>(value);
   return (
     <Primitive.Chips
+      ref={box}
       data-slot="combobox-chips"
       className={cn(
         field,
@@ -87,37 +97,31 @@ export function ComboboxChips<Value>({
         className,
       )}
     >
-      <Primitive.Value>
-        {(value: Value[]) => (
-          <>
-            {value.map((v) => (
-              <Primitive.Chip
-                key={label(v)}
-                aria-label={label(v)}
-                className={cn(
-                  "flex min-h-[calc(var(--h-sm)*0.85)] min-w-0 items-center gap-1 rounded-[min(var(--r-tag),12px)] bg-muted py-0.5 pr-1 pl-2.5 leading-tight wrap-anywhere transition-opacity duration-(--m-pop) starting:opacity-0 pointer-coarse:min-h-8 text-(length:--fs-small) font-semibold data-highlighted:bg-accent",
-                  focus,
-                )}
-              >
-                {label(v)}
-                <Primitive.ChipRemove
-                  aria-label={`Remove ${label(v)}`}
-                  className="flex size-4.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-foreground pointer-coarse:size-8 [&_svg]:size-3.5"
-                >
-                  <IconX aria-hidden />
-                </Primitive.ChipRemove>
-              </Primitive.Chip>
-            ))}
-            <Primitive.Input
-              id={id}
-              aria-label={name}
-              data-control=""
-              placeholder={value.length ? "" : placeholder}
-              className="h-[calc(var(--h-sm)*0.85)] min-w-16 flex-1 bg-transparent px-1 outline-none placeholder:text-muted-foreground"
-            />
-          </>
-        )}
-      </Primitive.Value>
+      {value.map((v) => (
+        <Primitive.Chip
+          key={label(v)}
+          aria-label={label(v)}
+          className={cn(
+            "flex min-h-[calc(var(--h-sm)*0.85)] min-w-0 items-center gap-1 rounded-[min(var(--r-tag),12px)] bg-muted py-0.5 pr-1 pl-2.5 leading-tight wrap-anywhere pointer-coarse:min-h-8 text-(length:--fs-small) font-semibold data-highlighted:bg-accent",
+            focus,
+          )}
+        >
+          {label(v)}
+          <Primitive.ChipRemove
+            aria-label={`Remove ${label(v)}`}
+            className="flex size-4.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-foreground pointer-coarse:size-8 [&_svg]:size-3.5"
+          >
+            <IconX aria-hidden />
+          </Primitive.ChipRemove>
+        </Primitive.Chip>
+      ))}
+      <Primitive.Input
+        id={id}
+        aria-label={name}
+        data-control=""
+        placeholder={value.length ? "" : placeholder}
+        className="h-[calc(var(--h-sm)*0.85)] min-w-16 flex-1 bg-transparent px-1 outline-none placeholder:text-muted-foreground"
+      />
     </Primitive.Chips>
   );
 }

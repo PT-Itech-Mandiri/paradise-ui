@@ -1,7 +1,7 @@
 "use client";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { IconCopy, IconDownload, IconPhoto } from "@tabler/icons-react";
+import { IconCheck, IconCopy, IconDownload, IconPhoto, IconX } from "@tabler/icons-react";
 import * as React from "react";
 import { useWork } from "@/registry/paradise/hooks/use-work";
 import { Turn } from "@/registry/paradise/lib/motion";
@@ -162,12 +162,19 @@ export function WallpaperCard() {
           <Button
             size="sm"
             variant="ghost"
-            aria-label="Copy the recipe"
-            state={copy.state}
+            aria-label={copy.state === "done" ? "Copied" : "Copy the recipe"}
             onClick={() => void copy.run()}
             className="-my-1 -mr-1.5 font-sans"
           >
-            <IconCopy />
+            <Turn on={copy.state} way="pop" className="flex">
+              {copy.state === "done" ? (
+                <IconCheck aria-hidden />
+              ) : copy.state === "error" ? (
+                <IconX aria-label="Could not copy" />
+              ) : (
+                <IconCopy aria-hidden />
+              )}
+            </Turn>
             Copy
           </Button>
         </div>

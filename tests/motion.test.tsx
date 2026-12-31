@@ -138,7 +138,7 @@ function Save({ work }: { work: () => Promise<unknown> }) {
 }
 test("the work behind a button runs once, says how it ended and gives the words back", async () => {
   vi.useFakeTimers();
-  let end = [(_: unknown) => {}, (_: unknown) => {}];
+  let end: ((v?: unknown) => void)[] = [];
   const work = vi.fn(() => new Promise((yes, no) => (end = [yes, no])));
   render(<Save work={work} />);
   const button = screen.getByRole("button");
@@ -172,7 +172,7 @@ function Rows({ n }: { n: number }) {
     </>
   );
 }
-test("rows glide to their new place, and a long list does not try", async () => {
+test("rows glide to their new place, and a long list fades in as one", async () => {
   // Nothing is laid out here: a line is twenty pixels under the one before.
   const top = vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function at(
     this: HTMLElement,
@@ -190,7 +190,7 @@ test("rows glide to their new place, and a long list does not try", async () => 
   moves = [];
   render(<Rows n={80} />);
   await user.click(screen.getByText("turn"));
-  expect(moves).toHaveLength(0);
+  expect(moves.map((m) => m.frames[0])).toEqual([{ opacity: 0.35 }]);
   top.mockRestore();
 });
 

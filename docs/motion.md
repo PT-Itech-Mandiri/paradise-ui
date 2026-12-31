@@ -72,6 +72,7 @@ const save = useWork(() => api.save(order));
 | button, icon-button, toggle, toolbar      | same time down and up        | down at once, up slower; darker, smaller or lower as the style has it                                             |
 | button while it works                     | text jumped aside for the spinner | same width; spinner, then a tick or a cross in the same place; a failed one shakes                          |
 | toggle-group, segmented-control, tabs     | the mark moved, not its width | mark goes and grows to the chosen one, turns round half way                                                      |
+| tabs, a list that is too long | cut at the edge | fades on the side where it goes on; the chosen tab never stands in the fade |
 | pagination                                | nothing                      | the mark goes to the new page; the arrows keep the focus at the ends                                              |
 | checkbox, radio-group, switch             | tick grew                    | tick grows, goes quicker than it comes; the knob gets a little smaller while pressed                                         |
 | slider                                    | knob grew                    | knob grows under the finger, value follows without delay                                                         |
@@ -82,6 +83,7 @@ const save = useWork(() => api.save(order));
 | Part                                          | Before                             | Now                                                                                         |
 | --------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------- |
 | popover, menu, context-menu, select, combobox, autocomplete, date-picker, preview-card | grew, closed in a fixed 100 ms, not from the left or right | grow out of what opened them, go back the same way, quicker |
+| combobox, chips | faded in, gone at once | the ones behind a removed chip close up, unless a key took it |
 | menubar                                       | each menu blinked in               | the next menu slides over from the last one                                                 |
 | submenu                                       | nothing from the side              | comes out of its line                                                                       |
 | lines in them                                 | nothing                            | one ground glides after the mouse; with the keys it is there at once; the tick grows        |
@@ -106,7 +108,7 @@ const save = useWork(() => api.save(order));
 | accordion, collapsible        | text slid, everything under it jumped | the height glides both ways                                                                     |
 | tree                          | arrow turned, branches jumped         | branches fold and unfold                                                                        |
 | sidebar                       | jumped                                | one layout change, then the page slides to its place; the mark goes to the current page         |
-| data-table                    | nothing                               | rows glide to their place after sorting, new ones fade in; the arrow turns; `detail` unfolds under a row |
+| data-table                    | nothing                               | up to 12 rows glide to their place after sorting; a longer table, or a page of other rows, fades in as one; the arrow turns; `detail` unfolds under a row |
 | tag, file lists, quotation lines | nothing                            | a new one makes room, a removed one closes its gap                                              |
 | tabs, content                 | nothing                               | comes from the side of its tab, the box glides to its height                                    |
 | stepper                       | nothing                               | the line fills, the tick pops                                                                   |
@@ -139,7 +141,7 @@ const save = useWork(() => api.save(order));
 - From one order to the next while the panel is open. People go through twenty of them.
 - Slider, resizable and drawer under the finger. They follow it, anything more is lag.
 - The value in a select, a number field and an OTP. Someone is reading or typing it.
-- Lists of more than 60 rows. Too much to follow and too much to draw.
+- The single rows of a long list (a table over 12 rows, other lists over 60). A row that moves makes the browser look at every cell in it again: with 25 rows a sort took twice as long to show. The list fades in as one instead.
 - Card, table, breadcrumb, description-list, timeline, comment, chart, avatar, kbd, separator. Nothing in them opens or answers a press.
 
 ## What moves besides transform and opacity

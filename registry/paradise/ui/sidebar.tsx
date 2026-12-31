@@ -27,6 +27,7 @@ export function useSidebar() {
 export function SidebarProvider({
   defaultNarrow = false,
   className,
+  children,
   ...props
 }: React.ComponentProps<"div"> & { defaultNarrow?: boolean }) {
   const [narrow, setNarrow] = React.useState(defaultNarrow);
@@ -37,13 +38,14 @@ export function SidebarProvider({
     [narrow, phone, open],
   );
   const box = React.useRef<HTMLDivElement>(null);
+  const under = React.useRef<HTMLSpanElement>(null);
   const edge = React.useRef<number | null>(null);
   const run = React.useRef<Animation>(null);
   // The page is laid out once, for the new width, and then glides there over the sidebar. A width that changes in every frame
   // would lay out a whole table sixty times a second.
   React.useLayoutEffect(() => {
     const page = box.current?.querySelector<HTMLElement>(":scope > [data-slot=sidebar] + *");
-    if (!box.current || !page) return;
+    if (!box.current || !under.current || !page) return;
     const now = page.offsetLeft;
     const seen = run.current ? new DOMMatrixReadOnly(getComputedStyle(page).transform).m41 : 0;
     const by = edge.current === null ? 0 : edge.current + seen - now;
@@ -55,7 +57,8 @@ export function SidebarProvider({
     if (!a) return;
     const root = box.current;
     root.dataset.moving = "";
-    root.style.setProperty("--sidebar-was", `${Math.max(now, now + by)}px`);
+    // On an element of its own: a value on the root would make the browser look at everything on the page again.
+    under.current.style.width = `${Math.max(now, now + by)}px`;
     a.onfinish = () => {
       if (run.current !== a) return;
       run.current = null;
@@ -68,11 +71,18 @@ export function SidebarProvider({
         ref={box}
         data-slot="sidebar-provider"
         className={cn(
-          "relative isolate flex min-h-dvh w-full overflow-x-clip before:absolute before:inset-y-0 before:left-0 before:-z-1 before:w-(--sidebar-was) before:bg-sidebar not-data-moving:before:hidden data-moving:[&>[data-slot=sidebar]+*]:relative data-moving:[&>[data-slot=sidebar]+*]:z-1 data-moving:[&>[data-slot=sidebar]+*]:bg-background data-moving:[&>[data-slot=sidebar]+*]:outline data-moving:[&>[data-slot=sidebar]+*]:outline-sidebar-border",
+          "relative isolate flex min-h-dvh w-full overflow-x-clip data-moving:[&>[data-slot=sidebar]+*]:relative data-moving:[&>[data-slot=sidebar]+*]:z-1 data-moving:[&>[data-slot=sidebar]+*]:bg-background data-moving:[&>[data-slot=sidebar]+*]:outline data-moving:[&>[data-slot=sidebar]+*]:outline-sidebar-border",
           className,
         )}
         {...props}
-      />
+      >
+        {children}
+        <span
+          ref={under}
+          aria-hidden
+          className="absolute inset-y-0 left-0 -z-1 hidden bg-sidebar in-data-moving:block"
+        />
+      </div>
     </Context>
   );
 }

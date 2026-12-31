@@ -95,7 +95,8 @@ export function DataTable<Row>({
   const setPage = (next: number) => setPlace({ page: next, rows });
   const sorted = React.useMemo(() => sortRows(rows, columns, sort), [rows, columns, sort]);
   const shown = sorted.slice((page - 1) * size, page * size);
-  const body = useOrder<HTMLTableSectionElement>(loading || sorted);
+  // A row that moves makes the browser look at every cell in it again, so only a short table lets each row go its own way.
+  const body = useOrder<HTMLTableSectionElement>(loading || sorted, { most: 12 });
   const [opened, setOpened] = React.useState<ReadonlySet<string>>(new Set());
   const fold = (id: string) =>
     setOpened((o) => {

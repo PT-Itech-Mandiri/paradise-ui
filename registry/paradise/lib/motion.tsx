@@ -16,20 +16,23 @@ export function read(el: Element, name: string): number {
     ? all.reduce((n, v) => n * Number.parseFloat(v) * (/[\d.]s$/.test(v) ? 1000 : 1), 1)
     : 0;
 }
+/** A time and a curve of the style, for `animate`. Null when nothing should move. */
+function pace(el: Element, time = "--m-glide", curve = "--ease-glide", more = 1) {
+  const duration = read(el, time) * more;
+  return duration && typeof el.animate === "function"
+    ? { duration, easing: styleOf(el).getPropertyValue(curve).trim() || "ease-out" }
+    : null;
+}
 /** Plays frames with a time and a curve of the style. Null when nothing should move. */
 export function play(
   el: Element,
   frames: Keyframe[],
-  time = "--m-glide",
-  curve = "--ease-glide",
-  more = 1,
+  time?: string,
+  curve?: string,
+  more?: number,
 ) {
-  const duration = read(el, time) * more;
-  if (!duration || !el.animate) return null;
-  return el.animate(frames, {
-    duration,
-    easing: styleOf(el).getPropertyValue(curve).trim() || "ease-out",
-  });
+  const how = pace(el, time, curve, more);
+  return how && el.animate(frames, how);
 }
 /** Whether the last thing someone touched was a key. Lists answer keys at once and follow the mouse. */
 let byKey = false;
@@ -389,42 +392,59 @@ function Guest({
 
 /**
  * Rows, lines or tags that keep their identity glide to their new place when `on` changes, and new ones fade in. The order in the
- * page is the new one at once; only what is seen follows. Nothing moves while someone types, and not in a list of more than `most`.
+ * page is the new one at once; only what is seen follows. When most of them are others, or there are more than `most`, the box
+ * fades in as one. Nothing moves while someone types.
  */
 export function useOrder<T extends HTMLElement>(on: unknown, { most = 60, still = false } = {}) {
   const box = React.useRef<T>(null);
-  const was = React.useRef(new Map<Element, readonly [number, number]>());
+  const was = React.useRef(new Map<Element, readonly [number, number] | null>());
   const run = React.useRef(new Map<Element, Animation>());
   const last = React.useRef(on);
-  // After every change, so that the next movement starts from what was really there.
-  React.useLayoutEffect(() => {
-    const changed = !Object.is(last.current, on);
-    last.current = on;
+  const places = () => {
     const all = [...(box.current?.children ?? [])].filter(
       (e): e is HTMLElement => e instanceof HTMLElement && e.dataset.slot !== "glide",
     );
+    const round = box.current?.offsetParent ?? document.body;
+    return new Map(all.map((e) => [e, all.length > most ? null : placeIn(e, round)] as const));
+  };
+  // Looked up while the page still stands as it was: that costs nothing, and only when the order is about to change.
+  if (!Object.is(last.current, on)) was.current = places();
+  React.useLayoutEffect(() => {
+    if (Object.is(last.current, on)) return;
+    last.current = on;
     const old = was.current;
-    was.current = new Map(
-      all.length > most
-        ? []
-        : all.map((e) => [e, placeIn(e, box.current?.offsetParent ?? document.body)]),
-    );
+    was.current = new Map();
     const typing = byKey && document.activeElement?.matches("input,textarea");
-    if (!changed || !old.size || still || typing) return;
-    const moves = all.flatMap((e): (readonly [HTMLElement, readonly [number, number] | null])[] => {
-      const now = was.current.get(e);
+    if (!old.size || still || typing || !box.current) return;
+    // First everything is read, then everything moves. In turns the browser would work out the page again for every row.
+    const glide = pace(box.current);
+    const fade = pace(box.current, "--m-pop", "--ease");
+    const now = [...places()];
+    const other = now.filter(([e]) => !old.has(e)).length;
+    const begins = now[0]?.[0] === old.keys().next().value;
+    // Mostly others, or too many to follow: then the box as one, which is far less work than every row by itself.
+    if (other * 2 > now.length || now.some(([, at]) => !at) || [...old.values()].includes(null)) {
+      for (const a of run.current.values()) a.cancel();
+      run.current.clear();
+      if (fade && (other * 2 > now.length || !begins))
+        box.current.animate([{ opacity: 0.35 }, { opacity: 1 }], fade);
+      return;
+    }
+    const moves = now.map(([e, at]) => {
       const then = old.get(e);
-      if (!now) return [];
-      if (!then) return [[e, null]];
+      if (!then || !at) return [e, null] as const;
       const seen = run.current.has(e) ? new DOMMatrixReadOnly(styleOf(e).transform) : null;
-      return [[e, [then[0] - now[0] + (seen?.m41 ?? 0), then[1] - now[1] + (seen?.m42 ?? 0)]]];
+      return [
+        e,
+        [then[0] - at[0] + (seen?.m41 ?? 0), then[1] - at[1] + (seen?.m42 ?? 0)],
+      ] as const;
     });
     for (const [e, by] of moves) {
       if (by && Math.hypot(by[0], by[1]) < 1) continue;
       run.current.get(e)?.cancel();
       const a = by
-        ? play(e, [{ transform: shift(by[0], by[1]) }, { transform: "none" }])
-        : play(e, [{ opacity: 0.35 }, { opacity: 1 }], "--m-pop", "--ease");
+        ? glide && e.animate([{ transform: shift(by[0], by[1]) }, { transform: "none" }], glide)
+        : fade && e.animate([{ opacity: 0.35 }, { opacity: 1 }], fade);
       if (!a) continue;
       run.current.set(e, a);
       a.onfinish = () => run.current.get(e) === a && run.current.delete(e);

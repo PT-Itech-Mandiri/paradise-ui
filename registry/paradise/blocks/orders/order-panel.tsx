@@ -1,7 +1,16 @@
 "use client";
-import { IconCopy, IconDots, IconPrinter, IconTrash, IconTruck } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconCopy,
+  IconDots,
+  IconPrinter,
+  IconTrash,
+  IconTruck,
+  IconX,
+} from "@tabler/icons-react";
 import * as React from "react";
 import { useWork } from "@/registry/paradise/hooks/use-work";
+import { Turn } from "@/registry/paradise/lib/motion";
 import { AlertDialog, AlertDialogContent } from "@/registry/paradise/ui/alert-dialog";
 import { Avatar } from "@/registry/paradise/ui/avatar";
 import { Badge, type BadgeVariant } from "@/registry/paradise/ui/badge";
@@ -19,10 +28,19 @@ import {
   MenuTrigger,
 } from "@/registry/paradise/ui/menu";
 import { Separator } from "@/registry/paradise/ui/separator";
+import { Spinner } from "@/registry/paradise/ui/spinner";
 import { Tab, TabPanel, TabPanels, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { Timeline, TimelineItem } from "@/registry/paradise/ui/timeline";
 import { toast } from "@/registry/paradise/ui/toast";
 import { day, money, type Order, type State } from "./data";
+
+/** In front of the words, so that it works with any button a project has. */
+const SIGN = {
+  idle: <IconTruck aria-hidden />,
+  loading: <Spinner />,
+  done: <IconCheck aria-label="Done" />,
+  error: <IconX aria-label="That did not work" />,
+};
 
 export const STATE: Record<State, BadgeVariant> = {
   New: "neutral",
@@ -65,8 +83,14 @@ export function OrderPanel({
         {head}
       </div>
       <div className="flex gap-2">
-        <Button className="flex-1" state={truck.state} onClick={() => void truck.run()}>
-          <IconTruck />
+        <Button
+          className="flex-1"
+          aria-busy={truck.state === "loading"}
+          onClick={() => void truck.run()}
+        >
+          <Turn on={truck.state} way="pop" className="flex">
+            {SIGN[truck.state]}
+          </Turn>
           Book a truck
         </Button>
         <ButtonGroup>

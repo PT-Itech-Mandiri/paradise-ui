@@ -101,7 +101,7 @@ test("no component reads a value that the core does not have", () => {
     }
   }
   expect(
-    [...lost].filter((l) => !/--(field|row|chart-|nested-dialogs|sidebar-was|long)$/.test(l)),
+    [...lost].filter((l) => !/--(field|row|chart-|nested-dialogs|long)$/.test(l)),
   ).toEqual([]);
   for (const id of STYLE_IDS)
     expect(Object.keys(light).filter((k) => !(k in styleVars(id, "light")))).toEqual([]);
