@@ -8,7 +8,7 @@ import { DENSITY_IDS, STYLES } from "@/themes/shape";
 
 export const KEY = "paradise-ui";
 const FONTS = [
-  { value: "jakarta", label: "Jakarta" },
+  { value: "jakarta", label: "Archivo" },
   { value: "geist", label: "Geist" },
   { value: "bricolage", label: "Bricolage" },
 ] as const;

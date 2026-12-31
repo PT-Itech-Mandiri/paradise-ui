@@ -1,14 +1,17 @@
 import {
   IconBrandCss3,
   IconBriefcase,
+  IconColorSwatch,
   IconDeviceDesktop,
   IconDeviceMobile,
   IconHandClick,
   IconLayoutDashboard,
+  IconLoader,
   IconLayoutGrid,
   IconPalette,
   IconRocket,
   IconSearch,
+  IconTypography,
 } from "@tabler/icons-react";
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
@@ -36,6 +39,10 @@ import { SCREENS } from "./screens";
 
 const Home = React.lazy(() => import("./pages/home"));
 const Start = React.lazy(() => import("./pages/start"));
+const Colours = React.lazy(() => import("./pages/colours"));
+const Type = React.lazy(() => import("./pages/type"));
+const Loading = React.lazy(() => import("./pages/loading"));
+const LoadingDemo = React.lazy(() => import("./pages/loading-demo"));
 const Themes = React.lazy(() => import("./pages/themes"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
@@ -71,14 +78,29 @@ const PAGES = [
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
 ];
 
+const FOUNDATIONS = [
+  { path: "colours", label: "Colours", icon: <IconColorSwatch /> },
+  { path: "type", label: "Type", icon: <IconTypography /> },
+  { path: "loading", label: "Loading", icon: <IconLoader /> },
+];
+
 export function App() {
-  const [area = "", id = ""] = usePath();
+  const [area = "", id = "", hold = ""] = usePath();
   // A screen alone, as an app would show it. The page `view` puts it in a frame.
   const Screen = area === "screens" ? SCREENS[id]?.Screen : undefined;
   if (Screen)
     return (
       <Look>
         <Screen key={id} />
+      </Look>
+    );
+  // A loading screen over a page, for the frame on the page "Loading". `/hold` keeps it there.
+  if (area === "starts")
+    return (
+      <Look>
+        <React.Suspense>
+          <LoadingDemo id={id} hold={hold === "hold"} />
+        </React.Suspense>
       </Look>
     );
   return (
@@ -101,7 +123,12 @@ function Shell({ area, id }: { area: string; id: string }) {
     return [
       {
         label: "Pages",
-        items: PAGES.map((p) => ({ id: p.path, label: p.label, icon: p.icon, run: go(p.path) })),
+        items: [...PAGES, ...FOUNDATIONS].map((p) => ({
+          id: p.path,
+          label: p.label,
+          icon: p.icon,
+          run: go(p.path),
+        })),
       },
       {
         label: "Screens",
@@ -130,7 +157,7 @@ function Shell({ area, id }: { area: string; id: string }) {
         ? ITEMS[id]?.title
         : area === "view"
           ? SCREENS[id]?.label
-          : PAGES.find((p) => p.path === area)?.label;
+          : [...PAGES, ...FOUNDATIONS].find((p) => p.path === area)?.label;
     document.title = title ? `${title} · Paradise UI` : "Paradise UI";
   }, [area, id]);
   const page =
@@ -140,6 +167,12 @@ function Shell({ area, id }: { area: string; id: string }) {
       <View key={id} id={id} />
     ) : area === "start" ? (
       <Start />
+    ) : area === "colours" ? (
+      <Colours />
+    ) : area === "type" ? (
+      <Type />
+    ) : area === "loading" ? (
+      <Loading />
     ) : area === "themes" ? (
       <Themes />
     ) : area === "products" ? (
@@ -162,6 +195,13 @@ function Shell({ area, id }: { area: string; id: string }) {
         </SidebarHeader>
         <SidebarGroup>
           {PAGES.map((p) => (
+            <SidebarItem key={p.path} href={`#/${p.path}`} icon={p.icon} active={area === p.path}>
+              {p.label}
+            </SidebarItem>
+          ))}
+        </SidebarGroup>
+        <SidebarGroup label="Foundations">
+          {FOUNDATIONS.map((p) => (
             <SidebarItem key={p.path} href={`#/${p.path}`} icon={p.icon} active={area === p.path}>
               {p.label}
             </SidebarItem>
@@ -222,7 +262,9 @@ function Shell({ area, id }: { area: string; id: string }) {
           <LookBar />
         </TopBar>
         <main className="flex min-w-0 flex-1 flex-col px-4 py-6 sm:px-8 sm:py-9">
-          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>{page}</React.Suspense>
+          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>
+            {page}
+          </React.Suspense>
         </main>
       </div>
       <CommandPalette
