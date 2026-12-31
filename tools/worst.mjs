@@ -79,7 +79,9 @@ for (const style of styles.split(","))
               const round = Number.parseFloat(getComputedStyle(card).borderBottomLeftRadius);
               if (round < 8 || r.bottom - t.bottom > 3) return [];
               const at = document.elementFromPoint(r.left + 2, r.bottom - 2);
-              return card.contains(at) ? [`the table covers the corner of ${card.dataset.worst}`] : [];
+              return card.contains(at)
+                ? [`the table covers the corner of ${card.dataset.worst}`]
+                : [];
             },
           ),
         )),
