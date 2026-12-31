@@ -106,7 +106,7 @@ export function LookBar() {
         value={look.density ?? "own"}
         onValueChange={(d) => setLook({ density: d === "own" || !d ? null : d })}
         options={[
-          { value: "own" as const, label: "Its density" },
+          { value: "own" as const, label: "Usual density" },
           ...DENSITY_IDS.map((value) => ({ value, label: cap(value) })),
         ]}
       />
