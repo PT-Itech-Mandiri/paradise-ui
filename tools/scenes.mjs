@@ -61,6 +61,9 @@ export const SCENES = {
       await run(200, "mouse goes a line down");
       await over(p.getByRole("menuitem", { name: "Move to" }));
       await run(480, "menu in the menu");
+      // A press while that one is open only closes it.
+      await over(p.getByRole("menuitem", { name: "Change" }));
+      await run(500, "and closes");
       await click(p, p.getByRole("menuitemcheckbox"));
       await run(260, "tick goes");
       await click(p, p.getByRole("menuitemcheckbox"));
@@ -206,7 +209,7 @@ export const SCENES = {
       await run(300, "opens");
       const next = p.getByRole("button", { name: "Service" });
       await over(next);
-      await wait(60);
+      await wait(34);
       await p.mouse.move((await next.boundingBox()).x + 12, (await next.boundingBox()).y + 9);
       await run(420, "the one beside it");
       await p.keyboard.press("Escape");

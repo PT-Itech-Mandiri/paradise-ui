@@ -182,7 +182,8 @@ async function round(id, [role, name, box, how = "click"], style, mode) {
   // Half way in, and out again.
   for (const ms of [20, 60, 110]) {
     await hit();
-    if (how === "hover") await popup.waitFor({ timeout: 1500 }).catch(() => undefined);
+    // Esc before there is anything has nothing to close.
+    await popup.waitFor({ timeout: 1500 }).catch(() => undefined);
     await wait(ms);
     await off();
     await clean(`closed after ${ms} ms`);
