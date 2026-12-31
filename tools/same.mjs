@@ -16,6 +16,8 @@ const servers = [one, two].map((dist, i) =>
     stdio: "ignore",
   }),
 );
+// Also when it breaks off half way.
+process.on("exit", () => servers.forEach((s) => s.kill()));
 await new Promise((r) => setTimeout(r, 700));
 const b = await launch();
 const pages = [];
@@ -61,5 +63,4 @@ for (const id of [...ids.map((i) => `components/${i}`), ...(at === 0 ? ["setting
 }
 console.log(`${n} compared, ${bad} differ`);
 await b.close();
-for (const s of servers) s.kill();
 process.exit(0);

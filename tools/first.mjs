@@ -30,6 +30,8 @@ const servers = builds.split(",").map((dist, i) =>
     stdio: "ignore",
   }),
 );
+// Also when it breaks off half way.
+process.on("exit", () => servers.forEach((s) => s.kill()));
 await new Promise((r) => setTimeout(r, 700));
 const b = await launch();
 const mid = (a) => a.toSorted((x, y) => x - y)[Math.floor(a.length / 2)] ?? 0;
@@ -215,5 +217,4 @@ for (const [id, [path, role, name, box]] of Object.entries(WHAT)) {
   for (const { p } of pages) await p.context().close();
 }
 await b.close();
-for (const s of servers) s.kill();
 process.exit(0);
