@@ -204,14 +204,10 @@ export function RangeFaders({
           </Slider.Track>
         </Slider.Control>
         {steps <= 24 && (
-          <span
-            aria-hidden
-            className="flex justify-between *:h-1.5 *:w-[2px] *:rounded-full *:bg-(--line)"
-            style={{ paddingInline: CAP / 2 - 1 }}
-          >
+          <span aria-hidden className="flex justify-between" style={{ paddingInline: CAP / 2 - 1 }}>
             {Array.from({ length: steps + 1 }, (_, i) => (
               // oxlint-disable-next-line react/no-array-index-key
-              <span key={i} />
+              <span key={i} className="h-1.5 w-[2px] rounded-full bg-(--line)" />
             ))}
           </span>
         )}

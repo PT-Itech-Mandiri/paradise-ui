@@ -90,7 +90,7 @@ export function WallpaperCard() {
         <svg
           aria-hidden
           viewBox="0 0 360 200"
-          className="pointer-events-none absolute inset-0 size-full *:transition-[fill,stroke] *:duration-(--m-box)"
+          className="pointer-events-none absolute inset-0 size-full [&>circle]:transition-[fill,stroke] [&>circle]:duration-(--m-box) [&>path]:transition-[fill,stroke] [&>path]:duration-(--m-box) [&>rect]:transition-[fill,stroke] [&>rect]:duration-(--m-box)"
           preserveAspectRatio="xMidYMid slice"
         >
           <circle cx="54" cy="48" r="36" fill={pair.shape} />

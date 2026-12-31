@@ -50,10 +50,7 @@ export function DrawerContent({
     <Primitive.Portal>
       <Primitive.Backdrop className="fixed inset-0 z-50 min-h-dvh data-closed:pointer-events-none bg-[rgb(20_18_30/0.5)] opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-[calc(var(--m-box)*1.2)] ease-(--ease-glide) data-closed:opacity-0 data-closed:duration-[calc(var(--m-out)*1.7*var(--drawer-swipe-strength,1))] starting:opacity-0 data-swiping:duration-0" />
       <Primitive.Viewport
-        className={cn(
-          "fixed inset-0 z-50 flex data-closed:pointer-events-none",
-          PLACE[side].view,
-        )}
+        className={cn("fixed inset-0 z-50 flex data-closed:pointer-events-none", PLACE[side].view)}
       >
         <Primitive.Popup
           data-slot="drawer-content"
@@ -133,7 +130,11 @@ export function DrawerFooter({ className, ...props }: React.ComponentProps<"div"
   return (
     <div
       data-slot="drawer-footer"
-      className={cn("flex gap-2 border-t border-border p-5 *:flex-1", beat, className)}
+      className={cn(
+        "flex gap-2 border-t border-border p-5 [&>a]:flex-1 [&>button]:flex-1",
+        beat,
+        className,
+      )}
       {...props}
     />
   );

@@ -28,15 +28,33 @@ const inside = async ([find, name, beside, box], heavy, [part, parts], most) => 
   const stage = document.querySelector("[data-stage]") ?? document;
   const word = (t) => [...stage.querySelectorAll(find)].find((e) => e.textContent.includes(t));
   const first = word(name);
-  const next = beside === null ? null : beside ? word(beside) : first.closest("li")?.nextElementSibling?.querySelector("button");
+  const next =
+    beside === null
+      ? null
+      : beside
+        ? word(beside)
+        : first.closest("li")?.nextElementSibling?.querySelector("button");
   const all = () => [...document.querySelectorAll(box)].filter((e) => e.getClientRects().length);
   const at = (e) => {
     const r = e.getBoundingClientRect();
-    return { bubbles: true, cancelable: true, composed: true, button: 0, detail: 1, pointerType: "mouse", pointerId: 1, isPrimary: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, view: window };
+    return {
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      button: 0,
+      detail: 1,
+      pointerType: "mouse",
+      pointerId: 1,
+      isPrimary: true,
+      clientX: r.x + r.width / 2,
+      clientY: r.y + r.height / 2,
+      view: window,
+    };
   };
   const press = (e) => {
     const o = at(e);
-    for (const t of ["pointerover", "pointerenter", "pointermove"]) e.dispatchEvent(new PointerEvent(t, o));
+    for (const t of ["pointerover", "pointerenter", "pointermove"])
+      e.dispatchEvent(new PointerEvent(t, o));
     for (const t of ["mouseover", "mousemove"]) e.dispatchEvent(new MouseEvent(t, o));
     e.dispatchEvent(new PointerEvent("pointerdown", { ...o, buttons: 1 }));
     if (e.dispatchEvent(new MouseEvent("mousedown", { ...o, buttons: 1 }))) e.focus();
@@ -46,9 +64,18 @@ const inside = async ([find, name, beside, box], heavy, [part, parts], most) => 
   };
   const close = () =>
     (document.activeElement ?? document.body).dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true, composed: true }),
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        code: "Escape",
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      }),
     );
-  const runs = () => all().flatMap((e) => e.getAnimations()).filter((a) => a.playState === "running" || a.pending);
+  const runs = () =>
+    all()
+      .flatMap((e) => e.getAnimations())
+      .filter((a) => a.playState === "running" || a.pending);
   const share = async (k) => {
     for (let i = 0; i < 60; i++) {
       const a = runs()[0];
@@ -62,7 +89,8 @@ const inside = async ([find, name, beside, box], heavy, [part, parts], most) => 
     new Promise((done) => {
       const a = runs();
       if (!a.length) return done();
-      const go = () => (late ? queueMicrotask(() => queueMicrotask(() => queueMicrotask(done))) : done());
+      const go = () =>
+        late ? queueMicrotask(() => queueMicrotask(() => queueMicrotask(done))) : done();
       a.at(-1).finished.then(go, go);
       for (const x of a) x.finish();
     });
@@ -78,29 +106,50 @@ const inside = async ([find, name, beside, box], heavy, [part, parts], most) => 
     "as it ends": () => over(false),
     "just after it ends": () => over(true),
     "as it leaves": async () => {
-      for (let i = 0; i < 60 && all().length; i++) await Promise.race([frame(), new Promise((r) => {
-        const o = new MutationObserver(() => (o.disconnect(), r()));
-        o.observe(document.body, { childList: true, subtree: true });
-      })]);
+      for (let i = 0; i < 60 && all().length; i++)
+        await Promise.race([
+          frame(),
+          new Promise((r) => {
+            const o = new MutationObserver(() => (o.disconnect(), r()));
+            o.observe(document.body, { childList: true, subtree: true });
+          }),
+        ]);
     },
   };
   const see = () =>
     all().map((e) => {
       const s = getComputedStyle(e);
       return {
-        opacity: s.opacity, scale: s.scale, translate: s.translate, transform: s.transform,
+        opacity: s.opacity,
+        scale: s.scale,
+        translate: s.translate,
+        transform: s.transform,
         inline: e.style.transition || e.style.opacity || e.style.transform || e.style.scale || "",
-        attrs: [...e.attributes].map((a) => a.name).filter((n) => /style|instant|open|closed|moving/.test(n)).join(" "),
-        runs: e.getAnimations().map((a) => `${a.playState} ${Math.round(a.currentTime)}`).join(),
+        attrs: [...e.attributes]
+          .map((a) => a.name)
+          .filter((n) => /style|instant|open|closed|moving/.test(n))
+          .join(" "),
+        runs: e
+          .getAnimations()
+          .map((a) => `${a.playState} ${Math.round(a.currentTime)}`)
+          .join(),
       };
     });
   const good = (s) =>
-    s.length === 1 && Number(s[0].opacity) === 1 && ["none", "1"].includes(s[0].scale) && s[0].transform === "none" &&
-    !s[0].inline && !/starting|ending|closed/.test(s[0].attrs) && !s[0].runs;
+    s.length === 1 &&
+    Number(s[0].opacity) === 1 &&
+    ["none", "1"].includes(s[0].scale) &&
+    s[0].transform === "none" &&
+    !s[0].inline &&
+    !/starting|ending|closed/.test(s[0].attrs) &&
+    !s[0].runs;
   const still = async () => {
     for (let i = 0; i < 90; i++) {
       await frame();
-      if (i > 3 && !runs().length) { await frame(); return; }
+      if (i > 3 && !runs().length) {
+        await frame();
+        return;
+      }
     }
   };
   const clear = async () => {
@@ -125,13 +174,22 @@ const inside = async ([find, name, beside, box], heavy, [part, parts], most) => 
     // No script runs in a frame any more from the moment it is there. It has to come into full view all the same.
     const real = requestAnimationFrame;
     const held = [];
-    globalThis.requestAnimationFrame = (f) => real((t) => (document.querySelector(box) ? held.push(f) : f(t)));
+    globalThis.requestAnimationFrame = (f) =>
+      real((t) => (document.querySelector(box) ? held.push(f) : f(t)));
     press(first);
     await wait(1100);
     n++;
     const [s] = see();
     const r = all()[0]?.getBoundingClientRect();
-    if (!s || r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || Number(s.opacity) !== 1 || !["none", "1"].includes(s.scale)) bad.push(`without a frame: ${JSON.stringify(s)}`);
+    if (
+      !s ||
+      r.left < -1 ||
+      r.right > innerWidth + 1 ||
+      r.bottom > innerHeight + 1 ||
+      Number(s.opacity) !== 1 ||
+      !["none", "1"].includes(s.scale)
+    )
+      bad.push(`without a frame: ${JSON.stringify(s)}`);
     globalThis.requestAnimationFrame = real;
     for (const f of held) real(f);
     await still();
@@ -160,7 +218,9 @@ const inside = async ([find, name, beside, box], heavy, [part, parts], most) => 
           // A list waits a moment before it goes, and a slow page is not a wrong one. Only what stays wrong counts.
           for (let i = 0; i < 40 && wrong(); i++) await wait(heavy ? 100 : 40);
           if (wrong()) {
-            bad.push(`${a} / ${how === "over" ? "straight over" : b}${to === next ? " / neighbour" : ""}${was ? " (was open)" : ""}: ${open ? "open" : "closed"} ${JSON.stringify(s)}; later ${JSON.stringify(see())}`);
+            bad.push(
+              `${a} / ${how === "over" ? "straight over" : b}${to === next ? " / neighbour" : ""}${was ? " (was open)" : ""}: ${open ? "open" : "closed"} ${JSON.stringify(s)}; later ${JSON.stringify(see())}`,
+            );
           }
           await clear();
           if (how === "over") break;
@@ -170,26 +230,65 @@ const inside = async ([find, name, beside, box], heavy, [part, parts], most) => 
 let faults = 0;
 for (const [id, o] of Object.entries(OPEN)) {
   if (only && !only.split(",").includes(id)) continue;
-  const p = await go(`components/${id}`, { style }, { width: 1100, height: 720 }, { motion: true, wait: 300 });
+  const p = await go(
+    `components/${id}`,
+    { style },
+    { width: 1100, height: 720 },
+    { motion: true, wait: 300 },
+  );
   await p.locator("[data-stage]").evaluate((e) => e.scrollIntoView({ block: "center" }));
   try {
-    const { n, bad } = await p.evaluate(`(${String(inside)})(${JSON.stringify([o, Number(process.env.HEAVY ?? 0), PART, MOST]).slice(1, -1)})`);
+    const { n, bad } = await p.evaluate(
+      `(${String(inside)})(${JSON.stringify([o, Number(process.env.HEAVY ?? 0), PART, MOST]).slice(1, -1)})`,
+    );
     faults += bad.length;
-    console.log(`${bad.length ? "FAIL" : "ok  "} ${id}, ${style}: ${n} ways, ${bad.length} do not rest`);
+    console.log(
+      `${bad.length ? "FAIL" : "ok  "} ${id}, ${style}: ${n} ways, ${bad.length} do not rest`,
+    );
     for (const b of bad) console.log("     ", b);
     if (PART[0] === 0) {
       // Taken out of the page on its way in: nothing of it may stay over the next page.
       await p.evaluate(([find, name]) => {
-        const e = [...document.querySelectorAll(`[data-stage] ${find}`)].find((x) => x.textContent.includes(name));
-        for (const [T, t] of [[PointerEvent, "pointerdown"], [MouseEvent, "mousedown"], [PointerEvent, "pointerup"], [MouseEvent, "mouseup"], [PointerEvent, "click"]])
-          e.dispatchEvent(new T(t, { bubbles: true, cancelable: true, composed: true, button: 0, detail: 1, pointerType: "mouse" }));
-        return new Promise((r) => setTimeout(() => ((location.hash = "#/components/badge"), r()), 60));
+        const e = [...document.querySelectorAll(`[data-stage] ${find}`)].find((x) =>
+          x.textContent.includes(name),
+        );
+        for (const [T, t] of [
+          [PointerEvent, "pointerdown"],
+          [MouseEvent, "mousedown"],
+          [PointerEvent, "pointerup"],
+          [MouseEvent, "mouseup"],
+          [PointerEvent, "click"],
+        ])
+          e.dispatchEvent(
+            new T(t, {
+              bubbles: true,
+              cancelable: true,
+              composed: true,
+              button: 0,
+              detail: 1,
+              pointerType: "mouse",
+            }),
+          );
+        return new Promise((r) =>
+          setTimeout(() => ((location.hash = "#/components/badge"), r()), 60),
+        );
       }, o);
       await p.waitForTimeout(700);
-      const left = await p.evaluate((box) => ({ box: document.querySelectorAll(box).length, lock: getComputedStyle(document.documentElement).overflowY === "hidden" || getComputedStyle(document.body).overflow === "hidden", inert: document.querySelectorAll("#root[inert], #root[aria-hidden=true]").length }), o[3]);
+      const left = await p.evaluate(
+        (box) => ({
+          box: document.querySelectorAll(box).length,
+          lock:
+            getComputedStyle(document.documentElement).overflowY === "hidden" ||
+            getComputedStyle(document.body).overflow === "hidden",
+          inert: document.querySelectorAll("#root[inert], #root[aria-hidden=true]").length,
+        }),
+        o[3],
+      );
       if (left.box || left.lock || left.inert) {
         faults++;
-        console.log(`FAIL ${id}, ${style}: the page was left half way and ${JSON.stringify(left)} stays`);
+        console.log(
+          `FAIL ${id}, ${style}: the page was left half way and ${JSON.stringify(left)} stays`,
+        );
       }
     }
   } catch (e) {

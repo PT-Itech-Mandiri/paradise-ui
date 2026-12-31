@@ -23,6 +23,7 @@ function pace(el: Element, time = "--m-glide", curve = "--ease-glide", more = 1)
     ? { duration, easing: styleOf(el).getPropertyValue(curve).trim() || "ease-out" }
     : null;
 }
+type Pace = ReturnType<typeof pace>;
 /** Plays frames with a time and a curve of the style. Null when nothing should move. */
 export function play(
   el: Element,
@@ -416,15 +417,21 @@ export function useOrder<T extends HTMLElement>(on: unknown, { most = 60, still 
   const was = React.useRef(new Map<Element, readonly [number, number] | null>());
   const run = React.useRef(new Map<Element, Animation>());
   const last = React.useRef(on);
+  const how = React.useRef<{ glide: Pace; fade: Pace }>({ glide: null, fade: null });
   const places = () => {
     const all = [...(box.current?.children ?? [])].filter(
       (e): e is HTMLElement => e instanceof HTMLElement && e.dataset.slot !== "glide",
     );
+    // Too many to follow: then where they are is not asked for, as an answer costs a layout of the page.
+    if (all.length > most) return new Map(all.map((e) => [e, null] as const));
     const round = box.current?.offsetParent ?? document.body;
-    return new Map(all.map((e) => [e, all.length > most ? null : placeIn(e, round)] as const));
+    return new Map(all.map((e) => [e, placeIn(e, round)] as const));
   };
   // Looked up while the page still stands as it was: that costs nothing, and only when the order is about to change.
-  if (!Object.is(last.current, on)) was.current = places();
+  if (!Object.is(last.current, on) && box.current) {
+    was.current = places();
+    how.current = { glide: pace(box.current), fade: pace(box.current, "--m-pop", "--ease") };
+  }
   React.useLayoutEffect(() => {
     if (Object.is(last.current, on)) return;
     last.current = on;
@@ -433,8 +440,7 @@ export function useOrder<T extends HTMLElement>(on: unknown, { most = 60, still 
     const typing = byKey && document.activeElement?.matches("input,textarea");
     if (!old.size || still || typing || !box.current) return;
     // First everything is read, then everything moves. In turns the browser would work out the page again for every row.
-    const glide = pace(box.current);
-    const fade = pace(box.current, "--m-pop", "--ease");
+    const { glide, fade } = how.current;
     const now = [...places()];
     const other = now.filter(([e]) => !old.has(e)).length;
     const begins = now[0]?.[0] === old.keys().next().value;

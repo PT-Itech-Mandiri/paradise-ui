@@ -52,9 +52,7 @@ export function CommandPalette({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop
-          className={cn(backdrop, "transition-none starting:opacity-100")}
-        />
+        <Dialog.Backdrop className={cn(backdrop, "transition-none starting:opacity-100")} />
         <Dialog.Popup
           data-slot="command"
           aria-label="Commands"
@@ -80,8 +78,8 @@ export function CommandPalette({
               />
               <Kbd>Esc</Kbd>
             </div>
-            <Primitive.Empty className="text-center text-(length:--fs-control) text-muted-foreground *:block *:py-10">
-              <span>No page or action with that name</span>
+            <Primitive.Empty className="text-center text-(length:--fs-control) text-muted-foreground">
+              <span className="block py-10">No page or action with that name</span>
             </Primitive.Empty>
             <Primitive.List className="min-h-0 flex-1 scroll-py-2 overflow-y-auto overscroll-contain p-2 empty:p-0">
               {(group: CommandSet) => (

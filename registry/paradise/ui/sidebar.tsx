@@ -76,7 +76,7 @@ export function SidebarProvider({
         ref={box}
         data-slot="sidebar-provider"
         className={cn(
-          "relative isolate flex min-h-dvh w-full overflow-x-clip *:data-moving:bg-background *:data-moving:outline *:data-moving:outline-sidebar-border",
+          "relative isolate flex min-h-dvh w-full overflow-x-clip [&>[data-moving]]:bg-background [&>[data-moving]]:outline [&>[data-moving]]:outline-sidebar-border",
           className,
         )}
         {...props}
