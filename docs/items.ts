@@ -598,6 +598,21 @@ export const ITEMS: Record<string, ItemDoc> = {
     "Card",
     "One subject on its own ground. Rows and lines go in it, not another card.",
   ),
+  "list-row": item(
+    "layout",
+    "List row",
+    "One line of a list. It leads somewhere, or its words belong to a switch.",
+    [
+      ["title, text", "string", "", ""],
+      ["leading", "ReactNode", "", "An icon, an avatar or a picture"],
+      ["trailing", "ReactNode", "", "A few words, a badge or a number"],
+      ["control", "ReactElement", "", "A switch or a checkbox. The whole row presses it"],
+      ["onClick", "(event) => void", "", "Makes it a button with an arrow"],
+      ["render", "ReactElement", "", "A link of your router"],
+      ["chevron", "boolean", "When it leads somewhere", ""],
+      ["disabled", "boolean", "false", ""],
+    ],
+  ),
   accordion: item(
     "layout",
     "Accordion",

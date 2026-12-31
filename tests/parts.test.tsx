@@ -4,8 +4,10 @@ import { afterEach, expect, test, vi } from "vite-plus/test";
 import { Button } from "@/registry/paradise/ui/button";
 import { type Column, DataTable, sortRows } from "@/registry/paradise/ui/data-table";
 import { FileUpload, sortFiles } from "@/registry/paradise/ui/file-upload";
+import { List, ListRow } from "@/registry/paradise/ui/list-row";
 import { pageList } from "@/registry/paradise/ui/pagination";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
+import { Switch } from "@/registry/paradise/ui/switch";
 import { Tag } from "@/registry/paradise/ui/tag";
 import { Tree } from "@/registry/paradise/ui/tree";
 
@@ -164,4 +166,24 @@ test("the cross of a tag says what it takes away", async () => {
   render(<Tag onRemove={gone}>Late</Tag>);
   await userEvent.click(screen.getByRole("button", { name: "Remove Late" }));
   expect(gone).toHaveBeenCalledOnce();
+});
+test("a row of a list is a button, a link, or the label of its switch", async () => {
+  const user = userEvent.setup();
+  const go = vi.fn();
+  const flip = vi.fn();
+  render(
+    <List aria-label="Orders">
+      <ListRow title="SO-1" text="Acme" onClick={go} />
+      <ListRow title="SO-2" render={<a href="#/so-2" />} />
+      <ListRow title="Late orders" text="At eight" control={<Switch onCheckedChange={flip} />} />
+      <ListRow title="Goods" trailing="12 t" />
+    </List>,
+  );
+  expect(screen.getAllByRole("listitem")).toHaveLength(4);
+  await user.click(screen.getByRole("button", { name: /SO-1/ }));
+  expect(go).toHaveBeenCalledOnce();
+  expect(screen.getByRole("link", { name: /SO-2/ }).getAttribute("href")).toBe("#/so-2");
+  await user.click(screen.getByText("Late orders"));
+  expect(flip).toHaveBeenCalledOnce();
+  expect(screen.getByRole("switch", { name: "Late orders" })).toBeTruthy();
 });
