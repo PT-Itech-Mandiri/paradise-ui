@@ -947,7 +947,7 @@ export function PackOpening({
               size={wrapper}
               seat={seat}
               step={Math.min(wrapper.w * 0.17, (W - wrapper.w) / 4 - 6)}
-              off={(W + wrapper.w) / 2}
+              off={W / 2 + wrapper.w * 0.8}
               open={s.phase !== "sealed" && seat === 0}
               away={s.phase !== "sealed" && seat > 0}
               auto={seat ? 0 : auto}
