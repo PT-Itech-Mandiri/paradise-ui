@@ -89,7 +89,6 @@ impl<T: Opens + 'static> RenderOnce for Popover<T> {
                 }))
                 .children(text.map(|text| div().text_color(t.colours.muted_foreground).child(text)))
                 .children(body)
-                .into_any_element()
         })
     }
 }

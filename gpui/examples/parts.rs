@@ -558,10 +558,14 @@ impl Maker {
         inside.expect("the view")
     }
 }
-/// What stands there and what should.
+static WRONG: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+/// What stands there and what should. All of them are looked at before it ends as wrong.
 fn is<T: PartialEq + std::fmt::Debug>(what: &str, now: T, then: T) {
-    assert_eq!(now, then, "{what}");
-    println!("good {what}");
+    if now == then {
+        return println!("good {what}");
+    }
+    println!("BAD  {what}: {now:?}, not {then:?}");
+    WRONG.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 }
 const NOTHING: fn(&mut Shots) = |_| {};
 
@@ -676,4 +680,5 @@ fn main() {
     m.part("sidebar-narrow", (300., 386.), |_, cx| cx.new(|_| Frame { page: "orders".into(), narrow: true }), NOTHING);
     m.part("title-bar", (560., 150.), |_, cx| cx.new(|_| WithBar), NOTHING);
     println!("all parts drawn");
+    assert_eq!(WRONG.load(std::sync::atomic::Ordering::Relaxed), 0, "wrong");
 }

@@ -1,7 +1,7 @@
 use crate::float::sheet;
 use crate::{ButtonSize, Icon, IconButton, Theme};
 use gpui::prelude::*;
-use gpui::{AnyElement, App, Context, Entity, EntityId, FocusHandle, Focusable, FontWeight, Global, Pixels, SharedString, Window, div, px, rgba};
+use gpui::{AnyElement, App, Context, ElementId, Entity, EntityId, FocusHandle, Focusable, FontWeight, Global, Pixels, SharedString, Window, div, px, rgba};
 use gpui_base::motion::PresencePhase;
 use gpui_base::{Presence, transition};
 use std::rc::Rc;
@@ -33,7 +33,8 @@ impl DialogState {
         self.open = true;
         self.back = window.focused(cx);
         self.focus.focus(window, cx);
-        cx.default_global::<Stack>().0.push(cx.entity_id());
+        let id = cx.entity_id();
+        cx.default_global::<Stack>().0.push(id);
         cx.notify();
         window.refresh();
     }
@@ -130,19 +131,20 @@ impl RenderOnce for Dialog {
         let t = Theme::of(cx);
         let (c, m, s) = (&t.colours, &t.metrics, &t.shape);
         let id = self.state.entity_id();
+        let key = ElementId::from(("dialog", id));
         let (open, focus) = {
             let d = self.state.read(cx);
             (d.open, d.focus.clone())
         };
         let come = if open { t.boxed() } else { t.out() };
-        let at = Presence::new(("dialog", id), open).transition(come).sample(window, cx);
+        let at = Presence::new((key.clone(), "come"), open).transition(come).sample(window, cx);
         // What is inside comes a beat after its box.
         let late = if open { t.boxed().delay(s.beat) } else { t.out() };
-        let inner = Presence::new(("dialog-inside", id), open).transition(late).sample(window, cx);
+        let inner = Presence::new((key.clone(), "inside"), open).transition(late).sample(window, cx);
         let stack = cx.try_global::<Stack>().map(|s| s.0.clone()).unwrap_or_default();
         let index = stack.iter().position(|one| *one == id).unwrap_or(stack.len());
         let behind = open && index + 1 < stack.len();
-        let dim = transition(("dialog-dim", id), if behind { 1_f32 } else { 0. }, t.fast(), window, cx);
+        let dim = transition((key, "dim"), if behind { 1_f32 } else { 0. }, t.fast(), window, cx);
         if !at.should_render() {
             return div().into_any_element();
         }

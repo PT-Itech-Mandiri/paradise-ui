@@ -1,7 +1,9 @@
 use crate::skin::Skin as _;
 use crate::theme::Theme;
 use gpui::prelude::*;
-use gpui::{Anchor, AnyElement, App, Bounds, Context, Div, ElementId, Entity, FocusHandle, KeyBinding, Pixels, Window, div, px};
+use gpui::{
+    Anchor, App, Bounds, Context, Div, ElementId, Entity, FocusHandle, KeyBinding, Pixels, Stateful, Window, div, px,
+};
 use gpui_base::actions::{Cancel, Confirm, SelectDown, SelectUp};
 use gpui_base::motion::PresencePhase;
 use gpui_base::{Popup, Presence};
@@ -102,7 +104,8 @@ pub(crate) fn sheet(t: &Theme) -> Div {
         .text_color(c.popover_foreground)
         .text_size(t.metrics.fs_control)
 }
-/// Puts `content` beside `trigger` while it is open and as long as it goes away.
+/// Puts `content` beside `trigger` while it is open and as long as it goes away. The keys go to `content` itself,
+/// so what it does with them stands on it.
 pub(crate) fn float(
     id: ElementId,
     state: &Entity<Open>,
@@ -112,7 +115,7 @@ pub(crate) fn float(
     t: &Theme,
     window: &mut Window,
     cx: &mut App,
-    content: impl FnOnce(&mut Window, &mut App) -> AnyElement,
+    content: impl FnOnce(&mut Window, &mut App) -> Stateful<Div>,
 ) -> Popup {
     let (open, by_keys, bounds, above) = {
         let s = state.read(cx);
@@ -143,7 +146,6 @@ pub(crate) fn float(
     popup.content(
         div()
             .id("open")
-            .track_focus(&focus)
             .key_context(KEYS)
             .on_action(move |_: &Cancel, window, cx| leave.update(cx, |s, cx| s.hide(window, cx)))
             .on_mouse_down_out(move |e, window, cx| {
@@ -156,6 +158,6 @@ pub(crate) fn float(
             .relative()
             .top(if up { way } else { -way })
             .opacity(at.progress.clamp(0., 1.))
-            .child(inside),
+            .child(inside.track_focus(&focus)),
     )
 }

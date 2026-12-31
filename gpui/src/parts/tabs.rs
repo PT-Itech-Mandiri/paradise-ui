@@ -1,5 +1,5 @@
 use crate::colour::CLEAR;
-use crate::skin::Skin as _;
+use crate::skin::{Skin as _, inside};
 use crate::{Icon, Theme};
 use gpui::prelude::*;
 use gpui::{App, Bounds, ElementId, FontWeight, Pixels, SharedString, Window, div, px};

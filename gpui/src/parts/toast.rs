@@ -2,7 +2,7 @@ use super::alert::Tone;
 use crate::float::sheet;
 use crate::{Button, ButtonSize, ButtonVariant, Icon, IconButton, Theme};
 use gpui::prelude::*;
-use gpui::{App, Context, Entity, FontWeight, Global, Pixels, Render, Role, SharedString, Task, WeakEntity, Window, WindowId, deferred, div, px};
+use gpui::{App, Context, ElementId, Entity, FontWeight, Global, Pixels, Render, Role, SharedString, Task, WeakEntity, Window, WindowId, deferred, div, px};
 use gpui_base::motion::PresencePhase;
 use gpui_base::{ElementExt as _, Presence, TOP_PRIORITY, transition};
 use std::collections::HashMap;
@@ -185,13 +185,14 @@ impl Render for Shelf {
             .iter()
             .map(|one| {
                 let n = open.iter().position(|o| o.0 == one.id).unwrap_or(0);
-                let at = Presence::new(("toast", one.id.0), one.open)
+                let key = ElementId::from(("toast", one.id.0));
+                let at = Presence::new((key.clone(), "come"), one.open)
                     .transition(if one.open { t.boxed() } else { t.out() })
                     .sample(window, cx);
-                let behind = transition(("behind", one.id.0), n as f32, t.boxed(), window, cx);
+                let behind = transition((key.clone(), "behind"), n as f32, t.boxed(), window, cx);
                 let apart = open.iter().take(n).fold(px(0.), |sum, o| sum + o.1 + GAP);
-                let apart = transition(("apart", one.id.0), apart, t.boxed(), window, cx);
-                let seen = transition(("seen", one.id.0), if n < SEEN { 1_f32 } else { 0. }, t.fast(), window, cx);
+                let apart = transition((key.clone(), "apart"), apart, t.boxed(), window, cx);
+                let seen = transition((key, "seen"), if n < SEEN { 1_f32 } else { 0. }, t.fast(), window, cx);
                 let leaving = at.phase == PresencePhase::Exiting;
                 let rise = PEEK * behind * (1. - spread) + apart * spread;
                 let come = if leaving { px(0.) } else { (one.high + px(24.)) * (1. - at.progress) };

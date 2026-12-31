@@ -200,6 +200,7 @@ impl RenderOnce for RadioGroup {
                             .text_color(t.colours.muted_foreground)
                             .child(note),
                     );
+                let both = if one.disabled { both.opacity(0.6) } else { both };
                 feel.wire(beside(radio, one.disabled, &t).items_start().child(div().pt(px(1.)).child(mark)).child(both))
                     .into_any_element()
             })

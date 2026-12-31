@@ -171,7 +171,7 @@ impl<T: Opens + 'static> RenderOnce for Menu<T> {
                 .overflow_y_scroll()
                 .p(px(4.))
                 .children(rows);
-            keys(menu, &state, items, choose).into_any_element()
+            keys(menu, &state, items, choose)
         })
     }
 }

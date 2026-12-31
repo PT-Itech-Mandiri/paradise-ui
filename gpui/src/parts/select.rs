@@ -215,7 +215,7 @@ impl RenderOnce for Select {
                     .track_scroll(&scroll)
                     .p(px(4.))
                     .children(rows);
-                keys(list, &state, items, choose).into_any_element()
+                keys(list, &state, items, choose)
             },
         );
         let show = {

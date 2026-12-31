@@ -47,11 +47,13 @@ impl RenderOnce for Progress {
             }
             None if still => bar.left_0().w_full().opacity(0.6).into_any_element(),
             None => bar
-                .w(relative(0.34))
                 .with_animation("to-and-fro", Animation::new(Duration::from_millis(1400)).repeat(), |bar, at| {
                     let at = at * at * (3. - 2. * at);
-                    // It comes in on the left and goes out on the right. The track cuts it off.
-                    bar.left(relative(-0.34 + 1.34 * at))
+                    // It comes in on the left and goes out on the right. Only what is in the track is drawn, so both its
+                    // ends stay round: a clip cuts in straight lines.
+                    let from = -0.34 + 1.34 * at;
+                    let (left, right) = (from.max(0.), (from + 0.34).min(1.));
+                    bar.left(relative(left)).w(relative(right - left))
                 })
                 .into_any_element(),
         };
