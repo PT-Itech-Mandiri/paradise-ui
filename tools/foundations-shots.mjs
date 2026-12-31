@@ -68,47 +68,40 @@ if (want("html"))
         }
   });
 if (want("keys"))
-  jobs.push(async () => {
-    const axe = readFileSync(resolve(import.meta.dirname, "../../node_modules/axe-core/axe.min.js"), "utf8");
-    for (const path of ["colours", "type", "loading", "starts/loading-bar-steps/hold"])
-      for (const mode of ["light", "dark"]) {
-        const p = await go(path, { mode }, { width: 1280, height: 900 }, { wait: 700 });
-        await p.evaluate(axe);
-        const bad = await p.evaluate(async (part) => {
-          const r = await window.axe.run(document.querySelector(part), { resultTypes: ["violations"] });
-          return r.violations.map((v) => `${v.id}: ${v.nodes.length}x ${v.nodes[0].target.join(" ")} ${v.nodes[0].any[0]?.message ?? ""}`.slice(0, 260));
-        }, path.startsWith("starts") ? "#pd-loading" : "main");
-        console.log(bad.length ? "FAIL" : "ok  ", "axe", path, mode, bad.join("\n      "));
-        // Every stop of the Tab key: seen, inside the window, with a line round it.
-        if (mode === "light" && !path.startsWith("starts")) {
-          const lost = [];
-          let stops = 0;
-          await p.evaluate(() => {
-            const main = document.querySelector("main");
-            main.tabIndex = -1;
-            main.focus();
+  for (const path of ["colours", "type", "loading"])
+    jobs.push(async () => {
+      // Every stop of the Tab key: seen, inside the window, with a line round it. The rest is in audit.mjs.
+      const p = await go(path, {}, { width: 1280, height: 900 }, { wait: 700 });
+      await p.evaluate(() => {
+        const main = document.querySelector("main");
+        main.tabIndex = -1;
+        main.focus();
+      });
+      const lost = [];
+      let stops = 0;
+      for (; stops < 200; stops++) {
+        await p.keyboard.press("Tab");
+        const at = await p.evaluate(() => {
+          const e = document.activeElement;
+          if (!e || !e.closest("main")) return null;
+          const near = e.closest("label") ?? e;
+          const lined = [e, e.parentElement, near, near.parentElement].some((x) => {
+            const s = x && getComputedStyle(x);
+            return s && s.outlineStyle !== "none" && s.outlineWidth !== "0px";
           });
-          for (; stops < 200; stops++) {
-            await p.keyboard.press("Tab");
-            const at = await p.evaluate(() => {
-              const e = document.activeElement;
-              if (!e || !e.closest("main")) return null;
-              const near = e.closest("label") ?? e;
-              const lined = [e, e.parentElement, near, near.parentElement].some((x) => {
-                const s = x && getComputedStyle(x);
-                return s && ((s.outlineStyle !== "none" && s.outlineWidth !== "0px") || s.boxShadow !== "none");
-              });
-              const b = near.getBoundingClientRect();
-              return { name: `${e.tagName} ${e.getAttribute("aria-label") ?? e.textContent?.slice(0, 24)}`, ok: e.tagName === "IFRAME" || (lined && b.width > 0 && b.bottom > 0 && b.top < innerHeight) };
-            });
-            if (!at) break;
-            if (!at.ok) lost.push(at.name);
-          }
-          console.log(lost.length || stops < 5 || stops === 200 ? "FAIL" : "ok  ", "keys", path, stops, "stops", lost.slice(0, 5).join(" | "));
-        }
-        await p.context().close();
+          const r = near.getBoundingClientRect();
+          return {
+            name: `${e.tagName} ${e.getAttribute("aria-label") ?? e.textContent?.slice(0, 24)}`,
+            ok: e.tagName === "IFRAME" || (lined && r.width > 0 && r.bottom > 0 && r.top < innerHeight),
+          };
+        });
+        if (!at) break;
+        if (!at.ok) lost.push(at.name);
+        if (at.name.includes("Ask for a price")) await p.screenshot({ path: `${OUT}/keyboard-ring.png` });
       }
-  });
+      console.log(lost.length || stops < 5 || stops === 200 ? "FAIL" : "ok  ", "keys", path, stops, "stops", lost.slice(0, 5).join(" | "));
+      await p.context().close();
+    });
 if (want("fade"))
   jobs.push(async () => {
     for (const id of ["loading-bar-steps", "loading-app"]) {

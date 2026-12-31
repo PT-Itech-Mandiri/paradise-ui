@@ -31,8 +31,9 @@ const written = (form: Form, name: string, hex: string, role: "bg" | "text" | "b
       : form === "hex"
         ? hex
         : oklch(hex);
-const INK = "#15181E";
-const onto = (hex: string) => (contrast("#FFFFFF", hex) >= contrast(INK, hex) ? "#FFFFFF" : INK);
+/** Black or white, whichever is read better. One of them always has 4.5 to one. */
+const onto = (hex: string) =>
+  contrast("#FFFFFF", hex) >= contrast("#000000", hex) ? "#FFFFFF" : "#000000";
 const ratio = (n: number) => (Math.floor(n * 10) / 10).toFixed(1);
 
 type Entry = { name: string; role?: "bg" | "text" | "border"; on?: string; least?: number };
@@ -131,16 +132,21 @@ function Chip({
   return (
     <button
       type="button"
-      aria-label={`Copy ${text}, ${mode}`}
       onClick={() => onCopy(id, text)}
       style={{ background: hex, color: onto(hex) }}
-      className="flex h-13 min-w-0 cursor-pointer items-center justify-between gap-2 border-0 px-3 text-left font-mono text-xs outline-ring first:rounded-l-(--chip) last:rounded-r-(--chip) focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="relative flex h-13 min-w-0 cursor-pointer items-center justify-between gap-2 border-0 px-3 text-left font-mono text-xs outline-ring first:rounded-l-(--chip) last:rounded-r-(--chip) focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-2"
     >
+      <span className="sr-only">{`Copy ${text}, ${mode},`}</span>
       <span className="truncate">{done === id ? "Copied" : hex}</span>
       {n && (
         <span className="flex shrink-0 items-center gap-1 tabular-nums">
           {ratio(n)}
-          {n >= (entry.least ?? 4.5) && <IconCheck aria-label="passes" className="size-3.5" />}
+          {n >= (entry.least ?? 4.5) && (
+            <>
+              <IconCheck aria-hidden className="size-3.5" />
+              <span className="sr-only">passes</span>
+            </>
+          )}
         </span>
       )}
     </button>
@@ -196,16 +202,19 @@ function Cell({
   return (
     <button
       type="button"
-      aria-label={`Copy ${text}`}
       title={text}
       onClick={() => onCopy(name, text)}
       style={{ background: s.hex, color: onto(s.hex) }}
-      className="flex h-18 cursor-pointer flex-col justify-between border-0 p-2 text-left font-mono text-micro outline-ring focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-3"
+      className="relative flex h-18 cursor-pointer flex-col justify-between border-0 p-2 text-left font-mono text-micro outline-ring focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-3"
     >
+      <span className="sr-only">{`Copy ${text},`}</span>
       <span className="flex items-center justify-between font-semibold">
         {s.step}
         {s.pinned && (
-          <span aria-label="used by the parts" className="size-1.5 rounded-full bg-current" />
+          <>
+            <span className="sr-only">used by the parts</span>
+            <span aria-hidden className="size-1.5 rounded-full bg-current" />
+          </>
         )}
       </span>
       <span className="truncate">{done === name ? "Copied" : s.hex.slice(1)}</span>
@@ -337,10 +346,10 @@ export default function Colours() {
                 <li key={kind}>
                   <button
                     type="button"
-                    aria-label={`Copy ${text}`}
                     onClick={() => onCopy(name, text)}
-                    className="flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-(--r-item) border-0 bg-transparent px-1 text-left text-foreground outline-ring hover:bg-accent focus-visible:outline-2"
+                    className="relative flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-(--r-item) border-0 bg-transparent px-1 text-left text-foreground outline-ring hover:bg-accent focus-visible:outline-2"
                   >
+                    <span className="sr-only">{`Copy ${text},`}</span>
                     <span className="size-5 rounded-[5px]" style={{ background: hex }} />
                     <span className="flex-1 font-mono text-[13px]">
                       {done === name ? "Copied" : name}
