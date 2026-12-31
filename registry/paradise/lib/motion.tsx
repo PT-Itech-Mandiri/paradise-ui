@@ -102,7 +102,6 @@ export function Glide({
       box.dataset.glides = "";
       seen = true;
     };
-    go(true);
     const names = [...to.matchAll(/\[([\w-]+)/g)].map((m) => m[1] ?? "");
     const change = new MutationObserver((list) => {
       if (list.some((m) => m.target !== mark && m.target !== box)) go();
@@ -115,7 +114,9 @@ export function Glide({
       attributeFilter: names,
     });
     const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => go(true));
-    size?.observe(box);
+    // The observer calls once by itself, after the layout and before the picture. Asking here would cost a layout of its own.
+    if (size) size.observe(box);
+    else go(true);
     return () => {
       change.disconnect();
       size?.disconnect();

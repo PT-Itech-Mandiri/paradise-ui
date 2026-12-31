@@ -134,7 +134,18 @@ const once = async ({ p, cdp }, target, id, box) => {
         .join(" "),
     );
   }
+  const names = {};
+  // What a thing did itself, without what it called.
+  const stack = [];
+  for (const e of main.toSorted((x, y) => x.ts - y.ts || y.dur - x.dur)) {
+    while (stack.length && stack.at(-1).ts + stack.at(-1).dur <= e.ts) stack.pop();
+    const ms = (e.tdur ?? e.dur) / 1000;
+    if (stack.length) names[stack.at(-1).name] -= ms;
+    names[e.name] = (names[e.name] ?? 0) + ms;
+    stack.push(e);
+  }
   return {
+    names,
     all: sum(["RunTask", "ThreadControllerImpl::RunTask"]),
     styles: sum(["UpdateLayoutTree"]),
     layout: sum(["Layout"]),
@@ -179,6 +190,8 @@ for (const [id, [path, role, name, box]] of Object.entries(WHAT)) {
       `${style} ${id.padEnd(15)} ${builds.split(",")[i].split("/").slice(-3).join("/").padEnd(24)} ${m("all")} ms: styles ${m("styles")}, layout ${m("layout")}, paint ${m("paint")}; asked for ${m("asked")} times`,
     );
     if (process.env.TOP) {
+      const every = [...new Set(r.flatMap((x) => Object.keys(x.names)))].map((k) => [k, mid(r.map((x) => x.names[k] ?? 0))]);
+      console.log(`   ${every.toSorted((x, y) => y[1] - x[1]).slice(0, 12).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(", ")}`);
       const by = new Map();
       for (const x of r)
         for (const [line, ms, f] of x.lines)
