@@ -1,0 +1,105 @@
+import type { ItemDoc, Prop } from "./items.ts";
+
+const piece = (title: string, about: string, props: readonly Prop[] = []): ItemDoc => ({
+  title,
+  about,
+  group: "play",
+  props,
+});
+/** The showpieces: parts that are there to be played with, taken from what our own apps do well. */
+export const SHOWPIECES: Record<string, ItemDoc> = {
+  "flip-book": piece(
+    "Flip book",
+    "A book with a cover and pages that bend as paper does. For cards, photos, a catalogue or a menu. Pull a page, click its edge, swipe, or use the arrow keys.",
+    [
+      ["label", "string", "", "What the book is, read aloud"],
+      ["children", "ReactNode", "", "Each child is a page"],
+      ["cover, backCover", "ReactNode", "", "Without a cover the book lies open"],
+      ["coverColor, coverInk", "string", "var(--primary)", "The cloth and what is written on it"],
+      [
+        "sections",
+        "{ label, page, color? }[]",
+        "",
+        "Tabs on the side of the book, a list on a phone",
+      ],
+      [
+        "page, defaultPage",
+        "number",
+        "0",
+        "0 is the closed front, one more than there are pages the closed back",
+      ],
+      ["onPageChange", "(page) => void", "", ""],
+      ["ratio", "number", "0.74", "Width of a page for a height of 1"],
+      ["maxPage", "number", "400", "Widest page in pixels"],
+      ["view", "auto | one | two", "auto", "Pages side by side"],
+      ["onMoment", "(lift | land) => void", "", "For a sound of your own"],
+    ],
+  ),
+  "pack-opening": piece(
+    "Pack opening",
+    "Sealed packs whose foil tears off in a strip along your finger. Turn each card over by hand, throw it aside for the next, and see them all at the end.",
+    [
+      ["packs", "Pack[]", "", "id, label, front and cards. They are opened one after the other"],
+      ["back", "ReactNode", "", "The back of every card"],
+      [
+        "rarities",
+        "Record<string, Rarity>",
+        "five of them",
+        "label, color and level: 0 nothing, 1 a glow, 2 and 3 a sun of paper",
+      ],
+      ["cardRatio", "number", "5 / 7", "Width of a card for a height of 1"],
+      ["height", "number", "580", "Of the stage, in pixels"],
+      ["onOpen, onEnd", "(pack) => void", "", ""],
+      ["onReveal", "(card, pack) => void", "", "A card is turned over"],
+      ["onCard", "(card) => void", "", "Makes the cards at the end buttons"],
+      ["onFinish, finishLabel", "() => void, string", "", "The button after the last pack"],
+      [
+        "onMoment",
+        "(moment) => void",
+        "",
+        "grab, tear, open, turn, rare, next and end, for sounds of your own",
+      ],
+    ],
+  ),
+  "tilt-card": piece(
+    "Tilt card",
+    "A card with weight. It gives way under the mouse, a finger or the lean of a phone, and what is printed on it has depth.",
+    [
+      ["max", "number", "11", "Degrees at the edge"],
+      ["scale", "number", "1.03", "How much it grows under the hand"],
+      ["lean", "boolean", "false", "Follows the way a phone is held, if its owner allows it"],
+      [
+        "foil",
+        "boolean | string",
+        "false",
+        "A quiet film of colour, on the whole card or on the dark parts of a picture",
+      ],
+      ["radius", "string", "18px", ""],
+      ["depth", "number", "40", "On TiltLayer: pixels before the card, or behind it when below 0"],
+      ["onTilt", "(x, y, lift) => void", "", "For something of your own that follows"],
+    ],
+  ),
+  "use-tilt": {
+    title: "useTilt",
+    about:
+      "The tilt of the card for anything else. Give ref to what tilts and area to a parent that stays still. It takes max, scale, lean, disabled and onTilt.",
+    group: "code",
+  },
+  paper: {
+    title: "Paper",
+    about:
+      "Sheets that bend along their folds: the pages of the flip book and the strip that is torn off a pack.",
+    group: "code",
+  },
+  "page-turn": {
+    title: "Page turn",
+    about: "How leaves move in the air, without React.",
+    group: "code",
+  },
+  "sample-cards": {
+    title: "Sample cards",
+    about:
+      "Twelve small prints for the examples of the book, the pack and the cards. Put your own in their place.",
+    group: "code",
+  },
+};

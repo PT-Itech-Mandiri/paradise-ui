@@ -17,7 +17,12 @@ const SLOP = 6;
 /** Where the page is wide enough for two of them. */
 const TWO = 560;
 
-type Side = { key: string; kind: "cover" | "inside" | "page" | "blank"; node?: React.ReactNode; number?: number };
+type Side = {
+  key: string;
+  kind: "cover" | "inside" | "page" | "blank";
+  node?: React.ReactNode;
+  number?: number;
+};
 /** The sides of the paper in the order one reads them, and which of them each view shows. */
 export function layout(count: number, covers: boolean, two: boolean) {
   const pages = (list: Side[]) => {
@@ -27,10 +32,22 @@ export function layout(count: number, covers: boolean, two: boolean) {
   if (!two) {
     const sides = pages(covers ? [{ key: "front", kind: "cover" }] : []);
     if (covers) sides.push({ key: "back", kind: "cover" });
-    return { sides, first: 0, last: Math.max(0, sides.length - 1), at: (view: number) => [null, view] as const };
+    return {
+      sides,
+      first: 0,
+      last: Math.max(0, sides.length - 1),
+      at: (view: number) => [null, view] as const,
+    };
   }
   // Two and two: right sides are even, left sides are odd. A book without covers begins with a left page.
-  const sides = pages(covers ? [{ key: "front", kind: "cover" }, { key: "in-front", kind: "inside" }] : [{ key: "none", kind: "blank" }]);
+  const sides = pages(
+    covers
+      ? [
+          { key: "front", kind: "cover" },
+          { key: "in-front", kind: "inside" },
+        ]
+      : [{ key: "none", kind: "blank" }],
+  );
   if (count % 2) sides.push({ key: "blank", kind: "blank" });
   if (covers) sides.push({ key: "in-back", kind: "inside" }, { key: "back", kind: "cover" });
   const views = Math.floor(sides.length / 2);
@@ -38,13 +55,19 @@ export function layout(count: number, covers: boolean, two: boolean) {
     sides,
     first: covers ? 0 : 1,
     last: covers ? views : Math.max(1, views),
-    at: (view: number) => [view > 0 && view * 2 - 1 < sides.length ? view * 2 - 1 : null, view * 2 < sides.length ? view * 2 : null] as const,
+    at: (view: number) =>
+      [
+        view > 0 && view * 2 - 1 < sides.length ? view * 2 - 1 : null,
+        view * 2 < sides.length ? view * 2 : null,
+      ] as const,
   };
 }
 /** Views a hand would pass on the way: the next one, the one before the goal, the goal. */
 export function wayTo(from: number, to: number): number[] {
   const dir = Math.sign(to - from);
-  return [...new Set([from + dir, to - dir, to])].filter((v) => (v - from) * dir > 0 && (to - v) * dir >= 0);
+  return [...new Set([from + dir, to - dir, to])].filter(
+    (v) => (v - from) * dir > 0 && (to - v) * dir >= 0,
+  );
 }
 
 function useWidth(ref: React.RefObject<HTMLElement | null>) {
@@ -77,6 +100,7 @@ export function FlipBook({
   cover,
   backCover,
   coverColor = "var(--primary)",
+  coverInk = coverColor === "var(--primary)" ? "var(--primary-foreground)" : "#fff",
   sections,
   page: asked,
   defaultPage,
@@ -95,6 +119,8 @@ export function FlipBook({
   cover?: React.ReactNode;
   backCover?: React.ReactNode;
   coverColor?: string;
+  /** What is written on it. White, unless the cover has the accent of the page. */
+  coverInk?: string;
   sections?: readonly BookSection[];
   /** The first page in sight: 0 is the closed front, one more than there are pages the closed back. */
   page?: number;
@@ -137,20 +163,41 @@ export function FlipBook({
   const [page, setPage] = React.useState(asked ?? defaultPage ?? (covers ? 0 : 1));
   const view = Math.min(plan.last, Math.max(plan.first, viewOf(page)));
   /** Views whose pages are in the document: those beside each one that a leaf stands between. */
-  const [near, setNear] = React.useState<readonly number[]>([view]);
+  const [near, setNear] = React.useState<readonly number[]>([view - 1, view, view + 1]);
 
   const book = React.useRef<HTMLDivElement>(null);
   const host = React.useRef<HTMLDivElement>(null);
   const blank = React.useRef<HTMLDivElement>(null);
-  const casts = React.useRef<Record<"left" | "right", HTMLSpanElement | null>>({ left: null, right: null });
-  const blocks = React.useRef<Record<"left" | "right", HTMLSpanElement | null>>({ left: null, right: null });
+  const casts = React.useRef<Record<"left" | "right", HTMLSpanElement | null>>({
+    left: null,
+    right: null,
+  });
+  const blocks = React.useRef<Record<"left" | "right", HTMLSpanElement | null>>({
+    left: null,
+    right: null,
+  });
   const turner = React.useRef<PageTurner | null>(null);
-  const drag = React.useRef<{ id: number; x: number; y: number; from: 1 | -1; edge: boolean; moved: boolean; held: boolean } | null>(null);
+  const drag = React.useRef<{
+    id: number;
+    x: number;
+    y: number;
+    from: 1 | -1;
+    edge: boolean;
+    moved: boolean;
+    held: boolean;
+  } | null>(null);
   const noClick = React.useRef(false);
+  const peeking = React.useRef(false);
+  const grip = React.useRef<HTMLSpanElement>(null);
 
   // Sizes: a page as wide as there is room for, with a margin for the covers and the tabs.
   const beside = tabs ? 38 : two ? 14 : 12;
-  const w = Math.max(120, Math.floor(two ? Math.min(maxPage, (width - beside * 2) / 2) : Math.min(maxPage, width - beside * 2)));
+  const w = Math.max(
+    120,
+    Math.floor(
+      two ? Math.min(maxPage, (width - beside * 2) / 2) : Math.min(maxPage, width - beside * 2),
+    ),
+  );
   const h = Math.round(w / ratio);
   const live = { plan, two, covers, w, count, onPageChange, onMoment, pageOf, view, calm, page };
   const now = React.useRef(live);
@@ -159,7 +206,9 @@ export function FlipBook({
   });
 
   const find = (i: number | null) =>
-    i === null ? null : (book.current?.querySelector<HTMLElement>(`:scope > [data-side-no="${i}"]`) ?? null);
+    i === null
+      ? null
+      : (book.current?.querySelector<HTMLElement>(`:scope > [data-side-no="${i}"]`) ?? null);
   /** Puts everything that lies flat where the leaves in the air leave it. */
   const show = React.useCallback((move: Move) => {
     const e = book.current;
@@ -174,30 +223,52 @@ export function FlipBook({
       const isLeft = pair && i % 2 === 1;
       const flat = i === left || i === right;
       // The inside of a cover stays under the pages on it.
-      const board = opened && ((i === 1 && move.left > 0) || (i === end - 1 && move.right < p.last));
-      s.style.zIndex = flat && !(board && i !== left && i !== right) ? (board ? "1" : "3") : board ? "1" : "0";
+      const board =
+        opened && ((i === 1 && move.left > 0) || (i === end - 1 && move.right < p.last));
+      s.style.zIndex =
+        flat && !(board && i !== left && i !== right) ? (board ? "1" : "3") : board ? "1" : "0";
       // A page that waits lies under one that is open. Never clear or hidden: the browser would drop its picture, and the
       // page would be bare for a moment when it comes.
       const alone = !flat && !board && pair && (isLeft ? left === null : right === null);
-      s.style.transform = alone ? `translateX(${isLeft ? wide : -wide}px)` : "translateX(0px)";
+      const by = s.dataset.kind === "page" || s.dataset.kind === "blank" ? wide : wide + BOARD;
+      s.style.transform = alone
+        ? `translateX(${isLeft ? by : -by}px) scale(0.97)`
+        : "translateX(0px)";
     }
     const total = Math.max(1, p.last - p.first);
-    const done = move.stops.reduce((sum, stop, i) => sum + (i ? (stop - (move.stops[i - 1] ?? stop)) * (move.over[i - 1] ?? 0) : stop), 0) - p.first;
+    const done =
+      move.stops.reduce(
+        (sum, stop, i) =>
+          sum + (i ? (stop - (move.stops[i - 1] ?? stop)) * (move.over[i - 1] ?? 0) : stop),
+        0,
+      ) - p.first;
     for (const s of ["left", "right"] as const) {
       const cast = casts.current[s];
       const { reach, dark } = move.shadows[s];
       if (cast) {
         cast.style.transform = `scaleX(${reach.toFixed(4)})`;
-        cast.style.opacity = dark.toFixed(3);
+        // Beside a closed book there is no page for the shadow to fall on.
+        cast.style.opacity = pair && (s === "left" ? left : right) === null ? "0" : dark.toFixed(3);
       }
       const block = blocks.current[s];
       const part = s === "left" ? done / total : 1 - done / total;
-      const there = s === "left" ? move.left > (bound ? 0 : p.first - 1) : move.right < (bound ? p.last : p.last + 1);
-      if (block) block.style.transform = `scaleX(${there ? Math.max(0.12, Math.min(1, part)).toFixed(3) : 0})`;
+      const there =
+        s === "left"
+          ? move.left > (opened ? 1 : bound ? 0 : p.first - 1)
+          : move.right < (opened ? p.last - 1 : bound ? p.last : p.last + 1);
+      if (block)
+        block.style.transform = `scaleX(${there ? Math.max(0.12, Math.min(1, part)).toFixed(3) : 0})`;
     }
     // A closed book stands in the middle, and slides to one side as its cover opens.
     const shift = (v: number) => (!opened ? 0 : v === 0 ? -wide / 2 : v === p.last ? wide / 2 : 0);
-    const at = move.stops.reduce((sum, stop, i) => sum + (i ? (shift(stop) - shift(move.stops[i - 1] ?? stop)) * (move.over[i - 1] ?? 0) : shift(stop)), 0);
+    const at = move.stops.reduce(
+      (sum, stop, i) =>
+        sum +
+        (i
+          ? (shift(stop) - shift(move.stops[i - 1] ?? stop)) * (move.over[i - 1] ?? 0)
+          : shift(stop)),
+      0,
+    );
     e.style.transform = `translateX(${at.toFixed(2)}px)`;
   }, []);
 
@@ -217,13 +288,18 @@ export function FlipBook({
         const kind = plan.sides[plan.at(from)[1] ?? -1]?.kind;
         const other = two ? plan.sides[plan.at(to)[0] ?? -1]?.kind : undefined;
         const spare = blank.current as HTMLElement;
-        return { front: front ?? spare, back: back ?? spare, rigid: kind === "cover" || other === "cover" };
+        return {
+          front: front ?? spare,
+          back: back ?? spare,
+          rigid: kind === "cover" || other === "cover",
+        };
       },
       show,
       onMoment: (m) => {
         now.current.onMoment?.(m);
         // The pages round the open ones come once a leaf lies down.
-        if (m === "land" && !t.moving) setNear([t.view]);
+        if (m === "land" && !t.moving)
+          React.startTransition(() => setNear([t.view - 1, t.view, t.view + 1]));
       },
     });
     turner.current = t;
@@ -243,6 +319,7 @@ export function FlipBook({
   const tell = (v: number) => {
     const p = pageOf(v);
     setPage(p);
+    if (calm || !turner.current) setNear([v - 1, v, v + 1]);
     onPageChange?.(p);
   };
   const can = (dir: 1 | -1) => {
@@ -251,16 +328,19 @@ export function FlipBook({
   };
   const step = (dir: 1 | -1, corner?: number) => {
     const t = turner.current;
-    if (!t || !can(dir)) return;
+    if (!can(dir)) return;
+    // Not measured yet: there is nothing to turn, so the pages are simply there.
+    if (!t) return tell(view + dir);
     const to = t.view + dir;
-    bring([t.view, to, to + dir]);
+    bring([t.view, to]);
     if (calm) t.land(to);
     else t.turn(dir, corner);
     tell(to);
   };
   const goTo = (to: number) => {
     const t = turner.current;
-    if (!t || to === t.view || to < plan.first || to > plan.last) return;
+    if (to === (t?.view ?? view) || to < plan.first || to > plan.last) return;
+    if (!t) return tell(to);
     if (Math.abs(to - t.view) === 1) return step(to > t.view ? 1 : -1);
     const path = wayTo(t.view, to);
     bring([t.view, ...path]);
@@ -288,7 +368,15 @@ export function FlipBook({
       if (e.button !== 0 || !e.isPrimary || drag.current) return;
       const { x, y } = placeOf(e);
       if (y < -0.02 || y > 1.02 || Math.abs(x) > w + BOARD) return;
-      drag.current = { id: e.pointerId, x: e.clientX, y, from: x < 0 ? -1 : 1, edge: Math.abs(x) > w - 46, moved: false, held: false };
+      drag.current = {
+        id: e.pointerId,
+        x: e.clientX,
+        y,
+        from: x < 0 ? -1 : 1,
+        edge: Math.abs(x) > w - 46,
+        moved: false,
+        held: false,
+      };
     },
     onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
       const t = turner.current;
@@ -297,7 +385,8 @@ export function FlipBook({
       if (!d) {
         if (e.pointerType !== "mouse" || calm) return;
         const { x, y } = placeOf(e);
-        const over = x > w - 52 && x < w + BOARD && Math.abs(y - 0.5) > 0.2 && Math.abs(y - 0.5) < 0.52;
+        const over =
+          x > w - 52 && x < w + BOARD && Math.abs(y - 0.5) > 0.2 && Math.abs(y - 0.5) < 0.52;
         if (over === peeking.current || (over && (t.moving || !can(1)))) return;
         peeking.current = over;
         if (over) bring([t.view, t.view + 1]);
@@ -324,11 +413,17 @@ export function FlipBook({
         const s = mine ? Math.min(1, Math.max(0.35, Math.abs(start) / w)) : 1;
         const [x0, base] = [d.x, placeOf(e).x - e.clientX];
         const gain = two ? 1.25 : 2;
-        bring([t.view, t.view + dir, t.view + dir * 2]);
-        t.hold(dir, s, (d.y - 0.5) * 2, (x) => (mine ? x + base : dir * w + (x - x0) * gain), e.clientX);
+        bring([t.view, t.view + dir]);
+        t.hold(
+          dir,
+          s,
+          (d.y - 0.5) * 2,
+          (x) => (mine ? x + base : dir * w + (x - x0) * gain),
+          e.clientX,
+        );
         d.held = true;
         d.from = dir;
-        root.current?.setAttribute("data-pulling", "");
+        if (grip.current) grip.current.style.pointerEvents = "auto";
       }
       if (d.held) t.follow(e.clientX);
     },
@@ -339,7 +434,11 @@ export function FlipBook({
         drag.current = null;
         // A click on the outer edge turns; anywhere else it belongs to what is on the page.
         const shut = covers && (view === plan.first || view === plan.last);
-        if ((d.edge || shut) && !(e.target as HTMLElement).closest("a,button,input,select,textarea,[role=button]")) step(d.from, (d.y - 0.5) * 2);
+        if (
+          (d.edge || shut) &&
+          !(e.target as HTMLElement).closest("a,button,input,select,textarea,[role=button]")
+        )
+          step(d.from, (d.y - 0.5) * 2);
         return;
       }
       noClick.current = true;
@@ -360,15 +459,23 @@ export function FlipBook({
     },
     onDragStart: (e: React.DragEvent) => e.preventDefault(),
   };
-  const peeking = React.useRef(false);
   const letGo = (cancel: boolean) => {
     const d = drag.current;
     drag.current = null;
-    root.current?.removeAttribute("data-pulling");
+    if (grip.current) grip.current.style.pointerEvents = "none";
     if (d?.held && turner.current?.release(cancel)) tell(turner.current.view);
   };
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest("input,textarea,select,[role=combobox],[role=listbox],[contenteditable=true]")) return;
+    if (
+      e.defaultPrevented ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      (e.target as HTMLElement).closest(
+        "input,textarea,select,[role=combobox],[role=listbox],[contenteditable=true]",
+      )
+    )
+      return;
     const to = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
     if (to) step(to as 1 | -1);
     else if (e.key === "Home") goTo(plan.first);
@@ -380,7 +487,7 @@ export function FlipBook({
   // What is in the document: the open views, those beside them, and the insides of the covers, which lie under all.
   const drawn = new Set<number>(covers && two ? [1, plan.sides.length - 2] : []);
   for (const v of [...near, view])
-    for (const n of [v - 1, v, v + 1]) for (const i of plan.at(n)) if (i !== null && i >= 0 && i < plan.sides.length) drawn.add(i);
+    for (const i of plan.at(v)) if (i !== null && i >= 0 && i < plan.sides.length) drawn.add(i);
   const open = new Set<number | null>(plan.at(view));
   const inside = "color-mix(in oklab, var(--cover) 16%, var(--card))";
   const side = (i: number) => {
@@ -409,25 +516,43 @@ export function FlipBook({
       >
         {s.kind === "cover" && (
           <>
-            <div className="relative flex min-w-0 flex-1 flex-col text-primary-foreground">{front ? cover : backCover}</div>
-            <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: hinge(front || !two ? 90 : 270) }} />
+            <div className="relative flex min-w-0 flex-1 flex-col" style={{ color: coverInk }}>
+              {front ? cover : backCover}
+            </div>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0"
+              style={{ background: hinge(front || !two ? 90 : 270) }}
+            />
           </>
         )}
         {s.kind === "inside" && (
           <span
             className="absolute"
-            style={{ top: BOARD, bottom: BOARD, left: isLeft ? BOARD : 0, right: isLeft ? 0 : BOARD, background: inside }}
+            style={{
+              top: BOARD,
+              bottom: BOARD,
+              left: isLeft ? BOARD : 0,
+              right: isLeft ? 0 : BOARD,
+              background: `radial-gradient(circle,color-mix(in oklab,var(--cover) 30%,var(--card)) 1.5px,#0000 2px) 0 0/16px 16px,${inside}`,
+            }}
           />
         )}
         {s.kind === "page" && (
           <>
-            <div className="flex min-w-0 flex-1 flex-col [container-type:size]">{pages[(s.number ?? 1) - 1]}</div>
+            {/* Under the page, so that a picture that fills it covers the number. */}
             <span
               data-page-no
-              className={cn("pointer-events-none absolute bottom-2.5 text-[11px] font-semibold text-muted-foreground tabular-nums", isLeft ? "left-4" : "right-4")}
+              className={cn(
+                "pointer-events-none absolute bottom-2.5 text-[11px] font-semibold text-muted-foreground tabular-nums",
+                isLeft ? "left-4" : "right-4",
+              )}
             >
               {s.number}
             </span>
+            <div className="relative flex min-w-0 flex-1 flex-col">
+              {pages[(s.number ?? 1) - 1]}
+            </div>
           </>
         )}
         {!hard && (
@@ -444,8 +569,14 @@ export function FlipBook({
     );
   };
   const seen = plan.at(view).flatMap((i) => (i === null ? [] : (plan.sides[i]?.number ?? [])));
-  const words = seen.length ? `Page ${seen.join(" and ")} of ${count}` : view === plan.first ? "Front cover" : "Back cover";
-  const section = sections?.findLast((s) => s.page <= Math.max(...seen, seen.length ? 0 : view === plan.first ? 0 : count));
+  const words = seen.length
+    ? `Page ${seen.join(" and ")} of ${count}`
+    : view === plan.first
+      ? "Front cover"
+      : "Back cover";
+  const section = sections?.findLast(
+    (s) => s.page <= Math.max(...seen, seen.length ? 0 : view === plan.first ? 0 : count),
+  );
   // A page that comes up stands out above and below its place.
   const room = Math.ceil(h * 0.075) + BOARD + 4;
   return (
@@ -456,17 +587,47 @@ export function FlipBook({
       aria-roledescription="book"
       aria-label={label}
       className={cn("flex w-full min-w-0 flex-col items-center gap-3 select-none", className)}
-      style={{ "--cover": coverColor } as React.CSSProperties}
+      style={
+        { "--cover": coverColor, "--page-w": `${w}px`, "--page-h": `${h}px` } as React.CSSProperties
+      }
       onKeyDown={onKeyDown}
       {...props}
     >
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the arrows turn the pages from here */}
-      <div tabIndex={0} aria-label={`${label}, ${words}. Arrow keys turn the pages.`} role="group" {...hand}
-        className={cn("relative w-full cursor-grab touch-pan-y in-data-pulling:cursor-grabbing", !two && "overflow-x-clip", focus)}
+      <div
+        tabIndex={0}
+        aria-label={`${label}, ${words}. Arrow keys turn the pages.`}
+        role="group"
+        {...hand}
+        className={cn("relative w-full cursor-grab touch-pan-y", !two && "overflow-x-clip", focus)}
         style={{ height: h + room * 2 }}
       >
-        <div ref={book} className="absolute will-change-transform" style={{ width: two ? w * 2 : w, height: h, top: room, left: two ? `calc(50% - ${w}px)` : `calc(50% - ${w / 2}px)`, visibility: width ? undefined : "hidden" }}>
-          <span aria-hidden className="absolute z-0 rounded-[10px]" style={{ inset: `${h * 0.03}px ${two ? 6 : 2}px -6px`, boxShadow: "0 14px 26px rgb(30 20 14/0.28)" }} hidden={covers && two} />
+        {/* The closed hand. On the book itself it would be handed down to every page and cost a frame. */}
+        <span
+          ref={grip}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-20 cursor-grabbing"
+        />
+        <div
+          ref={book}
+          className="absolute will-change-transform"
+          style={{
+            width: two ? w * 2 : w,
+            height: h,
+            top: room,
+            left: two ? `calc(50% - ${w}px)` : `calc(50% - ${w / 2}px)`,
+            visibility: width ? undefined : "hidden",
+          }}
+        >
+          <span
+            aria-hidden
+            className="absolute z-0 rounded-[10px]"
+            style={{
+              inset: `${h * 0.03}px ${two ? 6 : 2}px -6px`,
+              boxShadow: "0 14px 26px rgb(30 20 14/0.28)",
+            }}
+            hidden={covers && two}
+          />
           {[...drawn].toSorted((a, b) => a - b).map(side)}
           {(["left", "right"] as const).map(
             (s) =>
@@ -486,10 +647,15 @@ export function FlipBook({
                       [s === "left" ? "right" : "left"]: "100%",
                       transformOrigin: s === "left" ? "100% 0" : "0 0",
                       borderRadius: s === "left" ? "3px 0 0 3px" : "0 3px 3px 0",
-                      background: "repeating-linear-gradient(90deg,var(--card) 0 1px,color-mix(in oklab,var(--card) 72%,#5b4a3c) 1px 1.7px)",
+                      background:
+                        "repeating-linear-gradient(90deg,var(--card) 0 1px,color-mix(in oklab,var(--card) 72%,#5b4a3c) 1px 1.7px)",
                     }}
                   />
-                  <span aria-hidden className="pointer-events-none absolute top-0 z-4 overflow-hidden" style={{ width: w, height: h, left: s === "left" ? 0 : two ? w : 0 }}>
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute top-0 z-4 overflow-hidden"
+                    style={{ width: w, height: h, left: s === "left" ? 0 : two ? w : 0 }}
+                  >
                     <span
                       ref={(e) => {
                         casts.current[s] = e;
@@ -505,10 +671,23 @@ export function FlipBook({
               ),
           )}
           {/* What is on the back of a page when only one is shown: nothing. */}
-          <div className="invisible absolute top-0 -z-1 overflow-hidden" style={{ width: w, height: h, left: 0 }}>
+          <div
+            className="invisible absolute top-0 -z-1 overflow-hidden"
+            style={{ width: w, height: h, left: 0 }}
+          >
             <div ref={blank} className="absolute inset-0 bg-card" />
           </div>
-          <div aria-hidden className="pointer-events-none absolute top-0 z-5" style={{ left: two ? w : 0, width: w, height: h, perspective: EYE, perspectiveOrigin: "0% 46%" }}>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-0 z-5"
+            style={{
+              left: two ? w : 0,
+              width: w,
+              height: h,
+              perspective: EYE,
+              perspectiveOrigin: "0% 46%",
+            }}
+          >
             <div ref={host} className="absolute inset-0 [transform-style:preserve-3d]" />
           </div>
           {tabs?.map((s, i) => {
@@ -522,34 +701,51 @@ export function FlipBook({
                 aria-current={section === s ? "true" : undefined}
                 onClick={() => goTo(viewOf(s.page))}
                 className={cn(
-                  "absolute z-1 flex w-9 cursor-pointer items-center justify-center text-[11px] font-bold text-white transition-[translate,opacity] duration-300 ease-(--ease) motion-reduce:transition-none",
-                  passed ? "rounded-l-md [writing-mode:sideways-lr]" : "rounded-r-md [writing-mode:vertical-rl]",
+                  "absolute -z-1 flex w-9 cursor-pointer items-center justify-center text-[11px] font-bold text-white transition-[translate,opacity] duration-300 ease-(--ease) motion-reduce:transition-none",
+                  passed
+                    ? "rounded-l-md [writing-mode:sideways-lr]"
+                    : "rounded-r-md [writing-mode:vertical-rl]",
                   focus,
                 )}
                 style={{
                   top: 16 + (i * (h - 32)) / tabs.length,
                   height: (h - 32) / tabs.length - 6,
                   [passed ? "right" : "left"]: "calc(100% - 4px)",
-                  translate: shut ? (passed ? "24px 0" : "-24px 0") : section === s ? "0 0" : passed ? "5px 0" : "-5px 0",
+                  translate: shut
+                    ? passed
+                      ? "24px 0"
+                      : "-24px 0"
+                    : section === s
+                      ? "0 0"
+                      : passed
+                        ? "5px 0"
+                        : "-5px 0",
                   opacity: shut ? 0 : 1,
                   pointerEvents: shut ? "none" : undefined,
                   background: s.color ?? "color-mix(in oklab, var(--cover) 82%, black)",
                 }}
               >
-                <span className={cn("max-h-full truncate", passed ? "pr-1" : "pl-1")}>{s.label}</span>
+                <span className={cn("max-h-full truncate", passed ? "pr-1" : "pl-1")}>
+                  {s.label}
+                </span>
               </button>
             );
           })}
         </div>
       </div>
       <div className="flex max-w-full items-center gap-2">
-        <IconButton variant="outline" label="Page back" disabled={view <= plan.first} onClick={() => step(-1)}>
+        <IconButton
+          variant="outline"
+          label="Page back"
+          disabled={view <= plan.first}
+          onClick={() => step(-1)}
+        >
           <IconChevronLeft />
         </IconButton>
         {sections && !tabs && (
           <SelectField
             aria-label="Part of the book"
-            className="w-36"
+            className="w-36 max-sm:w-28"
             value={section?.label ?? ""}
             placeholder="Cover"
             onValueChange={(l) => {
@@ -559,10 +755,18 @@ export function FlipBook({
             options={sections.map((s) => ({ value: s.label, label: s.label }))}
           />
         )}
-        <span aria-live="polite" className="min-w-36 text-center text-(length:--fs-small) font-semibold text-muted-foreground tabular-nums">
+        <span
+          aria-live="polite"
+          className="min-w-36 text-center max-sm:min-w-24 text-(length:--fs-small) font-semibold text-muted-foreground tabular-nums"
+        >
           {words}
         </span>
-        <IconButton variant="outline" label="Page on" disabled={view >= plan.last} onClick={() => step(1)}>
+        <IconButton
+          variant="outline"
+          label="Page on"
+          disabled={view >= plan.last}
+          onClick={() => step(1)}
+        >
           <IconChevronRight />
         </IconButton>
       </div>
@@ -571,25 +775,57 @@ export function FlipBook({
 }
 
 /** What is stamped on a cover: a title, a line under it, a picture. */
-export function BookCover({ title, note, children, className }: { title: string; note?: string; children?: React.ReactNode; className?: string }) {
+export function BookCover({
+  title,
+  note,
+  children,
+  className,
+}: {
+  title: string;
+  note?: string;
+  children?: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div data-slot="book-cover" className={cn("flex flex-1 flex-col gap-4 p-[9%] pl-[14%]", className)}>
+    <div
+      data-slot="book-cover"
+      className={cn("flex flex-1 flex-col gap-4 p-[9%] pl-[14%]", className)}
+    >
       <div className="min-h-0 flex-1">{children}</div>
       <div>
-        <p className="font-heading text-[clamp(20px,2.1em,34px)] leading-[1.05] font-extrabold tracking-tight text-balance">{title}</p>
+        <p className="font-heading text-[clamp(20px,2.1em,34px)] leading-[1.05] font-extrabold tracking-tight text-balance">
+          {title}
+        </p>
         {note && <p className="mt-1.5 text-sm font-semibold opacity-85">{note}</p>}
       </div>
     </div>
   );
 }
 /** A page with a heading, room at its edges and at the foot for its number. */
-export function BookPage({ title, note, children, className }: { title?: string; note?: string; children?: React.ReactNode; className?: string }) {
+export function BookPage({
+  title,
+  note,
+  children,
+  className,
+}: {
+  title?: string;
+  note?: string;
+  children?: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div data-slot="book-page" className={cn("flex min-h-0 flex-1 flex-col gap-3 p-4 pb-8", className)}>
+    <div
+      data-slot="book-page"
+      className={cn("flex min-h-0 flex-1 flex-col gap-3 p-4 pb-8", className)}
+    >
       {title && (
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="truncate font-heading text-sm font-extrabold">{title}</h3>
-          {note && <span className="shrink-0 text-xs font-semibold text-muted-foreground tabular-nums">{note}</span>}
+          {note && (
+            <span className="shrink-0 text-xs font-semibold text-muted-foreground tabular-nums">
+              {note}
+            </span>
+          )}
         </div>
       )}
       {children}
@@ -615,7 +851,12 @@ export function BookSlots({
 }) {
   const all = Array.isArray(children) ? (children.flat() as React.ReactNode[]) : [children];
   return (
-    <ul className="grid min-h-0 flex-1 list-none place-content-evenly place-items-center gap-2" style={{ gridTemplateColumns: `repeat(${columns}, min(calc((100cqw - 32px - ${(columns - 1) * 8}px) / ${columns}), calc((100cqh - 92px - ${(rows - 1) * 8}px) / ${rows} * ${ratio})))` }}>
+    <ul
+      className="grid min-h-0 flex-1 list-none place-content-evenly place-items-center gap-2"
+      style={{
+        gridTemplateColumns: `repeat(${columns}, min(calc((var(--page-w) - 32px - ${(columns - 1) * 8}px) / ${columns}), calc((var(--page-h) - 92px - ${(rows - 1) * 8}px) / ${rows} * ${ratio})))`,
+      }}
+    >
       {Array.from({ length: columns * rows }, (_, i) => {
         const child = all[i];
         const there = child !== null && child !== undefined && child !== false;

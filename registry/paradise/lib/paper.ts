@@ -36,40 +36,72 @@ function cut(shape: Point[], f: Fold, right: boolean, more: number): Point[] {
   });
 }
 /** The outline of each piece. `shape` is the outline of the whole sheet, a box unless you say otherwise. */
-export function pieces(w: number, h: number, folds: readonly Fold[], shape?: Point[]): Point[][] {
+export function pieces(
+  w: number,
+  h: number,
+  folds: readonly Fold[],
+  shape?: Point[],
+  more = 0.6,
+): Point[][] {
   const whole: Point[] = shape ?? [[0, 0], [w, 0], [w, h], [0, h]]; // prettier-ignore
   return folds.map((f, k) => {
     const next = folds[k + 1];
-    const rest = k ? cut(whole, f, true, 0.6) : whole;
-    return next ? cut(rest, next, false, 0.6) : rest;
+    const rest = k ? cut(whole, f, true, more) : whole;
+    return next ? cut(rest, next, false, more) : rest;
   });
 }
 
 /** Where a piece is: three columns that turn it and a place, twelve numbers. */
 export type Place = Float64Array;
 /** The place of each piece when the paper is bent by `angles[k]` at fold k. More than 0 lifts what is right of the fold. */
-export function bend(folds: readonly Fold[], angles: ArrayLike<number>, out: Place[] = folds.map(() => new Float64Array(12))): Place[] {
+export function bend(
+  folds: readonly Fold[],
+  angles: ArrayLike<number>,
+  out: Place[] = folds.map(() => new Float64Array(12)),
+): Place[] {
   let before: ArrayLike<number> = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
   folds.forEach(({ x, y, dx, dy }, i) => {
     const a = -(angles[i] ?? 0);
     const [c, s] = [Math.cos(a), Math.sin(a)];
     const k = 1 - c;
-    const r = [c + dx * dx * k, dx * dy * k, -dy * s, dx * dy * k, c + dy * dy * k, dx * s, dy * s, -dx * s, c];
+    const r = [
+      c + dx * dx * k,
+      dx * dy * k,
+      -dy * s,
+      dx * dy * k,
+      c + dy * dy * k,
+      dx * s,
+      dy * s,
+      -dx * s,
+      c,
+    ];
     // The fold stays where it is.
-    const [mx, my, mz] = [x - r[0]! * x - r[3]! * y, y - r[1]! * x - r[4]! * y, -r[2]! * x - r[5]! * y];
+    const [mx, my, mz] = [
+      x - r[0]! * x - r[3]! * y,
+      y - r[1]! * x - r[4]! * y,
+      -r[2]! * x - r[5]! * y,
+    ];
     const m = out[i]!;
     for (let col = 0; col < 3; col++)
       for (let row = 0; row < 3; row++)
-        m[col * 3 + row] = before[row]! * r[col * 3]! + before[3 + row]! * r[col * 3 + 1]! + before[6 + row]! * r[col * 3 + 2]!;
+        m[col * 3 + row] =
+          before[row]! * r[col * 3]! +
+          before[3 + row]! * r[col * 3 + 1]! +
+          before[6 + row]! * r[col * 3 + 2]!;
     for (let row = 0; row < 3; row++)
-      m[9 + row] = before[row]! * mx + before[3 + row]! * my + before[6 + row]! * mz + before[9 + row]!;
+      m[9 + row] =
+        before[row]! * mx + before[3 + row]! * my + before[6 + row]! * mz + before[9 + row]!;
     before = m;
   });
   return out;
 }
 /** Where a point of the flat sheet is once its piece stands at `m`. */
 export const moved = (m: Place, x: number, y: number) =>
-  [m[0]! * x + m[3]! * y + m[9]!, m[1]! * x + m[4]! * y + m[10]!, m[2]! * x + m[5]! * y + m[11]!] as const;
+  [
+    m[0]! * x + m[3]! * y + m[9]!,
+    m[1]! * x + m[4]! * y + m[10]!,
+    m[2]! * x + m[5]! * y + m[11]!,
+  ] as const;
 
 /** Light comes from the front, a little from the left and above. 0 is as bright as a page that lies flat. */
 export function shade(nx: number, ny: number, nz: number) {
@@ -105,8 +137,19 @@ export type SheetOptions = {
   /** How dark the side that turns from the light gets. */
   dark?: number;
 };
-type Side = { el: HTMLElement; from: number; near: HTMLElement; far: HTMLElement };
-/** A sheet in the page, ready to bend. It is as large as its two sides and lies on the top left corner of `host`. */
+type Side = {
+  el: HTMLElement;
+  from: number;
+  near: HTMLElement;
+  far: HTMLElement;
+  print: (() => void) | null;
+  shown: boolean;
+};
+/**
+ * A sheet in the page, ready to bend. It is as large as its two sides and lies on the top left corner of `host`. Bend it
+ * once before it is seen. What faces away is printed a little later, a piece or two in each frame, so that lifting a
+ * full page does not hold anything up.
+ */
 export class Sheet {
   readonly el = document.createElement("div");
   readonly #sides: [front: Side, back: Side][];
@@ -119,17 +162,25 @@ export class Sheet {
     const { w, h, folds } = o;
     this.el.setAttribute("aria-hidden", "true");
     this.el.inert = true;
-    this.el.style.cssText = "position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none";
+    this.el.style.cssText =
+      "position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none";
     this.#places = folds.map(() => new Float64Array(12));
     this.#at = new Float64Array(folds.length + 1);
+    // The shading reaches a hair further than the paper: at the soft edge of a piece both are half there, and a light
+    // line would show at every fold.
+    const shades = pieces(w, h, folds, o.shape, 0.75);
     this.#sides = pieces(w, h, folds, o.shape).map((shape, k) => {
       const lean = Math.atan2(folds[k]!.dx, folds[k]!.dy);
-      return [this.#side(shape, o.front, lean), this.#side(shape.map(([x, y]) => [w - x, y] as const), o.back, -lean, true)];
+      const dark = shades[k] ?? shape;
+      const other = (s: Point[]) => s.map(([x, y]) => [w - x, y] as const);
+      return [
+        this.#side(shape, dark, o.front, lean),
+        this.#side(other(shape), other(dark), o.back, -lean, true),
+      ];
     });
-    this.bend(new Float64Array(folds.length));
     host.append(this.el);
   }
-  #side(shape: Point[], face: HTMLElement, lean: number, back = false): Side {
+  #side(shape: Point[], shaded: Point[], face: HTMLElement, lean: number, back = false): Side {
     const { w, h, dark = 0.5 } = this.o;
     const xs = shape.map((p) => p[0]);
     const from = Math.floor(Math.min(...xs));
@@ -141,27 +192,41 @@ export class Sheet {
     };
     // Outside the outline nothing is drawn. The outline lies on what is painted, not on the piece, so the graphics
     // card has one plain picture for each.
-    const line = `clip-path:polygon(${shape.map(([x, y]) => `${(x - from).toFixed(2)}px ${y.toFixed(2)}px`).join(",")})`;
-    const el = box(`left:0;width:${wide}px;overflow:hidden;transform-origin:0 0;backface-visibility:hidden;will-change:transform`);
-    const paint = box(`left:0;width:${wide}px;overflow:hidden;${line}`);
-    const copy = copyOf(face);
-    copy.style.cssText += `;position:absolute;left:${-from}px;top:0;width:${w}px;height:${h}px;transform:none;z-index:auto;opacity:1;will-change:auto`;
-    paint.append(copy);
+    const line = (s: Point[]) =>
+      `clip-path:polygon(${s.map(([x, y]) => `${(x - from).toFixed(2)}px ${y.toFixed(2)}px`).join(",")})`;
+    const el = box(
+      `left:0;width:${wide}px;overflow:hidden;transform-origin:0 0;backface-visibility:hidden;will-change:transform`,
+    );
+    const paint = box(`left:0;width:${wide}px;contain:strict;${line(shape)}`);
+    const print = () => {
+      const copy = copyOf(face);
+      // Not quite 1: it is drawn as one picture and then cut. Cut shape by shape, the paper under a picture would show as
+      // a light line at every fold.
+      copy.style.cssText += `;position:absolute;left:${-from}px;top:0;width:${w}px;height:${h}px;transform:none;z-index:auto;opacity:0.999;will-change:auto`;
+      paint.append(copy);
+    };
     // Two slopes, one for each fold beside the piece: where two pieces meet they are equally dark.
     const slope = (deg: number) =>
-      box(`left:0;width:${wide}px;${line};opacity:0;will-change:opacity;background:linear-gradient(${deg}deg,rgb(8 6 14/${dark}),rgb(8 6 14/0))`);
+      box(
+        `left:0;width:${wide}px;${line(shaded)};opacity:0;will-change:opacity;background:linear-gradient(${deg}deg,rgb(8 6 14/${dark}),rgb(8 6 14/0))`,
+      );
     const turn = (lean * 180) / Math.PI;
     const [near, far] = [slope(90 - turn), slope(270 - turn)];
     el.append(paint, near, far);
     this.el.append(el);
-    return { el, from, near: back ? far : near, far: back ? near : far };
+    return { el, from, near: back ? far : near, far: back ? near : far, print, shown: true };
   }
   /** Bends the paper by `angles[k]` at fold k. */
   bend(angles: ArrayLike<number>) {
     const { w } = this.o;
     const places = bend(this.o.folds, angles, this.#places);
     const n = places.length;
-    for (const [i, sign] of [[0, 1], [1, -1]] as const) { // prettier-ignore
+    let ahead = 2;
+    for (const [i, sign] of [
+      [0, 1],
+      [1, -1],
+    ] as const) {
+      // prettier-ignore
       for (let k = 0; k < n; k++) {
         const m = places[k]!;
         this.#at[k] = shade(m[6]! * sign, m[7]! * sign, m[8]! * sign);
@@ -169,6 +234,17 @@ export class Sheet {
       for (let k = 0; k < n; k++) {
         const side = this.#sides[k]![i];
         const m = places[k]!;
+        // What faces away is not drawn: a phone has no room for both sides of a large page at once. It is there a few
+        // frames before anyone can see it.
+        const near = m[8]! * sign > -0.4;
+        if (side.print && (near || ahead-- > 0)) {
+          side.print();
+          side.print = null;
+        }
+        if (side.shown !== near) {
+          side.shown = near;
+          side.el.style.visibility = near ? "" : "hidden";
+        }
         const own = this.#at[k]!;
         const first = k ? (own + this.#at[k - 1]!) / 2 : own;
         const last = k < n - 1 ? (own + this.#at[k + 1]!) / 2 : own;

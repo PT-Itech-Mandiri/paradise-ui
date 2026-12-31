@@ -1,3 +1,4 @@
+import { SHOWPIECES } from "./showpieces.ts";
 /**
  * What the showcase and the registry say about each item. `props` are ours; the rest of a part goes through to Base UI,
  * whose page is in `base`.
@@ -17,6 +18,7 @@ export const GROUPS = {
   layout: "Layout",
   feel: "Controls you feel",
   lobby: "Lobby art",
+  play: "Showpieces",
   blocks: "Screens",
   code: "Code",
 } as const;
@@ -722,6 +724,7 @@ export const ITEMS: Record<string, ItemDoc> = {
     ["title, description, action", "", "", ""],
     ["showBadge", "boolean", "false", "Shows the mascot name tag"],
   ]),
+  ...SHOWPIECES,
   // Screens
   dashboard: item(
     "blocks",

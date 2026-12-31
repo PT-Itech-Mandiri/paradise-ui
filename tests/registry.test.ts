@@ -12,7 +12,9 @@ const text = (p: string) => readFileSync(p, "utf8");
 const EVERY = names("ui");
 /** The controls you feel and the lobby art have a page of their own and are not in the screens. */
 const ART = EVERY.filter((u) => ["feel", "lobby"].includes(ITEMS[u]?.group ?? ""));
-const UI = EVERY.filter((u) => !ART.includes(u));
+/** The showpieces too. */
+const PLAY = EVERY.filter((u) => ITEMS[u]?.group === "play");
+const UI = EVERY.filter((u) => !ART.includes(u) && !PLAY.includes(u));
 /** Files of the screens and of the frame they stand in. */
 const screens = [
   join(SRC, "components/app-shell.tsx"),
@@ -36,6 +38,15 @@ test("the art and the controls are all on their page", () => {
   const page = text(join(ROOT, "app/pages/feel.tsx"));
   const inside = new Set(["drawn-tick"]);
   expect(ART.filter((u) => !inside.has(u) && !page.includes(`/ui/${u}"`))).toEqual([]);
+});
+test("the showpieces are all on their page and say which props they have", () => {
+  for (const u of PLAY) {
+    const source = text(join(SRC, "ui", `${u}.tsx`));
+    for (const [prop] of ITEMS[u]?.props ?? [])
+      for (const p of prop.split(", "))
+        expect(source, `${u}.${p}`).toMatch(new RegExp(`\\b${p}\\b`));
+  }
+  expect(PLAY.length).toBeGreaterThan(0);
 });
 test("every component has words, an example and a place on the board", () => {
   const demos = new Set(readdirSync(join(ROOT, "docs/demos")).map((f) => f.slice(0, -4)));

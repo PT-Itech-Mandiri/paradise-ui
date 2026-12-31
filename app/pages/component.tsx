@@ -15,7 +15,7 @@ import {
 } from "@/registry/paradise/ui/table";
 import { Code, Command, CopyButton, useTool } from "../code";
 
-const SOURCE = import.meta.glob<string>("../../registry/paradise/ui/*.tsx", {
+const SOURCE = import.meta.glob<string>(["../../registry/paradise/ui/*.tsx", "../../registry/paradise/hooks/*.ts"], {
   query: "?raw",
   import: "default",
 });
@@ -39,7 +39,8 @@ export default function ComponentPage({ id }: { id: string }) {
   const item = ITEMS[id];
   const [source, setSource] = React.useState("");
   React.useEffect(() => {
-    void SOURCE[`../../registry/paradise/ui/${id}.tsx`]?.().then(setSource);
+    const file = SOURCE[`../../registry/paradise/ui/${id}.tsx`] ?? SOURCE[`../../registry/paradise/hooks/${id}.ts`];
+    void file?.().then(setSource);
   }, [id]);
   const tool = useTool();
   if (!item) return null;
@@ -118,7 +119,7 @@ export default function ComponentPage({ id }: { id: string }) {
       )}
       <Heading>The file you get</Heading>
       <Code
-        title={`components/ui/${id}.tsx`}
+        title={id.startsWith("use-") ? `hooks/${id}.ts` : `components/ui/${id}.tsx`}
         code={source
           .replaceAll("@/registry/paradise/ui/", "@/components/ui/")
           .replaceAll("@/registry/paradise/", "@/")}

@@ -7,6 +7,7 @@ import {
   IconLayoutDashboard,
   IconLayoutGrid,
   IconPalette,
+  IconPlayCard,
   IconRocket,
   IconSearch,
 } from "@tabler/icons-react";
@@ -39,6 +40,7 @@ const Start = React.lazy(() => import("./pages/start"));
 const Themes = React.lazy(() => import("./pages/themes"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
+const Showpieces = React.lazy(() => import("./pages/showpieces"));
 const Products = React.lazy(() => import("./pages/products"));
 const View = React.lazy(() => import("./pages/view"));
 const ComponentPage = React.lazy(() => import("./pages/component"));
@@ -68,6 +70,7 @@ const PAGES = [
   { path: "themes", label: "Styles and colours", icon: <IconBrandCss3 /> },
   { path: "products", label: "Product presets", icon: <IconBriefcase /> },
   { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
+  { path: "showpieces", label: "Showpieces", icon: <IconPlayCard /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
 ];
 
@@ -146,6 +149,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Products />
     ) : area === "feel" ? (
       <Feel />
+    ) : area === "showpieces" ? (
+      <Showpieces />
     ) : area === "board" ? (
       <Board />
     ) : (

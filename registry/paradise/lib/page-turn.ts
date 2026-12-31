@@ -43,7 +43,13 @@ export function leafPoint(angles: readonly number[], s: number, w: number): [x: 
   return [x, z];
 }
 /** How far a leaf must be over for its point `s` to be seen at `x` from the spine. */
-export function overAt(x: number, s: number, w: number, curl: (p: number) => number, folds: number) {
+export function overAt(
+  x: number,
+  s: number,
+  w: number,
+  curl: (p: number) => number,
+  folds: number,
+) {
   let [low, high] = [0, 1];
   for (let i = 0; i < 18; i++) {
     const p = (low + high) / 2;
@@ -171,9 +177,11 @@ export class PageTurner {
     const list = on ? [from, ...all] : [...all, from];
     this.#stops = list;
     this.#at = on ? list.length - 1 : 0;
-    this.#leaves = list.slice(1).map((to, i) =>
-      this.#leaf(list[i] ?? 0, to, on ? 0 : 1, 0.8, (on ? i : list.length - 2 - i) * 95),
-    );
+    this.#leaves = list
+      .slice(1)
+      .map((to, i) =>
+        this.#leaf(list[i] ?? 0, to, on ? 0 : 1, 0.8, (on ? i : list.length - 2 - i) * 95),
+      );
     this.#run();
   }
   /** A corner that comes up a little when the mouse is near. */
@@ -256,17 +264,26 @@ export class PageTurner {
       else this.#step(l, i, ms / 1000);
     });
     const still = (l: Leaf | undefined, goal: 0 | 1) =>
-      !!l && l !== this.#held?.leaf && l !== this.#peek && l.wait <= 0 && l.p === goal && Math.abs(l.curl) < 0.045 && Math.abs(l.curlV) < 0.5;
+      !!l &&
+      l !== this.#held?.leaf &&
+      l !== this.#peek &&
+      l.wait <= 0 &&
+      l.p === goal &&
+      Math.abs(l.curl) < 0.045 &&
+      Math.abs(l.curlV) < 0.5;
     while (this.#at > 0 && still(this.#leaves[0], 1)) this.#drop(true);
     while (this.#at < this.#leaves.length && still(this.#leaves.at(-1), 0)) this.#drop(false);
     this.#show();
-    const rests = this.#leaves.every((l) => l === this.#peek && Math.abs(l.v) < 0.002 && Math.abs(l.p - PEEK) < 0.001);
+    const rests = this.#leaves.every(
+      (l) => l === this.#peek && Math.abs(l.v) < 0.002 && Math.abs(l.p - PEEK) < 0.001,
+    );
     this.#frame = rests ? 0 : requestAnimationFrame(this.#tick);
   };
   #step(l: Leaf, i: number, dt: number) {
     const goal = this.#at > i ? 1 : 0;
     const held = this.#held?.leaf === l ? this.#held : null;
-    const lead = (p: number) => (l.rigid || !held ? 0 : held.dir * 1.15 * Math.sin(PI * between(p, 0, 1)) ** 0.8);
+    const lead = (p: number) =>
+      l.rigid || !held ? 0 : held.dir * 1.15 * Math.sin(PI * between(p, 0, 1)) ** 0.8;
     // Past its side, so that it comes down with speed and does not float the last bit.
     let [to, k, c] = [goal ? 1.07 : -0.07, l.rigid ? 38 : 56, l.rigid ? 10.5 : 12.5];
     if (held) [to, k, c] = [overAt(held.at(held.x), held.s, l.w, lead, l.folds), 900, 54];
@@ -283,7 +300,8 @@ export class PageTurner {
       if (l.rigid) continue;
       const gone = goal ? l.p : 1 - l.p;
       // The loose edge is picked up first, and then trails in the air.
-      const picked = gone > 0 && gone < 0.34 ? Math.sin((PI * gone) / 0.34) * 0.8 * (goal ? 1 : -1) : 0;
+      const picked =
+        gone > 0 && gone < 0.34 ? Math.sin((PI * gone) / 0.34) * 0.8 * (goal ? 1 : -1) : 0;
       const wants = held ? lead(l.p) - l.v * 0.06 : this.#peek === l ? 0.62 : picked - l.v * 0.4;
       l.curlV += (240 * (wants - l.curl) - 21 * l.curlV) * h;
       l.curl += l.curlV * h;
