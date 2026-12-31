@@ -37,7 +37,7 @@ export default function Licence() {
           {[
             "Sell it as a UI kit, a component library, a theme or a set of templates",
             "Take out the notice of the licence when you pass the parts on",
-            "Use the name Paradise, the logo, or the characters Pipo, Flo and Flavo as your own",
+            "Use the name, the logo and the characters of Paradise as your own",
           ]}
         </Lines>
       </div>
@@ -45,10 +45,6 @@ export default function Licence() {
         The licence is MIT with the Commons Clause, held by PT Paradise Perkasa. The source is there
         for everybody to read and change. Because it may not be sold as it is, it is not open source
         by the usual definition.
-      </P>
-      <P>
-        The parts called Pipo and Mascot empty state show the characters. They are here so you can
-        see them at work. Leave them out of a product of your own.
       </P>
       <P>It comes without a warranty: test what you build with it.</P>
       <P>

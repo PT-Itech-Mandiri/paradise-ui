@@ -378,7 +378,7 @@ export default function Start() {
                 </Link>
                 . What it does not have, such as a weld neck flange, is in our own set.
               </P>
-              <Command bare run={`add ${NAMESPACE}/glyph ${NAMESPACE}/pipo`} />
+              <Command bare run={`add ${NAMESPACE}/glyph`} />
             </AccordionContent>
           </AccordionItem>
         </Accordion>

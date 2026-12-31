@@ -17,6 +17,13 @@ const FONTS = [
 ] as const;
 type FontId = (typeof FONTS)[number]["value"];
 const Font = React.createContext<[FontId, (f: FontId) => void]>(["jakarta", () => undefined]);
+// A look that was kept under a name a style no longer has would leave the page without one.
+try {
+  const kept = JSON.parse(localStorage.getItem(KEY) ?? "null") as { style?: string } | null;
+  if (kept?.style && !STYLE_IDS.some((s) => s === kept.style)) localStorage.removeItem(KEY);
+} catch {
+  // Nothing readable is kept.
+}
 /** How much of the movement an app keeps: 1 as drawn, 0.5 twice as quick, 0 none. One value on `:root`. */
 const PACE = `${KEY}-motion`;
 export function usePace() {

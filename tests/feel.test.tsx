@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { step } from "@/registry/paradise/lib/spring";
 import { DownloadMorphButton } from "@/registry/paradise/ui/download-morph-button";
+import { Empty } from "@/registry/paradise/ui/empty";
 import { HoldButton } from "@/registry/paradise/ui/hold-button";
 import { MagneticPill } from "@/registry/paradise/ui/magnetic-pill";
-import { MascotEmpty } from "@/registry/paradise/ui/mascot-empty";
 import { joints } from "@/registry/paradise/ui/pipe-frame";
 import { PipeProgress } from "@/registry/paradise/ui/pipe-progress";
 import { PressCheckbox } from "@/registry/paradise/ui/press-checkbox";
@@ -111,7 +111,9 @@ test("keys count, turn and tick", async () => {
 test("slide unlock completes from keyboard and reports unlocked state", async () => {
   const user = userEvent.setup();
   const unlocked = vi.fn();
-  render(<SlideUnlock label="Slide to dispatch" done="Dispatched" onUnlock={unlocked} resetAfter={0} />);
+  render(
+    <SlideUnlock label="Slide to dispatch" done="Dispatched" onUnlock={unlocked} resetAfter={0} />,
+  );
   const slider = screen.getByRole("slider", { name: "Slide to dispatch" });
   slider.focus();
   await user.keyboard("{Enter}");
@@ -186,14 +188,30 @@ test("toggle switch 3d, spring tabs, magnetic pill and tactile card work via key
   await user.keyboard("{Enter}");
   expect(onCard).toHaveBeenCalledOnce();
 });
-test("pressure gauge, pipe progress, mascot empty and shutter dialog expose clean semantics", async () => {
+test("an empty state has a drawing of its own, takes another picture, or none", () => {
+  const { container, rerender } = render(<Empty title="Nothing here" />);
+  const drawing = () => container.querySelector("[data-slot=drawing]");
+  expect(drawing()?.getAttribute("aria-hidden")).toBe("true");
+  rerender(<Empty title="Nothing here" picture={<img alt="Our yard" src="yard.png" />} />);
+  expect(drawing()).toBeNull();
+  expect(screen.getByAltText("Our yard")).toBeTruthy();
+  rerender(<Empty title="Nothing here" picture={null} />);
+  expect(container.querySelector("[data-slot=empty]")?.children).toHaveLength(1);
+});
+test("pressure gauge, pipe progress and shutter dialog expose clean semantics", async () => {
   const user = userEvent.setup();
   const onGauge = vi.fn();
   render(
     <>
-      <PressureGauge label="Main gauge" defaultValue={6} min={0} max={12} step={1} onValueChange={onGauge} />
+      <PressureGauge
+        label="Main gauge"
+        defaultValue={6}
+        min={0}
+        max={12}
+        step={1}
+        onValueChange={onGauge}
+      />
       <PipeProgress label="Fill" value={64} />
-      <MascotEmpty mascot="flavo" pose="wave" title="All clear" description="No open alerts" showBadge />
       <ShutterDialog>
         <ShutterDialogTrigger>Open bay</ShutterDialogTrigger>
         <ShutterDialogContent bay="BAY 04">
@@ -211,8 +229,6 @@ test("pressure gauge, pipe progress, mascot empty and shutter dialog expose clea
 
   const bar = screen.getByRole("progressbar", { name: "Fill" });
   expect(bar.getAttribute("aria-valuenow")).toBe("64");
-
-  expect(screen.getByAltText("Flavo illustration")).toBeTruthy();
 
   await user.click(screen.getByRole("button", { name: "Open bay" }));
   expect(await screen.findByRole("dialog")).toBeTruthy();

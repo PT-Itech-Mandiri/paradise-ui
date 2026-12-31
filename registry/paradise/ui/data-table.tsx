@@ -92,6 +92,8 @@ export function DataTable<Row>({
   const [size, setSize] = React.useState(firstSize);
   const [place, setPlace] = React.useState({ page: 1, rows });
   const page = place.rows === rows ? place.page : 1;
+  /** Only the head is left of the table, and the words stand in the middle of what is free. */
+  const none = !loading && rows.length === 0 && Boolean(empty);
   const setPage = (next: number) => setPlace({ page: next, rows });
   const sorted = React.useMemo(() => sortRows(rows, columns, sort), [rows, columns, sort]);
   const shown = sorted.slice((page - 1) * size, page * size);
@@ -122,7 +124,7 @@ export function DataTable<Row>({
     <div data-slot="data-table" className={cn("flex min-h-0 min-w-0 flex-col", className)}>
       <Table
         label={label}
-        boxClassName={cn("min-h-0 flex-1 rounded-none", boxClassName)}
+        boxClassName={cn("min-h-0 rounded-none", !none && "flex-1", boxClassName)}
         aria-busy={loading || undefined}
         aria-rowcount={rows.length + 1}
       >
@@ -267,8 +269,10 @@ export function DataTable<Row>({
               })}
         </TableBody>
       </Table>
-      {!loading && rows.length === 0 && empty && (
-        <div className="transition-opacity duration-(--m-pop) starting:opacity-0">{empty}</div>
+      {none && (
+        <div className="my-auto transition-opacity duration-(--m-pop) starting:opacity-0">
+          {empty}
+        </div>
       )}
       {rows.length > 0 && (
         <Pagination

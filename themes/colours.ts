@@ -278,7 +278,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       "sidebar-border": "#2F2A26",
     },
   },
-  space: {
+  linen: {
     light: {
       background: "#FAF6F4",
       foreground: "#211A17",
@@ -406,7 +406,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
   },
 };
 export const BASE_STYLE_IDS = ["lobby", "steel", "outline", "pop", "console"] as const;
-export const PRODUCT_STYLE_IDS = ["space", "foundry", "brand"] as const;
+export const PRODUCT_STYLE_IDS = ["linen", "foundry", "brand"] as const;
 export const STYLE_IDS = [...BASE_STYLE_IDS, ...PRODUCT_STYLE_IDS] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 

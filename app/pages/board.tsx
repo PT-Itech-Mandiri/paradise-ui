@@ -8,7 +8,6 @@ const WIDE = new Set([
   "data-table",
   "chart",
   "glyph",
-  "pipo",
   "sidebar",
   "top-bar",
   "table",
@@ -19,7 +18,6 @@ const WIDE = new Set([
   "pipe-frame",
   "pipe-progress",
   "spring-tabs",
-  "mascot-empty",
 ]);
 /** Every component on one page, each in its usual state. */
 export default function Board() {
