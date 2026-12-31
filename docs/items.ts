@@ -734,7 +734,7 @@ export const ITEMS: Record<string, ItemDoc> = {
   settings: item("blocks", "Settings", "Profile, notices, looks and who may do what."),
   inbox: item("blocks", "Inbox", "Conversations and the one that is open."),
   "sign-in": item("blocks", "Sign in", "Mail and password, then a code."),
-  "work-item-row": item("blocks", "Work item row", "Space-matched work item list with status cycling, priority badges and tags."),
+  "work-item-row": item("blocks", "Work item row", "A work item list with status cycling, priority badges and tags."),
   "pipe-spec-card": item("blocks", "Pipe spec card", "Foundry-matched steel pipe specification card with blueprint section and mass calculator."),
   "wallpaper-card": item("blocks", "Wallpaper card", "Brand-matched wallpaper picker with colour pairs, resolution switch and live preview."),
 };

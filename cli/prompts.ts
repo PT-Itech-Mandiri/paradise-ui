@@ -1,4 +1,5 @@
 import type { Data, Look } from "./data.ts";
+import { type Framework, FRAMEWORKS, startWords } from "./frameworks.ts";
 
 /**
  * The words for coding agents: three whole prompts and a small one for a single part. The showcase, the command line and the
@@ -33,7 +34,6 @@ export type Tool = "pnpm" | "npm" | "bun";
 /** The start of every command. Bun has no word for running a tarball, so it borrows the one of npm. */
 export const runner = (address: string, tool: Tool = "pnpm") =>
   `${tool === "pnpm" ? "pnpm dlx" : "npx --yes"} ${address}/r/paradise-ui.tgz`;
-export const dev = (tool: Tool = "pnpm") => (tool === "pnpm" ? "pnpm dev" : `${tool} run dev`);
 /** npx runs our command for bun as well, so bun has to be named. */
 export const made = (tool: Tool) => (tool === "bun" ? " --pm bun" : "");
 /** The look as flags. What a style brings by itself is left out. */
@@ -81,7 +81,7 @@ const lookWords = (w: Words, l: Look) => {
   return `${s?.name ?? l.style} (${s?.about ?? ""}) Accent ${l.accent}, density ${l.density ?? "of the style"}, ${l.mode} first.`;
 };
 const reach = (w: Words) =>
-  `The library and the command are at ${w.address}. That address answers only inside the company's tailnet. If \`curl -sI ${w.address}/r/cli.json\` gives no answer, stop and ask the person to connect Tailscale. Do not look for a package of this name anywhere else: Paradise UI is not on npm.`;
+  `The library and the command are at ${w.address}. It is open to everybody. Do not look for a package of this name anywhere else: Paradise UI is not on npm.`;
 const COMMANDS = (run: string) => `${run} list                      every part, one line each
 ${run} show data-table           props, names and an example of one part
 ${run} add button dialog         puts parts into the project, with what they need
@@ -96,14 +96,22 @@ const END = `Work through this list and say for each line that it holds, or what
 - axe finds nothing serious on those screens, if axe can run in this project.
 - No error in the console.`;
 
-function start(w: Words, l: Look, run: string, tool: Tool) {
+const bullets = (all: string[]) => all.map((t) => `- ${t}`).join("\n");
+function start(w: Words, l: Look, run: string, { tool, fw }: How) {
+  const react = fw.parts === "react";
   return `# Start a new app with Paradise UI
 
-You are starting a new web app: Vite, React, TypeScript, Tailwind 4 and Paradise UI, our company's component library on Base UI. Its parts are copied into the project as source files, the way of shadcn, so you can read them.
+You are starting a new app with ${fw.name} and Paradise UI, ${react ? "a component library on Base UI and Tailwind 4. Its parts are copied into the project as source files, the way of shadcn, so you can read them." : "a library of parts and styles."}
 
 If the person has not said what the app is for, ask that first, with the two or three screens it needs. Do not invent a business for them.
 
 ${reach(w)}
+
+## What it is made with
+
+${fw.name}: ${fw.about} Language: ${fw.language}.${fw.needs.length ? ` It needs ${fw.needs.join(" and ")} on this computer: look first, and tell the person when it is missing.` : ""}
+${fw.not.length ? `\nNot possible, so do not promise it:\n${bullets(fw.not)}\n` : ""}
+How ${fw.name} itself works: ${fw.docs}
 
 ## The look
 
@@ -112,15 +120,17 @@ ${lookWords(w, l)}
 ## Order of work
 
 1. Make the app. Choose a short folder name.
-${code(`${run} new my-app ${flags(l)}${made(tool)} --yes`)}
-   It installs, and has a shell with a sidebar, one example screen (orders) and a page for the look. For Next.js it says how to go: that is \`create-next-app\` and then \`init\`.
-2. Go into the folder, run \`${dev(tool)}\` and look at it in a browser. Read \`AGENTS.md\`, \`src/shell.tsx\` and \`src/pages/orders.tsx\`: they show how the parts are meant to be put together.
+${code(`${run} new my-app --framework ${fw.id} ${flags(l)}${made(tool)} --yes`)}
+   It runs the command of ${fw.name} itself and puts Paradise UI on top: a menu, one example page (orders) and a page for the look.
+2. Go into the folder, run \`${startWords(fw, tool)}\` and look at it. Read \`AGENTS.md\` and \`README.md\`, which says where everything is, and the example page: it shows how the parts are meant to be put together.
 3. Write down the screens and what each one is for, in one line each. Show that to the person before you build.
-4. Replace the pages in \`src/shell.tsx\` with the real ones. Then build one screen at a time, starting with the one people will use most. Take the example away when the first real screen stands.
-5. For each screen: name the parts you will use, look at each with \`show\`, add what is missing, build it, and look at it at 1440 and 360 pixels before the next one.
+4. Put the real pages in the menu. Then build one screen at a time, starting with the one people will use most. Take the example away when the first real screen stands.
+5. For each screen: name the parts you will use${react ? ", look at each with \`show\`, add what is missing" : ""}, build it, and look at it at 1440 and 360 pixels before the next one.
 6. Give every screen its four other states: loading, empty, an error, and very long words or many rows.
-7. Run \`audit\`. It should find next to nothing. Put right what it finds.
-
+${react ? "7. Run \`audit\`. It should find next to nothing. Put right what it finds." : `7. ${fw.added}`}
+${
+  react
+    ? `
 What the command can do:
 ${code(COMMANDS(run))}
 
@@ -136,7 +146,18 @@ ${WHEN}
 
 ${list(w)}
 
-Props and examples of all parts: ${w.address}/r/llms-full.txt
+Props and examples of all parts: ${w.address}/r/llms-full.txt`
+    : `
+## Rules
+
+- Take a part of Paradise UI before you make one. The README of the app lists them.
+- Colours, corners, shadows and sizes come from the theme. Never write a colour as #hex or rgb().
+- No emojis and no em dashes, in the interface and in what you write.
+- Long lists come in numbered pages, never behind "Show more".
+- Every field has a label a person can see. Every button that is only a picture has a label for a screen reader.
+- Nothing jumps while it loads, and motion can be turned off.
+- Buttons say what happens ("Delete order", not "Yes"). One main button on a screen.`
+}
 
 ## At the end
 
@@ -153,7 +174,7 @@ ${END}
 function migrate(w: Words, l: Look, run: string) {
   return `# Move an existing app to Paradise UI
 
-You are moving the app in this folder to Paradise UI, our company's component library on Base UI, styled with Tailwind 4. Its parts are copied into the project as source files, the way of shadcn, so you can read them.
+You are moving the app in this folder to Paradise UI, a component library on Base UI, styled with Tailwind 4. Its parts are copied into the project as source files, the way of shadcn, so you can read them.
 
 **Only the look and the parts change.** Behaviour, routes, data, requests, permissions, keyboard shortcuts and every text stay the same. You do not improve wording, rename things, reorder steps, or repair bugs on the way: write down what you find and tell the person at the end. The one exception: a missing label or alt text may be added.
 
@@ -251,7 +272,7 @@ ${END}
 function check(w: Words, l: Look, run: string) {
   return `# Audit an app against Paradise UI
 
-You are finding out how far the app in this folder is from Paradise UI, our company's component library on Base UI, and what it would take to move it. **You change nothing in the project**: no file, no package, no branch. Your result is a report.
+You are finding out how far the app in this folder is from Paradise UI, a component library on Base UI, and what it would take to move it. **You change nothing in the project**: no file, no package, no branch. Your result is a report.
 
 ${reach(w)}
 
@@ -300,9 +321,12 @@ Props and examples of all parts: ${w.address}/r/llms-full.txt
 - the folder holds several apps and it is not clear which one is meant.
 `;
 }
-export function promptFor(id: PromptId, w: Words, l: Look, tool: Tool = "pnpm") {
+/** What a person chose beside the look. */
+export type How = { tool: Tool; fw: Framework };
+export function promptFor(id: PromptId, w: Words, l: Look, how: Partial<How> = {}) {
+  const { tool = "pnpm", fw = FRAMEWORKS[0] as Framework } = how;
   const run = runner(w.address, tool);
-  return (id === "new" ? start : id === "migrate" ? migrate : check)(w, l, run, tool);
+  return id === "new" ? start(w, l, run, { tool, fw }) : (id === "migrate" ? migrate : check)(w, l, run);
 }
 /** For one part, from its page in the showcase. */
 export function promptForPart(
@@ -321,9 +345,9 @@ export function promptForPart(
     ([n, type, without, note]) =>
       `- \`${n}\`${type ? `: ${type}` : ""}${without ? `, without it ${without}` : ""}${note ? `. ${note}` : ""}`,
   );
-  return `Use the part "${part.title}" of Paradise UI, our company's component library on Base UI and Tailwind 4, in this project. ${part.about}
+  return `Use the part "${part.title}" of Paradise UI, a component library on Base UI and Tailwind 4, in this project. ${part.about}
 
-1. Is Paradise UI in this project? \`components.json\` names @paradise then. If not, run \`${run} init --yes\` first. It answers only inside the company's tailnet: if there is no answer, stop and say so.
+1. Is Paradise UI in this project? \`components.json\` names @paradise then. If not, run \`${run} init --yes\` first.
 2. Put the part in, with what it needs:
 ${code(`${run} add ${part.id}`)}
    If it says that a file of yours stands in the way, show me what differs before you replace it.

@@ -1,0 +1,46 @@
+import type * as React from "react";
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { LOOK_ATTRIBUTES, LOOK_SCRIPT } from "@/registry/paradise/lib/first-look";
+import type { Route } from "./+types/root";
+import "./app.css";
+
+export const links: Route.LinksFunction = () => [
+  { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+];
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning {...LOOK_ATTRIBUTES}>
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <Meta />
+        <Links />
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+export default function App() {
+  return <Outlet />;
+}
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const missing = isRouteErrorResponse(error) && error.status === 404;
+  return (
+    <main className="mx-auto flex max-w-xl flex-col gap-2 px-4 py-16">
+      <h1 className="font-heading text-2xl font-(weight:--w-title)">
+        {missing ? "This page is not there" : "Something went wrong"}
+      </h1>
+      <p className="text-muted-foreground">
+        {missing ? "The address may be old or misspelled." : "Load the page again in a moment."}
+      </p>
+      {import.meta.env.DEV && error instanceof Error && (
+        <pre className="overflow-x-auto text-sm">{error.stack}</pre>
+      )}
+    </main>
+  );
+}

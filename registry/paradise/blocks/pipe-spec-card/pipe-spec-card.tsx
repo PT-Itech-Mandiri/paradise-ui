@@ -83,7 +83,7 @@ function PipeSectionDiagram({ spec }: { spec: PipeSpec }) {
   );
 }
 
-/** Ready-made Foundry product and steel pipe specification card matched to the 3D landing catalogue. */
+/** A steel pipe with its section, sizes and weight. */
 export function PipeSpecCard() {
   const [sizeId, setSizeId] = React.useState("12-s80");
   const spec = SPECS.find((s) => s.id === sizeId) ?? SPECS[2]!;

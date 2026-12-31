@@ -5,9 +5,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, beforeEach, expect, test } from "vite-plus/test";
 import { audit } from "../cli/audit";
-import { app, create } from "../cli/create";
+import { create, dress, framework, frameworkAt, official } from "../cli/create";
 import { valuesOf } from "../cli/css";
 import { FIRST, type Look } from "../cli/data";
+import { ALL_FRAMEWORKS, FRAMEWORK_GROUPS, FRAMEWORKS, startWords } from "../cli/frameworks";
 import { llms, llmsFull } from "../cli/llms";
 import { diff, init, migrate, plan, write } from "../cli/migrate";
 import { add, type Changes } from "../cli/parts";
@@ -258,21 +259,134 @@ test("the audit names what is there, where, and what takes its place", () => {
   expect(after.score).toBeGreaterThan(before.score);
   expect(after.areas.parts.score).toBeGreaterThan(before.areas.parts.score ?? 0);
 });
-test("a new app is one that the audit has nothing to say about", () => {
+/** What `create-vite --template react-ts` makes, as far as the starter touches it. */
+const VITE: Record<string, string> = {
+  "package.json": JSON.stringify({
+    name: "app",
+    private: true,
+    type: "module",
+    scripts: { dev: "vite", build: "tsc -b && vite build" },
+    dependencies: { react: "^19.2.0", "react-dom": "^19.2.0" },
+    devDependencies: { "@vitejs/plugin-react": "^6.0.0", typescript: "~6.0.0", vite: "^8.0.0" },
+  }),
+  "index.html": `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>app</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+`,
+  "tsconfig.json": `{
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }]
+}
+`,
+  "tsconfig.app.json": `{
+  "compilerOptions": {
+    /* Bundler mode */
+    "jsx": "react-jsx"
+  },
+  "include": ["src"]
+}
+`,
+  "vite.config.ts": `import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+})
+`,
+  "src/main.tsx": `import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+`,
+  "src/index.css": ":root { --accent: #aa3bff; }\n",
+  "src/App.css": ".counter { color: #aa3bff; }\n",
+  "src/App.tsx": "export default function App() { return <button>0</button> }\n",
+};
+function folder(files: Record<string, string>) {
+  const root = join(mkdtempSync(join(tmpdir(), "paradise-new-")), "app");
+  made.push(dirname(root));
+  for (const [f, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, f)), { recursive: true });
+    writeFileSync(join(root, f), text);
+  }
+  return root;
+}
+test("a new app is one that the audit has nothing to say about", { timeout: 120_000 }, async () => {
   for (const style of DATA.styles.map((s) => s.id)) {
-    const root = mkdtempSync(join(tmpdir(), "paradise-new-"));
-    made.push(root);
-    create(DATA, join(root, "app"), { ...LOOK, style, mode: style === "pop" ? "dark" : "light" });
-    const r = audit(project(join(root, "app")), DATA);
+    const root = folder(VITE);
+    const mode = style === "pop" ? "dark" : "light";
+    const c = await dress(DATA, root, framework("vite"), { ...LOOK, style, mode }, "pnpm");
+    const r = audit(project(root), DATA);
     expect(
       r.findings.filter((f) => f.sure !== "look").map((f) => `${f.file}:${f.line} ${f.now}`),
       style,
     ).toEqual([]);
     expect(r.score).toBe(100);
+    const texts = [...c.changes].filter((e): e is [string, string] => e[1] !== null);
+    expect(texts.filter(([, t]) => /\{\{\w+\}\}/.test(t)).map(([f]) => f)).toEqual([]);
+    expect(read(root, "README.md")).toContain("## Licence");
+    // What was made is there to `init` as well, and it finds nothing left to do.
+    expect(init(project(root), DATA, {}).changes.size).toBe(0);
   }
-  const files = app(DATA, "x", LOOK);
-  expect([...files.values()].filter((t) => /\{\{\w+\}\}/.test(t))).toEqual([]);
-  expect(() => create(DATA, shop(), LOOK)).toThrow(/not empty/);
+});
+test("makes nothing in a folder that has something in it, or with a name npm refuses", async () => {
+  const vite = framework("vite");
+  const none = () => undefined;
+  await expect(create(DATA, shop(), vite, LOOK, "pnpm", none)).rejects.toThrow(/not empty|cannot be the name/);
+  await expect(create(DATA, "/tmp/My App", vite, LOOK, "pnpm", none)).rejects.toThrow(/small letters/);
+  expect(() => framework("angular")).toThrow(/no starter "angular"[\s\S]*vite/);
+});
+test("every framework in the list has what the command and the site need", async () => {
+  const ids = ALL_FRAMEWORKS.map((f) => f.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const f of ALL_FRAMEWORKS) {
+    expect(Object.keys(FRAMEWORK_GROUPS), f.id).toContain(f.group);
+    expect(`${f.about} ${f.added} ${f.works} ${f.not}`, f.id).not.toMatch(/[\u2013\u2014]/);
+    expect(f.docs).toMatch(/^https:/);
+    if (f.made.by !== "own") expect(f.made.args.join(" "), f.id).toContain("{name}");
+    for (const pm of ["pnpm", "npm", "bun"] as const) {
+      expect(official(f, "shop", pm).join(" ")).not.toMatch(/[{}]/);
+      expect(startWords(f, pm)).not.toMatch(/[{}]/);
+    }
+    if (!f.ready) continue;
+    const text = promptFor("new", wordsFor(DATA), FIRST, { tool: "npm", fw: f });
+    expect(text, f.id).toContain(`--framework ${f.id}`);
+    expect(text).toContain(startWords(f, "npm"));
+  }
+  expect(FRAMEWORKS[0]?.id).toBe("vite");
+});
+test("no part needs a newer language than ES2022, which most frameworks set", () => {
+  const newer = /\.(?:toSorted|toReversed|toSpliced|findLast|findLastIndex)\(|\b(?:Object|Map)\.groupBy\(|Promise\.withResolvers/;
+  const at = Object.entries(DATA.parts).filter(([, p]) => p.files.some((f) => newer.test(f.text)));
+  expect(at.map(([id]) => id)).toEqual([]);
+});
+test("knows what a project is made with", () => {
+  const made = (deps: object, more: Record<string, string> = {}) =>
+    frameworkAt(folder({ "package.json": JSON.stringify({ dependencies: deps }), ...more }))?.id;
+  expect(made({ vite: "8" })).toBe("vite");
+  expect(made({ vite: "8", next: "16" })).toBe("next");
+  expect(made({ vite: "8", astro: "6" })).toBe("astro");
+  expect(made({ vite: "8", "@react-router/dev": "7" })).toBe("react-router");
+  expect(made({ vite: "8", "@tanstack/react-start": "1" })).toBe("tanstack");
+  expect(made({ vite: "8", "@inertiajs/react": "2" })).toBe("laravel-react");
+  expect(made({ express: "5" })).toBeUndefined();
 });
 test("the theme gives every value the style has, once", () => {
   const root = shop();

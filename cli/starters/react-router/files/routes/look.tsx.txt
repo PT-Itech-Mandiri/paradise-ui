@@ -1,0 +1,4 @@
+import { LookPage } from "@/registry/paradise/components/look-page";
+
+export const meta = () => [{ title: "Look · {{title}}" }];
+export default LookPage;

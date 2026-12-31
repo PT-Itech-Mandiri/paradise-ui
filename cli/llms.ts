@@ -8,7 +8,7 @@ const groups = (d: Data) =>
         [label, Object.entries(d.parts).filter(([n, p]) => p.group === g && n !== "core")] as const,
     )
     .filter(([, all]) => all.length);
-const facts = (d: Data) => `- Address: ${d.address} (only inside the company's tailnet)
+const facts = (d: Data) => `- Address: ${d.address}
 - Command: \`${runner(d.address)} <new | init | add | audit | migrate | prompt | list | show>\`
 - Registry for shadcn: \`${d.namespace}\` = ${d.itemUrl}
 - Styles: ${d.styles.map((s) => s.id).join(", ")}. Accents: ${d.accents.map((a) => a.id).join(", ")}. Densities: ${d.densities.map((a) => a.id).join(", ")}.
@@ -16,7 +16,7 @@ const facts = (d: Data) => `- Address: ${d.address} (only inside the company's t
 /** https://llmstxt.org */
 export const llms = (d: Data) => `# Paradise UI
 
-> The company's React components on Base UI, styled with Tailwind 4 and copied into a project as source, the way of shadcn.
+> React components on Base UI, styled with Tailwind 4 and copied into a project as source, the way of shadcn.
 
 ${facts(d)}
 
