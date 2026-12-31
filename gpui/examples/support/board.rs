@@ -83,7 +83,7 @@ impl Board {
             .footer(Button::new("open", "Open").size(ButtonSize::Small))
             .footer(Button::new("where", "Where is it?").size(ButtonSize::Small).variant(ButtonVariant::Ghost))
     }
-    fn buttons(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn buttons(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let row = || div().flex().items_center().gap(px(12.));
         div()
             .flex()
@@ -111,7 +111,7 @@ impl Board {
                     .child(Button::new("more", "Read more").variant(ButtonVariant::Link)),
             )
     }
-    fn tabs(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn tabs(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let text = match self.tab.as_ref() {
             "goods" => "36 pipes of 6 inch, in 3 bundles.",
             "papers" => "The mill certificate and the packing list.",
@@ -136,7 +136,7 @@ impl Board {
             )
             .child(text)
     }
-    fn orders(&self, cx: &App) -> impl IntoElement {
+    fn orders(&self, cx: &App) -> impl IntoElement + use<> {
         let high = Theme::of(cx).metrics.h_item * 5.;
         Card::new().title("Orders").child(div().h(high).child(List::new(&self.list, "Orders", |i, _, _| {
             let (number, who, state, colour) = ORDERS[i];
