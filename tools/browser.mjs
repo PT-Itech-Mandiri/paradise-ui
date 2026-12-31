@@ -42,7 +42,9 @@ export async function site(PORT = 4471) {
       ...look,
     });
     if (o.before) await p.addInitScript(...o.before);
-    await p.goto(`http://127.0.0.1:${PORT}/ui/#/${path}`, { waitUntil: "networkidle" });
+    await p.goto(`http://127.0.0.1:${PORT}/ui/#/${path}`);
+    // A page with frames may never be called idle, though nothing loads any more. What must be there is waited for below.
+    await p.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
     await p
       .waitForFunction(
         () =>

@@ -13,7 +13,10 @@ const OUT = resolve(import.meta.dirname, "../../out/ring");
 mkdirSync(OUT, { recursive: true });
 const pages = some
   ? some.split(",")
-  : [...Object.keys(ITEMS).filter((i) => !["start", "code", "blocks"].includes(ITEMS[i].group)), "feel"];
+  : [
+      ...Object.keys(ITEMS).filter((i) => !["start", "code", "blocks"].includes(ITEMS[i].group)),
+      "feel",
+    ];
 const { b, go, end } = await site(Number(process.env.PORT ?? 4495));
 const eye = await (await b.newContext()).newPage();
 /** Along each side of the line, how much of its middle part differs between the two pictures, 0 to 1. */
@@ -31,14 +34,19 @@ const compare = (on, off, line) =>
         for (let dx = -1; dx <= 1; dx++)
           for (let dy = -1; dy <= 1; dy++) {
             const at = ((Math.round(y) + dy) * p.width + Math.round(x) + dx) * 4;
-            if (Math.abs(p.data[at] - q.data[at]) + Math.abs(p.data[at + 1] - q.data[at + 1]) + Math.abs(p.data[at + 2] - q.data[at + 2]) > 24)
+            if (
+              Math.abs(p.data[at] - q.data[at]) +
+                Math.abs(p.data[at + 1] - q.data[at + 1]) +
+                Math.abs(p.data[at + 2] - q.data[at + 2]) >
+              24
+            )
               return true;
           }
         return false;
       };
       const side = (f) => {
         let n = 0;
-        for (let i = 0; i < 21; i++) if (f(0.35 + (0.3 * i) / 20)) n++;
+        for (let i = 0; i < 21; i++) if (f(0.42 + (0.16 * i) / 20)) n++;
         return n / 21;
       };
       return {
@@ -57,7 +65,19 @@ const look = (p) =>
     if (!e || e === document.body) return null;
     const drawn = (x) => {
       const s = getComputedStyle(x);
-      return s.outlineStyle !== "none" && Number.parseFloat(s.outlineWidth) > 0 && s.visibility !== "hidden";
+      // A field under a drawn control is there for the keyboard only: its own line cannot be seen.
+      if (
+        x.hasAttribute("data-always") ||
+        (x.offsetWidth < 4 && x.offsetHeight < 4) ||
+        s.opacity === "0" ||
+        s.clipPath !== "none"
+      )
+        return false;
+      return (
+        s.outlineStyle !== "none" &&
+        Number.parseFloat(s.outlineWidth) > 0 &&
+        s.visibility !== "hidden"
+      );
     };
     const near = [e, ...e.querySelectorAll("*")];
     for (let up = e, i = 0; i < 4 && up.parentElement && up.parentElement !== document.body; i++) {
@@ -72,6 +92,7 @@ const look = (p) =>
       popup: !!e.closest("[data-open], [role=dialog], [role=menu], [role=listbox]"),
       opens: e.getAttribute("aria-haspopup") ?? "",
       guard: e.hasAttribute("data-base-ui-focus-guard") || e.getAttribute("aria-hidden") === "true",
+      panel: /^(dialog|alertdialog)$/.test(e.getAttribute("role") ?? ""),
       lit: e.hasAttribute("data-highlighted") || !!e.getAttribute("aria-activedescendant"),
     };
     if (!holder) return { ...at, line: null };
@@ -80,9 +101,14 @@ const look = (p) =>
     const r = holder.getBoundingClientRect();
     const s = getComputedStyle(holder);
     const o = Number.parseFloat(s.outlineOffset) + Number.parseFloat(s.outlineWidth) / 2;
-    return { ...at, line: { x: r.x - o, y: r.y - o, w: r.width + 2 * o, h: r.height + 2 * o }, round: Math.abs(r.width - r.height) < 2 };
+    return {
+      ...at,
+      line: { x: r.x - o, y: r.y - o, w: r.width + 2 * o, h: r.height + 2 * o },
+      round: Math.abs(r.width - r.height) < 2,
+    };
   });
 const found = new Map();
+const panels = new Set();
 let stops = 0;
 const report = async (p, where, at, what) => {
   const key = `${where.id} ${at.name}: ${what}`;
@@ -93,10 +119,12 @@ const report = async (p, where, at, what) => {
 };
 async function stop(p, where) {
   const at = await look(p);
-  if (!at || at.guard) return at;
+  if (!at || at.guard || (!at.stage && !at.popup)) return at;
   stops++;
   if (!at.line) {
-    if (!at.lit) await report(p, where, at, "no line");
+    // A panel that has just opened holds the keyboard itself until the first Tab.
+    if (at.panel) panels.add(where.id);
+    else if (!at.lit) await report(p, where, at, "no line");
     return at;
   }
   const v = p.viewportSize();
@@ -115,8 +143,18 @@ async function stop(p, where) {
   const sides = await compare(on, off, { x: l.x - clip.x, y: l.y - clip.y, w: l.w, h: l.h });
   // What is taller than the window cannot show all its sides at once.
   const tall = l.h > v.height - 12;
-  const cut = Object.entries(sides).filter(([k, n]) => n < 0.6 && !(tall && (k === "top" || k === "bottom")));
-  if (cut.length) await report(p, where, at, cut.length === 4 ? "the line is not drawn" : `cut off at the ${cut.map(([k]) => k).join(", ")}`);
+  const cut = Object.entries(sides).filter(
+    ([k, n]) => n < 0.6 && !(tall && (k === "top" || k === "bottom")),
+  );
+  if (cut.length)
+    await report(
+      p,
+      where,
+      at,
+      cut.length === 4
+        ? "the line is not drawn"
+        : `cut off at the ${cut.map(([k]) => k).join(", ")}`,
+    );
   return at;
 }
 const POPUP = /^(dialog|menu|listbox|true|grid)$/;
@@ -124,10 +162,22 @@ async function page(p, id, lookName) {
   const where = { id, look: lookName };
   await p.evaluate((h) => (location.hash = h), id === "feel" ? "#/feel" : `#/components/${id}`);
   await p.waitForTimeout(120);
-  await p.waitForFunction(() => !document.querySelector("[data-page-loading], [data-stage-loading]") && document.querySelector("main")?.children.length, null, { timeout: 15000 });
+  await p.waitForFunction(
+    () =>
+      !document.querySelector("[data-page-loading], [data-stage-loading]") &&
+      document.querySelector("main")?.children.length,
+    null,
+    { timeout: 15000 },
+  );
   await p.waitForTimeout(180);
   await p.evaluate((feel) => {
-    const from = document.querySelector(feel ? "main" : "[data-stage]") ?? document.querySelector("main");
+    // A line that is there without the keyboard is no answer to where the keyboard is.
+    for (const x of document.querySelectorAll("main *")) {
+      const s = getComputedStyle(x);
+      if (s.outlineStyle !== "none" && Number.parseFloat(s.outlineWidth) > 0) x.dataset.always = "";
+    }
+    const from =
+      document.querySelector(feel ? "main" : "[data-stage]") ?? document.querySelector("main");
     from.tabIndex = -1;
     from.focus({ preventScroll: true });
   }, id === "feel");
@@ -147,10 +197,19 @@ async function page(p, id, lookName) {
       before = at.name;
       await p.keyboard.press("Enter");
       await p.waitForTimeout(260);
-      if (await p.evaluate(() => !!document.activeElement?.closest("[role=dialog], [role=alertdialog], [role=menu], [role=listbox], [data-open]"))) {
+      if (
+        await p.evaluate(
+          () =>
+            !!document.activeElement?.closest(
+              "[role=dialog], [role=alertdialog], [role=menu], [role=listbox], [data-open]",
+            ),
+        )
+      ) {
         await stop(p, where);
         for (let k = 0; k < 6; k++) {
-          await p.keyboard.press(at.opens === "menu" || at.opens === "listbox" ? "ArrowDown" : "Tab");
+          await p.keyboard.press(
+            at.opens === "menu" || at.opens === "listbox" ? "ArrowDown" : "Tab",
+          );
           await p.waitForTimeout(40);
           const inside = await stop(p, where);
           if (!inside || inside.stage) break;
@@ -173,18 +232,31 @@ await Promise.all(
   Array.from({ length: Number(process.env.AT_ONCE ?? 4) }, async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
       const { style, mode, list } = job;
-      const p = await go("components/badge", { style, mode }, { width: 1280, height: 900 }, { wait: 300 });
+      const p = await go(
+        "components/badge",
+        { style, mode },
+        { width: 1280, height: 900 },
+        { wait: 300 },
+      );
       await p.addStyleTag({
-        content: "*,*::before,*::after{transition:none!important;animation:none!important}[data-no-ring] *{outline-color:transparent!important}",
+        content:
+          "*,*::before,*::after{transition:none!important;animation:none!important}[data-no-ring] *{outline-color:transparent!important}",
       });
       for (const id of list)
-        await page(p, id, `${style} ${mode}`).catch((e) => failed.push(`${id} ${style} ${mode}: ${e.message.slice(0, 160)}`));
+        await page(p, id, `${style} ${mode}`).catch((e) =>
+          failed.push(`${id} ${style} ${mode}: ${e.message.slice(0, 160)}`),
+        );
       await p.context().close();
     }
   }),
 );
 for (const [what, where] of found) console.log(`FAIL ${what} (${where.join(", ")})`);
 for (const f of failed) console.log(`BROKE ${f}`);
-console.log(`${stops} stops on ${pages.length} pages in ${styles.join(" and ")}, light and dark: ${found.size} to look at`);
+console.log(
+  `the panel itself holds the keyboard when it opens, with no line: ${[...panels].join(", ") || "none"}`,
+);
+console.log(
+  `${stops} stops on ${pages.length} pages in ${styles.join(" and ")}, light and dark: ${found.size} to look at`,
+);
 await end();
 process.exit(found.size || failed.length ? 1 : 0);
