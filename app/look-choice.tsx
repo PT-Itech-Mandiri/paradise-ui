@@ -31,7 +31,7 @@ function Set({ legend, children }: { legend: string; children: React.ReactNode }
   );
 }
 /** A radio button that is a tile. The browser does the arrows. */
-function Tile({
+export function Tile({
   name,
   checked,
   onChoose,

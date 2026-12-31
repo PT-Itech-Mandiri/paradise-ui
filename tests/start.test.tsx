@@ -4,7 +4,9 @@ import { afterEach, beforeEach, expect, test } from "vite-plus/test";
 import { ToolProvider } from "@/app/code";
 import { Look } from "@/app/look";
 import ComponentPage from "@/app/pages/component";
+import Licence from "@/app/pages/licence";
 import Start from "@/app/pages/start";
+import { FRAMEWORKS } from "@/cli/frameworks";
 import { STYLE_IDS } from "@/themes/colours";
 import { STYLES } from "@/themes/shape";
 
@@ -35,7 +37,7 @@ test("the command and the prompt hold what was chosen", async () => {
   await user.clear(screen.getByRole("textbox", { name: "Name of the folder" }));
   await user.type(screen.getByRole("textbox", { name: "Name of the folder" }), "yard");
   expect(lines()[0]).toMatch(
-    /^pnpm dlx https:\S+\/r\/paradise-ui\.tgz new yard --style steel --accent navy --yes$/,
+    /^pnpm dlx https:\S+\/r\/paradise-ui\.tgz new yard --framework vite --style steel --accent navy --yes$/,
   );
   expect(lines()[1]).toBe("cd yard && pnpm dev");
   expect(prompt()).toMatch(/^# Start a new app/);
@@ -65,7 +67,25 @@ test("npm and bun get a command they can run", async () => {
   await user.click(way.getByRole("radio", { name: "npm" }));
   expect(lines()[0]).toMatch(/^npx --yes https:/);
   await user.click(way.getByRole("radio", { name: "bun" }));
-  expect(lines()[0]).toMatch(/^npx --yes https:/);
+  expect(lines()[0]).toMatch(/^npx --yes https:.* --pm bun --yes$/);
+  expect(lines()[1]).toBe("cd my-app && bun run dev");
+});
+test("every framework can be chosen, and the command and the prompt follow", async () => {
+  const user = userEvent.setup();
+  page(<Start />);
+  for (const f of FRAMEWORKS.filter((f) => f.group === "react")) {
+    await user.click(screen.getByRole("radio", { name: f.name }));
+    expect(lines()[0]).toContain(` --framework ${f.id} `);
+    expect(prompt()).toContain(`--framework ${f.id}`);
+    expect(screen.getByRole("region", { name: "What you get" }).textContent).toContain(f.about);
+  }
+});
+test("the licence page says what may and may not be done", () => {
+  page(<Licence />);
+  expect(screen.getByRole("heading", { name: "You may" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "You may not" })).toBeTruthy();
+  expect(document.body.textContent).toContain("not open source");
+  expect(screen.getByRole("link", { name: "The whole licence" }).getAttribute("href")).toMatch(/LICENSE\.txt$/);
 });
 test("a component has a prompt of its own", () => {
   page(<ComponentPage id="dialog" />);

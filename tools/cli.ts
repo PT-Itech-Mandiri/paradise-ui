@@ -190,6 +190,7 @@ export function folder(to: string, all: Data) {
     version: string;
     dependencies: Record<string, string>;
   };
+  for (const f of ["LICENSE", "THIRD-PARTY.txt"]) cpSync(join(ROOT, f), join(to, f));
   own.version = `${own.version}-${all.hash}`;
   own.dependencies = { "@babel/parser": pkg.devDependencies["@babel/parser"] ?? "" };
   writeFileSync(join(to, "package.json"), `${JSON.stringify(own, null, 2)}\n`);

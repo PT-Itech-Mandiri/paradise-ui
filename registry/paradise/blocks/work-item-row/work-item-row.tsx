@@ -75,7 +75,7 @@ const SAMPLE_ITEMS: WorkItem[] = [
     state: "progress",
     priority: "urgent",
     labels: ["Quality", "Yard"],
-    assignee: "Rina Hartono",
+    assignee: "Sari Weldneck",
     due: "Today",
     comments: 4,
   },
@@ -85,7 +85,7 @@ const SAMPLE_ITEMS: WorkItem[] = [
     state: "review",
     priority: "high",
     labels: ["Catalogue", "Pricing"],
-    assignee: "Budi Santoso",
+    assignee: "Budi Reducer",
     due: "Tomorrow",
     comments: 2,
   },
@@ -95,7 +95,7 @@ const SAMPLE_ITEMS: WorkItem[] = [
     state: "backlog",
     priority: "medium",
     labels: ["Safety"],
-    assignee: "Dian Kusuma",
+    assignee: "Mira Gasket",
     due: "18 Jan",
     comments: 1,
   },
@@ -105,7 +105,7 @@ const SAMPLE_ITEMS: WorkItem[] = [
     state: "done",
     priority: "low",
     labels: ["Dispatch"],
-    assignee: "Adi Pratama",
+    assignee: "Rudi Elbow",
     due: "14 Jan",
     comments: 3,
   },
@@ -118,7 +118,7 @@ const NEXT_STATE: Record<WorkState, WorkState> = {
   done: "backlog",
 };
 
-/** One work item row as shown in Paradise Space. */
+/** One work item as a row. */
 export function WorkItemRow({
   item,
   selected = false,
@@ -193,7 +193,7 @@ export function WorkItemRow({
   );
 }
 
-/** Ready-made Space work item list block with filter tabs, selection and quick status cycling. */
+/** A work item list with filter tabs, selection and quick status cycling. */
 export function WorkItemList({ items: initial = SAMPLE_ITEMS }: { items?: WorkItem[] }) {
   const [items, setItems] = React.useState(initial);
   const [filter, setFilter] = React.useState("all");

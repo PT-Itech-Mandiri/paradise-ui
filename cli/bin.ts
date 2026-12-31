@@ -5,9 +5,9 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { audit, markdown, type Report, summary } from "./audit.ts";
-import { create, framework, frameworkAt, runWords } from "./create.ts";
+import { create, framework, frameworkAt } from "./create.ts";
 import { type Data, FIRST, load, type Look, Stop } from "./data.ts";
-import { FRAMEWORK_GROUPS, FRAMEWORKS } from "./frameworks.ts";
+import { FRAMEWORK_GROUPS, FRAMEWORKS, startWords } from "./frameworks.ts";
 import { about } from "./llms.ts";
 import {
   clean,
@@ -91,7 +91,7 @@ async function fresh(d: Data) {
     });
     if (!done.error) process.exit(done.status ?? 1);
   } catch {
-    // Outside the tailnet the copy that is here still works.
+    // Without a connection the copy that is here still works.
   }
 }
 function lookFrom(
@@ -261,7 +261,7 @@ async function main() {
     }
     const at = relative(process.cwd(), made.root) || ".";
     return say(
-      `\n  cd ${at}\n${doInstall || !node ? "" : `  ${installWords(pm)}\n`}  ${runWords(fw, pm)}\n\n${[...made.lines, "README.md says where everything is, and AGENTS.md tells a coding agent how the parts are used."].join("\n")}`,
+      `\n  cd ${at}\n${doInstall || !node ? "" : `  ${installWords(pm)}\n`}  ${startWords(fw, pm)}\n\n${[...made.lines, "README.md says where everything is, and AGENTS.md tells a coding agent how the parts are used."].join("\n")}`,
     );
   }
   if (command === "list") {
@@ -285,7 +285,10 @@ async function main() {
     const kind = rest[0] as PromptId | undefined;
     if (!kind || !PROMPTS.includes(kind))
       throw new Stop(`Say which one: paradise-ui prompt ${PROMPTS.join("|")}`);
-    return process.stdout.write(promptFor(kind, wordsFor(d), { ...FIRST, ...look }, tool()));
+    const fw = framework(o.framework ?? o.template ?? "vite");
+    return process.stdout.write(
+      promptFor(kind, wordsFor(d), { ...FIRST, ...look }, { tool: tool(), fw }),
+    );
   }
   if (command === "audit") {
     const p = here(rest[0]);

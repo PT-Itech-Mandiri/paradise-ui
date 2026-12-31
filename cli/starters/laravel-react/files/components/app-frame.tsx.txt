@@ -1,0 +1,30 @@
+import { Link, usePage } from "@inertiajs/react";
+import type * as React from "react";
+import { Frame } from "@/registry/paradise/components/frame";
+import { buttonVariants } from "@/registry/paradise/ui/button";
+import { useAppearance } from "@/registry/paradise/hooks/use-appearance";
+import { dashboard, login } from "@/routes";
+
+/** Light and dark are shared with the pages of Laravel, such as sign-in and settings. */
+export default function AppFrame({ children }: { children: React.ReactNode }) {
+  const { url, props } = usePage();
+  const { resolvedAppearance, updateAppearance } = useAppearance();
+  return (
+    <Frame
+      path={url.split("?")[0] ?? "/"}
+      link={(href) => <Link href={href} />}
+      first={{ mode: resolvedAppearance }}
+      onLook={(look) => updateAppearance(look.mode)}
+      end={
+        <Link
+          href={props.auth.user ? dashboard() : login()}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          {props.auth.user ? "Dashboard" : "Sign in"}
+        </Link>
+      }
+    >
+      {children}
+    </Frame>
+  );
+}

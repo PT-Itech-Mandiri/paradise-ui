@@ -2,7 +2,7 @@
 import { IconMoon, IconPalette, IconSun, IconTruckDelivery } from "@tabler/icons-react";
 import type * as React from "react";
 import { FIRST } from "@/registry/paradise/lib/first-look";
-import { LookProvider, useLook } from "@/registry/paradise/lib/theme-switch";
+import { type Look, LookProvider, useLook } from "@/registry/paradise/lib/theme-switch";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 import {
   Sidebar,
@@ -25,14 +25,21 @@ const PAGES = [
 export function Frame({
   path,
   link = (href) => <a href={href} />,
+  end,
+  first,
+  onLook,
   children,
 }: {
   path: string;
   link?: (href: string) => React.ReactElement;
+  /** Stands at the end of the bar, before the switch for light and dark. */
+  end?: React.ReactNode;
+  first?: Partial<Look>;
+  onLook?: (look: Look) => void;
   children: React.ReactNode;
 }) {
   return (
-    <LookProvider first={FIRST}>
+    <LookProvider first={{ ...FIRST, ...first }} onChange={onLook}>
       <TooltipProvider>
         <SidebarProvider>
           <Sidebar>
@@ -58,6 +65,7 @@ export function Frame({
             <TopBar>
               <SidebarTrigger />
               <TopBarSpace />
+              {end}
               <Mode />
             </TopBar>
             <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-(--gap-box) px-4 py-6 sm:px-6">

@@ -1,0 +1,15 @@
+import { Frame } from "@/registry/paradise/components/frame";
+import { LookPage } from "@/registry/paradise/components/look-page";
+import { OrdersPage } from "@/registry/paradise/components/orders-page";
+
+/** One island for each page: what stands in it knows the look, and parts can talk to each other. */
+export const Orders = () => (
+  <Frame path="/">
+    <OrdersPage />
+  </Frame>
+);
+export const Look = () => (
+  <Frame path="/look">
+    <LookPage />
+  </Frame>
+);

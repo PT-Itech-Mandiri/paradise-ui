@@ -4,9 +4,10 @@
   "private": true,
   "description": "Paradise UI: React components on Base UI in four styles, served as a shadcn registry",
   "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "dev": "node tools/registry.ts && vp dev",
-    "build": "node tools/registry.ts && node tools/cli.ts && tsc && vp build && node tools/registry.ts check",
+    "build": "node tools/registry.ts && node tools/cli.ts && tsc && vp build && cp LICENSE dist/LICENSE.txt && cp THIRD-PARTY.txt dist/ && node tools/registry.ts check",
     "registry": "node tools/registry.ts",
     "cli": "node tools/cli.ts",
     "check": "vp check",

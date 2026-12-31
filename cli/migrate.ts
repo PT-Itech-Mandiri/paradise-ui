@@ -4,9 +4,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { colourOf, exact, tokens } from "./classes.ts";
 import { parse } from "./colour.ts";
-import { darkOf, look as varsOf, lookOf, themeCss, wear } from "./css.ts";
+import { darkOf, look as varsOf, lookOf, wear } from "./css.ts";
 import { type Data, FIRST, type Look, Stop, type Vars } from "./data.ts";
 import { BY_ITSELF, STOCK, WORDS } from "./map.ts";
+import { foundationCss, foundationPackages } from "./foundations.ts";
 import { add, type Changes, depend, isOurs, now, target, users, whose } from "./parts.ts";
 import { files, folder, git, json, place, type Project, quiet, ready } from "./project.ts";
 import { type Element, type Node, scan, shape, within } from "./scan.ts";
@@ -52,7 +53,7 @@ export function init(
   const same =
     was && was.style === next.style && was.accent === next.accent && was.density === next.density;
   if (!same) {
-    c.set(file, themeCss(data, next, dark, !darkOf(text)));
+    c.set(file, foundationCss(data, next, dark, !darkOf(text)));
     done.push(`${file}: the theme, ${next.style} with ${next.accent}`);
   }
   const worn = wear(text, data, vars, "./paradise.css");
@@ -112,7 +113,7 @@ export function init(
       why: "A file of this name is yours, and every part needs ours there. Give yours another name first.",
     });
   else if (core.wrote.length) done.push(`${core.wrote.join(", ")}: what all parts share`);
-  const npm = [...Object.entries(data.fonts).map(([n, v]) => `${n}@${v}`), ...core.npm];
+  const npm = [...foundationPackages(data), ...core.npm];
   return { changes: c, look: next, done, swapped: [], left, npm, old: worn.old };
 }
 
