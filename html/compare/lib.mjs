@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium, firefox } from "playwright-core";
 
 export const UI = resolve(import.meta.dirname, "../..");
@@ -68,7 +69,14 @@ export async function serve(...kinds) {
     ]));
   return () => stop.forEach((s) => s());
 }
-export async function launch(kind = "chromium") {
+/** chromium, firefox, old-chromium or old-firefox: the last two are from before commandfor and a select that can be styled. */
+export async function launch(kind = process.env.ENGINE || "chromium") {
+  if (kind.startsWith("old-")) {
+    const [, engine] = kind.split("-");
+    const pw = await import(pathToFileURL(`${TOOLS}/old/node_modules/playwright-core/index.mjs`).href);
+    const at = { chromium: "chromium/chrome-linux/chrome", firefox: "firefox/firefox/firefox" }[engine];
+    return pw[engine].launch({ executablePath: `${TOOLS}/old/${at}` });
+  }
   if (kind === "firefox") {
     const base = [`${TOOLS}/browsers`, `${homedir()}/.cache/ms-playwright`].find(
       (d) => existsSync(d) && readdirSync(d).some((f) => f.startsWith("firefox-")),
@@ -93,6 +101,8 @@ export async function go(b, kind, look = {}, o = {}) {
     ...(o.touch && b.browserType().name() === "chromium" && { isMobile: true }),
   });
   const p = await c.newPage();
+  // A shared machine can stand still for half a minute.
+  p.setDefaultTimeout(90000);
   p.on("pageerror", (e) => console.log(`ERR ${kind}: ${e.message}`));
   p.on("console", (m) => m.type() === "error" && !/42[02]/.test(m.text()) && console.log(`LOG ${kind}: ${m.text().slice(0, 200)}`));
   await c.addInitScript((l) => localStorage.getItem("paradise-look") ?? localStorage.setItem("paradise-look", JSON.stringify(l)), {

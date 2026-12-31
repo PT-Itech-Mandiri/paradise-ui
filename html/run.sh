@@ -23,7 +23,7 @@ for what in "$@"; do
     firefox) node html/compare/act.mjs firefox ${K//,/ } || r=1 ;;
     old) node html/compare/act.mjs chromium old ${K//,/ } || r=1; node html/compare/act.mjs firefox old ${K//,/ } || r=1 ;;
     livewire) node html/compare/livewire.mjs chromium || r=1 ;;
-    ring) node html/compare/ring.mjs ${ENGINE:-chromium} || r=1 ;;
+    ring) node html/compare/ring.mjs || r=1 ;;
     axe) node html/compare/axe.mjs $K || r=1 ;;
   esac
 done

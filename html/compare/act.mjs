@@ -1,18 +1,12 @@
 // act.mjs [chromium|firefox] [old] [html|php|blade]: what the parts do, by mouse and by keys; with html also swapped and
 // patched content and from the disk; nothing wider than the screen. `old` uses browsers from before commandfor and anchor positions.
-import { pathToFileURL } from "node:url";
-import { go, launch, serve, TOOLS, UI } from "./lib.mjs";
+import { go, launch, serve, UI } from "./lib.mjs";
 
 const engine = process.argv[2] ?? "chromium";
 const old = process.argv.includes("old");
 const only = ["html", "php", "blade"].filter((k) => process.argv.includes(k));
 const kinds = only.length ? only : ["html", "php", "blade"];
-let b;
-if (old) {
-  const pw = await import(pathToFileURL(`${TOOLS}/old/node_modules/playwright-core/index.mjs`).href);
-  const at = { chromium: "chromium/chrome-linux/chrome", firefox: "firefox/firefox/firefox" }[engine];
-  b = await pw[engine].launch({ executablePath: `${TOOLS}/old/${at}` });
-} else b = await launch(engine);
+const b = await launch(old ? `old-${engine}` : engine);
 const stop = await serve(...new Set(["html", ...kinds]));
 let bad = 0;
 const ok = (yes, what, more = "") => {
@@ -187,6 +181,22 @@ if (kinds.includes("html")) {
       .map((a) => `${a.constructor.name} ${a.transitionProperty ?? a.animationName ?? ""} on ${a.effect.target?.className} ${a.effect.pseudoElement ?? ""}, ${JSON.stringify(a.effect.getKeyframes().map((k) => k.translate ?? k.scale))}, ${matchMedia("(prefers-reduced-motion: reduce)").matches}`),
   );
   ok(!run.length, "with less movement asked for, nothing moves", run);
+  await p.context().close();
+}
+{
+  const p = await go(b, "html", {}, { motion: true });
+  await p.evaluate(() => {
+    globalThis.ran = [];
+    addEventListener("transitionrun", (e) => ran.push(`${e.target.id} ${e.propertyName}`), true);
+  });
+  await p.getByRole("button", { name: "Actions" }).click();
+  await p.waitForTimeout(300);
+  await p.mouse.click(20, 500);
+  await p.waitForTimeout(300);
+  await p.getByRole("button", { name: "New order" }).click();
+  await p.waitForTimeout(300);
+  const ran = await p.evaluate(() => globalThis.ran);
+  ok(ran.includes("actions scale") && ran.includes("new-order scale"), "and else the menu and the dialog grow", ran);
   await p.context().close();
 }
 {

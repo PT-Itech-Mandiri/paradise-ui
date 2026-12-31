@@ -38,7 +38,6 @@
   @starting-style {
     &[open] {
       opacity: 0;
-      scale: var(--pop-scale);
       &::backdrop {
         opacity: 0;
       }

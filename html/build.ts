@@ -107,6 +107,11 @@ const css = [
   ...parts.map((f) => part(`parts/${f}`)),
   "}",
 ].join("\n");
+// A browser that does not know one selector of a list throws the whole rule away. These three are young, so outside @supports
+// they never share a list with what every browser has to show.
+for (const [, before, list] of css.replaceAll(/\/\*[^]*?\*\//g, "").replaceAll(/@supports \(appearance: base-select\) ?\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*\})*\}/g, "").matchAll(/([{};]|^)([^{};]*::(?:picker|checkmark)[^{};]*)\{/g))
+  if (list?.includes(",") && list.split(",").some((s) => !/::(picker|checkmark)/.test(s)))
+    throw new Error(`Old browsers drop this whole rule: ${before}${list}`);
 writeFileSync(join(OUT, "paradise.css"), `${css}\n`);
 const js = `${head}\n${part("paradise.js")}\n`;
 writeFileSync(join(OUT, "paradise.js"), js);

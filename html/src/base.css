@@ -44,12 +44,17 @@ body {
 }
 @media (forced-colors: active) {
   .pd-icon,
-  .pd-select::picker-icon,
-  .pd-select option::checkmark,
   .pd-menu-item::before,
   .pd-option::after {
     forced-color-adjust: none;
     background: CanvasText;
+  }
+  @supports (appearance: base-select) {
+    .pd-select::picker-icon,
+    .pd-select option::checkmark {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
 }
 @keyframes pd-turn {

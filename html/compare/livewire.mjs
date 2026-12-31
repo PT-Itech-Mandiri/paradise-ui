@@ -51,8 +51,10 @@ for (const to of ["two", "one"]) {
   await p.getByRole("tab", { name: "Second" }).click();
   ok(await p.getByText("Panel two, 0").isVisible(), `tabs work on page ${to}`);
   await p.getByRole("button", { name: "Do" }).click();
+  const opened = await p.waitForSelector(".pd-menu:popover-open", { timeout: 3000 }).then(() => true, () => false);
   await p.keyboard.press("ArrowDown");
-  ok((await p.evaluate(() => document.activeElement.getAttribute("role"))) === "menuitem", `menus work on page ${to}`);
+  const at = await p.evaluate(() => document.activeElement.outerHTML.slice(0, 90));
+  ok(opened && /role="menuitem"/.test(at), `menus work on page ${to}`, `${opened ? "open" : "not open"}, focus on ${at}`);
   await p.keyboard.press("Escape");
 }
 await b.close();

@@ -1,6 +1,9 @@
 /* What opens over the page: menus, lists, popovers. The browser holds them on top and next to what opened them. */
-:is(.pd-menu, .pd-popover, .pd-listbox),
-.pd-select::picker(select) {
+/*
+ * Never in one list with ::picker(): a browser that does not know it throws the whole rule away, for the menus too. So the
+ * list of a select says the same once more, further down.
+ */
+:is(.pd-menu, .pd-popover, .pd-listbox) {
   border: solid var(--edge);
   border-width: var(--bw-pop);
   border-radius: var(--r-pop);
@@ -14,8 +17,7 @@
     display 100ms allow-discrete,
     overlay 100ms allow-discrete;
 }
-:is(.pd-menu, .pd-popover, .pd-listbox):popover-open,
-.pd-select:open::picker(select) {
+:is(.pd-menu, .pd-popover, .pd-listbox):popover-open {
   opacity: 1;
   transition:
     opacity var(--t-pop) var(--ease),
@@ -25,14 +27,61 @@
     overlay var(--t-pop) allow-discrete;
 }
 @starting-style {
-  :is(.pd-menu, .pd-popover, .pd-listbox):popover-open,
-  .pd-select:open::picker(select) {
+  :is(.pd-menu, .pd-popover, .pd-listbox):popover-open {
     opacity: 0;
-    scale: var(--pop-scale);
-    translate: 0 calc(var(--pop-shift) * -1);
   }
-  :is(.pd-menu, .pd-popover, .pd-listbox)[data-at="top"]:popover-open {
-    translate: 0 var(--pop-shift);
+}
+/* Growing and sliding only for who has not asked for less movement. */
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    :is(.pd-menu, .pd-popover, .pd-listbox):popover-open {
+      scale: var(--pop-scale);
+      translate: 0 calc(var(--pop-shift) * -1);
+    }
+    :is(.pd-menu, .pd-popover, .pd-listbox)[data-at="top"]:popover-open {
+      translate: 0 var(--pop-shift);
+    }
+    .pd-dialog[open] {
+      scale: var(--pop-scale);
+    }
+  }
+}
+@supports (appearance: base-select) {
+  .pd-select::picker(select) {
+    border: solid var(--edge);
+    border-width: var(--bw-pop);
+    border-radius: var(--r-pop);
+    background: var(--popover);
+    box-shadow: var(--sh-pop);
+    color: var(--popover-foreground);
+    outline: none;
+    opacity: 0;
+    transition:
+      opacity 100ms var(--ease),
+      display 100ms allow-discrete,
+      overlay 100ms allow-discrete;
+  }
+  .pd-select:open::picker(select) {
+    opacity: 1;
+    transition:
+      opacity var(--t-pop) var(--ease),
+      translate var(--t-pop) var(--ease),
+      scale var(--t-pop) var(--ease),
+      display var(--t-pop) allow-discrete,
+      overlay var(--t-pop) allow-discrete;
+  }
+  @starting-style {
+    .pd-select:open::picker(select) {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      .pd-select:open::picker(select) {
+        scale: var(--pop-scale);
+        translate: 0 calc(var(--pop-shift) * -1);
+      }
+    }
   }
 }
 /* The keyboard does not wait. */
@@ -66,13 +115,6 @@
     &[data-align="center"] {
       position-area: block-start;
     }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :is(.pd-menu, .pd-popover, .pd-listbox, .pd-dialog),
-  .pd-select::picker(select) {
-    translate: none !important;
-    scale: none !important;
   }
 }
 .pd-listbox {

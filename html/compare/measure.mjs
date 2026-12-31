@@ -33,6 +33,9 @@ const PAIRS = {
   "[data-slot=menu-content]": ".pd-menu",
   "[data-slot=menu-item]": ".pd-menu-item",
   "[data-slot=menu-separator]": ".pd-menu-line",
+  // Where the browser draws the list itself there is no element for it, only for its lines
+  "[data-slot=select-content]": ".pd-listbox",
+  "[data-slot=select-item]": "[data-line]",
 };
 /** Runs in the page: what is visible, in order, with what makes its look. */
 const read = (sel) =>
@@ -93,8 +96,13 @@ const wear = (p, style, mode) =>
     const r = document.documentElement;
     r.dataset.style = s;
     r.classList.toggle("dark", m === "dark");
+    // Another style makes the parts under an open popup another size. Popups placed by script hear of that by a resize.
+    dispatchEvent(new Event("resize"));
+    return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
   }, [style, mode]);
-const calm = (p) => p.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" });
+// Nor does the browser scroll along when a style makes the page above longer: React holds the scroll while its list is open.
+const calm = (p) =>
+  p.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important;overflow-anchor:none!important}" });
 const open = (name) => async (p) => {
   await p.getByRole("button", { name }).click();
   await p.mouse.move(2, 2);
@@ -104,6 +112,19 @@ const VIEWS = {
   page: async () => undefined,
   dialog: open("New order"),
   menu: open("Actions"),
+  list: async (p) => {
+    const field = p.locator("[name=terms], [data-slot=select-trigger]").last();
+    await field.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await field.click();
+    await p.mouse.move(2, 2);
+    await p.waitForTimeout(150);
+    await p.evaluate(() => {
+      const ours = document.querySelectorAll(".pd-listbox .pd-option");
+      for (const o of ours.length ? ours : document.querySelectorAll("[name=terms] option:not([hidden])")) o.dataset.line = "";
+    });
+    // Which line is lit differs: React lights none for a mouse, the browser's own list the first.
+    await p.addStyleTag({ content: "[data-line]:focus{background:transparent!important;color:var(--popover-foreground)!important}" });
+  },
   wrong: async (p, kind) => {
     if (kind === "react") return;
     await p.locator("[name=mail]").fill("ana.example.com");
@@ -135,11 +156,15 @@ async function views(width, view) {
   );
   LOOKS.forEach(([style, mode], i) => {
     for (const kind of kinds)
-      for (const part of Object.keys(PAIRS)) hold(`${style} ${mode} ${width} ${view} ${kind} ${PAIRS[part]}`, shown.react[i][part], shown[kind][i][part]);
+      for (const part of Object.keys(PAIRS)) {
+        const ours = shown[kind][i];
+        if (part.includes("select-content") && !ours[part].length && ours["[data-slot=select-item]"].length) continue;
+        hold(`${style} ${mode} ${width} ${view} ${kind} ${PAIRS[part]}`, shown.react[i][part], shown[kind][i][part]);
+      }
   });
 }
 // Two views at a time in both widths: they don't depend on each other, and four sets of pages is what a small machine holds.
-for (const pair of [["page", "dialog"], ["menu", "wrong"]]) await Promise.all(pair.flatMap((v) => [1440, 360].map((w) => views(w, v))));
+for (const pair of [["page", "dialog"], ["menu", "wrong"], ["list"]]) await Promise.all(pair.flatMap((v) => [1440, 360].map((w) => views(w, v))));
 // Every state of the small parts, once: PHP and Blade write the same classes
 if (kinds.includes("html")) {
   const states = await import("./states.mjs");

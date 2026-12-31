@@ -148,8 +148,9 @@
   /** Before it shows: over or under, and where the corner is it grows from. */
   function place(popup, from) {
     const a = from.getBoundingClientRect();
+    if (popup.matches(".pd-listbox")) popup.style.minWidth = `${a.width}px`;
     const was = popup.style.cssText;
-    popup.style.cssText = `${was};display:block!important;visibility:hidden;position:fixed;inset:0 auto auto 0;margin:0;max-height:none;min-width:${popup.matches(".pd-listbox") ? a.width : 0}px;position-area:none;scale:none`;
+    popup.style.cssText = `${was};display:block!important;visibility:hidden;position:fixed;inset:0 auto auto 0;margin:0;max-height:none;position-area:none;scale:none`;
     const { offsetWidth: w, offsetHeight: h } = popup;
     // Back to hidden without a transition, or the browser sees it as already there and does not let it grow.
     popup.style.cssText = `${was};transition:none`;
@@ -444,7 +445,6 @@
     }
     // In a dialog the rest of the page sleeps, so the list goes where the field is.
     s.after(list);
-    list.style.minWidth = `${s.offsetWidth}px`;
     openers.set(list, s);
     const mine = list;
     list.addEventListener("toggle", (e) => {

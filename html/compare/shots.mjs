@@ -40,9 +40,10 @@ async function sheet(file, cells, columns, width) {
     figure{margin:0;display:grid;gap:6px;align-content:start}img{display:block;width:${width}px}</style>
     ${cells.map(([name, src]) => `<figure><figcaption>${name}</figcaption><img src="${src}"></figure>`).join("")}`);
   await p.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
-  await p.screenshot({ path: `${OUT}/${file}.png`, fullPage: true });
+  const to = process.env.ENGINE ? `${process.env.ENGINE}-${file}` : file;
+  await p.screenshot({ path: `${OUT}/${to}.png`, fullPage: true });
   await p.close();
-  console.log(`${file}.png`);
+  console.log(`${to}.png`);
 }
 if (sorts.includes("react")) await Promise.all(styles.map(async (style) => {
   for (const width of [1440, 360]) {

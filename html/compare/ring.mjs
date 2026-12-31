@@ -3,7 +3,7 @@
 import { go, launch, serve } from "./lib.mjs";
 import { html } from "./states.mjs";
 
-const b = await launch(process.argv[2]);
+const b = await launch();
 const stop = await serve("html");
 let [bad, seen] = [0, 0];
 const LOOKS = [["lobby", "light"], ["lobby", "dark"], ["steel", "light"], ["pop", "dark"]];
