@@ -1,0 +1,11 @@
+import { Head } from "@inertiajs/react";
+import { LookPage } from "@/registry/paradise/components/look-page";
+
+export default function Look() {
+  return (
+    <>
+      <Head title="Look" />
+      <LookPage />
+    </>
+  );
+}

@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Data, type Look, Stop } from "./data.ts";
@@ -87,6 +88,22 @@ export function filesOf(
   walk("");
   return out;
 }
+/** `latest` in a package.json moves under the feet of the app, so it becomes the number it means today. */
+const today = new Map<string, string>();
+function ranged(one: string) {
+  if (!one.endsWith("@latest")) return one;
+  const known = today.get(one);
+  if (known) return known;
+  const r = spawnSync("npm", ["view", one, "version"], {
+    encoding: "utf8",
+    shell: process.platform === "win32",
+    timeout: 20_000,
+  });
+  const v = r.stdout?.trim();
+  const out = v && /^\d[\w.-]*$/.test(v) ? one.replace(/latest$/, `^${v}`) : one;
+  today.set(one, out);
+  return out;
+}
 const upper = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
 /** What may stand between {{ }} in the files of a starter. */
 export function wordsOf(
@@ -151,7 +168,9 @@ export function context(
     },
     remove: (f: string) => void changes.set(f, null),
     need: (...packages: string[]) =>
-      void added.push(...depend({ has: c.has, read: c.read } as Project, changes, packages)),
+      void added.push(
+        ...depend({ has: c.has, read: c.read } as Project, changes, packages.map(ranged)),
+      ),
     copy(from: string, to = "") {
       for (const [f, text] of filesOf(from, wordsOf(c))) changes.set(to + f, text);
     },

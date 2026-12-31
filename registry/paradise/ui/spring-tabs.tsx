@@ -2,7 +2,9 @@
 import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
-import { SPRINGS, useSpring } from "@/registry/paradise/lib/spring";
+import { useValue } from "@/registry/paradise/lib/drag";
+import { hand, housing, paint, ring, TONE, tray } from "@/registry/paradise/lib/paint";
+import { useSpring } from "@/registry/paradise/lib/spring";
 
 export type SpringTabOption = {
   value: string;
@@ -10,10 +12,14 @@ export type SpringTabOption = {
   icon?: React.ReactNode;
   badge?: string | number;
 };
+/** The end of the cap in front of the move is on a stiff spring, the one behind on a soft one: it stretches and catches up. */
+const FRONT = { stiffness: 900, damping: 42 };
+const BACK = { stiffness: 340, damping: 27 };
+const END = 14;
 
 /**
- * Tactile spring-driven segmented tabs with a chunky 3D cel-shaded pill that overshoots
- * and settles beneath the chosen option. Supports full WAI-ARIA tablist keyboard navigation.
+ * Tabs in a tray with one painted cap that is pulled from tab to tab. It is drawn as two ends and a middle, so only
+ * transforms move and no corner is pulled out of shape.
  */
 export function SpringTabs({
   label,
@@ -32,121 +38,144 @@ export function SpringTabs({
   tone?: "navy" | "red" | "teal" | "yellow";
   className?: string;
 }) {
-  const [own, setOwn] = React.useState(defaultValue ?? options[0]?.value ?? "");
-  const value = given ?? own;
-  const listRef = React.useRef<HTMLDivElement>(null);
-  const pillRef = React.useRef<HTMLSpanElement>(null);
-  const btns = React.useRef<Record<string, HTMLButtonElement | null>>({});
+  const [value, set] = useValue(given, defaultValue ?? options[0]?.value ?? "", onValueChange);
+  const list = React.useRef<HTMLDivElement>(null);
+  const left = React.useRef<HTMLSpanElement>(null);
+  const right = React.useRef<HTMLSpanElement>(null);
+  const middle = React.useRef<HTMLSpanElement>(null);
+  const at = React.useRef({ l: 0, r: 0 });
   const play = useFeel();
-
-  const xSpring = useSpring(0, SPRINGS.pop, (at) => {
-    if (pillRef.current) pillRef.current.style.left = `${at.toFixed(2)}px`;
-  });
-  const wSpring = useSpring(0, SPRINGS.pop, (at) => {
-    if (pillRef.current) pillRef.current.style.width = `${Math.max(0, at).toFixed(2)}px`;
-  });
-
-  const sync = React.useCallback(
-    (now = false) => {
-      const btn = btns.current[value];
-      if (!btn) return;
-      xSpring.to(btn.offsetLeft, { now, set: SPRINGS.pop });
-      wSpring.to(btn.offsetWidth, { now, set: SPRINGS.pop });
-    },
-    [value, xSpring, wSpring],
-  );
-
-  React.useLayoutEffect(() => {
-    sync(true);
-  }, []);
-
-  React.useEffect(() => {
-    sync(false);
-    const el = listRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => sync(true));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [sync]);
-
-  const select = (next: string) => {
-    if (next === value) return;
-    play("notch");
-    setOwn(next);
-    onValueChange?.(next);
+  const draw = () => {
+    const { l, r } = at.current;
+    if (left.current) left.current.style.transform = `translate3d(${l.toFixed(2)}px, 0, 0)`;
+    if (right.current)
+      right.current.style.transform = `translate3d(${(r - END).toFixed(2)}px, 0, 0)`;
+    if (middle.current)
+      middle.current.style.transform = `translate3d(${(l + END - 1).toFixed(2)}px, 0, 0) scaleX(${Math.max(0, r - l - END * 2 + 2).toFixed(2)})`;
   };
-
-  const pillTone = {
-    navy: "bg-[#2a4f84] text-white shadow-[inset_0_-3px_0_#1c345e,0_3px_0_#2c1e5230]",
-    red: "bg-[#dc1920] text-white shadow-[inset_0_-3px_0_#9b1634,0_3px_0_#2c1e5230]",
-    teal: "bg-[#1f7672] text-white shadow-[inset_0_-3px_0_#165159,0_3px_0_#2c1e5230]",
-    yellow: "bg-[#f5c400] text-[#15181e] shadow-[inset_0_-3px_0_#b88c12,0_3px_0_#2c1e5230]",
-  }[tone];
-
-  const activeText = tone === "yellow" ? "text-[#15181e]" : "text-white";
-
+  const sl = useSpring(0, FRONT, (x) => {
+    at.current.l = x;
+    draw();
+  });
+  const sr = useSpring(0, FRONT, (x) => {
+    at.current.r = x;
+    draw();
+  });
+  const first = React.useRef(true);
+  React.useLayoutEffect(() => {
+    const go = (now: boolean) => {
+      const tab = list.current?.querySelector<HTMLElement>("[aria-selected=true]");
+      if (!tab) return;
+      const [l, r] = [tab.offsetLeft, tab.offsetLeft + tab.offsetWidth];
+      const onward = l > sl.target;
+      sl.to(l, { now, set: onward ? BACK : FRONT });
+      sr.to(r, { now, set: onward ? FRONT : BACK });
+      for (const end of [left, middle, right])
+        if (end.current) {
+          end.current.style.top = `${tab.offsetTop}px`;
+          end.current.style.height = `${tab.offsetHeight}px`;
+        }
+    };
+    go(first.current);
+    first.current = false;
+    // The first report comes at once and would skip the way.
+    let seen = false;
+    const watch = new ResizeObserver(() => {
+      if (seen) go(true);
+      seen = true;
+    });
+    if (list.current) watch.observe(list.current);
+    return () => watch.disconnect();
+  }, [value, sl, sr]);
+  const choose = (to: string) => {
+    const i = options.findIndex((o) => o.value === to);
+    if (set(to)) play("notch", { at: options.length > 1 ? i / (options.length - 1) : 0.5 });
+  };
+  const piece = "pointer-events-none absolute left-0 bg-(--cap) will-change-transform";
   return (
     <div
-      ref={listRef}
+      ref={list}
       data-slot="spring-tabs"
+      data-feel=""
       role="tablist"
       aria-label={label}
       className={cn(
-        "relative inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-[16px] bg-[#3a3452] p-[5px] shadow-[inset_0_3px_0_#241d3d] select-none dark:bg-[#0e0c18] dark:shadow-[inset_0_3px_0_#000,inset_0_0_0_1px_#5b5574]",
+        housing,
+        tray,
+        hand,
+        TONE[tone],
+        paint,
+        "relative inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-[max(4px,min(var(--r-control)*1.3,16px))] p-[4px] pb-[7px]",
         className,
       )}
     >
-      {/* Spring-driven 3D pill indicator */}
       <span
-        ref={pillRef}
+        ref={left}
         aria-hidden
-        className={cn("pointer-events-none absolute top-[5px] bottom-[5px] rounded-[11px]", pillTone)}
-      >
-        <span className="absolute top-[4px] left-[10px] h-[2.5px] w-8 rounded-full bg-white/40" />
-      </span>
-      {options.map((opt, idx) => {
-        const active = opt.value === value;
+        className={cn(
+          piece,
+          "w-[14px] rounded-l-[max(3px,min(var(--r-control),11px))] shadow-[inset_0_1px_0_var(--rim),0_3px_0_var(--wall)]",
+        )}
+      />
+      <span
+        ref={middle}
+        aria-hidden
+        className={cn(
+          piece,
+          "w-px origin-left shadow-[inset_0_1px_0_var(--rim),0_3px_0_var(--wall)]",
+        )}
+      />
+      <span
+        ref={right}
+        aria-hidden
+        className={cn(
+          piece,
+          "w-[14px] rounded-r-[max(3px,min(var(--r-control),11px))] shadow-[inset_0_1px_0_var(--rim),0_3px_0_var(--wall)]",
+        )}
+      />
+      {options.map((o, i) => {
+        const active = o.value === value;
         return (
           <button
-            key={opt.value}
-            ref={(el) => {
-              btns.current[opt.value] = el;
-            }}
+            key={o.value}
             type="button"
             role="tab"
             aria-selected={active}
             tabIndex={active ? 0 : -1}
-            onClick={() => select(opt.value)}
+            onClick={() => choose(o.value)}
             onKeyDown={(e) => {
-              let nextIdx = -1;
-              if (e.key === "ArrowRight") nextIdx = (idx + 1) % options.length;
-              else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + options.length) % options.length;
-              else if (e.key === "Home") nextIdx = 0;
-              else if (e.key === "End") nextIdx = options.length - 1;
-              if (nextIdx >= 0) {
-                e.preventDefault();
-                const target = options[nextIdx];
-                if (target) {
-                  select(target.value);
-                  btns.current[target.value]?.focus();
-                }
-              }
+              const n = options.length;
+              const to = {
+                ArrowRight: (i + 1) % n,
+                ArrowLeft: (i - 1 + n) % n,
+                Home: 0,
+                End: n - 1,
+              }[e.key];
+              const next = to === undefined ? undefined : options[to];
+              if (!next) return;
+              e.preventDefault();
+              choose(next.value);
+              e.currentTarget.parentElement
+                ?.querySelectorAll<HTMLElement>("[role=tab]")
+                [to ?? 0]?.focus();
             }}
             className={cn(
-              "relative z-1 inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-[11px] px-4 py-1.5 text-sm font-extrabold outline-none transition-colors duration-140 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              active ? activeText : "text-[#d9d3e4] hover:text-white",
+              ring,
+              "relative z-1 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[max(3px,min(var(--r-control),11px))] px-3.5 py-1.5 text-sm font-extrabold transition-colors duration-(--m-fast) focus-visible:outline-offset-1 active:[&>span]:translate-y-px pointer-coarse:min-h-11",
+              active ? "text-(--on)" : "text-foreground/80 hover:text-foreground",
             )}
           >
-            {opt.icon && <span className="[&_svg]:size-4">{opt.icon}</span>}
-            <span>{opt.label}</span>
-            {opt.badge !== undefined && (
+            {o.icon && <span className="[&_svg]:size-4">{o.icon}</span>}
+            <span>{o.label}</span>
+            {o.badge !== undefined && (
               <span
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-[11px] leading-none font-extrabold tabular-nums",
-                  active ? "bg-black/20" : "bg-white/15",
+                  active ? "bg-(--wall) text-(--on)" : "bg-(--body) text-foreground",
+                  active && tone === "yellow" && "bg-(--dim)",
                 )}
               >
-                {opt.badge}
+                {o.badge}
               </span>
             )}
           </button>

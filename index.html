@@ -3,15 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Paradise UI: components on Base UI in four styles, installed with one command." />
+    <meta
+      name="description"
+      content="Paradise UI: React components and app starters in several styles, put into your project with one command."
+    />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Paradise UI</title>
     <script>
       // The look before the first paint, so nothing flashes.
       try {
-        const l = { style: "lobby", accent: "red", mode: "light", ...JSON.parse(localStorage["paradise-ui"] ?? "{}") };
+        const l = {
+          style: "lobby",
+          accent: "red",
+          mode: "light",
+          ...JSON.parse(localStorage["paradise-ui"] ?? "{}"),
+        };
         const d = document.documentElement;
-        Object.assign(d.dataset, { style: l.style, accent: l.accent }, l.density ? { density: l.density } : {});
+        Object.assign(
+          d.dataset,
+          { style: l.style, accent: l.accent },
+          l.density ? { density: l.density } : {},
+        );
         d.classList.toggle("dark", l.mode === "dark");
       } catch {}
     </script>

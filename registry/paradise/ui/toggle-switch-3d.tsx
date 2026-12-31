@@ -1,20 +1,21 @@
 "use client";
+import { Switch } from "@base-ui/react/switch";
 import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
+import { useDrag, useValue } from "@/registry/paradise/lib/drag";
+import { cap, hand, housing, paint, ring, slot, TONE } from "@/registry/paradise/lib/paint";
 import { SPRINGS, useSpring } from "@/registry/paradise/lib/spring";
 
+const RIB = "h-4 w-[3px] rounded-full bg-(--wall) shadow-[1px_0_0_var(--rim)]";
+
 type SwitchTone = "teal" | "red" | "navy" | "yellow";
-const TRACK: Record<SwitchTone, { on: string; shade: string; led: string }> = {
-  teal: { on: "#1f7672", shade: "#165057", led: "#6ccbc2" },
-  red: { on: "#dc1920", shade: "#991632", led: "#f27e82" },
-  navy: { on: "#2a4f84", shade: "#1c335d", led: "#8db4e8" },
-  yellow: { on: "#f5c400", shade: "#b88a12", led: "#fde68a" },
-};
+/** How far the cap goes. */
+const WAY = 36;
 
 /**
- * Physical 3D rocker/slide toggle switch with recessed steel housing, LED indicator pip,
- * and a spring-snapping cel-shaded cap.
+ * A slide switch: a ribbed cap in a deep slot. Tap it or push it over with the finger. The painted floor of the slot comes
+ * into sight behind the cap, and it is on once the cap is past the middle.
  */
 export function ToggleSwitch3D({
   label,
@@ -33,77 +34,101 @@ export function ToggleSwitch3D({
   disabled?: boolean;
   className?: string;
 }) {
-  const [own, setOwn] = React.useState(defaultChecked);
-  const checked = given ?? own;
+  const id = React.useId();
+  const [checked, set] = useValue(given, defaultChecked, onCheckedChange);
   const thumb = React.useRef<HTMLSpanElement>(null);
+  const floor = React.useRef<HTMLSpanElement>(null);
   const play = useFeel();
-
   const slide = useSpring(checked ? 1 : 0, SPRINGS.pop, (at, speed) => {
-    if (!thumb.current) return;
-    const x = at * 34;
-    const stretch = Math.min(Math.abs(speed) * 0.025, 0.14);
-    thumb.current.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scaleX(${(1 + stretch).toFixed(4)})`;
+    // Pushed by its speed it leans on its front edge a little, as a loose cap does.
+    const lean = Math.max(-1, Math.min(1, speed * 0.05)) * 2.4;
+    if (thumb.current)
+      thumb.current.style.transform = `translate3d(${(at * WAY).toFixed(2)}px, 0, 0) rotate(${lean.toFixed(2)}deg)`;
+    if (floor.current)
+      floor.current.style.transform = `translate3d(${((at - 1) * 58).toFixed(2)}px, 0, 0)`;
   });
-
-  React.useEffect(() => {
-    slide.to(checked ? 1 : 0, { set: SPRINGS.pop });
-  }, [checked, slide]);
-
-  const toggle = () => {
-    if (disabled) return;
-    const next = !checked;
-    play(next ? "down" : "up");
-    setOwn(next);
-    onCheckedChange?.(next);
+  React.useEffect(() => slide.to(checked ? 1 : 0, { set: SPRINGS.pop }), [checked, slide]);
+  const flip = (to: boolean) => {
+    if (set(to)) play(to ? "latch" : "release");
+    slide.to(to ? 1 : 0, { set: SPRINGS.pop });
   };
-
-  const paint = TRACK[tone];
-
+  const from = React.useRef(0);
+  const drag = useDrag({
+    disabled,
+    start: () => {
+      from.current = checked ? 1 : 0;
+    },
+    move: ({ dx, moved }) => {
+      if (moved)
+        slide.to(Math.max(-0.06, Math.min(1.06, from.current + dx / WAY)), { set: SPRINGS.press });
+    },
+    end: ({ moved, vx }) => moved && flip(slide.target + vx * 0.0012 > 0.5),
+  });
   return (
-    <div data-slot="toggle-switch-3d" className={cn("inline-flex items-center gap-3 select-none", className)}>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label ?? "Toggle"}
+    <div
+      data-slot="toggle-switch-3d"
+      data-feel=""
+      className={cn(housing, "inline-flex items-center gap-3 select-none", className)}
+    >
+      <Switch.Root
+        id={id}
+        aria-label={label ? undefined : "Toggle"}
+        aria-labelledby={label ? `${id}-l` : undefined}
+        checked={checked}
         disabled={disabled}
-        onClick={toggle}
-        className="relative inline-flex h-11 w-20 shrink-0 cursor-pointer touch-manipulation items-center rounded-[15px] bg-[#3a3452] p-[4px] shadow-[inset_0_4px_0_#241d3d,0_4px_0_#2c1e5224] transition-colors duration-200 outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#0e0c18] dark:shadow-[inset_0_4px_0_#000,inset_0_0_0_1px_#5b5574]"
-        style={
-          checked
-            ? { backgroundColor: paint.on, boxShadow: `inset 0 4px 0 ${paint.shade}, 0 4px 0 rgb(44 30 82 / 0.16)` }
-            : undefined
-        }
+        onCheckedChange={flip}
+        {...drag}
+        className={cn(
+          ring,
+          hand,
+          slot,
+          "relative inline-flex h-11 w-20 shrink-0 cursor-pointer touch-pan-y items-center overflow-hidden rounded-[max(4px,min(var(--r-control)*1.2,15px))] focus-visible:outline-2 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        )}
       >
-        {/* ON / OFF indicator pips */}
-        <span aria-hidden className="pointer-events-none flex w-full items-center justify-between px-2.5 text-[10px] font-extrabold tracking-wider">
+        <span
+          aria-hidden
+          className={cn(TONE[tone], paint, "absolute inset-0 overflow-hidden rounded-[inherit]")}
+        >
           <span
-            className={cn("size-2 rounded-full transition-opacity duration-160", checked ? "opacity-100" : "opacity-25")}
-            style={{ backgroundColor: checked ? paint.led : "#f7f3ea" }}
+            ref={floor}
+            className="absolute inset-y-0 left-0 w-[58px] bg-(--cap) shadow-[inset_0_3px_3px_rgb(0_0_0/0.35)]"
           />
-          <span className={cn("size-2 rounded-full border-2 border-[#f7f3ea]/60 transition-opacity duration-160", checked ? "opacity-20" : "opacity-80")} />
         </span>
-        {/* Sliding 3D cel-shaded cap */}
+        {/* 1 and 0, cut into the floor. */}
+        <span
+          aria-hidden
+          className={cn(TONE[tone], "absolute left-[18px] h-3 w-[3px] rounded-full bg-(--on)")}
+        />
+        <span
+          aria-hidden
+          className="absolute right-[13px] size-3 rounded-full border-[2.5px] border-(--on-slot) opacity-75"
+        />
         <span
           ref={thumb}
           aria-hidden
-          className="pointer-events-none absolute top-[4px] left-[4px] flex h-[34px] w-[38px] items-center justify-center rounded-[11px] bg-[#f6ecd9] shadow-[inset_0_-3px_0_#d8cab6,0_3px_0_#9f93a0,0_5px_0_#2c1e5230] will-change-transform"
+          className={cn(
+            TONE.cream,
+            paint,
+            cap,
+            "absolute top-[3px] left-[3px] flex h-[33px] w-[38px] items-center justify-center gap-[4px] rounded-[max(3px,min(var(--r-control),11px))] [--depth:4px] will-change-transform",
+          )}
         >
-          <span className="absolute top-[4px] left-[7px] h-[2.5px] w-3 rounded-full bg-white" />
-          <span className="flex gap-[3px] *:h-3 *:w-[2.5px] *:rounded-full *:bg-[#a698a0]">
-            <span />
-            <span />
-            <span />
-          </span>
+          <span className={RIB} />
+          <span className={RIB} />
+          <span className={RIB} />
         </span>
-      </button>
+      </Switch.Root>
       {label && (
-        <span
-          onClick={toggle}
-          className={cn("cursor-pointer text-sm font-bold text-foreground", disabled && "cursor-not-allowed opacity-50")}
+        <label
+          id={`${id}-l`}
+          htmlFor={id}
+          className={cn(
+            "cursor-pointer py-3 text-sm font-bold text-foreground",
+            disabled && "cursor-not-allowed opacity-50",
+          )}
         >
           {label}
-        </span>
+        </label>
       )}
     </div>
   );

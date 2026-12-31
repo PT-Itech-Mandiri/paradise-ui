@@ -16,20 +16,35 @@ export function DescriptionList({
       data-slot="description-list"
       className={cn(
         "text-(length:--fs-control)",
-        columns === 1
-          ? "divide-y divide-border *:grid *:min-h-(--h-item) *:grid-cols-[minmax(7rem,2fr)_3fr] *:items-center *:gap-3 *:py-1.5"
-          : "grid gap-x-6 gap-y-4 sm:grid-cols-2",
+        columns > 1 && "grid gap-x-6 gap-y-4 sm:grid-cols-2",
         columns === 3 && "lg:grid-cols-3",
         className,
       )}
       {...props}
     >
       {items.map((i) => (
-        <div key={i.term}>
-          <dt className={cn("text-muted-foreground", columns > 1 && "text-(length:--fs-small)")}>
+        <div
+          key={i.term}
+          className={cn(
+            columns === 1 &&
+              "border-border not-last:border-b grid min-h-(--h-item) grid-cols-[minmax(7rem,2fr)_3fr] content-center items-baseline gap-3 py-1.5",
+          )}
+        >
+          <dt
+            className={cn(
+              "min-w-0 wrap-break-word text-muted-foreground hyphens-auto",
+              columns > 1 && "text-(length:--fs-small)",
+            )}
+          >
             {i.term}
           </dt>
-          <dd className="m-0 min-w-0 font-medium wrap-break-word tabular-nums">{i.value}</dd>
+          <dd className="m-0 min-w-0 font-medium wrap-break-word tabular-nums">
+            {i.value === "" || i.value == null ? (
+              <span className="text-muted-foreground">–</span>
+            ) : (
+              i.value
+            )}
+          </dd>
         </div>
       ))}
     </dl>

@@ -97,22 +97,16 @@ export function look(data: Data, l: Look): { light: Vars; dark: Vars } {
 export function themeCss(data: Data, l: Look, dark = ".dark", variant = true) {
   const v = look(data, l);
   const of = `${l.style}, ${l.accent}${l.density ? `, ${l.density}` : ""}`;
-  return `/* Paradise UI: ${of}. Written by paradise-ui. "paradise-ui init --style <name>" writes it anew. */
+  return `/* Paradise UI: ${of}. Written by paradise-ui. "paradise-ui init --style <name>" writes it anew.
+   Free to use and change: ${data.address}/#/licence */
 ${Object.keys(data.fonts)
   .map((f) => `@import "${f}";\n`)
   .join("")}
 ${variant ? `@custom-variant dark (&:is(${dark} *));\n\n` : ""}${block("@theme inline", data.theme)}
+${data.utilities}
 ${block(":root", v.light)}
 ${block(dark, v.dark)}
-@keyframes paradise-slide {
-  from {
-    translate: -110%;
-  }
-  to {
-    translate: 330%;
-  }
-}
-@layer base {
+${data.motion}@layer base {
   * {
     border-color: var(--border);
   }
@@ -135,8 +129,11 @@ export function lookOf(css: string): Look | null {
  */
 export function wear(css: string, data: Data, vars: { light: Vars; dark: Vars }, file: string) {
   const old: { light: Vars; dark: Vars } = { light: {}, dark: {} };
+  // Text steps, room and widths a project set for itself stay: its rules come after ours and win.
   const has = (v: Value) =>
-    v.kind === "theme" ? v.name in data.theme : v.name in vars.light || v.name in vars.dark;
+    v.kind === "theme"
+      ? v.name in data.theme && !/^(spacing$|text-|breakpoint-)/.test(v.name)
+      : v.name in vars.light || v.name in vars.dark;
   let out = css;
   const gone = valuesOf(css).filter(has);
   for (const v of gone) {

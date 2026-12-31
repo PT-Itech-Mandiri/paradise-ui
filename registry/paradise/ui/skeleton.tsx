@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import type * as React from "react";
 
-/** Holds the place of what is loading, in its size. */
+/** Holds the place of what is loading, in its size. Its tone breathes; nothing runs across it. */
 export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

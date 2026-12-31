@@ -106,7 +106,8 @@ export function scale(id: ScaleId): Swatch[] {
   const [a, b] = [at[first] as Lab, at[last] as Lab];
   const toward = (c: Lab, L: number, keep: number): Lab => [L, c[1] * keep, c[2] * keep];
   if (first > 0) at[0] = toward(a, END.light, (1 - END.light) / (1 - a[0]));
-  if (last < STEPS.length - 1) at[STEPS.length - 1] = toward(b, END.dark, Math.min(1, END.dark / b[0]) * 0.8);
+  if (last < STEPS.length - 1)
+    at[STEPS.length - 1] = toward(b, END.dark, Math.min(1, END.dark / b[0]) * 0.8);
   const known = at.flatMap((c, i) => (c ? [i] : []));
   return STEPS.map((step, i) => {
     const pin = pins[step];
@@ -119,8 +120,8 @@ export function scale(id: ScaleId): Swatch[] {
     return { step, hex: hexOf([mix(0), mix(1), mix(2)]), pinned: false };
   });
 }
-/** `red-600` and so on, for Tailwind and the token files. */
+/** `pd-red-600` and so on. Tailwind has a red of its own, and an app that uses it keeps it. */
 export const scaleVars = (): Record<string, string> =>
   Object.fromEntries(
-    SCALE_IDS.flatMap((id) => scale(id).map(({ step, hex }) => [`${id}-${step}`, hex])),
+    SCALE_IDS.flatMap((id) => scale(id).map(({ step, hex }) => [`pd-${id}-${step}`, hex])),
   );

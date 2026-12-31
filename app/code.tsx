@@ -8,7 +8,7 @@ import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 
 /** Copies on an address without https as well, where the clipboard of the browser is closed. */
-async function copy(text: string) {
+export async function copy(text: string) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -174,7 +174,14 @@ export function Line({ line, before }: { line: string; before?: React.ReactNode 
           before && "max-sm:order-1 max-sm:basis-full",
         )}
       >
-        {line}
+        {/* Breaks between words, so a flag stays whole. Only what is wider than the box breaks inside. */}
+        {line.split(" ").map((word, i) => (
+          // oxlint-disable-next-line react/no-array-index-key -- the words of a line have no other name
+          <React.Fragment key={i}>
+            {i > 0 && " "}
+            <span className="inline-block max-w-full">{word}</span>
+          </React.Fragment>
+        ))}
       </code>
       <Copy text={line} label="Copy the command" />
     </div>

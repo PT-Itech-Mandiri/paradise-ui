@@ -3,6 +3,7 @@ import { IconCube, IconHeart, IconRulerMeasure, IconShoppingCart } from "@tabler
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { bolt, certificate, flange, gasket, weldneck } from "@/registry/paradise/lib/glyphs";
+import { Turn } from "@/registry/paradise/lib/motion";
 import {
   Accordion,
   AccordionContent,
@@ -39,7 +40,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/registry/paradise/ui/table";
-import { Tab, TabPanel, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
+import { Tab, TabPanel, TabPanels, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { toast } from "@/registry/paradise/ui/toast";
 import { Toggle } from "@/registry/paradise/ui/toggle";
 import { ToggleGroup } from "@/registry/paradise/ui/toggle-group";
@@ -91,7 +92,9 @@ export function Product() {
             </ToggleGroup>
             <Badge variant="outline">Not to scale</Badge>
           </div>
-          <FlangeDrawing size={size} side={view[0] === "side"} />
+          <Turn as="div" way="side" on={view[0] === "side" ? 1 : 0}>
+            <FlangeDrawing size={size} side={view[0] === "side"} />
+          </Turn>
         </Card>
         <div className="flex flex-col gap-5">
           <div>
@@ -162,7 +165,7 @@ export function Product() {
               <IconShoppingCart />
               Add to quotation
             </Button>
-            <Toggle aria-label="Keep in my list">
+            <Toggle aria-label="Keep in my list" className="data-pressed:[&_svg]:fill-current">
               <IconHeart />
             </Toggle>
           </div>
@@ -182,138 +185,141 @@ export function Product() {
           <Tab value="papers">Papers</Tab>
           <Tab value="remarks">Remarks</Tab>
         </TabsList>
-        <TabPanel value="sizes">
-          <Card>
-            <CardHeader>
-              <CardTitle>Measures</CardTitle>
-              <CardText>Millimetres</CardText>
-            </CardHeader>
-            <Table label="Measures of each size">
-              <TableHead>
-                <tr>
-                  <TableHeader>Size</TableHeader>
-                  <TableHeader align="end">Outside</TableHeader>
-                  <TableHeader align="end">Thick</TableHeader>
-                  <TableHeader align="end">Hub</TableHeader>
-                  <TableHeader align="end">Holes</TableHeader>
-                  <TableHeader>Bolt</TableHeader>
-                  <TableHeader align="end">Weight</TableHeader>
-                  <TableHeader align="end">Stock</TableHeader>
-                </tr>
-              </TableHead>
-              <TableBody>
-                {SIZES.map((s) => (
-                  <TableRow key={s.nps} selected={s.nps === nps}>
-                    <TableCell className="font-semibold whitespace-nowrap">{s.nps}</TableCell>
-                    <TableCell align="end">{s.od}</TableCell>
-                    <TableCell align="end">{s.thick}</TableCell>
-                    <TableCell align="end">{s.hub}</TableCell>
-                    <TableCell align="end">{s.holes}</TableCell>
-                    <TableCell>{s.bolt}</TableCell>
-                    <TableCell align="end" className="whitespace-nowrap">
-                      {s.kg.toFixed(1)} kg
-                    </TableCell>
-                    <TableCell align="end">
-                      {s.stock || <Badge variant="warning">On order</Badge>}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
-        </TabPanel>
-        <TabPanel value="facts" className="grid grid-cols-1 gap-(--gap-box) lg:grid-cols-2">
-          <Card>
-            <CardBody>
-              <DescriptionList
-                items={[
-                  { term: "Standard", value: "ASME B16.5" },
-                  { term: "Class", value: "150#" },
-                  { term: "Face", value: "Raised, 125 to 250 AARH" },
-                  { term: "Bore", value: "To the schedule of the pipe" },
-                  { term: "Outside", value: "Rust oil, or painted on request" },
-                ]}
-              />
-              <Collapsible className="mt-3">
-                <CollapsibleTrigger>How hot, how much pressure</CollapsibleTrigger>
-                <CollapsibleContent className="pl-6 text-(length:--fs-control) text-muted-foreground">
-                  19.6 bar at 38 °C, 13.8 bar at 200 °C and 9.7 bar at 325 °C, for group 1.1 steel.
-                </CollapsibleContent>
-              </Collapsible>
-            </CardBody>
-          </Card>
-          <Accordion defaultValue={["cut"]}>
-            <AccordionItem value="cut">
-              <AccordionTrigger icon={<Glyph icon={weldneck} />}>
-                Can you bore it to my pipe?
-              </AccordionTrigger>
-              <AccordionContent>
-                Yes. Give the schedule in the quotation. It takes two more days.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="bolts">
-              <AccordionTrigger icon={<Glyph icon={bolt} />}>
-                Which bolts do I need?
-              </AccordionTrigger>
-              <AccordionContent>{`${size.holes} stud bolts ${size.bolt} with two nuts each, for this size.`}</AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="papers">
-              <AccordionTrigger icon={<Glyph icon={certificate} />}>
-                Do I get a mill certificate?
-              </AccordionTrigger>
-              <AccordionContent>With every heat, as EN 10204 type 3.1.</AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </TabPanel>
-        <TabPanel value="papers" className="grid gap-2 sm:grid-cols-2">
-          <FileItem
-            name="weld-neck-150.pdf"
-            size={1_240_000}
-            note="Data sheet"
-            href="#/screens/product"
-          />
-          <FileItem
-            name="flange-sizes.xlsx"
-            size={48_000}
-            note="All sizes"
-            href="#/screens/product"
-          />
-          <FileItem
-            name="certificate-77A120.pdf"
-            size={2_410_000}
-            note="Mill certificate"
-            href="#/screens/product"
-          />
-          <FileItem
-            name="drawings.zip"
-            size={8_100_000}
-            note="STEP and DXF"
-            href="#/screens/product"
-          />
-        </TabPanel>
-        <TabPanel value="remarks">
-          <Card>
-            <CardBody>
-              <Comment
-                name="Ada Flange"
-                role="Purchasing"
-                time="Monday, 14:10"
-                actions={
-                  <Button size="sm" variant="ghost">
-                    Reply
-                  </Button>
-                }
-                replies={
-                  <Comment name="Tom Valve" role="Sales" time="Monday, 15:02">
-                    Noted. I tell Contoso Water that the 10 inch comes in January.
-                  </Comment>
-                }
-              >
-                The next 10 inch lot is on the ship. It lands on 11 January.
-              </Comment>
-            </CardBody>
-          </Card>
-        </TabPanel>
+        <TabPanels>
+          <TabPanel value="sizes">
+            <Card>
+              <CardHeader>
+                <CardTitle>Measures</CardTitle>
+                <CardText>Millimetres</CardText>
+              </CardHeader>
+              <Table label="Measures of each size">
+                <TableHead>
+                  <tr>
+                    <TableHeader>Size</TableHeader>
+                    <TableHeader align="end">Outside</TableHeader>
+                    <TableHeader align="end">Thick</TableHeader>
+                    <TableHeader align="end">Hub</TableHeader>
+                    <TableHeader align="end">Holes</TableHeader>
+                    <TableHeader>Bolt</TableHeader>
+                    <TableHeader align="end">Weight</TableHeader>
+                    <TableHeader align="end">Stock</TableHeader>
+                  </tr>
+                </TableHead>
+                <TableBody>
+                  {SIZES.map((s) => (
+                    <TableRow key={s.nps} selected={s.nps === nps}>
+                      <TableCell className="font-semibold whitespace-nowrap">{s.nps}</TableCell>
+                      <TableCell align="end">{s.od}</TableCell>
+                      <TableCell align="end">{s.thick}</TableCell>
+                      <TableCell align="end">{s.hub}</TableCell>
+                      <TableCell align="end">{s.holes}</TableCell>
+                      <TableCell>{s.bolt}</TableCell>
+                      <TableCell align="end" className="whitespace-nowrap">
+                        {s.kg.toFixed(1)} kg
+                      </TableCell>
+                      <TableCell align="end">
+                        {s.stock || <Badge variant="warning">On order</Badge>}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Card>
+          </TabPanel>
+          <TabPanel value="facts" className="grid grid-cols-1 gap-(--gap-box) lg:grid-cols-2">
+            <Card>
+              <CardBody>
+                <DescriptionList
+                  items={[
+                    { term: "Standard", value: "ASME B16.5" },
+                    { term: "Class", value: "150#" },
+                    { term: "Face", value: "Raised, 125 to 250 AARH" },
+                    { term: "Bore", value: "To the schedule of the pipe" },
+                    { term: "Outside", value: "Rust oil, or painted on request" },
+                  ]}
+                />
+                <Collapsible className="mt-3">
+                  <CollapsibleTrigger>How hot, how much pressure</CollapsibleTrigger>
+                  <CollapsibleContent className="pl-6 text-(length:--fs-control) text-muted-foreground">
+                    19.6 bar at 38 °C, 13.8 bar at 200 °C and 9.7 bar at 325 °C, for group 1.1
+                    steel.
+                  </CollapsibleContent>
+                </Collapsible>
+              </CardBody>
+            </Card>
+            <Accordion defaultValue={["cut"]}>
+              <AccordionItem value="cut">
+                <AccordionTrigger icon={<Glyph icon={weldneck} />}>
+                  Can you bore it to my pipe?
+                </AccordionTrigger>
+                <AccordionContent>
+                  Yes. Give the schedule in the quotation. It takes two more days.
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="bolts">
+                <AccordionTrigger icon={<Glyph icon={bolt} />}>
+                  Which bolts do I need?
+                </AccordionTrigger>
+                <AccordionContent>{`${size.holes} stud bolts ${size.bolt} with two nuts each, for this size.`}</AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="papers">
+                <AccordionTrigger icon={<Glyph icon={certificate} />}>
+                  Do I get a mill certificate?
+                </AccordionTrigger>
+                <AccordionContent>With every heat, as EN 10204 type 3.1.</AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </TabPanel>
+          <TabPanel value="papers" className="grid gap-2 sm:grid-cols-2">
+            <FileItem
+              name="weld-neck-150.pdf"
+              size={1_240_000}
+              note="Data sheet"
+              href="#/screens/product"
+            />
+            <FileItem
+              name="flange-sizes.xlsx"
+              size={48_000}
+              note="All sizes"
+              href="#/screens/product"
+            />
+            <FileItem
+              name="certificate-77A120.pdf"
+              size={2_410_000}
+              note="Mill certificate"
+              href="#/screens/product"
+            />
+            <FileItem
+              name="drawings.zip"
+              size={8_100_000}
+              note="STEP and DXF"
+              href="#/screens/product"
+            />
+          </TabPanel>
+          <TabPanel value="remarks">
+            <Card>
+              <CardBody>
+                <Comment
+                  name="Ada Flange"
+                  role="Purchasing"
+                  time="Monday, 14:10"
+                  actions={
+                    <Button size="sm" variant="ghost">
+                      Reply
+                    </Button>
+                  }
+                  replies={
+                    <Comment name="Tom Valve" role="Sales" time="Monday, 15:02">
+                      Noted. I tell Contoso Water that the 10 inch comes in January.
+                    </Comment>
+                  }
+                >
+                  The next 10 inch lot is on the ship. It lands on 11 January.
+                </Comment>
+              </CardBody>
+            </Card>
+          </TabPanel>
+        </TabPanels>
       </Tabs>
     </AppShell>
   );

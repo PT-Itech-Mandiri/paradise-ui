@@ -1,6 +1,24 @@
 import type { Mode, StyleId } from "./colours.ts";
 /**
- * What makes the four styles different besides colour: corners, lines, shadows, weight, how a press moves, what a tab and a
+ * A spring as a curve of CSS, so a style can say how stiff and how loose it is and the browser still draws it on its own.
+ * `bounce` 0 stops dead, 0.3 goes a little too far. The time it takes stays the business of the duration beside it.
+ */
+export function spring(bounce: number, points = 24): string {
+  const zeta = 1 - bounce;
+  // How long, in turns of its own, until less than half a percent is left.
+  const end = -Math.log(0.005) / zeta;
+  const wave = Math.sqrt(1 - zeta * zeta);
+  const at = (t: number) =>
+    zeta >= 1
+      ? 1 - (1 + t) * Math.exp(-t)
+      : 1 - Math.exp(-zeta * t) * (Math.cos(wave * t) + (zeta / wave) * Math.sin(wave * t));
+  const list = Array.from({ length: points }, (_, i) =>
+    i === points - 1 ? 1 : at((end * i) / (points - 1)),
+  );
+  return `linear(${list.map((v) => Number(v.toFixed(3))).join(", ")})`;
+}
+/**
+ * What makes the styles different besides colour: corners, lines, shadows, weight, how a press moves, what a tab and a
  * table look like. Every component reads these, so a style is a list of values and never a second set of components.
  */
 export const CORE = {
@@ -27,6 +45,25 @@ export const CORE = {
   "sh-field": "0 0 #0000",
   "sh-box": "0 1px 2px rgb(0 0 0 / 0.05)",
   "sh-pop": "0 8px 24px rgb(0 0 0 / 0.14)",
+  // Depth: how high a control stands on its own darker side, its edge (a tenth lighter, never white), what is left of its
+  // shadow when it is pressed, the inside of a recess, and what lies in it or on it
+  wall: "0px",
+  rim: "0px",
+  "sh-press": "0 0 #0000",
+  "sh-well": "0 0 #0000",
+  "sh-knob": "0 1px 3px rgb(0 0 0 / 0.25)",
+  "sh-key": "0 1px 2px rgb(30 20 60 / 0.14)",
+  "sh-pick": "var(--sh-field)",
+  // What a raised part without paint is made of, and the knob of a switch and a slider
+  raise: "var(--card)",
+  pick: "var(--card)",
+  knob: "var(--card)",
+  "knob-on": "var(--primary-foreground)",
+  "knob-edge": "var(--primary)",
+  "knob-line": "2px",
+  "knob-h": "20px",
+  "knob-r": "var(--r-bar)",
+  "knob-mark": "none",
   // Letters
   "w-label": "500",
   "w-title": "600",
@@ -34,6 +71,7 @@ export const CORE = {
   // Movement
   "press-scale": "0.98",
   "press-shift": "0px",
+  "press-drop": "var(--press-shift)",
   "lift-shift": "0px",
   "pop-scale": "0.96",
   "pop-shift": "4px",
@@ -60,11 +98,52 @@ export const CORE = {
   "row-alt": "transparent",
   // Cards
   "box-x": "var(--pad-box)",
+  // Whether a card with a table in it cuts at its corners. Not where words and buttons stand at the very edge.
+  "box-clip": "clip",
   "box-head": "transparent",
   "box-head-line": "0px",
+  // Motion. `t-` is a time, `ease-` a curve. A style changes these; a component reads only the `m-` ones under them.
+  "t-press": "60ms",
+  "t-out": "110ms",
+  "t-box": "220ms",
+  "t-glide": "190ms",
+  beat: "30ms",
+  "ease-glide": "cubic-bezier(0.32, 0.72, 0, 1)",
+  "ease-mark": "cubic-bezier(0.32, 0.72, 0, 1)",
+  "press-tone": "0.95",
+  "box-scale": "0.97",
+  "box-shift": "8px",
+  slide: "14px",
+  shake: "5px",
+  // What the components read. `--motion` (1 as drawn, 0.5 twice as quick, 0 none) and `--travel` (0 leaves only fades) are
+  // for the app and the reader, never for a style. They are not written here, so nothing overrules them.
+  "m-press": "calc(var(--t-press) * var(--motion, 1))",
+  "m-fast": "calc(var(--t-fast) * var(--motion, 1))",
+  "m-pop": "calc(var(--t-pop) * var(--motion, 1))",
+  "m-out": "calc(var(--t-out) * var(--motion, 1))",
+  "m-box": "calc(var(--t-box) * var(--motion, 1))",
+  "m-glide": "calc(var(--t-glide) * var(--motion, 1) * var(--travel, 1))",
+  "m-beat": "calc(var(--beat) * var(--motion, 1) * var(--travel, 1))",
+  "m-pop-scale": "calc(1 - (1 - var(--pop-scale)) * var(--travel, 1))",
+  "m-pop-shift": "calc(var(--pop-shift) * var(--travel, 1))",
+  "m-box-scale": "calc(1 - (1 - var(--box-scale)) * var(--travel, 1))",
+  "m-box-shift": "calc(var(--box-shift) * var(--travel, 1))",
+  "m-slide": "calc(var(--slide) * var(--travel, 1))",
+  "m-shake": "calc(var(--shake) * var(--travel, 1))",
+  "m-tick": "calc(1 - 0.45 * var(--travel, 1))",
+  // A drawer goes its whole length, and fades instead for who wants less movement.
+  "m-away": "calc(100% * var(--travel, 1))",
+  "m-stay": "var(--travel, 1)",
+  "m-press-scale": "calc(1 - (1 - var(--press-scale)) * var(--travel, 1))",
+  "m-press-shift": "calc(var(--press-shift) * var(--travel, 1))",
+  "m-press-drop": "calc(var(--press-drop) * var(--travel, 1))",
+  "m-lift-shift": "calc(var(--lift-shift) * var(--travel, 1))",
 } as const satisfies Record<string, string>;
 export type Shape = Record<keyof typeof CORE, string>;
 
+/** The side of an unpainted cap in Console: its own colour, darker and a little warmer. */
+const SIDE = "color-mix(in oklab, var(--raise) 72%, #2a1d10)";
+const umber = (y: number, blur: number, a: number) => `0 ${y}px ${blur}px rgb(38 27 15 / ${a})`;
 const violet = (y: number, blur: number, a: number) => `0 ${y}px ${blur}px rgb(30 20 60 / ${a})`;
 export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
   /** Soft, rounded and warm, as the lobby of Paradise Plaza. */
@@ -89,12 +168,23 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "press-scale": "0.97",
     "pop-scale": "0.95",
     "pop-shift": "6px",
-    "t-pop": "200ms",
+    "t-pop": "180ms",
     "tab-pad": "4px",
     "tab-list-r": "999px",
     "tab-mark-r": "999px",
     "tab-mark-sh": violet(1, 4, 0.18),
     "th-bg": "var(--muted)",
+    // Motion: soft: it settles, it never snaps.
+    "t-press": "70ms",
+    "t-out": "120ms",
+    "t-box": "260ms",
+    "t-glide": "240ms",
+    beat: "40ms",
+    "ease-mark": spring(0.22),
+    "press-tone": "0.96",
+    "box-scale": "0.96",
+    "box-shift": "10px",
+    slide: "18px",
   },
   /** Tight, square and dense, for tools with a lot of data. */
   steel: {
@@ -115,8 +205,8 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "w-title": "700",
     "track-title": "0em",
     "press-scale": "1",
-    "pop-scale": "1",
-    "pop-shift": "0px",
+    "pop-scale": "0.985",
+    "pop-shift": "3px",
     "t-fast": "80ms",
     "t-pop": "90ms",
     "tab-list": "transparent",
@@ -134,6 +224,17 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "row-alt": "color-mix(in oklab, var(--muted) 45%, transparent)",
     "box-head": "var(--muted)",
     "box-head-line": "1px",
+    // Motion: quick and firm: hardly any way, no overshoot.
+    "t-press": "30ms",
+    "t-out": "60ms",
+    "t-box": "130ms",
+    "t-glide": "110ms",
+    beat: "0ms",
+    "press-tone": "0.88",
+    "box-scale": "1",
+    "box-shift": "6px",
+    slide: "8px",
+    shake: "4px",
   },
   /** Thin lines on plain ground: a field is a line, a card is a rule with its title under it. */
   outline: {
@@ -156,8 +257,8 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "press-scale": "1",
     "pop-scale": "1",
     "pop-shift": "8px",
-    "t-fast": "200ms",
-    "t-pop": "220ms",
+    "t-fast": "160ms",
+    "t-pop": "180ms",
     "tab-list": "transparent",
     "tab-pad": "0px",
     "tab-gap": "4px",
@@ -168,6 +269,17 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "tab-mark-h": "2px",
     "tab-mark-sh": "0 0 #0000",
     "box-x": "0px",
+    "box-clip": "visible",
+    // Motion: one long calm line.
+    "t-press": "60ms",
+    "t-out": "130ms",
+    "t-box": "260ms",
+    "t-glide": "240ms",
+    beat: "40ms",
+    "press-tone": "0.92",
+    "box-scale": "1",
+    "box-shift": "12px",
+    slide: "12px",
   },
   /** Thick lines and a hard shadow that a press pushes flat. */
   pop: {
@@ -211,6 +323,81 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "th-ink": "var(--background)",
     "row-line": "2px",
     "box-head-line": "2px",
+    // Motion: it bounces, once.
+    "t-press": "40ms",
+    "t-out": "100ms",
+    "t-box": "280ms",
+    "t-glide": "260ms",
+    beat: "30ms",
+    "ease-mark": spring(0.42),
+    "press-tone": "1",
+    "box-scale": "0.9",
+    "box-shift": "14px",
+    slide: "22px",
+    shake: "7px",
+  },
+  /**
+   * A well made control desk: matte moulded caps that stand on their side and go down when pressed, fields and tracks sunk
+   * into the panel. Only what can be touched has depth. Cards, tables and words stay flat.
+   */
+  console: {
+    radius: "8px",
+    "r-control": "8px",
+    "r-field": "7px",
+    "r-item": "6px",
+    "r-box": "14px",
+    "r-pop": "12px",
+    "r-tag": "5px",
+    "r-check": "5px",
+    wall: "3px",
+    rim: "1px",
+    "sh-control": umber(5, 5, 0.17),
+    "sh-lift": umber(6, 8, 0.22),
+    "sh-press": umber(1, 2, 0.2),
+    "sh-field": "inset 0 1.5px 2.5px rgb(38 27 15 / 0.2)",
+    "sh-well": "inset 0 1.5px 2.5px rgb(20 14 8 / 0.32)",
+    "sh-knob": `0 2px 0 #a89d8b, ${umber(3, 4, 0.4)}`,
+    "sh-key": `0 2px 0 ${SIDE}, ${umber(3, 4, 0.2)}`,
+    "sh-pick": `0 2px 0 ${SIDE}, ${umber(4, 5, 0.13)}`,
+    raise: "var(--popover)",
+    pick: "var(--popover)",
+    // Ivory in light and in dark, as the keys of a piano
+    knob: "#efe8db",
+    "knob-on": "#efe8db",
+    "knob-edge": "#857b6c",
+    "knob-line": "1px",
+    "knob-h": "26px",
+    "knob-r": "5px",
+    "knob-mark":
+      "linear-gradient(90deg, transparent calc(50% - 1px), #857b6c 0 calc(50% + 1px), transparent 0)",
+    "sh-box": umber(1, 2, 0.06),
+    "sh-pop": umber(18, 40, 0.28),
+    "w-label": "600",
+    "w-title": "700",
+    "track-title": "-0.015em",
+    "press-scale": "1",
+    "press-drop": "2px",
+    "pop-scale": "0.97",
+    "pop-shift": "5px",
+    "t-fast": "90ms",
+    "t-pop": "190ms",
+    ease: "cubic-bezier(0.25, 1.15, 0.4, 1)",
+    "tab-pad": "4px",
+    "tab-list-r": "10px",
+    "tab-mark": "var(--raise)",
+    "tab-mark-r": "6px",
+    "tab-mark-sh": "var(--sh-key)",
+    // Motion: a good key: it goes at once, stops at the end of its way and comes up without a wobble.
+    "t-press": "35ms",
+    "t-out": "90ms",
+    "t-box": "210ms",
+    "t-glide": "190ms",
+    beat: "20ms",
+    "ease-mark": spring(0.12),
+    "press-tone": "0.97",
+    "box-scale": "0.98",
+    "box-shift": "10px",
+    slide: "12px",
   },
   /** Matched to Paradise Space (Bara): warm tinted neutrals, crisp 6px controls, calm dense workspaces. */
   space: {
@@ -231,7 +418,7 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "pop-scale": "0.98",
     "pop-shift": "4px",
     "t-fast": "160ms",
-    "t-pop": "240ms",
+    "t-pop": "170ms",
     ease: "cubic-bezier(0.22, 1, 0.36, 1)",
     "tab-list": "var(--muted)",
     "tab-pad": "3px",
@@ -239,6 +426,16 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "tab-mark-r": "6px",
     "row-alt": "color-mix(in oklab, var(--muted) 55%, transparent)",
     "th-bg": "var(--muted)",
+    // Motion: calm, for a tool that is open all day.
+    "t-press": "50ms",
+    "t-out": "100ms",
+    "t-box": "200ms",
+    "t-glide": "180ms",
+    beat: "20ms",
+    "press-tone": "0.94",
+    "box-scale": "0.98",
+    "box-shift": "6px",
+    slide: "10px",
   },
   /** Matched to the 3D landing page (Foundry): zero radius, mill-scale contrast, industrial precision. */
   foundry: {
@@ -261,7 +458,7 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "pop-scale": "1",
     "pop-shift": "4px",
     "t-fast": "120ms",
-    "t-pop": "180ms",
+    "t-pop": "150ms",
     ease: "cubic-bezier(0.16, 1, 0.3, 1)",
     "tab-list": "transparent",
     "tab-pad": "0px",
@@ -277,6 +474,18 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "cell-line": "1px",
     "box-head": "var(--muted)",
     "box-head-line": "1px",
+    // Motion: a heavy door on good hinges.
+    "t-press": "40ms",
+    "t-out": "80ms",
+    "t-box": "190ms",
+    "t-glide": "170ms",
+    beat: "20ms",
+    "ease-glide": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "ease-mark": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "press-tone": "0.9",
+    "box-scale": "1",
+    "box-shift": "12px",
+    slide: "12px",
   },
   /** Matched to the Brand site: warm paper ground, editorial tight headlines, pill buttons, soft borders. */
   brand: {
@@ -299,11 +508,22 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "pop-scale": "0.96",
     "pop-shift": "6px",
     "t-fast": "160ms",
-    "t-pop": "200ms",
+    "t-pop": "180ms",
     "tab-pad": "4px",
     "tab-list-r": "999px",
     "tab-mark-r": "999px",
     "th-bg": "var(--muted)",
+    // Motion: light, like paper.
+    "t-press": "60ms",
+    "t-out": "120ms",
+    "t-box": "240ms",
+    "t-glide": "220ms",
+    beat: "40ms",
+    "ease-mark": spring(0.15),
+    "press-tone": "0.96",
+    "box-scale": "0.97",
+    "box-shift": "10px",
+    slide: "16px",
   },
 };
 /** The hard shadow of `pop`, which is darker than its line in the dark. */
@@ -361,6 +581,7 @@ export const STYLE_DENSITY: Record<StyleId, DensityId> = {
   steel: "compact",
   outline: "regular",
   pop: "regular",
+  console: "regular",
   space: "compact",
   foundry: "regular",
   brand: "regular",
@@ -373,6 +594,11 @@ export const STYLES: Record<StyleId, { name: string; about: string }> = {
     about: "Thin lines on plain ground. Fields are a line, cards a rule.",
   },
   pop: { name: "Pop", about: "Thick lines and hard shadows that a press pushes flat." },
+  console: {
+    name: "Console",
+    about:
+      "A matte control desk: keys that stand up and go down, fields that are sunk in, everything else flat.",
+  },
   space: {
     name: "Linen",
     about: "Warm tinted neutrals, crisp 6px controls and tight rows.",

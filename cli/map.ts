@@ -207,7 +207,11 @@ export const WORDS: Record<
   string,
   { prop: string; map: Record<string, string>; without?: string }
 > = {
-  badge: { prop: "variant", map: { secondary: "neutral", danger: "destructive", error: "destructive" }, without: "neutral" },
+  badge: {
+    prop: "variant",
+    map: { secondary: "neutral", danger: "destructive", error: "destructive" },
+    without: "neutral",
+  },
 };
 
 /** Libraries whose parts have a counterpart here. */

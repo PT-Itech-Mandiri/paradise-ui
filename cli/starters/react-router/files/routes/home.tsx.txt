@@ -1,0 +1,4 @@
+import { OrdersPage } from "@/registry/paradise/components/orders-page";
+
+export const meta = () => [{ title: "Orders · {{title}}" }];
+export default OrdersPage;

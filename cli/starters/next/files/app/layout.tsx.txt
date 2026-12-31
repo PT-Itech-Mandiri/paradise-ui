@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { AppFrame } from "@/registry/paradise/components/app-frame";
+import { LOOK_ATTRIBUTES, LOOK_SCRIPT } from "@/registry/paradise/lib/first-look";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "{{title}}", template: "%s · {{title}}" },
+  icons: { icon: "/favicon.svg" },
+};
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning {...LOOK_ATTRIBUTES}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+      </head>
+      <body>
+        <AppFrame>{children}</AppFrame>
+      </body>
+    </html>
+  );
+}

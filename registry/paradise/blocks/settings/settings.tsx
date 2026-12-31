@@ -46,7 +46,7 @@ import { SelectField } from "@/registry/paradise/ui/select";
 import { Separator } from "@/registry/paradise/ui/separator";
 import { Slider } from "@/registry/paradise/ui/slider";
 import { Switch } from "@/registry/paradise/ui/switch";
-import { Tab, TabPanel, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
+import { Tab, TabPanel, TabPanels, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { TimeField } from "@/registry/paradise/ui/time-field";
 import { toast } from "@/registry/paradise/ui/toast";
 import { PageHeader } from "@/registry/paradise/ui/top-bar";
@@ -139,247 +139,254 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
             Team
           </Tab>
         </TabsList>
-        <TabPanel value="me" className="flex max-w-3xl flex-col gap-(--gap-box)">
-          <Card>
-            <CardBody>
-              <Form onFormSubmit={saved}>
-                <div className="flex items-center gap-4">
-                  <Avatar name="Mira Gasket" size="xl" />
-                  <div className="flex flex-col gap-1.5">
-                    <Button variant="outline" size="sm" className="self-start">
-                      <IconPhoto />
-                      Change picture
-                    </Button>
-                    <p className="text-(length:--fs-small) text-muted-foreground">
-                      PNG or JPEG, up to 2 MB
-                    </p>
+        <TabPanels>
+          <TabPanel value="me" className="flex max-w-3xl flex-col gap-(--gap-box)">
+            <Card>
+              <CardBody>
+                <Form onFormSubmit={saved}>
+                  <div className="flex items-center gap-4">
+                    <Avatar name="Mira Gasket" size="xl" />
+                    <div className="flex flex-col gap-1.5">
+                      <Button variant="outline" size="sm" className="self-start">
+                        <IconPhoto />
+                        Change picture
+                      </Button>
+                      <p className="text-(length:--fs-small) text-muted-foreground">
+                        PNG or JPEG, up to 2 MB
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <FieldGroup className="sm:grid-cols-2">
-                  <Field name="name">
-                    <FieldLabel>Name</FieldLabel>
-                    <Input required defaultValue="Mira Gasket" autoComplete="name" />
-                    <FieldError match="valueMissing">Your colleagues need a name</FieldError>
-                  </Field>
-                  <Field name="mail">
-                    <FieldLabel>Mail</FieldLabel>
-                    <Input type="email" readOnly value="mira@example.com" />
-                    <FieldHelp>Only an owner can change it</FieldHelp>
-                  </Field>
-                  <Field name="phone">
-                    <FieldLabel optional>Phone</FieldLabel>
-                    <InputGroup>
-                      <InputGroupAddon>+00</InputGroupAddon>
-                      <InputGroupInput
-                        type="tel"
-                        autoComplete="tel-national"
-                        placeholder="555 0100"
+                  <FieldGroup className="sm:grid-cols-2">
+                    <Field name="name">
+                      <FieldLabel>Name</FieldLabel>
+                      <Input required defaultValue="Mira Gasket" autoComplete="name" />
+                      <FieldError match="valueMissing">Your colleagues need a name</FieldError>
+                    </Field>
+                    <Field name="mail">
+                      <FieldLabel>Mail</FieldLabel>
+                      <Input type="email" readOnly value="mira@example.com" />
+                      <FieldHelp>Only an owner can change it</FieldHelp>
+                    </Field>
+                    <Field name="phone">
+                      <FieldLabel optional>Phone</FieldLabel>
+                      <InputGroup>
+                        <InputGroupAddon>+00</InputGroupAddon>
+                        <InputGroupInput
+                          type="tel"
+                          autoComplete="tel-national"
+                          placeholder="555 0100"
+                        />
+                      </InputGroup>
+                    </Field>
+                    <Field name="language">
+                      <FieldLabel>Language</FieldLabel>
+                      <SelectField
+                        defaultValue="en"
+                        options={[
+                          { value: "en", label: "English" },
+                          { value: "id", label: "Bahasa Indonesia" },
+                        ]}
                       />
-                    </InputGroup>
-                  </Field>
-                  <Field name="language">
-                    <FieldLabel>Language</FieldLabel>
-                    <SelectField
-                      defaultValue="en"
-                      options={[
-                        { value: "en", label: "English" },
-                        { value: "id", label: "Bahasa Indonesia" },
-                      ]}
-                    />
-                  </Field>
-                </FieldGroup>
-                <div className="flex justify-end">
-                  <Button type="submit">Save profile</Button>
-                </div>
-              </Form>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Leave the company</CardTitle>
-              <CardText>Your orders stay with the team.</CardText>
-              <CardAction>
-                <Button variant="destructive" onClick={() => setAsking(true)}>
-                  Leave
-                </Button>
-              </CardAction>
-            </CardHeader>
-          </Card>
-        </TabPanel>
-        <TabPanel value="news" className="max-w-3xl">
-          <Card>
-            <CardHeader>
-              <CardTitle>Tell me when</CardTitle>
-              <CardAction>
-                <FieldItem className="grid-cols-[1fr_auto]">
-                  <FieldLabel>All of them</FieldLabel>
-                  <Checkbox
-                    checked={on.length === NOTICES.length}
-                    indeterminate={on.length > 0 && on.length < NOTICES.length}
-                    onCheckedChange={(all) => setOn(all ? NOTICES.map((n) => n.id) : [])}
-                  />
-                </FieldItem>
-              </CardAction>
-            </CardHeader>
-            <CardBody className="flex flex-col gap-5">
-              <CheckboxGroup
-                value={on}
-                onValueChange={setOn}
-                aria-label="Tell me when"
-                className="gap-3.5"
-              >
-                {NOTICES.map((n) => (
-                  <FieldItem key={n.id}>
-                    <Checkbox value={n.id} />
-                    <FieldLabel>{n.label}</FieldLabel>
-                    <FieldHelp>{n.help}</FieldHelp>
-                  </FieldItem>
-                ))}
-              </CheckboxGroup>
-              <Separator label="How" />
-              <FieldSet>
-                <FieldLegend className="sr-only">How</FieldLegend>
-                {["Mail", "On this computer", "On my phone"].map((w, i) => (
-                  <FieldItem key={w} className="grid-cols-[1fr_auto]">
-                    <FieldLabel>{w}</FieldLabel>
-                    <Switch defaultChecked={i < 2} />
-                  </FieldItem>
-                ))}
-              </FieldSet>
-              <Slider
-                label="Only between these hours"
-                value={hours}
-                onValueChange={(v) => setHours(v)}
-                min={0}
-                max={24}
-                thumbLabels={["From", "To"]}
-              />
-              <Field className="flex-row flex-wrap items-center justify-between">
-                <FieldLabel>Numbers of the day at</FieldLabel>
-                <TimeField defaultValue="17:00" />
-              </Field>
-            </CardBody>
-          </Card>
-        </TabPanel>
-        <TabPanel value="look" className="max-w-3xl">
-          <Card>
-            <CardBody className="flex flex-col gap-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-(length:--fs-control) font-semibold">Light or dark</span>
-                <SegmentedControl
-                  label="Light or dark"
-                  value={mode}
-                  onValueChange={(m) => {
-                    setMode(m);
-                    onMode?.(m);
-                  }}
-                  options={[
-                    { value: "light", label: "Light", icon: <IconSun /> },
-                    { value: "dark", label: "Dark", icon: <IconMoon /> },
-                  ]}
-                />
-              </div>
-              <FieldSet>
-                <FieldLegend>First page</FieldLegend>
-                <RadioGroup
-                  value={start}
-                  onValueChange={(v) => setStart(v)}
-                  aria-label="First page"
-                  className="grid gap-2 sm:grid-cols-3"
-                >
-                  <RadioCard value="dashboard" title="Home">
-                    Numbers and what is due
-                  </RadioCard>
-                  <RadioCard value="orders" title="Orders">
-                    Straight to the list
-                  </RadioCard>
-                  <RadioCard value="last" title="Where I was">
-                    The page I left
-                  </RadioCard>
-                </RadioGroup>
-              </FieldSet>
-            </CardBody>
-          </Card>
-        </TabPanel>
-        <TabPanel
-          value="places"
-          className="grid max-w-5xl gap-(--gap-box) md:grid-cols-[1fr_1.2fr]"
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle>Places</CardTitle>
-            </CardHeader>
-            <ScrollArea className="h-80 px-[max(calc(var(--box-x)-8px),0px)] pb-3" label="Places">
-              <Tree
-                label="Places"
-                nodes={PLACES}
-                defaultOpen={["w1"]}
-                selected={place?.id}
-                onSelect={setPlace}
-              />
-            </ScrollArea>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>{place?.label ?? "Choose a place"}</CardTitle>
-              <CardText>{place?.note ?? ""}</CardText>
-            </CardHeader>
-            <CardBody key={place?.id} className="flex flex-col gap-4">
-              <Field>
-                <FieldLabel>Name</FieldLabel>
-                <Input defaultValue={place?.label} />
-              </Field>
-              <Field>
-                <FieldLabel>Who may change the stock</FieldLabel>
-                <AvatarGroup names={TEAM.map((t) => t.name)} max={3} />
-              </Field>
-              <FieldItem>
-                <Checkbox defaultChecked />
-                <FieldLabel>Count it at the end of the year</FieldLabel>
-              </FieldItem>
-              <Button className="self-start" onClick={saved}>
-                Save place
-              </Button>
-            </CardBody>
-          </Card>
-        </TabPanel>
-        <TabPanel value="team" className="flex max-w-3xl flex-col gap-(--gap-box)">
-          <Alert title="One invitation is open">Sari Weldneck has not answered since Monday.</Alert>
-          <Card>
-            <CardHeader>
-              <CardTitle>People</CardTitle>
-              <CardAction>
-                <Button size="sm">Invite</Button>
-              </CardAction>
-            </CardHeader>
-            <CardBody className="divide-y divide-border">
-              {TEAM.map((t) => (
-                <div key={t.name} className="flex items-center gap-3 py-2.5">
-                  <Avatar name={t.name} status={t.role === "stock" ? "away" : "online"} />
-                  <div className="min-w-0 flex-1 text-(length:--fs-control)">
-                    <p className="truncate font-semibold">
-                      {t.name} {t.role === "owner" && <Badge className="ml-1">You</Badge>}
-                    </p>
-                    <p className="truncate text-(length:--fs-small) text-muted-foreground">
-                      {t.mail}
-                    </p>
+                    </Field>
+                  </FieldGroup>
+                  <div className="flex justify-end">
+                    <Button type="submit">Save profile</Button>
                   </div>
-                  <SelectField
-                    aria-label={`Role of ${t.name}`}
-                    size="sm"
-                    className="w-32"
-                    defaultValue={t.role}
-                    disabled={t.role === "owner"}
-                    options={ROLES}
+                </Form>
+              </CardBody>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Leave the company</CardTitle>
+                <CardText>Your orders stay with the team.</CardText>
+                <CardAction>
+                  <Button variant="destructive" onClick={() => setAsking(true)}>
+                    Leave
+                  </Button>
+                </CardAction>
+              </CardHeader>
+            </Card>
+          </TabPanel>
+          <TabPanel value="news" className="max-w-3xl">
+            <Card>
+              <CardHeader>
+                <CardTitle>Tell me when</CardTitle>
+                <CardAction>
+                  <FieldItem className="grid-cols-[1fr_auto]">
+                    <FieldLabel>All of them</FieldLabel>
+                    <Checkbox
+                      checked={on.length === NOTICES.length}
+                      indeterminate={on.length > 0 && on.length < NOTICES.length}
+                      onCheckedChange={(all) => setOn(all ? NOTICES.map((n) => n.id) : [])}
+                    />
+                  </FieldItem>
+                </CardAction>
+              </CardHeader>
+              <CardBody className="flex flex-col gap-5">
+                <CheckboxGroup
+                  value={on}
+                  onValueChange={setOn}
+                  aria-label="Tell me when"
+                  className="gap-3.5"
+                >
+                  {NOTICES.map((n) => (
+                    <FieldItem key={n.id}>
+                      <Checkbox value={n.id} />
+                      <FieldLabel>{n.label}</FieldLabel>
+                      <FieldHelp>{n.help}</FieldHelp>
+                    </FieldItem>
+                  ))}
+                </CheckboxGroup>
+                <Separator label="How" />
+                <FieldSet>
+                  <FieldLegend className="sr-only">How</FieldLegend>
+                  {["Mail", "On this computer", "On my phone"].map((w, i) => (
+                    <FieldItem key={w} className="grid-cols-[1fr_auto]">
+                      <FieldLabel>{w}</FieldLabel>
+                      <Switch defaultChecked={i < 2} />
+                    </FieldItem>
+                  ))}
+                </FieldSet>
+                <Slider
+                  label="Only between these hours"
+                  value={hours}
+                  onValueChange={(v) => setHours(v)}
+                  min={0}
+                  max={24}
+                  thumbLabels={["From", "To"]}
+                />
+                <Field className="flex-row flex-wrap items-center justify-between">
+                  <FieldLabel>Numbers of the day at</FieldLabel>
+                  <TimeField defaultValue="17:00" />
+                </Field>
+              </CardBody>
+            </Card>
+          </TabPanel>
+          <TabPanel value="look" className="max-w-3xl">
+            <Card>
+              <CardBody className="flex flex-col gap-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-(length:--fs-control) font-semibold">Light or dark</span>
+                  <SegmentedControl
+                    label="Light or dark"
+                    value={mode}
+                    onValueChange={(m) => {
+                      setMode(m);
+                      onMode?.(m);
+                    }}
+                    options={[
+                      { value: "light", label: "Light", icon: <IconSun /> },
+                      { value: "dark", label: "Dark", icon: <IconMoon /> },
+                    ]}
                   />
                 </div>
-              ))}
-            </CardBody>
-            <CardFooter className="text-(length:--fs-small) text-muted-foreground">
-              4 of 10 places are taken
-            </CardFooter>
-          </Card>
-        </TabPanel>
+                <FieldSet>
+                  <FieldLegend>First page</FieldLegend>
+                  <RadioGroup
+                    value={start}
+                    onValueChange={(v) => setStart(v)}
+                    aria-label="First page"
+                    className="grid gap-2 sm:grid-cols-3"
+                  >
+                    <RadioCard value="dashboard" title="Home">
+                      Numbers and what is due
+                    </RadioCard>
+                    <RadioCard value="orders" title="Orders">
+                      Straight to the list
+                    </RadioCard>
+                    <RadioCard value="last" title="Where I was">
+                      The page I left
+                    </RadioCard>
+                  </RadioGroup>
+                </FieldSet>
+              </CardBody>
+            </Card>
+          </TabPanel>
+          <TabPanel
+            value="places"
+            className="grid max-w-5xl gap-(--gap-box) md:grid-cols-[1fr_1.2fr]"
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle>Places</CardTitle>
+              </CardHeader>
+              <ScrollArea className="h-80 px-[max(calc(var(--box-x)-8px),0px)] pb-3" label="Places">
+                <Tree
+                  label="Places"
+                  nodes={PLACES}
+                  defaultOpen={["w1"]}
+                  selected={place?.id}
+                  onSelect={setPlace}
+                />
+              </ScrollArea>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>{place?.label ?? "Choose a place"}</CardTitle>
+                <CardText>{place?.note ?? ""}</CardText>
+              </CardHeader>
+              <CardBody key={place?.id} className="flex flex-col gap-4">
+                <Field>
+                  <FieldLabel>Name</FieldLabel>
+                  <Input defaultValue={place?.label} />
+                </Field>
+                <Field>
+                  <FieldLabel>Who may change the stock</FieldLabel>
+                  <AvatarGroup names={TEAM.map((t) => t.name)} max={3} />
+                </Field>
+                <FieldItem>
+                  <Checkbox defaultChecked />
+                  <FieldLabel>Count it at the end of the year</FieldLabel>
+                </FieldItem>
+                <Button className="self-start" onClick={saved}>
+                  Save place
+                </Button>
+              </CardBody>
+            </Card>
+          </TabPanel>
+          <TabPanel value="team" className="flex max-w-3xl flex-col gap-(--gap-box)">
+            <Alert title="One invitation is open">
+              Sari Weldneck has not answered since Monday.
+            </Alert>
+            <Card>
+              <CardHeader>
+                <CardTitle>People</CardTitle>
+                <CardAction>
+                  <Button size="sm">Invite</Button>
+                </CardAction>
+              </CardHeader>
+              <CardBody>
+                {TEAM.map((t) => (
+                  <div
+                    key={t.name}
+                    className="flex items-center gap-3 border-border py-2.5 not-last:border-b"
+                  >
+                    <Avatar name={t.name} status={t.role === "stock" ? "away" : "online"} />
+                    <div className="min-w-0 flex-1 text-(length:--fs-control)">
+                      <p className="truncate font-semibold">
+                        {t.name} {t.role === "owner" && <Badge className="ml-1">You</Badge>}
+                      </p>
+                      <p className="truncate text-(length:--fs-small) text-muted-foreground">
+                        {t.mail}
+                      </p>
+                    </div>
+                    <SelectField
+                      aria-label={`Role of ${t.name}`}
+                      size="sm"
+                      className="w-32"
+                      defaultValue={t.role}
+                      disabled={t.role === "owner"}
+                      options={ROLES}
+                    />
+                  </div>
+                ))}
+              </CardBody>
+              <CardFooter className="text-(length:--fs-small) text-muted-foreground">
+                4 of 10 places are taken
+              </CardFooter>
+            </Card>
+          </TabPanel>
+        </TabPanels>
       </Tabs>
       <AlertDialog open={asking} onOpenChange={setAsking}>
         <AlertDialogContent danger title="Leave Example Pipe Co.?" action="Leave the company">

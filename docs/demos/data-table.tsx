@@ -35,6 +35,7 @@ export default function Demo() {
         size={5}
         selected={chosen}
         onSelectedChange={setChosen}
+        detail={(r) => (r.late ? "The truck did not leave. Call the driver." : null)}
       />
     </Card>
   );

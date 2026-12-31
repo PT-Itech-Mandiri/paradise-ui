@@ -27,4 +27,6 @@ People can choose the look on the page Look. An app with one fixed look does not
 
 More about {{framework}}: {{docs}}
 
-This project is yours. The parts of Paradise UI in it are free to use and change under its licence, also in a product you sell: {{address}}/licence
+## Licence
+
+This project is yours. The parts of Paradise UI in it are free to use and change, also in a product you sell, but not to be sold as a UI kit: MIT with the Commons Clause, {{address}}/#/licence

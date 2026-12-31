@@ -1,8 +1,9 @@
+import { withPath } from "./alias.ts";
 import type { Look } from "./data.ts";
 import { Stop } from "./data.ts";
 import { init } from "./migrate.ts";
 import { add, type Added, fit, target } from "./parts.ts";
-import { json, project } from "./project.ts";
+import { project } from "./project.ts";
 import { type Context, filesOf, wordsOf } from "./starter.ts";
 
 /** The parts of the example. The rest comes with `add`. */
@@ -82,12 +83,5 @@ export function tailwindVite(c: Context, config = "vite.config.ts") {
 }
 /** Puts `@/` into a tsconfig and keeps its comments. */
 export function paths(c: Context, file: string, to: string) {
-  if (json(c.read(file)).compilerOptions) {
-    c.edit(file, (t) =>
-      t.replace(/"compilerOptions"\s*:\s*\{/, `$&\n    "paths": { "@/*": ["${to}/*"] },`),
-    );
-  } else
-    c.edit(file, (t) =>
-      t.replace(/\{/, `{\n  "compilerOptions": { "paths": { "@/*": ["${to}/*"] } },`),
-    );
+  c.edit(file, (t) => withPath(t, to));
 }

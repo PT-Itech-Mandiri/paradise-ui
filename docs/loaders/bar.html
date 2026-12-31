@@ -1,0 +1,29 @@
+<!-- Bar loader, Paradise UI. Colour: that of the text. Size: width and height. Speed: --l-speed, 2 is twice as fast.
+     To show how far it is: data-value and style="--l-value: .4", from 0 to 1.
+     In colours: style="--l-1: var(--muted-foreground); --l-2: var(--primary); --l-3: var(--muted-foreground)". -->
+<style>
+.pd-loader-bar .m{transform-origin:0 0;will-change:transform,opacity}
+.pd-loader-bar .a1{transform:translateX(-30px);animation:pd-loader-bar-1 calc(1.6s/var(--l-speed,1)) linear infinite}
+@keyframes pd-loader-bar-1{0%{transform:translateX(-82px);animation-timing-function:cubic-bezier(.65,0,.35,1)}100%{transform:translateX(82px)}}
+@media (prefers-reduced-motion:reduce){.pd-loader-bar .m{animation:none}}
+.pd-loader-bar[data-value] .flow{animation:none;transform:translateX(calc(-82px + 82px*var(--l-value)));transition:transform .4s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce) {
+  .pd-loader-bar:not([data-value]) { animation: pd-loader-calm 3s ease-in-out infinite; }
+}
+@keyframes pd-loader-calm { 50% { opacity: 0.55; } }
+</style>
+<svg class="pd-loader-bar" viewBox="-50 -11 100 22" width="112" height="25" fill="var(--l-1, currentColor)" role="img" aria-label="Loading">
+  <path d="M-50-9L-50-9A2 2 0 0 1-48-11L-46-11A2 2 0 0 1-44-9L-44 9A2 2 0 0 1-46 11L-48 11A2 2 0 0 1-50 9Z"/>
+  <path d="M44-9L44-9A2 2 0 0 1 46-11L48-11A2 2 0 0 1 50-9L50 9A2 2 0 0 1 48 11L46 11A2 2 0 0 1 44 9Z"/>
+  <clipPath id="pd-loader-bar-c1">
+  <path d="M-41-5L-41-5A2 2 0 0 1-39-7L39-7A2 2 0 0 1 41-5L41 5A2 2 0 0 1 39 7L-39 7A2 2 0 0 1-41 5Z"/>
+  </clipPath>
+  <g clip-path="url(#pd-loader-bar-c1)">
+  <g opacity=".28">
+  <path d="M-41-7L-41-7L41-7L41 7L-41 7Z"/>
+  </g>
+  <g class="m a1 flow">
+  <path d="M-41-7L-41-7L41-7L41 7L-41 7Z" fill="var(--l-2,currentColor)"/>
+  </g>
+  </g>
+</svg>

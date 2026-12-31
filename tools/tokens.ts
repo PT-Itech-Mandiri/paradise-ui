@@ -5,7 +5,9 @@ import { tokens, write } from "../themes/tokens.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const FILE = join(ROOT, "tokens/paradise.tokens.json");
-const { version } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { version: string };
+const { version } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
+  version: string;
+};
 const text = `${write(tokens(version) as Parameters<typeof write>[0])}\n`;
 if (process.argv[2] === "check") {
   if (readFileSync(FILE, "utf8") !== text) {

@@ -1,8 +1,13 @@
 import { IconArrowRight, IconPlus } from "@tabler/icons-react";
+import { useWork } from "@/registry/paradise/hooks/use-work";
 import { Button } from "@/registry/paradise/ui/button";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 
+const send = () => new Promise((done) => setTimeout(done, 1200));
+const fail = () => new Promise((_, no) => setTimeout(() => no(new Error("No connection")), 900));
 export default function Demo() {
+  const good = useWork(send);
+  const bad = useWork(fail);
   return (
     <div className="flex flex-col items-center gap-5">
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -28,6 +33,14 @@ export default function Demo() {
         </IconButton>
         <Button loading>Sending</Button>
         <Button disabled>Not now</Button>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Button state={good.state} onClick={() => void good.run()}>
+          Book a truck
+        </Button>
+        <Button variant="outline" state={bad.state} onClick={() => void bad.run()}>
+          Ask the scale
+        </Button>
       </div>
     </div>
   );

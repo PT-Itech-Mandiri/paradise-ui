@@ -1,4 +1,5 @@
 import type { Data, Look } from "./data.ts";
+import { type Framework, FRAMEWORKS, startWords } from "./frameworks.ts";
 
 /**
  * The words for coding agents: three whole prompts and a small one for a single part. The showcase, the command line and the
@@ -33,12 +34,14 @@ export type Tool = "pnpm" | "npm" | "bun";
 /** The start of every command. Bun has no word for running a tarball, so it borrows the one of npm. */
 export const runner = (address: string, tool: Tool = "pnpm") =>
   `${tool === "pnpm" ? "pnpm dlx" : "npx --yes"} ${address}/r/paradise-ui.tgz`;
-export const dev = (tool: Tool = "pnpm") => (tool === "pnpm" ? "pnpm dev" : `${tool} run dev`);
 /** npx runs our command for bun as well, so bun has to be named. */
 export const made = (tool: Tool) => (tool === "bun" ? " --pm bun" : "");
+/** A style by the name people read, which the command takes as well as its id. */
+export const styleWord = (styles: { id: string; name: string }[], id: string) =>
+  styles.find((s) => s.id === id)?.name.toLowerCase() ?? id;
 /** The look as flags. What a style brings by itself is left out. */
-export const flags = (l: Look) =>
-  `--style ${l.style} --accent ${l.accent}${l.density ? ` --density ${l.density}` : ""}${l.mode === "dark" ? " --mode dark" : ""}`;
+export const flags = (w: Pick<Words, "styles">, l: Look) =>
+  `--style ${styleWord(w.styles, l.style)} --accent ${l.accent}${l.density ? ` --density ${l.density}` : ""}${l.mode === "dark" ? " --mode dark" : ""}`;
 
 /** Which part for what, where two could do. Every name in backticks is a part; a test holds them against the list. */
 const WHEN = `- One main action on a screen: \`button\`. The rest are \`button\` with variant outline or ghost. Only a picture: \`icon-button\`, always with a label.
@@ -76,12 +79,18 @@ const RULES = `- Take a part of Paradise UI before you write one. Build your own
 - In a form write \`type="submit"\` on the button that sends it. A button of ours without a type does not send.
 - Base UI parts take \`render\`, not \`asChild\`: \`<DialogTrigger render={<Button />}>Open</DialogTrigger>\`. A link that looks like a button is \`<a className={buttonVariants({ variant: "outline" })}>\`.`;
 
+const stylesOf = (w: Words) =>
+  w.styles.map((s) => `- \`${styleWord(w.styles, s.id)}\`: ${s.about}`).join("\n");
 const lookWords = (w: Words, l: Look) => {
   const s = w.styles.find((x) => x.id === l.style);
-  return `${s?.name ?? l.style} (${s?.about ?? ""}) Accent ${l.accent}, density ${l.density ?? "of the style"}, ${l.mode} first.`;
+  return `${s?.name ?? l.style} (${s?.about ?? ""}) Accent ${l.accent}, density ${l.density ?? "of the style"}, ${l.mode} first. The commands below have it in them.
+
+When the person wants another look, change \`--style\` and \`--accent\` there. The styles:
+
+${stylesOf(w)}`;
 };
 const reach = (w: Words) =>
-  `The library and the command are at ${w.address}. That address answers only inside the company's tailnet. If \`curl -sI ${w.address}/r/cli.json\` gives no answer, stop and ask the person to connect Tailscale. Do not look for a package of this name anywhere else: Paradise UI is not on npm.`;
+  `The library and the command are at ${w.address}. It is open to everybody. Do not look for a package of this name anywhere else: Paradise UI is not on npm.`;
 const COMMANDS = (run: string) => `${run} list                      every part, one line each
 ${run} show data-table           props, names and an example of one part
 ${run} add button dialog         puts parts into the project, with what they need
@@ -96,14 +105,22 @@ const END = `Work through this list and say for each line that it holds, or what
 - axe finds nothing serious on those screens, if axe can run in this project.
 - No error in the console.`;
 
-function start(w: Words, l: Look, run: string, tool: Tool) {
+const bullets = (all: string[]) => all.map((t) => `- ${t}`).join("\n");
+function start(w: Words, l: Look, run: string, { tool, fw }: How) {
+  const react = fw.parts === "react";
   return `# Start a new app with Paradise UI
 
-You are starting a new web app: Vite, React, TypeScript, Tailwind 4 and Paradise UI, our company's component library on Base UI. Its parts are copied into the project as source files, the way of shadcn, so you can read them.
+You are starting a new app with ${fw.name} and Paradise UI, ${react ? "a component library on Base UI and Tailwind 4. Its parts are copied into the project as source files, the way of shadcn, so you can read them." : "a library of parts and styles."}
 
 If the person has not said what the app is for, ask that first, with the two or three screens it needs. Do not invent a business for them.
 
 ${reach(w)}
+
+## What it is made with
+
+${fw.name}: ${fw.about} Language: ${fw.language}.${fw.needs.length ? ` It needs ${fw.needs.join(" and ")} on this computer: look first, and tell the person when it is missing.` : ""}
+${fw.not.length ? `\nNot possible, so do not promise it:\n${bullets(fw.not)}\n` : ""}
+How ${fw.name} itself works: ${fw.docs}
 
 ## The look
 
@@ -112,15 +129,17 @@ ${lookWords(w, l)}
 ## Order of work
 
 1. Make the app. Choose a short folder name.
-${code(`${run} new my-app ${flags(l)}${made(tool)} --yes`)}
-   It installs, and has a shell with a sidebar, one example screen (orders) and a page for the look. For Next.js it says how to go: that is \`create-next-app\` and then \`init\`.
-2. Go into the folder, run \`${dev(tool)}\` and look at it in a browser. Read \`AGENTS.md\`, \`src/shell.tsx\` and \`src/pages/orders.tsx\`: they show how the parts are meant to be put together.
+${code(`${run} new my-app --framework ${fw.id} ${flags(w, l)}${made(tool)} --yes`)}
+   It runs the command of ${fw.name} itself and puts Paradise UI on top: a menu, one example page (orders) and a page for the look.
+2. Go into the folder, run \`${startWords(fw, tool)}\` and look at it. Read \`AGENTS.md\` and \`README.md\`, which says where everything is, and the example page: it shows how the parts are meant to be put together.
 3. Write down the screens and what each one is for, in one line each. Show that to the person before you build.
-4. Replace the pages in \`src/shell.tsx\` with the real ones. Then build one screen at a time, starting with the one people will use most. Take the example away when the first real screen stands.
-5. For each screen: name the parts you will use, look at each with \`show\`, add what is missing, build it, and look at it at 1440 and 360 pixels before the next one.
+4. Put the real pages in the menu. Then build one screen at a time, starting with the one people will use most. Take the example away when the first real screen stands.
+5. For each screen: name the parts you will use${react ? ", look at each with `show`, add what is missing" : ""}, build it, and look at it at 1440 and 360 pixels before the next one.
 6. Give every screen its four other states: loading, empty, an error, and very long words or many rows.
-7. Run \`audit\`. It should find next to nothing. Put right what it finds.
-
+${react ? "7. Run `audit`. It should find next to nothing. Put right what it finds." : `7. ${fw.added}`}
+${
+  react
+    ? `
 What the command can do:
 ${code(COMMANDS(run))}
 
@@ -136,7 +155,18 @@ ${WHEN}
 
 ${list(w)}
 
-Props and examples of all parts: ${w.address}/r/llms-full.txt
+Props and examples of all parts: ${w.address}/r/llms-full.txt`
+    : `
+## Rules
+
+- Take a part of Paradise UI before you make one. The README of the app lists them.
+- Colours, corners, shadows and sizes come from the theme. Never write a colour as #hex or rgb().
+- No emojis and no em dashes, in the interface and in what you write.
+- Long lists come in numbered pages, never behind "Show more".
+- Every field has a label a person can see. Every button that is only a picture has a label for a screen reader.
+- Nothing jumps while it loads, and motion can be turned off.
+- Buttons say what happens ("Delete order", not "Yes"). One main button on a screen.`
+}
 
 ## At the end
 
@@ -153,7 +183,7 @@ ${END}
 function migrate(w: Words, l: Look, run: string) {
   return `# Move an existing app to Paradise UI
 
-You are moving the app in this folder to Paradise UI, our company's component library on Base UI, styled with Tailwind 4. Its parts are copied into the project as source files, the way of shadcn, so you can read them.
+You are moving the app in this folder to Paradise UI, a component library on Base UI, styled with Tailwind 4. Its parts are copied into the project as source files, the way of shadcn, so you can read them.
 
 **Only the look and the parts change.** Behaviour, routes, data, requests, permissions, keyboard shortcuts and every text stay the same. You do not improve wording, rename things, reorder steps, or repair bugs on the way: write down what you find and tell the person at the end. The one exception: a missing label or alt text may be added.
 
@@ -171,14 +201,14 @@ ${lookWords(w, l)}
 ${code(`${run} audit --save before\n${run} audit --out ../paradise-audit.md   # the whole list, with file and line`)}
 
 **3. The safe part, by the tool.** Look first, then let it write.
-${code(`${run} migrate ${flags(l)} --dry-run\n${run} migrate ${flags(l)}`)}
+${code(`${run} migrate ${flags(w, l)} --dry-run\n${run} migrate ${flags(w, l)}`)}
 It makes the branch \`paradise-ui\`, puts in the theme, swaps the parts whose names and props fit, replaces colours that are exactly a value of the theme, and commits. If the project's own type check does not agree with a swap, it takes that swap back. At the end it prints what it left, with the reason. If it stops (an old Tailwind, an old React, no \`@/\` path), do what it says and nothing else, then run it again. Undo everything: \`git switch -\` and \`git branch -D paradise-ui\`.
 
 **4. Check.** Type check, linter, tests, build. Then look at the app. It is half moved now, and it must work.
 
 **5. The parts it left.** For each copy in \`components/ui\` that is still old:
    - Read \`git log -p\` of the file. Was something added on purpose (closing with the Back button, a translated label, a special size)? That is behaviour, and it has to live on, in the part or round it.
-   - Only its colours and sizes were changed: \`${run} migrate ${flags(l)} --take button,badge\` swaps those as well.
+   - Only its colours and sizes were changed: \`${run} migrate ${flags(w, l)} --take button,badge\` swaps those as well.
    - Its names or props differ from ours: \`${run} add dialog --aside\` moves the old file to \`components/ui/old/\`, points everybody who imports it there, and puts ours in its place, so the app goes on working. Name all the parts the next screen needs at once, and commit. Then move the screens over one by one, and delete the old file when nobody imports it.
 
 **6. The shell.** Sidebar, top bar, page title, the frame every screen stands in. Keep the same links in the same order.
@@ -212,6 +242,7 @@ ${code(COMMANDS(run))}
 - **Styles over a part.** \`className="h-11 rounded-xl bg-..."\` was needed for the old button. On ours it fights the theme: take it away.
 - **An old style sheet beside Tailwind** (a \`.css\` file in \`public/\`, linked from the HTML) wins over every class, because the classes of Tailwind lie in a layer. Write the values of the theme into it (\`var(--card)\`, \`var(--border)\`), and delete its rules as the screens that need them go.
 - **A sidebar can be dark in light mode.** On \`bg-sidebar\` words are \`text-sidebar-foreground\`, never \`text-muted-foreground\`.
+- **Coloured words** are \`text-link\`, not \`text-primary\`: the lead colour is made for grounds, and orange words on white are too weak. A picture may keep \`text-primary\`.
 - **A dialog that is opened from code**, not by a trigger, does not know where the focus came from. If the old one handled that, or the Back button of a phone, take it along: \`finalFocus\`, \`initialFocus\` and \`onOpenChange\` are the places for it.
 - **\`alert-dialog\` does not close on a click beside it.** That is on purpose. If the old question did, say so in your report.
 - **The sizes \`xs\` and \`icon-xs\`** of a button are \`sm\` and \`icon-sm\`. Colour words of a badge such as danger are \`destructive\`.
@@ -251,7 +282,7 @@ ${END}
 function check(w: Words, l: Look, run: string) {
   return `# Audit an app against Paradise UI
 
-You are finding out how far the app in this folder is from Paradise UI, our company's component library on Base UI, and what it would take to move it. **You change nothing in the project**: no file, no package, no branch. Your result is a report.
+You are finding out how far the app in this folder is from Paradise UI, a component library on Base UI, and what it would take to move it. **You change nothing in the project**: no file, no package, no branch. Your result is a report.
 
 ${reach(w)}
 
@@ -259,7 +290,7 @@ ${reach(w)}
 
 1. Run the tool. It reads the code and writes nothing into the project.
 ${code(`${run} audit --out ../paradise-audit.md\n${run} audit --json --out ../paradise-audit.json`)}
-   If something is in the way of moving at all (Tailwind 3, React 18, no TypeScript), \`${run} migrate ${flags(l)} --dry-run\` says so, and also shows what the tool could do by itself. It needs a clean git tree and changes nothing with \`--dry-run\`.
+   If something is in the way of moving at all (Tailwind 3, React 18, no TypeScript), \`${run} migrate ${flags(w, l)} --dry-run\` says so, and also shows what the tool could do by itself. It needs a clean git tree and changes nothing with \`--dry-run\`.
 2. Do not trust it blindly. It reads code, so it guesses. Open ten places it calls "sure", ten "likely" and all it calls "have a look", and note where it is wrong.
 3. Look for what it cannot see. Start the app if you can do so without passwords or real data, and go through the main screens at 1440 and 360 pixels, in light and dark:
    - Can everything be reached and used with the keyboard alone? Where does the focus go when a dialog closes?
@@ -269,6 +300,9 @@ ${code(`${run} audit --out ../paradise-audit.md\n${run} audit --json --out ../pa
    - Is the same thing done in two ways on two screens?
 4. Put the findings in the order in which they matter to the people who use the app, not in the order of the tool.
 5. Propose the move in steps that can each be shipped alone: theme, shell, shared parts, then screens, the most used one first. For each step: what changes, how large it is (small, medium, large) and what could go wrong.
+6. Say which style fits the app as it is used, in one sentence, and let the person choose. The styles:
+
+${stylesOf(w)}
 
 ## The report
 
@@ -300,9 +334,14 @@ Props and examples of all parts: ${w.address}/r/llms-full.txt
 - the folder holds several apps and it is not clear which one is meant.
 `;
 }
-export function promptFor(id: PromptId, w: Words, l: Look, tool: Tool = "pnpm") {
+/** What a person chose beside the look. */
+export type How = { tool: Tool; fw: Framework };
+export function promptFor(id: PromptId, w: Words, l: Look, how: Partial<How> = {}) {
+  const { tool = "pnpm", fw = FRAMEWORKS[0] as Framework } = how;
   const run = runner(w.address, tool);
-  return (id === "new" ? start : id === "migrate" ? migrate : check)(w, l, run, tool);
+  return id === "new"
+    ? start(w, l, run, { tool, fw })
+    : (id === "migrate" ? migrate : check)(w, l, run);
 }
 /** For one part, from its page in the showcase. */
 export function promptForPart(
@@ -321,9 +360,9 @@ export function promptForPart(
     ([n, type, without, note]) =>
       `- \`${n}\`${type ? `: ${type}` : ""}${without ? `, without it ${without}` : ""}${note ? `. ${note}` : ""}`,
   );
-  return `Use the part "${part.title}" of Paradise UI, our company's component library on Base UI and Tailwind 4, in this project. ${part.about}
+  return `Use the part "${part.title}" of Paradise UI, a component library on Base UI and Tailwind 4, in this project. ${part.about}
 
-1. Is Paradise UI in this project? \`components.json\` names @paradise then. If not, run \`${run} init --yes\` first. It answers only inside the company's tailnet: if there is no answer, stop and say so.
+1. Is Paradise UI in this project? \`components.json\` names @paradise then. If not, run \`${run} init --yes\` first.
 2. Put the part in, with what it needs:
 ${code(`${run} add ${part.id}`)}
    If it says that a file of yours stands in the way, show me what differs before you replace it.

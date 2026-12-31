@@ -150,8 +150,8 @@ export function project(folder: string, changes?: ReadonlyMap<string, string | U
   let css = said2 && has(said2) ? said2 : null;
   css ??=
     [...(changes?.keys() ?? []), ...files(root)].find(
-      (f) => f.endsWith(".css") && has(f) && /@import\s+["']tailwindcss["']/.test(read(f))) ??
-    null;
+      (f) => f.endsWith(".css") && has(f) && /@import\s+["']tailwindcss["']/.test(read(f)),
+    ) ?? null;
 
   const locks = (
     [
