@@ -61,6 +61,7 @@ import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 import { SelectField } from "@/registry/paradise/ui/select";
 import { Stat } from "@/registry/paradise/ui/stat";
 import { Stepper } from "@/registry/paradise/ui/stepper";
+import { Table, TableBody, TableCell, TableRow } from "@/registry/paradise/ui/table";
 import { Tab, TabPanel, TabPanels, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { Tag, TagList } from "@/registry/paradise/ui/tag";
 import { Textarea } from "@/registry/paradise/ui/textarea";
@@ -482,13 +483,16 @@ export default function Worst() {
           <TabPanels>
             <TabPanel value="a">
               <div>
-                <DataTable
-                  label="Prices"
-                  rows={ROWS.slice(0, 2)}
-                  columns={COLUMNS.slice(0, 2)}
-                  rowId={(r) => r.id}
-                  selected={new Set(ROWS.slice(0, 2).map((r) => r.id))}
-                />
+                <Table label="Prices">
+                  <TableBody>
+                    {ROWS.slice(0, 2).map((r) => (
+                      <TableRow key={r.id} selected>
+                        <TableCell>{r.id}</TableCell>
+                        <TableCell>{GOODS}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               </div>
             </TabPanel>
             <TabPanel value="b">{GOODS}</TabPanel>

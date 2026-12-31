@@ -167,7 +167,7 @@ What the finger holds stays without delay, and so do the figures beside it (rota
 - Size and place of the navigation-menu's box, for the same reason.
 - Colours and shadows on hover and press.
 
-The sidebar does not change its width frame by frame. It takes its new width once and the page slides there.
+The sidebar does not change its width frame by frame. It takes its new width once and the page slides there. When it has arrived, the browser works out the page once more; nothing moves by then.
 
 ## No gloss
 
