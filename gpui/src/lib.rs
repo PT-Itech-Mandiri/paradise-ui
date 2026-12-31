@@ -39,7 +39,7 @@ pub use ground::{open, root};
 pub use icon::Icon;
 pub use parts::*;
 pub use theme::{Look, Mode, Theme};
-pub use tokens::{AccentId, Colours, DensityId, Metrics, Shape, StyleId};
+pub use tokens::{AccentId, Colours, DensityId, Metrics, Shape, StyleId, text};
 
 /// Call this once, before the first window: it loads the fonts and sets the look.
 pub fn init(look: Look, cx: &mut gpui::App) -> gpui::Result<()> {

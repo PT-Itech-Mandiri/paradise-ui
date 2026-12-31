@@ -6,7 +6,7 @@ mod board;
 use board::Board;
 use gpui::prelude::*;
 use gpui::{
-    AnyWindowHandle, Entity, HeadlessAppContext, Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
+    AnyWindowHandle, Entity, Focusable as _, HeadlessAppContext, Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, Pixels, PlatformInput, Point, point, px, size,
 };
 use paradise_gpui::{self as ui, Look, Mode, StyleId};
@@ -60,7 +60,7 @@ impl Shots {
             click_count: 1,
         }));
     }
-    fn keys(&mut self, keys: &str) {
+    fn keys(&mut self, keys: &'static str) {
         for key in keys.split(' ') {
             let key = Keystroke::parse(key).expect("a key");
             self.cx
@@ -146,4 +146,28 @@ fn main() {
     shots.keys("tab tab");
     shots.settle(8);
     shots.save("keys-switch");
+    shots.keys("space");
+    assert!(!shots.cx.update(|cx| board.read(cx).late()), "space turns the switch");
+
+    // The mark goes along with the tab that is pressed.
+    let papers = point(px(600.), px(176.));
+    shots.over(papers);
+    shots.down(papers);
+    shots.up(papers);
+    shots.settle(12);
+    assert_eq!(shots.cx.update(|cx| board.read(cx).tab().to_string()), "papers");
+    shots.save("hand-tab");
+
+    // Down goes on in the list, Enter chooses, and only then.
+    let list = shots.cx.update(|cx| board.read(cx).list.clone());
+    shots
+        .cx
+        .update_window(shots.window, |_, window, cx| list.read(cx).focus_handle(cx).focus(window, cx))
+        .expect("the window");
+    shots.keys("down down");
+    shots.settle(4);
+    shots.save("keys-list");
+    assert_eq!(shots.cx.update(|cx| (list.read(cx).at(), list.read(cx).chosen())), (3, Some(1)));
+    shots.keys("enter end");
+    assert_eq!(shots.cx.update(|cx| (list.read(cx).at(), list.read(cx).chosen())), (7, Some(3)));
 }
