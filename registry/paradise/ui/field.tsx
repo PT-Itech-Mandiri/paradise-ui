@@ -60,7 +60,7 @@ export function FieldError({
   ...props
 }: Primitive.Error.Props & { reserve?: boolean }) {
   const text =
-    "flex items-start gap-1.5 text-(length:--fs-small) font-medium leading-normal text-destructive transition-[opacity,translate] duration-(--m-pop) ease-(--ease) data-starting-style:-translate-y-[calc(var(--m-pop-shift)*0.5)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--m-out)";
+    "flex items-start gap-1.5 text-(length:--fs-small) font-medium leading-normal text-destructive transition-[opacity,translate] duration-(--m-pop) ease-(--ease) starting:-translate-y-[calc(var(--m-pop-shift)*0.5)] starting:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--m-out)";
   const error = (
     <Primitive.Error data-slot="field-error" className={cn(text, className)} {...props}>
       {children}

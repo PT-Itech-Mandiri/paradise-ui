@@ -34,6 +34,14 @@ export function play(
   const how = pace(el, time, curve, more);
   return how && el.animate(frames, how);
 }
+/**
+ * Runs `then` when a movement is over, however it ended: played to the end, or cancelled by whoever. What a movement leaves on an
+ * element for as long as it lasts is taken away here, so nothing stays behind.
+ */
+export function over(a: Animation, then: () => void) {
+  a.onfinish = then;
+  a.oncancel = then;
+}
 /** Whether the last thing someone touched was a key. Lists answer keys at once and follow the mouse. */
 let byKey = false;
 if (typeof document !== "undefined") {
@@ -145,8 +153,13 @@ export function Room({ clip = true }: { clip?: boolean }) {
       if (!watched) size.observe(box);
       watched = true;
     };
+    const stop = () => {
+      const a = run;
+      run = null;
+      a?.cancel();
+    };
     const go = (from: number) => {
-      run?.cancel();
+      stop();
       // What it wants to be, now that nothing holds it.
       [w, h] = [box.offsetWidth, box.offsetHeight];
       if (Math.abs(from - h) < 2 || !h) return end();
@@ -158,7 +171,7 @@ export function Room({ clip = true }: { clip?: boolean }) {
       watched = false;
       if (clip) box.dataset.moving = "";
       inside.observe(box, { childList: true, subtree: true, characterData: true });
-      next.onfinish = () => run === next && end();
+      over(next, () => run === next && end());
     };
     const inside = new MutationObserver(() =>
       go(
@@ -174,9 +187,10 @@ export function Room({ clip = true }: { clip?: boolean }) {
     });
     size.observe(box);
     return () => {
-      run?.cancel();
+      stop();
       inside.disconnect();
       size.disconnect();
+      delete box.dataset.moving;
     };
   }, [clip]);
   return <span ref={ref} hidden data-slot="room" />;
@@ -343,8 +357,19 @@ function Guest({
     const fresh = !drawn.current;
     drawn.current = true;
     if (!here) handOn(el);
-    if (still.current) {
+    const stop = () => {
+      const a = run.current;
+      run.current = null;
+      a?.cancel();
+    };
+    const end = () => {
+      run.current = null;
+      el.style.overflow = "";
       if (!here) leave.current();
+    };
+    if (still.current) {
+      stop();
+      end();
       return;
     }
     const size = row ? "width" : "height";
@@ -357,26 +382,17 @@ function Guest({
     const from = fresh
       ? shut
       : { [size]: `${el.getBoundingClientRect()[size]}px`, [gap]: at[gap], opacity: at.opacity };
-    run.current?.cancel();
+    stop();
     const full = { [size]: `${el.getBoundingClientRect()[size]}px`, [gap]: "0px", opacity: 1 };
     el.style.overflow = "clip";
     const a = play(el, [from, here ? full : shut], "--m-glide", "--ease-glide", here ? 1 : 0.75);
-    run.current = a;
-    const end = () => {
-      el.style.overflow = "";
-      if (!here) leave.current();
-    };
-    if (!a) {
-      // Without movement it only fades, or goes at once.
-      const fade = here ? null : play(el, [{ opacity: 1 }, { opacity: 0 }], "--m-out");
-      if (fade) fade.onfinish = end;
-      else end();
-      return;
-    }
-    a.onfinish = () => {
-      if (run.current === a) end();
-    };
-    if (!here) a.effect?.updateTiming({ fill: "forwards" });
+    // Without movement it only fades, or goes at once.
+    const goes = a ?? (here ? null : play(el, [{ opacity: 1 }, { opacity: 0 }], "--m-out"));
+    if (!goes) return end();
+    run.current = goes;
+    over(goes, () => run.current === goes && end());
+    // Until React has taken it out of the page. What comes back cancels this first.
+    if (!here) goes.effect?.updateTiming({ fill: "forwards" });
   }, [here, row, still]);
   return (
     <div
@@ -444,7 +460,7 @@ export function useOrder<T extends HTMLElement>(on: unknown, { most = 60, still 
         : fade && e.animate([{ opacity: 0.35 }, { opacity: 1 }], fade);
       if (!a) continue;
       run.current.set(e, a);
-      a.onfinish = () => run.current.get(e) === a && run.current.delete(e);
+      over(a, () => run.current.get(e) === a && run.current.delete(e));
     }
   });
   return box;

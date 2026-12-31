@@ -53,14 +53,14 @@ export function CommandPalette({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop
-          className={cn(backdrop, "transition-none data-starting-style:opacity-100")}
+          className={cn(backdrop, "transition-none starting:opacity-100")}
         />
         <Dialog.Popup
           data-slot="command"
           aria-label="Commands"
           className={cn(
             modal,
-            "top-[min(16vh,9rem)] left-1/2 max-h-[min(70dvh,30rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden transition-none data-starting-style:scale-100 data-starting-style:opacity-100",
+            "top-[min(16vh,9rem)] left-1/2 max-h-[min(70dvh,30rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden transition-none starting:scale-100 starting:opacity-100",
           )}
         >
           <Primitive.Root

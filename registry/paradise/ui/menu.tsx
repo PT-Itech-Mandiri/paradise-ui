@@ -180,7 +180,7 @@ export function MenuSubContent(props: React.ComponentProps<typeof MenuContent>) 
       sideOffset={2}
       alignOffset={-5}
       {...props}
-      className={cn("duration-(--m-out)", props.className)}
+      className={cn("[--pop-time:var(--m-out)]", props.className)}
     />
   );
 }

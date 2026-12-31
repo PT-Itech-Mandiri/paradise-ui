@@ -5,7 +5,7 @@ import { IconLayoutSidebar, IconMenu2 } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
 import { useMedia } from "@/registry/paradise/hooks/use-media";
-import { Glide, play } from "@/registry/paradise/lib/motion";
+import { Glide, over, play } from "@/registry/paradise/lib/motion";
 import { Drawer, DrawerContent, DrawerTitle } from "@/registry/paradise/ui/drawer";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { Tooltip } from "@/registry/paradise/ui/tooltip";
@@ -51,22 +51,24 @@ export function SidebarProvider({
     const by = edge.current === null ? 0 : edge.current + seen - now;
     edge.current = now;
     if (Math.abs(by) < 1) return;
-    run.current?.cancel();
-    const a = play(page, [{ transform: `translateX(${by}px)` }, { transform: "none" }]);
-    run.current = a;
-    if (!a) return;
-    // Written on the two elements themselves. A mark on the root that styles what is under it would make the browser work out
-    // the styles of the whole page again, twice. A page that is moved lies over the sidebar already, so it only needs a ground.
     const floor = under.current;
-    floor.style.width = `${Math.max(now, now + by)}px`;
-    floor.hidden = false;
-    page.dataset.moving = "";
-    a.onfinish = () => {
-      if (run.current !== a) return;
+    const rest = () => {
       run.current = null;
       floor.hidden = true;
       delete page.dataset.moving;
     };
+    const before = run.current;
+    run.current = null;
+    before?.cancel();
+    const a = play(page, [{ transform: `translateX(${by}px)` }, { transform: "none" }]);
+    if (!a) return rest();
+    run.current = a;
+    // Written on the two elements themselves. A mark on the root that styles what is under it would make the browser work out
+    // the styles of the whole page again, twice. A page that is moved lies over the sidebar already, so it only needs a ground.
+    floor.style.width = `${Math.max(now, now + by)}px`;
+    floor.hidden = false;
+    page.dataset.moving = "";
+    over(a, () => run.current === a && rest());
   }, [narrow, phone]);
   return (
     <Context value={state}>
