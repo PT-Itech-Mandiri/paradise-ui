@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
+import { mix } from "@/registry/paradise/lib/colour";
 import { makeTheme } from "@/registry/paradise/lib/theme";
 import { type AccentId, ACCENTS, COLOURS, type StyleId } from "@/registry/paradise/lib/themes";
 
@@ -33,8 +34,8 @@ test("words stay readable while a finger is on them", () => {
     return (
       [
         ["primaryForeground", "primaryHover"],
-        ["secondaryForeground", "secondaryPress"],
-        ["destructive", "destructivePress"],
+        ["secondaryForeground", "secondaryHover"],
+        ["destructive", "destructiveSoftHover"],
         ["foreground", "accent"],
         ["mutedForeground", "accent"],
       ] as const
@@ -47,4 +48,9 @@ test("words stay readable while a finger is on them", () => {
     });
   });
   expect([...new Set(poor)]).toEqual([]);
+});
+test("two colours mix as they do on the web", () => {
+  expect(mix("#d8141c", 1, "#000000")).toBe("#d8141c");
+  // The side of a cap in Console, as the shared tokens hold it for the web.
+  expect(mix("#fbf9f5", 0.72, "#2a1d10")).toBe("#bbb5ae");
 });

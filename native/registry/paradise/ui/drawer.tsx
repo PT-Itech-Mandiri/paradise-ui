@@ -27,13 +27,14 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { drawAs, useKept } from "@/registry/paradise/lib/children";
 import { IconX } from "@/registry/paradise/lib/icons";
+import { openable, type OpenProps } from "@/registry/paradise/lib/open";
 import { Overlay } from "@/registry/paradise/lib/overlay";
+import { thrown } from "@/registry/paradise/lib/spring";
 import { letters, useTheme, web } from "@/registry/paradise/lib/theme";
 import { Button } from "@/registry/paradise/ui/button";
 
-const Open = React.createContext<{ open: boolean; setOpen: (open: boolean) => void } | null>(null);
+const own = openable("Drawer");
 type Pull = {
   title: string;
   pan: PanGesture;
@@ -42,41 +43,10 @@ type Pull = {
   inBody: SharedValue<boolean>;
 };
 const Sheet = React.createContext<Pull | null>(null);
-function useOpen() {
-  const c = React.use(Open);
-  if (!c) throw new Error("This belongs inside a Drawer");
-  return c;
-}
-/** A sheet from below. It can be pulled down, and follows the finger. */
-export function Drawer({
-  open,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: {
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  /** The web also has left and right. A phone has a page for that. */
-  side?: "bottom";
-  children: React.ReactNode;
-}) {
-  const [now, setOpen] = useKept(open, defaultOpen, onOpenChange);
-  return <Open value={{ open: now, setOpen }}>{children}</Open>;
-}
-type Part = { render?: React.ReactElement; children?: React.ReactNode };
-export function DrawerTrigger({ render, children }: Part) {
-  const { open, setOpen } = useOpen();
-  return drawAs(render, <Button />, {
-    children,
-    "aria-expanded": open,
-    onPress: () => setOpen(true),
-  });
-}
-export function DrawerClose({ render, children }: Part) {
-  const { setOpen } = useOpen();
-  return drawAs(render, <Button variant="outline" />, { children, onPress: () => setOpen(false) });
-}
+/** A sheet from below. It can be pulled down, and follows the finger. The web also has left and right. A phone has a page for that. */
+export const Drawer = (props: OpenProps & { side?: "bottom" }) => <own.Root {...props} />;
+export const DrawerTrigger = own.Trigger;
+export const DrawerClose = own.Close;
 const TIME = { duration: 300, easing: Easing.bezier(0.32, 0.72, 0, 1) };
 const BACK = { stiffness: 420, damping: 40 };
 /** Below the sheet, so nothing shows through when it is pulled up a little. */
@@ -89,7 +59,7 @@ export function DrawerContent({
   ...props
 }: ViewProps & { closeLabel?: string; showClose?: boolean }) {
   const t = useTheme();
-  const { open, setOpen } = useOpen();
+  const { open, setOpen } = own.useOpen();
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const title = React.useId();
@@ -101,6 +71,7 @@ export function DrawerContent({
   const scrolled = useSharedValue(0);
   const inBody = useSharedValue(false);
   const start = useSharedValue(0);
+  const last = useSharedValue(0);
   const gone = () => {
     setShown(false);
     setReady(false);
@@ -132,6 +103,7 @@ export function DrawerContent({
     },
     onUpdate: (e) => {
       "worklet";
+      last.set(Date.now());
       // The body scrolls first. From its top on, the same finger takes the sheet along.
       if (inBody.get() && (browser || scrolled.get() > 0)) {
         start.set(e.translationY);
@@ -143,9 +115,10 @@ export function DrawerContent({
     },
     onDeactivate: (e) => {
       "worklet";
-      const flung = e.velocityY > 700 && y.get() > 0;
+      const speed = thrown(e.velocityY, last);
+      const flung = speed > 700 && y.get() > 0;
       if (!e.canceled && (flung || y.get() > height.get() * 0.35)) scheduleOnRN(close);
-      else y.set(withSpring(0, { ...BACK, velocity: e.velocityY }));
+      else y.set(withSpring(0, { ...BACK, velocity: speed }));
     },
     onFinalize: () => {
       "worklet";

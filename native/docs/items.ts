@@ -1,0 +1,481 @@
+/**
+ * What the docs say about each part for React Native. `differs` is what someone who knows the web part has to know. Props with the
+ * same name do the same.
+ */
+type Prop = readonly [name: string, type: string, standard: string, note: string];
+export type NativePart = {
+  title: string;
+  about: string;
+  group: "action" | "form" | "choice" | "layout" | "message" | "nav" | "overlay" | "feel";
+  props?: readonly Prop[];
+  /** What is not as on the web. */
+  differs: readonly string[];
+};
+export const NATIVE_GROUPS: Record<NativePart["group"], string> = {
+  action: "Buttons and words",
+  form: "Fields",
+  choice: "Choices",
+  layout: "Layout",
+  message: "Messages",
+  nav: "Finding the way",
+  overlay: "Over the page",
+  feel: "Controls you feel",
+};
+const LABEL =
+  "A label gives its words to the control by itself. Outside a field the control needs `accessibilityLabel`, where the web takes `aria-label`.";
+export const PARTS: Record<string, NativePart> = {
+  button: {
+    title: "Button",
+    about: "Six kinds in three sizes. It moves under the finger as the style says.",
+    group: "action",
+    props: [
+      ["variant", "default | secondary | outline | ghost | destructive | link", "default", ""],
+      ["size", "sm | default | lg | icon-sm | icon | icon-lg", "default", ""],
+      ["loading", "boolean", "false", "Keeps the width and takes no second press"],
+      ["haptic", "Feel | null", "press", "What the hand feels"],
+    ],
+    differs: [
+      "`onPress` instead of `onClick`.",
+      "Smaller sizes look small and still take a touch of 44 points.",
+      "An icon takes the colour and the size of the words by itself.",
+    ],
+  },
+  "icon-button": {
+    title: "Icon button",
+    about: "A button that is only a picture.",
+    group: "action",
+    props: [["label", "string", "", "Read aloud"]],
+    differs: ["The label does not show under a mouse, because there is none."],
+  },
+  text: {
+    title: "Text",
+    about: "Words by what they are: a title, text to read, a caption, a part number.",
+    group: "action",
+    props: [
+      [
+        "role",
+        "display | title | heading | subheading | lead | body | small | label | caption | micro | code",
+        "body",
+        "Letter, size and weight",
+      ],
+      ["ink", "Colour", "foreground", "A colour of the theme"],
+    ],
+    differs: [
+      "Only here. The web has class names for this. React Native draws words nowhere but in a text.",
+      "It grows with the text size that is set on the phone.",
+    ],
+  },
+  input: {
+    title: "Input",
+    about: "One line to type.",
+    group: "form",
+    props: [
+      ["disabled, readOnly, invalid", "boolean", "", "A field round it sets them too"],
+      ["textStyle", "TextStyle", "", "Of the letters. `style` is the box"],
+    ],
+    differs: [
+      "`onChangeText` gives the words, and `inputMode` chooses the keyboard.",
+      "At least 44 points high, in every density.",
+      LABEL,
+    ],
+  },
+  textarea: {
+    title: "Textarea",
+    about: "Several lines. It grows with what is typed, up to 320 points.",
+    group: "form",
+    differs: ["It has no corner to pull."],
+  },
+  field: {
+    title: "Field",
+    about: "One question of a form: label, control, help and error, read together.",
+    group: "form",
+    props: [
+      ["invalid", "boolean", "false", "Shows the error and reads it aloud"],
+      ["disabled", "boolean", "false", ""],
+      ["optional", "boolean", "false", "On the label"],
+      ["reserve", "boolean", "false", "On the error: keeps its line free, so nothing jumps"],
+    ],
+    differs: [
+      "A phone has no tie between a label and a field, so the field hands its words to the control.",
+      "It does not check anything itself. Set `invalid` from your form.",
+      "In a `FieldItem` the whole row presses the control.",
+    ],
+  },
+  select: {
+    title: "Select",
+    about: "One of a list. On a phone the choices open as a sheet.",
+    group: "form",
+    props: [
+      ["items", "{ value, label }[] | Record", "", "So the closed field shows the label"],
+      ["value, defaultValue, onValueChange", "", "", ""],
+      ["title", "string", "The label", "On SelectContent: the name of the sheet"],
+      ["note", "string", "", "On SelectItem: a few words at the end"],
+    ],
+    differs: [
+      "A sheet from below instead of a list at the field. The thumb reaches it, and long lists scroll.",
+      "`SelectField` makes the whole in one line, as on the web.",
+    ],
+  },
+  checkbox: {
+    title: "Checkbox",
+    about: "On, off, or some of it. Several in a group make one answer.",
+    group: "choice",
+    props: [
+      ["checked, defaultChecked, onCheckedChange", "", "", ""],
+      ["indeterminate", "boolean", "false", "Only some of what is under it are on"],
+      ["value", "string", "", "In a CheckboxGroup"],
+    ],
+    differs: [LABEL],
+  },
+  "radio-group": {
+    title: "Radio group",
+    about: "One of a few, all in sight. RadioCard is a choice with a line of explanation.",
+    group: "choice",
+    props: [
+      ["value, defaultValue, onValueChange", "", "", ""],
+      ["title, icon", "string, ReactNode", "", "On RadioCard"],
+    ],
+    differs: [LABEL],
+  },
+  switch: {
+    title: "Switch",
+    about: "On or off at once, without a save button.",
+    group: "choice",
+    props: [["checked, defaultChecked, onCheckedChange", "", "", ""]],
+    differs: ["On and off feel different in the hand.", LABEL],
+  },
+  "segmented-control": {
+    title: "Segmented control",
+    about: "One of two to five short choices, all in sight.",
+    group: "choice",
+    props: [
+      ["options", "{ value, label, icon?, iconOnly?, disabled? }[]", "", ""],
+      ["value, onValueChange", "", "", ""],
+      ["label", "string", "", "Read aloud"],
+      ["size", "sm | default", "default", ""],
+    ],
+    differs: ['`style={{ alignSelf: "stretch" }}` makes it as wide as the page.'],
+  },
+  card: {
+    title: "Card",
+    about: "One subject on its own ground. Rows and lines go in it, not another card.",
+    group: "layout",
+    differs: ["Plain words in a `CardBody` become a paragraph."],
+  },
+  "list-row": {
+    title: "List row",
+    about: "One line of a list. It leads somewhere, or its words belong to a switch.",
+    group: "layout",
+    props: [
+      ["title, text", "string", "", ""],
+      ["leading", "ReactNode", "", "An icon, an avatar or a picture"],
+      ["trailing", "ReactNode", "", "A few words, a badge or a number"],
+      ["control", "ReactElement", "", "A switch or a checkbox. The whole row presses it"],
+      ["onPress", "() => void", "", "Makes it a button with an arrow"],
+      ["chevron", "boolean", "With onPress", ""],
+    ],
+    differs: ["`onPress`, where the web takes `onClick`, or `render` with a link."],
+  },
+  accordion: {
+    title: "Accordion",
+    about: "Questions with their answers folded.",
+    group: "layout",
+    props: [
+      ["value, defaultValue, onValueChange", "string[]", "", ""],
+      ["multiple", "boolean", "false", "Several open at the same time"],
+    ],
+    differs: ["The value of an item is a string."],
+  },
+  avatar: {
+    title: "Avatar",
+    about: "A face, or the first letters of the name in a colour that stays with that name.",
+    group: "layout",
+    props: [
+      ["name", "string", "", ""],
+      ["src", "string", "", "An address. Letters take its place when it does not load"],
+      ["size", "sm | md | lg | xl", "md", ""],
+      ["status", "online | away", "", ""],
+      ["names, max", "string[], number", "4", "On AvatarGroup"],
+    ],
+    differs: ["The same name has the same colour on the web and here."],
+  },
+  badge: {
+    title: "Badge",
+    about: "A short state. A dot says the colour, the word says the rest.",
+    group: "message",
+    props: [
+      [
+        "variant",
+        "default | neutral | outline | success | warning | info | destructive",
+        "neutral",
+        "",
+      ],
+      ["dot", "boolean", "false", ""],
+      ["count, label", "number, string", "", "On CountBadge"],
+    ],
+    differs: [],
+  },
+  alert: {
+    title: "Alert",
+    about: "News about the page itself.",
+    group: "message",
+    props: [
+      ["tone", "info | success | warning | destructive", "info", ""],
+      ["title", "string", "", ""],
+      ["action", "ReactNode", "", ""],
+      ["onClose", "() => void", "", "Shows a cross"],
+      ["banner", "boolean", "false", "From edge to edge"],
+    ],
+    differs: ["React Native has an `Alert` of its own. Import this one from `ui/alert`."],
+  },
+  toast: {
+    title: "Toast",
+    about:
+      "A message that comes and goes. One line in the root of the app, and then from anywhere.",
+    group: "message",
+    props: [
+      ["toast.add", "{ title, description?, type?, timeout?, actionProps? }", "", ""],
+      ["toast.promise", "(work, { loading, success, error })", "", ""],
+      ["offset", "number", "0", "On Toaster: room for a tab bar"],
+    ],
+    differs: [
+      "`actionProps` takes `onPress`.",
+      "Good and bad news feel different in the hand.",
+      "They stay three times as long while a screen reader is on.",
+    ],
+  },
+  progress: {
+    title: "Progress",
+    about: "How far a task is.",
+    group: "message",
+    props: [
+      ["value", "number | null", "", "null when nobody knows"],
+      ["label", "string", "", ""],
+      ["showValue", "boolean", "true", ""],
+      ["min, max", "number", "0, 100", ""],
+    ],
+    differs: [],
+  },
+  spinner: {
+    title: "Spinner",
+    about: "Something is going on, and nobody knows how long.",
+    group: "message",
+    props: [
+      ["label", "string", "Loading", ""],
+      ["size, color", "number, string", "18", ""],
+    ],
+    differs: ["`size` and `color` instead of class names."],
+  },
+  skeleton: {
+    title: "Skeleton",
+    about: "Holds the place of what is loading, in its size.",
+    group: "message",
+    differs: ["Its size comes in `style`."],
+  },
+  empty: {
+    title: "Empty state",
+    about: "Nothing here yet: why, and the one thing to do about it.",
+    group: "message",
+    props: [
+      ["picture", "ReactNode", "", "An icon is drawn large and quiet"],
+      ["title", "string", "", ""],
+      ["action", "ReactNode", "", ""],
+    ],
+    differs: [],
+  },
+  tabs: {
+    title: "Tabs",
+    about: "Parts of one thing. Each style has its own tabs.",
+    group: "nav",
+    props: [["value, defaultValue, onValueChange", "", "", ""]],
+    differs: ["A long list scrolls sideways and brings the chosen one into sight."],
+  },
+  "top-bar": {
+    title: "Top bar",
+    about: "The bar over a page, and the title of a page with its buttons.",
+    group: "nav",
+    props: [
+      ["safe", "boolean", "true", "Keeps clear of the clock and the camera"],
+      ["title, note", "string, ReactNode", "", "On PageHeader"],
+    ],
+    differs: ["`TopBarTitle` is only here: the name of the page in the bar."],
+  },
+  "tab-bar": {
+    title: "Tab bar",
+    about: "The two to five places of an app, always in reach of the thumb.",
+    group: "nav",
+    props: [
+      ["value, onValueChange", "string", "", ""],
+      ["label", "string", "", "Read aloud"],
+      ["icon", "ReactNode", "", "On TabBarItem"],
+      ["count, countLabel", "number, string", "0, new", "A number on the icon"],
+      ["safe", "boolean", "true", "Keeps clear of the foot of the phone"],
+    ],
+    differs: ["Only here. The web has a sidebar for this."],
+  },
+  dialog: {
+    title: "Dialog",
+    about: "A question or a short form over the page.",
+    group: "overlay",
+    props: [
+      ["open, defaultOpen, onOpenChange", "", "", ""],
+      ["size", "sm | default | lg | xl", "default", "On DialogContent"],
+      ["showClose, closeLabel", "boolean, string", "true, Close", "On DialogContent"],
+    ],
+    differs: [
+      "The back button of Android closes it.",
+      "It makes room for the keyboard, and its body scrolls.",
+    ],
+  },
+  drawer: {
+    title: "Bottom sheet",
+    about: "A sheet from below. It can be pulled down, and follows the finger.",
+    group: "overlay",
+    props: [
+      ["open, defaultOpen, onOpenChange", "", "", ""],
+      ["showClose, closeLabel", "boolean, string", "true, Close", "On DrawerContent"],
+    ],
+    differs: [
+      "Only from below. The web also has left and right, and a phone has a page for that.",
+      "What is long goes in `DrawerBody`. The sheet can only be pulled down when that is at its top.",
+    ],
+  },
+  menu: {
+    title: "Menu",
+    about: "What can be done with one thing. It opens at its button, where there is room.",
+    group: "overlay",
+    props: [
+      ["align", "start | end", "end", "On MenuContent"],
+      ["side", "top | bottom", "bottom", "On MenuContent"],
+      ["icon, danger", "ReactNode, boolean", "", "On MenuItem"],
+      ["closeOnPress", "boolean", "true", "On MenuItem"],
+    ],
+    differs: [
+      "`onPress` instead of `onClick`.",
+      "A menu inside a menu opens under its line, not beside it.",
+      "No keys at the end of a line.",
+    ],
+  },
+  "push-button": {
+    title: "Push button",
+    about: "A button with a depth. It leans to where it is pressed and comes up on a spring.",
+    group: "feel",
+    props: [
+      ["tone", "red | navy | teal | yellow | cream | ink", "red", "The paint"],
+      ["size", "sm | md | lg", "md", ""],
+      ["square", "boolean", "false", "Only an icon"],
+      ["onPress", "() => void | Promise", "", "With a promise the wheel turns until it is done"],
+    ],
+    differs: [
+      "The phone answers in the hand at the moments where the web makes a sound.",
+      "`onPress` instead of `onClick`.",
+    ],
+  },
+  "hold-button": {
+    title: "Hold button",
+    about: "For what cannot be undone. Hold it and it fills, let go and it runs empty.",
+    group: "feel",
+    props: [
+      ["onConfirm", "() => void", "", ""],
+      ["time", "number", "1100", "Milliseconds to hold"],
+      ["done, again", "string", "", "What it says after, and what it asks someone who cannot hold"],
+    ],
+    differs: [
+      "Five ticks in the hand while it fills.",
+      "With a screen reader it is pressed twice instead of held.",
+    ],
+  },
+  "slide-unlock": {
+    title: "Slide to unlock",
+    about: "A bolt on a rail, for one step that has to be meant.",
+    group: "feel",
+    props: [
+      ["label, done", "string", "", ""],
+      ["onUnlock", "() => void", "", ""],
+      ["resetAfter", "number", "2200", "Milliseconds. 0 stays open"],
+    ],
+    differs: [
+      "A tick in the hand for every tooth of the rail.",
+      "From right to left it is pushed to the left.",
+      "With a screen reader it is one press.",
+    ],
+  },
+  "rocker-switch": {
+    title: "Rocker switch",
+    about: "The mains switch of a machine: two faces on one axle, in a frame.",
+    group: "feel",
+    props: [
+      ["label, hint", "string", "", ""],
+      ["checked, defaultChecked, onCheckedChange", "", "", ""],
+      ["tone", "red | navy | teal | yellow | cream | ink", "ink", "The paint"],
+    ],
+    differs: ["The phone answers in the hand at the moments where the web makes a sound."],
+  },
+  "toggle-switch-3d": {
+    title: "Slide switch",
+    about: "A ribbed cap in a deep slot. Press it or push it over.",
+    group: "feel",
+    props: [
+      ["label", "string", "", ""],
+      ["checked, defaultChecked, onCheckedChange", "", "", ""],
+      ["tone", "teal | red | navy | yellow", "teal", "The floor behind the cap"],
+    ],
+    differs: [
+      "The phone answers in the hand at the moments where the web makes a sound.",
+      "`label` has to be there, because a phone has nothing else to read aloud.",
+    ],
+  },
+  "roll-stepper": {
+    title: "Roll stepper",
+    about: "A counter like the one on a water meter. Hold a button and it runs.",
+    group: "feel",
+    props: [
+      ["label", "string", "", "What is counted"],
+      ["value, defaultValue, onValueChange", "", "", ""],
+      ["min, max", "number", "0, 999", ""],
+    ],
+    differs: ["A tick for each number, and a knock at both ends."],
+  },
+  "ratchet-dial": {
+    title: "Ratchet dial",
+    about: "A cast handwheel on a flange. It drops into each notch and knocks at both ends.",
+    group: "feel",
+    props: [
+      ["label, unit", "string", "", ""],
+      ["value, defaultValue, onValueChange", "", "", ""],
+      ["min, max, step", "number", "0, 10, 1", ""],
+      ["tone", "red | navy | yellow | teal", "red", ""],
+    ],
+    differs: [
+      "A page does not scroll while a finger is on the wheel. Leave room beside it.",
+      "The phone answers in the hand at the moments where the web makes a sound.",
+    ],
+  },
+  "drum-picker": {
+    title: "Drum picker",
+    about: "Drums in a housing, for a time, a date or a size. Throw one and it runs out.",
+    group: "feel",
+    props: [
+      ["columns", "{ id, label, options, wide? }[]", "", ""],
+      ["value, defaultValue, onValueChange", "Record<id, string>", "", ""],
+    ],
+    differs: [
+      "A page does not scroll while a finger is on a drum.",
+      "The phone answers in the hand at the moments where the web makes a sound.",
+    ],
+  },
+  "stamp-pad": {
+    title: "Stamp pad",
+    about: "Yes or no as it is done at a desk: the stamp comes down and leaves its mark.",
+    group: "feel",
+    props: [
+      ["options", "{ value, label, mark, tone? }[]", "", ""],
+      ["value, defaultValue, onValueChange", "", "", ""],
+      ["by, on", "string", "", "Who and when, under the mark"],
+    ],
+    differs: [
+      "The blow is felt in the hand.",
+      "The ink has specks where the web draws noise over it.",
+    ],
+  },
+};

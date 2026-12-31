@@ -3,17 +3,17 @@ import { type StyleProp, View, type ViewStyle } from "react-native";
 import { dressed } from "@/registry/paradise/lib/children";
 import type { Feel } from "@/registry/paradise/lib/feel";
 import { Press } from "@/registry/paradise/lib/press";
-import { type Colour, FLAT, letters, useTheme } from "@/registry/paradise/lib/theme";
+import { type Colour, letters, useTheme } from "@/registry/paradise/lib/theme";
 import { Spinner } from "@/registry/paradise/ui/spinner";
 
 type Variant = "default" | "secondary" | "outline" | "ghost" | "destructive" | "link";
 type Size = "sm" | "default" | "lg" | "icon-sm" | "icon" | "icon-lg";
 const PAINT: Record<Variant, { back: Colour | null; press: Colour | null; ink: Colour }> = {
   default: { back: "primary", press: "primaryHover", ink: "primaryForeground" },
-  secondary: { back: "secondary", press: "secondaryPress", ink: "secondaryForeground" },
+  secondary: { back: "secondary", press: "secondaryHover", ink: "secondaryForeground" },
   outline: { back: "card", press: "accent", ink: "cardForeground" },
   ghost: { back: null, press: "accent", ink: "foreground" },
-  destructive: { back: "destructiveSoft", press: "destructivePress", ink: "destructive" },
+  destructive: { back: "destructiveSoft", press: "destructiveSoftHover", ink: "destructive" },
   link: { back: null, press: null, ink: "link" },
 };
 export type ButtonProps = Omit<
@@ -43,7 +43,11 @@ export function Button({
   const t = useTheme();
   const paint = PAINT[variant];
   const color = t.colors[paint.ink];
+  // The outlined one is made of what a raised part without paint is made of.
+  const back =
+    variant === "outline" ? t.ink.raise : paint.back ? t.colors[paint.back] : "transparent";
   const raised = variant !== "ghost" && variant !== "link";
+  const cap = raised ? t.cap(back) : null;
   const small = size === "sm" || size === "icon-sm";
   const large = size === "lg" || size === "icon-lg";
   const height = small ? t.size.hSm : large ? t.size.hLg : t.size.hMd;
@@ -77,8 +81,8 @@ export function Button({
           borderWidth: t.line.control,
           borderColor:
             variant === "outline" ? t.colors.edge : raised ? t.ink.fillLine : "transparent",
-          backgroundColor: paint.back ? t.colors[paint.back] : "transparent",
-          boxShadow: raised ? t.shadow.control : undefined,
+          backgroundColor: back,
+          boxShadow: cap?.up || undefined,
         };
   return (
     <Press
@@ -95,7 +99,7 @@ export function Button({
           ? undefined
           : {
               ...(paint.press && { backgroundColor: t.colors[paint.press] }),
-              ...(raised && t.shadow.control && { boxShadow: FLAT }),
+              ...(cap?.down && { boxShadow: cap.down }),
               ...(variant === "link" && { opacity: 0.7 }),
             }
       }

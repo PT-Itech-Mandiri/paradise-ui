@@ -6,9 +6,10 @@ import {
   Platform,
   type TextStyle,
   useColorScheme,
-  View,
 } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { cubicBezier } from "react-native-reanimated";
+import { mix } from "@/registry/paradise/lib/colour";
 import {
   type AccentId,
   ACCENTS,
@@ -18,8 +19,12 @@ import {
   type FontId,
   FONTS,
   type Ink,
+  type PaintId,
+  PAINTS,
   type Role,
   type Shadow,
+  type ShadowId,
+  SHADOWS,
   SHAPES,
   SIZES,
   type StyleId,
@@ -58,26 +63,46 @@ export function makeTheme(look: Omit<Look, "mode"> & { mode: "light" | "dark" })
   const cast = (s: Shadow) =>
     s.length ? s.map(([at, c]) => `${at} ${ink(c)}`).join(", ") : undefined;
   const size = SIZES[look.density ?? shape.density];
-  const { shadow, ink: inks, ease, boxPad, ...rest } = shape;
+  const { ease, boxPad, depth, ...rest } = shape;
+  const inks = PAINTS[look.style][look.mode];
+  const casts = SHADOWS[look.style][look.mode];
+  const paint = Object.fromEntries(Object.entries(inks).map(([k, v]) => [k, ink(v)])) as Record<
+    PaintId,
+    string
+  >;
+  const shadow = Object.fromEntries(Object.entries(casts).map(([k, v]) => [k, cast(v)])) as Record<
+    ShadowId,
+    string | undefined
+  >;
+  /** A cap on its own side: a darker tone of the colour it is made of, which goes in with a press. */
+  const cap = (face: string) => {
+    const { wall, rim, drop } = depth;
+    const side = wall > 0 ? mix(face, 0.72, "#000000") : "";
+    const drawn = (list: (string | false | undefined)[]) => list.filter(Boolean).join(", ");
+    // As many shadows down as up, so that one can turn into the other.
+    return {
+      up: drawn([
+        rim > 0 && `inset 0px ${rim}px 0px 0px ${mix(face, 0.9, "#ffffff")}`,
+        wall > 0 && `0px ${wall}px 0px 0px ${side}`,
+        shadow.control,
+      ]),
+      down: drawn([
+        rim > 0 && `inset ${FLAT}`,
+        wall > 0 && `0px ${Math.max(0, wall - drop)}px 0px 0px ${side}`,
+        shadow.press ?? (shadow.control && FLAT),
+      ]),
+    };
+  };
   return {
     ...rest,
+    style: look.style,
     mode: look.mode,
     colors,
     size,
-    ink: {
-      fillLine: ink(inks.fillLine),
-      boxHead: ink(inks.boxHead),
-      tabList: ink(inks.tabList),
-      tabMark: ink(inks.tabMark),
-      tabOn: ink(inks.tabOn),
-    },
-    shadow: {
-      control: cast(shadow.control),
-      field: cast(shadow.field),
-      box: cast(shadow.box),
-      pop: cast(shadow.pop),
-      tabMark: cast(shadow.tabMark),
-    },
+    depth,
+    ink: paint,
+    shadow,
+    cap,
     boxPad: boxPad ?? size.padBox,
     ease: cubicBezier(ease[0] ?? 0, ease[1] ?? 0, ease[2] ?? 1, ease[3] ?? 1),
   };
@@ -162,7 +187,8 @@ export function LookProvider({
   );
   return (
     <Context value={value}>
-      <View
+      {/* What follows the finger needs this one above it. */}
+      <GestureHandlerRootView
         style={{
           flex: 1,
           direction: rtl ? "rtl" : "ltr",
@@ -171,7 +197,7 @@ export function LookProvider({
         {...web({ dir: rtl ? "rtl" : "ltr" })}
       >
         {children}
-      </View>
+      </GestureHandlerRootView>
     </Context>
   );
 }

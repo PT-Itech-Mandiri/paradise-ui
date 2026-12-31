@@ -1,63 +1,26 @@
-// shots.mjs <style,style> <light,dark> [part,part] [rtl]: the native parts in a browser at phone size, each beside its web version.
-// Needs both built: `expo export --platform web` here and `vp build` in ui/. Pictures in out/native.
-import { readFile } from "node:fs/promises";
-import { mkdirSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join, resolve } from "node:path";
-import { launch } from "../../tools/browser.mjs";
-import { serve } from "../../tools/serve.mjs";
+// shots.mjs <style,style> <light,dark> [part,part] [rtl] [tag]: the native parts at phone size, each beside its web version.
+// Needs both built: `expo export --platform web` here and `vp build` in ui/. Pictures in out/native, ten parts on each.
+import { b, close, native, OUT, page, settle, web } from "./stage.mjs";
+import { PARTS } from "../docs/items.ts";
 
-const [
-  styles = "lobby,pop",
-  modes = "light,dark",
-  only = "button,field,switch,card,tabs,list-row,drawer,toast",
-] = process.argv.slice(2);
-const rtl = process.argv[5] === "rtl";
-const DIST = resolve(import.meta.dirname, "../dist");
-const OUT = resolve(import.meta.dirname, "../../../out/native");
-mkdirSync(OUT, { recursive: true });
-const TYPES = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".ttf": "font/ttf",
-  ".css": "text/css",
-  ".json": "application/json",
+const [styles = "lobby", modes = "light", only = "all", way, tag = ""] = process.argv.slice(2);
+const rtl = way === "rtl";
+/** What opens over the page is taken as a whole screen. */
+const opens = (role, name) => async (p) => {
+  await p.getByRole(role, { name }).first().tap();
+  await settle(p, 700);
 };
-const own = createServer(async (q, r) => {
-  const at = decodeURIComponent(new URL(q.url, "http://x").pathname);
-  try {
-    r.setHeader("content-type", TYPES[extname(at)] ?? "text/html");
-    r.end(await readFile(join(DIST, at === "/" ? "index.html" : at)));
-  } catch {
-    r.writeHead(404).end();
-  }
-}).listen(4481, "127.0.0.1");
-const theirs = await serve(4482);
-const b = await launch();
-const size = { width: 390, height: 844 };
-const page = async (look) => {
-  const c = await b.newContext({
-    viewport: size,
-    deviceScaleFactor: 2,
-    hasTouch: true,
-    isMobile: true,
-    reducedMotion: "reduce",
-  });
-  const p = await c.newPage();
-  p.on("pageerror", (e) => console.log("ERR", p.url(), e.message.slice(0, 400)));
-  p.on(
-    "console",
-    (m) => m.type() === "error" && console.log("LOG", p.url(), m.text().slice(0, 300)),
-  );
-  await p.addInitScript((l) => localStorage.setItem("paradise-ui", JSON.stringify(l)), look);
-  return p;
-};
-const settle = async (p, ms = 350) => {
-  await p.evaluate(() => document.fonts.ready.then(() => {}));
-  await p.waitForTimeout(ms);
-};
-/** Both open the sheet, or call two messages, and are taken as a whole screen. */
 const WHOLE = {
+  dialog: opens("button", "Ask for a price"),
+  menu: opens("button", "Actions"),
+  select: async (p) => {
+    // The showcase has a select of its own, for the style.
+    await p
+      .locator("[data-stage] [role=combobox], [data-testid=stage] [role=combobox]")
+      .first()
+      .tap();
+    await settle(p, 700);
+  },
   drawer: async (p) => {
     await p.getByRole("button", { name: "From below" }).tap();
     await settle(p, 700);
@@ -71,15 +34,10 @@ const WHOLE = {
 };
 async function one(look, part) {
   const [n, w] = await Promise.all([page(look), page(look)]);
-  const webless = rtl || part === "list-row";
+  const webless = rtl || ["text", "tab-bar"].includes(part);
   await Promise.all([
-    n.goto(
-      `http://127.0.0.1:4481/?part=${part}&style=${look.style}&mode=${look.mode}${rtl ? "&rtl=1" : ""}`,
-      { waitUntil: "networkidle" },
-    ),
-    webless
-      ? null
-      : w.goto(`http://127.0.0.1:4482/ui/#/components/${part}`, { waitUntil: "networkidle" }),
+    n.goto(native(part, look, rtl), { waitUntil: "networkidle" }),
+    webless ? null : w.goto(web(part), { waitUntil: "networkidle" }),
   ]);
   const shot = { native: null, web: null };
   await n.getByTestId("stage").waitFor({ timeout: 15000 });
@@ -117,7 +75,7 @@ async function one(look, part) {
 for (const style of styles.split(","))
   for (const mode of modes.split(",")) {
     const look = { style, mode, accent: "red", density: null };
-    const parts = only.split(",");
+    const parts = only === "all" ? Object.keys(PARTS) : only.split(",");
     const got = [];
     for (let i = 0; i < parts.length; i += 2)
       got.push(
@@ -134,23 +92,27 @@ for (const style of styles.split(","))
     const img = (d) =>
       d
         ? `<img src="data:image/png;base64,${d.toString("base64")}">`
-        : `<p>${rtl ? "" : "No web part. A list row is new here."}</p>`;
-    const sheet = await b.newPage({ viewport: { width: 1720, height: 900 }, deviceScaleFactor: 1 });
-    await sheet.setContent(`<style>body{margin:0;padding:24px;font:600 15px sans-serif;background:#8b9098;color:#111;display:grid;grid-template-columns:repeat(2,1fr);gap:28px;width:max-content}
+        : `<p>${rtl ? "" : "Only a phone has this one."}</p>`;
+    for (let k = 0; k * 10 < got.length; k++) {
+      const sheet = await b.newPage({
+        viewport: { width: 1720, height: 900 },
+        deviceScaleFactor: 1,
+      });
+      await sheet.setContent(`<style>body{margin:0;padding:24px;font:600 15px sans-serif;background:#8b9098;color:#111;display:grid;grid-template-columns:repeat(2,1fr);gap:28px;width:max-content}
       section{display:grid;grid-template-columns:390px 390px;gap:10px;align-items:start;align-content:start}h2{grid-column:1/-1;margin:0;font-size:18px}h3{margin:0;font-size:13px}img{width:390px;display:block}p{margin:0;font-weight:400}</style>
       ${got
+        .slice(k * 10, k * 10 + 10)
         .filter(Boolean)
         .map(
           (g) =>
             `<section><h2>${g.part}, ${style} ${mode}</h2><h3>Web</h3><h3>Native</h3><div>${img(g.web)}</div><div>${img(g.native)}</div></section>`,
         )
         .join("")}`);
-    await sheet.screenshot({
-      path: `${OUT}/pairs-${style}-${mode}${rtl ? "-rtl" : ""}${only.length < 40 ? "-few" : ""}.png`,
-      fullPage: true,
-    });
-    await sheet.close();
+      await sheet.screenshot({
+        path: `${OUT}/pairs-${style}-${mode}${rtl ? "-rtl" : ""}${tag}-${k + 1}.png`,
+        fullPage: true,
+      });
+      await sheet.close();
+    }
   }
-await b.close();
-own.close();
-theirs.close();
+await close();

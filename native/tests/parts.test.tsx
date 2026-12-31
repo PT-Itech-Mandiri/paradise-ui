@@ -18,7 +18,7 @@ const LOOKS = (Object.keys(STYLE_NAMES) as StyleId[]).flatMap((style) =>
   (["light", "dark"] as const).map((mode): Partial<Look> => ({ style, mode })),
 );
 describe("every example draws in every style", () => {
-  for (const [id, { Demo }] of Object.entries(DEMOS))
+  for (const [id, Demo] of Object.entries(DEMOS))
     test(id, async () => {
       for (const look of LOOKS) {
         const r = await show(<Demo />, look, look.mode === "dark");
@@ -102,7 +102,7 @@ test("a switch is a switch, and the words beside it press it", async () => {
   expect(change).toHaveBeenLastCalledWith(false);
 });
 test("tabs change with a press", async () => {
-  const Demo = DEMOS.tabs!.Demo;
+  const Demo = DEMOS.tabs!;
   await show(<Demo />);
   expect(screen.getByRole("tab", { name: "Goods" })).toBeSelected();
   await fireEvent.press(screen.getByRole("tab", { name: "Papers" }));
@@ -111,7 +111,7 @@ test("tabs change with a press", async () => {
   expect(screen.queryByText(/in 3 bundles/)).toBeNull();
 });
 test("a sheet opens from its button", async () => {
-  const Demo = DEMOS.drawer!.Demo;
+  const Demo = DEMOS.drawer!;
   await show(<Demo />);
   expect(screen.queryByText("Book a truck")).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "From below" }));

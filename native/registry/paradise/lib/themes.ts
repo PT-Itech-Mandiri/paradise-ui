@@ -4,7 +4,15 @@
  */
 import type { TextStyle, ViewStyle } from "react-native";
 
-export type StyleId = "lobby" | "steel" | "outline" | "pop" | "space" | "foundry" | "brand";
+export type StyleId =
+  | "lobby"
+  | "steel"
+  | "outline"
+  | "pop"
+  | "console"
+  | "space"
+  | "foundry"
+  | "brand";
 export type AccentId = "red" | "navy" | "teal" | "orange";
 export type DensityId = "compact" | "regular" | "roomy";
 export type AccentColour = "primary" | "primaryHover" | "primaryForeground" | "link" | "ring";
@@ -20,8 +28,10 @@ export type Colour =
   | "accent"
   | "secondary"
   | "secondaryForeground"
+  | "secondaryHover"
   | "border"
   | "input"
+  | "switchOff"
   | "cardForeground"
   | "popoverForeground"
   | "accentForeground"
@@ -33,10 +43,8 @@ export type Colour =
   | "infoSoft"
   | "destructive"
   | "destructiveSoft"
-  | "drop"
-  | "secondaryPress"
-  | "destructivePress"
-  | "switchOff";
+  | "destructiveSoftHover"
+  | "drop";
 /** The name of a colour, `transparent`, a colour seen through (`muted/45`), or a colour itself (`#1e143c1a`). */
 export type Ink = string;
 /** Where a shadow lies, and its colour. */
@@ -54,6 +62,28 @@ type Corners = Pick<
   | "borderBottomStartRadius"
 >;
 type Weight = NonNullable<TextStyle["fontWeight"]>;
+export type ShadowId =
+  | "control"
+  | "press"
+  | "field"
+  | "pick"
+  | "well"
+  | "knob"
+  | "key"
+  | "box"
+  | "pop"
+  | "tabMark";
+export type PaintId =
+  | "fillLine"
+  | "raise"
+  | "pick"
+  | "knob"
+  | "knobOn"
+  | "boxHead"
+  | "tabList"
+  | "tabMark"
+  | "tabOn";
+type Mode = "light" | "dark";
 export type Shape = {
   radius: Record<"control" | "field" | "item" | "box" | "pop" | "tag" | "check" | "bar", number>;
   line: {
@@ -65,8 +95,8 @@ export type Shape = {
     side: number;
     boxHead: number;
   };
-  shadow: Record<"control" | "field" | "box" | "pop" | "tabMark", Shadow>;
-  ink: Record<"fillLine" | "boxHead" | "tabList" | "tabMark" | "tabOn", Ink>;
+  /** How high a control stands on its own darker side, the width of its edge, and how far a press pushes it in. */
+  depth: { wall: number; rim: number; drop: number };
   /** Weight of a label and a title, and the room between the letters of a title in parts of their size. */
   letters: { label: Weight; title: Weight; track: number };
   /** What a button does under a finger: how small it gets, how far it moves. */
@@ -233,6 +263,11 @@ export const STYLE_NAMES: Record<StyleId, { name: string; about: string }> = {
     name: "Pop",
     about: "Thick lines and hard shadows that a press pushes flat.",
   },
+  console: {
+    name: "Console",
+    about:
+      "A matte control desk: keys that stand up and go down, fields that are sunk in, everything else flat.",
+  },
   space: {
     name: "Linen",
     about: "Warm tinted neutrals, crisp 6px controls and tight rows.",
@@ -272,25 +307,10 @@ export const SHAPES: Record<StyleId, Shape> = {
       side: 0,
       boxHead: 0,
     },
-    shadow: {
-      control: [["0px 1px 2px 0px", "#1e143c1a"]],
-      field: [],
-      box: [
-        ["0px 1px 2px 0px", "#1e143c0d"],
-        ["0px 6px 18px 0px", "#1e143c12"],
-      ],
-      pop: [
-        ["0px 2px 6px 0px", "#1e143c14"],
-        ["0px 12px 36px 0px", "#1e143c33"],
-      ],
-      tabMark: [["0px 1px 4px 0px", "#1e143c2e"]],
-    },
-    ink: {
-      fillLine: "transparent",
-      boxHead: "transparent",
-      tabList: "muted",
-      tabMark: "card",
-      tabOn: "foreground",
+    depth: {
+      wall: 0,
+      rim: 0,
+      drop: 0,
     },
     letters: {
       label: "700",
@@ -350,19 +370,10 @@ export const SHAPES: Record<StyleId, Shape> = {
       side: 3,
       boxHead: 1,
     },
-    shadow: {
-      control: [],
-      field: [["inset 0px 1px 1px 0px", "#141e2d0f"]],
-      box: [],
-      pop: [["0px 6px 16px 0px", "#141e2d38"]],
-      tabMark: [["inset 0px 3px 0px 0px", "primary"]],
-    },
-    ink: {
-      fillLine: "transparent",
-      boxHead: "muted",
-      tabList: "transparent",
-      tabMark: "card",
-      tabOn: "foreground",
+    depth: {
+      wall: 0,
+      rim: 0,
+      drop: 0,
     },
     letters: {
       label: "600",
@@ -434,19 +445,10 @@ export const SHAPES: Record<StyleId, Shape> = {
       side: 3,
       boxHead: 0,
     },
-    shadow: {
-      control: [],
-      field: [],
-      box: [],
-      pop: [],
-      tabMark: [],
-    },
-    ink: {
-      fillLine: "transparent",
-      boxHead: "transparent",
-      tabList: "transparent",
-      tabMark: "foreground",
-      tabOn: "foreground",
+    depth: {
+      wall: 0,
+      rim: 0,
+      drop: 0,
     },
     letters: {
       label: "500",
@@ -509,19 +511,10 @@ export const SHAPES: Record<StyleId, Shape> = {
       side: 0,
       boxHead: 2,
     },
-    shadow: {
-      control: [["3px 3px 0px 0px", "drop"]],
-      field: [],
-      box: [["5px 5px 0px 0px", "drop"]],
-      pop: [["6px 6px 0px 0px", "drop"]],
-      tabMark: [],
-    },
-    ink: {
-      fillLine: "edge",
-      boxHead: "transparent",
-      tabList: "card",
-      tabMark: "secondary",
-      tabOn: "secondaryForeground",
+    depth: {
+      wall: 0,
+      rim: 0,
+      drop: 3,
     },
     letters: {
       label: "800",
@@ -557,6 +550,69 @@ export const SHAPES: Record<StyleId, Shape> = {
     boxPad: null,
     density: "regular",
   },
+  console: {
+    radius: {
+      control: 8,
+      field: 7,
+      item: 6,
+      box: 14,
+      pop: 12,
+      tag: 5,
+      check: 5,
+      bar: 999,
+    },
+    line: {
+      control: 1,
+      field: {
+        borderWidth: 1,
+      },
+      box: {
+        borderWidth: 1,
+      },
+      pop: 1,
+      row: 1,
+      side: 0,
+      boxHead: 0,
+    },
+    depth: {
+      wall: 3,
+      rim: 1,
+      drop: 2,
+    },
+    letters: {
+      label: "600",
+      title: "700",
+      track: -0.015,
+    },
+    press: {
+      scale: 1,
+      shift: 0,
+    },
+    pop: {
+      scale: 0.97,
+      shift: 5,
+    },
+    time: {
+      fast: 90,
+      pop: 190,
+    },
+    ease: [0.25, 1.15, 0.4, 1],
+    tab: {
+      pad: 4,
+      gap: 2,
+      line: {
+        borderWidth: 0,
+      },
+      round: 10,
+      mark: {
+        borderRadius: 6,
+      },
+      markLine: 0,
+      markHeight: null,
+    },
+    boxPad: null,
+    density: "regular",
+  },
   space: {
     radius: {
       control: 6,
@@ -581,19 +637,10 @@ export const SHAPES: Record<StyleId, Shape> = {
       side: 0,
       boxHead: 0,
     },
-    shadow: {
-      control: [],
-      field: [],
-      box: [["0px 1px 2px 0px", "#211a170a"]],
-      pop: [["0px 10px 28px 0px", "#211a1724"]],
-      tabMark: [["0px 1px 2px 0px", "#0000001f"]],
-    },
-    ink: {
-      fillLine: "transparent",
-      boxHead: "transparent",
-      tabList: "muted",
-      tabMark: "card",
-      tabOn: "foreground",
+    depth: {
+      wall: 0,
+      rim: 0,
+      drop: 0,
     },
     letters: {
       label: "600",
@@ -653,19 +700,10 @@ export const SHAPES: Record<StyleId, Shape> = {
       side: 3,
       boxHead: 1,
     },
-    shadow: {
-      control: [],
-      field: [],
-      box: [],
-      pop: [["0px 12px 32px 0px", "#00000047"]],
-      tabMark: [],
-    },
-    ink: {
-      fillLine: "transparent",
-      boxHead: "muted",
-      tabList: "transparent",
-      tabMark: "primary",
-      tabOn: "foreground",
+    depth: {
+      wall: 0,
+      rim: 0,
+      drop: 0,
     },
     letters: {
       label: "700",
@@ -728,19 +766,10 @@ export const SHAPES: Record<StyleId, Shape> = {
       side: 0,
       boxHead: 0,
     },
-    shadow: {
-      control: [["0px 1px 3px 0px", "#1e143c14"]],
-      field: [],
-      box: [["0px 2px 10px 0px", "#1e143c0d"]],
-      pop: [["0px 8px 28px 0px", "#1e143c29"]],
-      tabMark: [["0px 1px 2px 0px", "#0000001f"]],
-    },
-    ink: {
-      fillLine: "transparent",
-      boxHead: "transparent",
-      tabList: "muted",
-      tabMark: "card",
-      tabOn: "foreground",
+    depth: {
+      wall: 0,
+      rim: 0,
+      drop: 0,
     },
     letters: {
       label: "700",
@@ -778,9 +807,452 @@ export const SHAPES: Record<StyleId, Shape> = {
   },
 };
 
+export const SHADOWS: Record<StyleId, Record<Mode, Record<ShadowId, Shadow>>> = {
+  lobby: {
+    light: {
+      control: [["0px 1px 2px 0px", "#1e143c1a"]],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [
+        ["0px 1px 2px 0px", "#1e143c0d"],
+        ["0px 6px 18px 0px", "#1e143c12"],
+      ],
+      pop: [
+        ["0px 2px 6px 0px", "#1e143c14"],
+        ["0px 12px 36px 0px", "#1e143c33"],
+      ],
+      tabMark: [["0px 1px 4px 0px", "#1e143c2e"]],
+    },
+    dark: {
+      control: [["0px 1px 2px 0px", "#1e143c1a"]],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [
+        ["0px 1px 2px 0px", "#1e143c0d"],
+        ["0px 6px 18px 0px", "#1e143c12"],
+      ],
+      pop: [
+        ["0px 2px 6px 0px", "#1e143c14"],
+        ["0px 12px 36px 0px", "#1e143c33"],
+      ],
+      tabMark: [["0px 1px 4px 0px", "#1e143c2e"]],
+    },
+  },
+  steel: {
+    light: {
+      control: [],
+      press: [],
+      field: [["inset 0px 1px 1px 0px", "#141e2d0f"]],
+      pick: [["inset 0px 1px 1px 0px", "#141e2d0f"]],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [],
+      pop: [["0px 6px 16px 0px", "#141e2d38"]],
+      tabMark: [["inset 0px 3px 0px 0px", "primary"]],
+    },
+    dark: {
+      control: [],
+      press: [],
+      field: [["inset 0px 1px 1px 0px", "#141e2d0f"]],
+      pick: [["inset 0px 1px 1px 0px", "#141e2d0f"]],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [],
+      pop: [["0px 6px 16px 0px", "#141e2d38"]],
+      tabMark: [["inset 0px 3px 0px 0px", "primary"]],
+    },
+  },
+  outline: {
+    light: {
+      control: [],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [],
+      pop: [],
+      tabMark: [],
+    },
+    dark: {
+      control: [],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [],
+      pop: [],
+      tabMark: [],
+    },
+  },
+  pop: {
+    light: {
+      control: [["3px 3px 0px 0px", "drop"]],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [["5px 5px 0px 0px", "drop"]],
+      pop: [["6px 6px 0px 0px", "drop"]],
+      tabMark: [],
+    },
+    dark: {
+      control: [["3px 3px 0px 0px", "drop"]],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [["5px 5px 0px 0px", "drop"]],
+      pop: [["6px 6px 0px 0px", "drop"]],
+      tabMark: [],
+    },
+  },
+  console: {
+    light: {
+      control: [["0px 5px 5px 0px", "#261b0f2b"]],
+      press: [["0px 1px 2px 0px", "#261b0f33"]],
+      field: [["inset 0px 1.5px 2.5px 0px", "#261b0f33"]],
+      pick: [
+        ["0px 2px 0px 0px", "#bbb5ae"],
+        ["0px 4px 5px 0px", "#261b0f21"],
+      ],
+      well: [["inset 0px 1.5px 2.5px 0px", "#140e0852"]],
+      knob: [
+        ["0px 2px 0px 0px", "#a89d8b"],
+        ["0px 3px 4px 0px", "#261b0f66"],
+      ],
+      key: [
+        ["0px 2px 0px 0px", "#bbb5ae"],
+        ["0px 3px 4px 0px", "#261b0f33"],
+      ],
+      box: [["0px 1px 2px 0px", "#261b0f0f"]],
+      pop: [["0px 18px 40px 0px", "#261b0f47"]],
+      tabMark: [
+        ["0px 2px 0px 0px", "#bbb5ae"],
+        ["0px 3px 4px 0px", "#261b0f33"],
+      ],
+    },
+    dark: {
+      control: [["0px 5px 5px 0px", "#261b0f2b"]],
+      press: [["0px 1px 2px 0px", "#261b0f33"]],
+      field: [["inset 0px 1.5px 2.5px 0px", "#261b0f33"]],
+      pick: [
+        ["0px 2px 0px 0px", "#312922"],
+        ["0px 4px 5px 0px", "#261b0f21"],
+      ],
+      well: [["inset 0px 1.5px 2.5px 0px", "#140e0852"]],
+      knob: [
+        ["0px 2px 0px 0px", "#a89d8b"],
+        ["0px 3px 4px 0px", "#261b0f66"],
+      ],
+      key: [
+        ["0px 2px 0px 0px", "#312922"],
+        ["0px 3px 4px 0px", "#261b0f33"],
+      ],
+      box: [["0px 1px 2px 0px", "#261b0f0f"]],
+      pop: [["0px 18px 40px 0px", "#261b0f47"]],
+      tabMark: [
+        ["0px 2px 0px 0px", "#312922"],
+        ["0px 3px 4px 0px", "#261b0f33"],
+      ],
+    },
+  },
+  space: {
+    light: {
+      control: [],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [["0px 1px 2px 0px", "#211a170a"]],
+      pop: [["0px 10px 28px 0px", "#211a1724"]],
+      tabMark: [["0px 1px 2px 0px", "#0000001f"]],
+    },
+    dark: {
+      control: [],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [["0px 1px 2px 0px", "#211a170a"]],
+      pop: [["0px 10px 28px 0px", "#211a1724"]],
+      tabMark: [["0px 1px 2px 0px", "#0000001f"]],
+    },
+  },
+  foundry: {
+    light: {
+      control: [],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [],
+      pop: [["0px 12px 32px 0px", "#00000047"]],
+      tabMark: [],
+    },
+    dark: {
+      control: [],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [],
+      pop: [["0px 12px 32px 0px", "#00000047"]],
+      tabMark: [],
+    },
+  },
+  brand: {
+    light: {
+      control: [["0px 1px 3px 0px", "#1e143c14"]],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [["0px 2px 10px 0px", "#1e143c0d"]],
+      pop: [["0px 8px 28px 0px", "#1e143c29"]],
+      tabMark: [["0px 1px 2px 0px", "#0000001f"]],
+    },
+    dark: {
+      control: [["0px 1px 3px 0px", "#1e143c14"]],
+      press: [],
+      field: [],
+      pick: [],
+      well: [],
+      knob: [["0px 1px 3px 0px", "#00000040"]],
+      key: [["0px 1px 2px 0px", "#1e143c24"]],
+      box: [["0px 2px 10px 0px", "#1e143c0d"]],
+      pop: [["0px 8px 28px 0px", "#1e143c29"]],
+      tabMark: [["0px 1px 2px 0px", "#0000001f"]],
+    },
+  },
+};
+
+/** What a raised cap, a knob, the ground of the tabs and the head of a card are made of. */
+export const PAINTS: Record<StyleId, Record<Mode, Record<PaintId, Ink>>> = {
+  lobby: {
+    light: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "transparent",
+      tabList: "muted",
+      tabMark: "card",
+      tabOn: "foreground",
+    },
+    dark: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "transparent",
+      tabList: "muted",
+      tabMark: "card",
+      tabOn: "foreground",
+    },
+  },
+  steel: {
+    light: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "muted",
+      tabList: "transparent",
+      tabMark: "card",
+      tabOn: "foreground",
+    },
+    dark: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "muted",
+      tabList: "transparent",
+      tabMark: "card",
+      tabOn: "foreground",
+    },
+  },
+  outline: {
+    light: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "transparent",
+      tabList: "transparent",
+      tabMark: "foreground",
+      tabOn: "foreground",
+    },
+    dark: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "transparent",
+      tabList: "transparent",
+      tabMark: "foreground",
+      tabOn: "foreground",
+    },
+  },
+  pop: {
+    light: {
+      fillLine: "edge",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "transparent",
+      tabList: "card",
+      tabMark: "secondary",
+      tabOn: "secondaryForeground",
+    },
+    dark: {
+      fillLine: "edge",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "transparent",
+      tabList: "card",
+      tabMark: "secondary",
+      tabOn: "secondaryForeground",
+    },
+  },
+  console: {
+    light: {
+      fillLine: "transparent",
+      raise: "popover",
+      pick: "popover",
+      knob: "#efe8db",
+      knobOn: "#efe8db",
+      boxHead: "transparent",
+      tabList: "muted",
+      tabMark: "#fbf9f5",
+      tabOn: "foreground",
+    },
+    dark: {
+      fillLine: "transparent",
+      raise: "popover",
+      pick: "popover",
+      knob: "#efe8db",
+      knobOn: "#efe8db",
+      boxHead: "transparent",
+      tabList: "muted",
+      tabMark: "#332e29",
+      tabOn: "foreground",
+    },
+  },
+  space: {
+    light: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "transparent",
+      tabList: "muted",
+      tabMark: "card",
+      tabOn: "foreground",
+    },
+    dark: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "transparent",
+      tabList: "muted",
+      tabMark: "card",
+      tabOn: "foreground",
+    },
+  },
+  foundry: {
+    light: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "muted",
+      tabList: "transparent",
+      tabMark: "primary",
+      tabOn: "foreground",
+    },
+    dark: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "muted",
+      tabList: "transparent",
+      tabMark: "primary",
+      tabOn: "foreground",
+    },
+  },
+  brand: {
+    light: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "transparent",
+      tabList: "muted",
+      tabMark: "card",
+      tabOn: "foreground",
+    },
+    dark: {
+      fillLine: "transparent",
+      raise: "card",
+      pick: "card",
+      knob: "card",
+      knobOn: "primaryForeground",
+      boxHead: "transparent",
+      tabList: "muted",
+      tabMark: "card",
+      tabOn: "foreground",
+    },
+  },
+};
+
 export const COLOURS: Record<
   StyleId,
-  Record<"light" | "dark", Record<Exclude<Colour, AccentColour>, string>>
+  Record<Mode, Record<Exclude<Colour, AccentColour>, string>>
 > = {
   lobby: {
     light: {
@@ -794,8 +1266,10 @@ export const COLOURS: Record<
       accent: "#f7eedd",
       secondary: "#22426f",
       secondaryForeground: "#ffffff",
+      secondaryHover: "#213e66",
       border: "#e6dcc9",
       input: "#94896f",
+      switchOff: "#a69d88",
       cardForeground: "#15181e",
       popoverForeground: "#15181e",
       accentForeground: "#15181e",
@@ -807,10 +1281,8 @@ export const COLOURS: Record<
       infoSoft: "#e1e9f4",
       destructive: "#b3141c",
       destructiveSoft: "#fbe2e0",
+      destructiveSoftHover: "#f5ccc8",
       drop: "#15181e",
-      secondaryPress: "#213e66",
-      destructivePress: "#f5ccc8",
-      switchOff: "#a69d88",
     },
     dark: {
       edge: "#454d5a",
@@ -823,8 +1295,10 @@ export const COLOURS: Record<
       accent: "#343b47",
       secondary: "#33527f",
       secondaryForeground: "#ffffff",
+      secondaryHover: "#45618a",
       border: "#343b47",
       input: "#7c8594",
+      switchOff: "#6a7280",
       cardForeground: "#f7f3ea",
       popoverForeground: "#f7f3ea",
       accentForeground: "#f7f3ea",
@@ -836,10 +1310,8 @@ export const COLOURS: Record<
       infoSoft: "#1f3250",
       destructive: "#ff8a85",
       destructiveSoft: "#4a1f22",
+      destructiveSoftHover: "#5d2a2d",
       drop: "#0a0d14",
-      secondaryPress: "#45618a",
-      destructivePress: "#5d2a2d",
-      switchOff: "#6a7280",
     },
   },
   steel: {
@@ -854,8 +1326,10 @@ export const COLOURS: Record<
       accent: "#e3e9f2",
       secondary: "#dde1e7",
       secondaryForeground: "#1b2530",
+      secondaryHover: "#c6cad0",
       border: "#cbd0d7",
       input: "#7b838e",
+      switchOff: "#9198a1",
       cardForeground: "#15181e",
       popoverForeground: "#15181e",
       accentForeground: "#15181e",
@@ -867,10 +1341,8 @@ export const COLOURS: Record<
       infoSoft: "#e1e9f4",
       destructive: "#b3141c",
       destructiveSoft: "#fbe2e0",
+      destructiveSoftHover: "#f5ccc8",
       drop: "#15181e",
-      secondaryPress: "#c6cad0",
-      destructivePress: "#f5ccc8",
-      switchOff: "#9198a1",
     },
     dark: {
       edge: "#48515e",
@@ -883,8 +1355,10 @@ export const COLOURS: Record<
       accent: "#29313c",
       secondary: "#2d343f",
       secondaryForeground: "#e8ebef",
+      secondaryHover: "#3d444f",
       border: "#2e353f",
       input: "#717a87",
+      switchOff: "#5f6773",
       cardForeground: "#e8ebef",
       popoverForeground: "#e8ebef",
       accentForeground: "#e8ebef",
@@ -896,10 +1370,8 @@ export const COLOURS: Record<
       infoSoft: "#1f3250",
       destructive: "#ff8a85",
       destructiveSoft: "#4a1f22",
+      destructiveSoftHover: "#5d2a2d",
       drop: "#0a0d14",
-      secondaryPress: "#3d444f",
-      destructivePress: "#5d2a2d",
-      switchOff: "#5f6773",
     },
   },
   outline: {
@@ -914,8 +1386,10 @@ export const COLOURS: Record<
       accent: "#f3f1eb",
       secondary: "#ffffff",
       secondaryForeground: "#15181e",
+      secondaryHover: "#e4e5e6",
       border: "#dedcd6",
       input: "#767c86",
+      switchOff: "#8d929b",
       cardForeground: "#15181e",
       popoverForeground: "#15181e",
       accentForeground: "#15181e",
@@ -927,10 +1401,8 @@ export const COLOURS: Record<
       infoSoft: "#e1e9f4",
       destructive: "#b3141c",
       destructiveSoft: "#fbe2e0",
+      destructiveSoftHover: "#f5ccc8",
       drop: "#15181e",
-      secondaryPress: "#e4e5e6",
-      destructivePress: "#f5ccc8",
-      switchOff: "#8d929b",
     },
     dark: {
       edge: "#c9ccd1",
@@ -943,8 +1415,10 @@ export const COLOURS: Record<
       accent: "#22272f",
       secondary: "#111317",
       secondaryForeground: "#f7f3ea",
+      secondaryHover: "#232528",
       border: "#30353e",
       input: "#7f8794",
+      switchOff: "#69707b",
       cardForeground: "#f7f3ea",
       popoverForeground: "#f7f3ea",
       accentForeground: "#f7f3ea",
@@ -956,10 +1430,8 @@ export const COLOURS: Record<
       infoSoft: "#1f3250",
       destructive: "#ff8a85",
       destructiveSoft: "#4a1f22",
+      destructiveSoftHover: "#5d2a2d",
       drop: "#0a0d14",
-      secondaryPress: "#232528",
-      destructivePress: "#5d2a2d",
-      switchOff: "#69707b",
     },
   },
   pop: {
@@ -974,8 +1446,10 @@ export const COLOURS: Record<
       accent: "#ffe88a",
       secondary: "#f5c400",
       secondaryForeground: "#15181e",
+      secondaryHover: "#dbb11c",
       border: "#15181e",
       input: "#15181e",
+      switchOff: "#383b40",
       cardForeground: "#15181e",
       popoverForeground: "#15181e",
       accentForeground: "#15181e",
@@ -987,10 +1461,8 @@ export const COLOURS: Record<
       infoSoft: "#e1e9f4",
       destructive: "#b3141c",
       destructiveSoft: "#fbe2e0",
+      destructiveSoftHover: "#f5ccc8",
       drop: "#15181e",
-      secondaryPress: "#dbb11c",
-      destructivePress: "#f5ccc8",
-      switchOff: "#383b40",
     },
     dark: {
       edge: "#cfc9bb",
@@ -1003,8 +1475,10 @@ export const COLOURS: Record<
       accent: "#36405a",
       secondary: "#f5c400",
       secondaryForeground: "#15181e",
+      secondaryHover: "#f5c93e",
       border: "#cfc9bb",
       input: "#cfc9bb",
+      switchOff: "#aeaba4",
       cardForeground: "#f7f3ea",
       popoverForeground: "#f7f3ea",
       accentForeground: "#f7f3ea",
@@ -1016,10 +1490,68 @@ export const COLOURS: Record<
       infoSoft: "#1f3250",
       destructive: "#ff8a85",
       destructiveSoft: "#4a1f22",
+      destructiveSoftHover: "#5d2a2d",
       drop: "#0a0d14",
-      secondaryPress: "#f5c93e",
-      destructivePress: "#5d2a2d",
-      switchOff: "#aeaba4",
+    },
+  },
+  console: {
+    light: {
+      edge: "#c3b9a8",
+      background: "#e9e4da",
+      foreground: "#1e1a16",
+      card: "#f8f5ef",
+      popover: "#fbf9f5",
+      muted: "#e1dacd",
+      mutedForeground: "#575048",
+      accent: "#e6dfd2",
+      secondary: "#3d3832",
+      secondaryForeground: "#f8f5ef",
+      secondaryHover: "#3a352f",
+      border: "#d8d0c2",
+      input: "#857b6c",
+      switchOff: "#999082",
+      cardForeground: "#1e1a16",
+      popoverForeground: "#1e1a16",
+      accentForeground: "#1e1a16",
+      success: "#1f6f6c",
+      successSoft: "#ddeeea",
+      warning: "#9a3f06",
+      warningSoft: "#fce6d2",
+      info: "#22426f",
+      infoSoft: "#e1e9f4",
+      destructive: "#b3141c",
+      destructiveSoft: "#fbe2e0",
+      destructiveSoftHover: "#f5ccc8",
+      drop: "#15181e",
+    },
+    dark: {
+      edge: "#4e473f",
+      background: "#171513",
+      foreground: "#f1ebe2",
+      card: "#24201d",
+      popover: "#332e29",
+      muted: "#100e0c",
+      mutedForeground: "#b8aea2",
+      accent: "#3d3731",
+      secondary: "#544c43",
+      secondaryForeground: "#f8f5ef",
+      secondaryHover: "#625a51",
+      border: "#38332d",
+      input: "#857b6e",
+      switchOff: "#72695e",
+      cardForeground: "#f1ebe2",
+      popoverForeground: "#f1ebe2",
+      accentForeground: "#f1ebe2",
+      success: "#6ccbc2",
+      successSoft: "#1b3a39",
+      warning: "#ff9a4d",
+      warningSoft: "#45290f",
+      info: "#8db4e8",
+      infoSoft: "#1f3250",
+      destructive: "#ff8a85",
+      destructiveSoft: "#4a1f22",
+      destructiveSoftHover: "#5d2a2d",
+      drop: "#0a0d14",
     },
   },
   space: {
@@ -1034,8 +1566,10 @@ export const COLOURS: Record<
       accent: "#efe5df",
       secondary: "#ebe0d9",
       secondaryForeground: "#211a17",
+      secondaryHover: "#d4cac3",
       border: "#e2d6ce",
       input: "#897b73",
+      switchOff: "#9d918b",
       cardForeground: "#211a17",
       popoverForeground: "#211a17",
       accentForeground: "#211a17",
@@ -1047,10 +1581,8 @@ export const COLOURS: Record<
       infoSoft: "#e1e9f4",
       destructive: "#b3141c",
       destructiveSoft: "#fbe2e0",
+      destructiveSoftHover: "#f5ccc8",
       drop: "#15181e",
-      secondaryPress: "#d4cac3",
-      destructivePress: "#f5ccc8",
-      switchOff: "#9d918b",
     },
     dark: {
       edge: "#4b413d",
@@ -1063,8 +1595,10 @@ export const COLOURS: Record<
       accent: "#302926",
       secondary: "#332b28",
       secondaryForeground: "#f6f1ee",
+      secondaryHover: "#443c39",
       border: "#362e2b",
       input: "#827670",
+      switchOff: "#6e645f",
       cardForeground: "#f6f1ee",
       popoverForeground: "#f6f1ee",
       accentForeground: "#f6f1ee",
@@ -1076,10 +1610,8 @@ export const COLOURS: Record<
       infoSoft: "#1f3250",
       destructive: "#ff8a85",
       destructiveSoft: "#4a1f22",
+      destructiveSoftHover: "#5d2a2d",
       drop: "#0a0d14",
-      secondaryPress: "#443c39",
-      destructivePress: "#5d2a2d",
-      switchOff: "#6e645f",
     },
   },
   foundry: {
@@ -1094,8 +1626,10 @@ export const COLOURS: Record<
       accent: "#dae0e4",
       secondary: "#cfd7dc",
       secondaryForeground: "#11161b",
+      secondaryHover: "#b9c1c6",
       border: "#bfc8ce",
       input: "#6b767f",
+      switchOff: "#828c94",
       cardForeground: "#11161b",
       popoverForeground: "#11161b",
       accentForeground: "#11161b",
@@ -1107,10 +1641,8 @@ export const COLOURS: Record<
       infoSoft: "#e1e9f4",
       destructive: "#b3141c",
       destructiveSoft: "#fbe2e0",
+      destructiveSoftHover: "#f5ccc8",
       drop: "#15181e",
-      secondaryPress: "#b9c1c6",
-      destructivePress: "#f5ccc8",
-      switchOff: "#828c94",
     },
     dark: {
       edge: "#47505a",
@@ -1123,8 +1655,10 @@ export const COLOURS: Record<
       accent: "#262c33",
       secondary: "#262c33",
       secondaryForeground: "#eef1f2",
+      secondaryHover: "#373d44",
       border: "#2e353d",
       input: "#79838d",
+      switchOff: "#656e77",
       cardForeground: "#eef1f2",
       popoverForeground: "#eef1f2",
       accentForeground: "#eef1f2",
@@ -1136,10 +1670,8 @@ export const COLOURS: Record<
       infoSoft: "#1f3250",
       destructive: "#ff8a85",
       destructiveSoft: "#4a1f22",
+      destructiveSoftHover: "#5d2a2d",
       drop: "#0a0d14",
-      secondaryPress: "#373d44",
-      destructivePress: "#5d2a2d",
-      switchOff: "#656e77",
     },
   },
   brand: {
@@ -1154,8 +1686,10 @@ export const COLOURS: Record<
       accent: "#ede0c8",
       secondary: "#22426f",
       secondaryForeground: "#ffffff",
+      secondaryHover: "#213e66",
       border: "#e0d5c0",
       input: "#8a8171",
+      switchOff: "#9e9789",
       cardForeground: "#15181e",
       popoverForeground: "#15181e",
       accentForeground: "#15181e",
@@ -1167,10 +1701,8 @@ export const COLOURS: Record<
       infoSoft: "#e1e9f4",
       destructive: "#b3141c",
       destructiveSoft: "#fbe2e0",
+      destructiveSoftHover: "#f5ccc8",
       drop: "#15181e",
-      secondaryPress: "#213e66",
-      destructivePress: "#f5ccc8",
-      switchOff: "#9e9789",
     },
     dark: {
       edge: "#4b5260",
@@ -1183,8 +1715,10 @@ export const COLOURS: Record<
       accent: "#323845",
       secondary: "#2d4d7b",
       secondaryForeground: "#ffffff",
+      secondaryHover: "#405d86",
       border: "#3a404c",
       input: "#7e8591",
+      switchOff: "#6b727d",
       cardForeground: "#f7f3ea",
       popoverForeground: "#f7f3ea",
       accentForeground: "#f7f3ea",
@@ -1196,15 +1730,13 @@ export const COLOURS: Record<
       infoSoft: "#1f3250",
       destructive: "#ff8a85",
       destructiveSoft: "#4a1f22",
+      destructiveSoftHover: "#5d2a2d",
       drop: "#0a0d14",
-      secondaryPress: "#405d86",
-      destructivePress: "#5d2a2d",
-      switchOff: "#6b727d",
     },
   },
 };
 
-export const ACCENTS: Record<AccentId, Record<"light" | "dark", Record<AccentColour, string>>> = {
+export const ACCENTS: Record<AccentId, Record<Mode, Record<AccentColour, string>>> = {
   red: {
     light: {
       primary: "#d8141c",

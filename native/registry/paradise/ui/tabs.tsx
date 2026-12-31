@@ -93,6 +93,7 @@ export function TabsList({ style, children, ...props }: ViewProps) {
             borderStyle: "solid",
             borderColor: t.colors.edge,
             backgroundColor: t.ink.tabList,
+            boxShadow: t.shadow.well,
           },
           style,
         ]}

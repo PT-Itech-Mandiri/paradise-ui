@@ -2,7 +2,6 @@
 // Paradise UI read. Nothing is typed a second time here. `check` only compares.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { hexOf, parse } from "../../cli/colour.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const OURS = "com.paradiseperkasa.ui";
@@ -49,24 +48,34 @@ const see = (p: Paint) =>
           .padStart(2, "0")}`;
 const colour = (path: string) => see(token(path).$value as Paint);
 /** The name of the colour a value is made of, so that another accent can take its place while the app runs. */
-function ink(p: Paint, from: unknown): string {
-  const [name, more] = Array.isArray(from) ? (from as string[]) : [];
-  if (!name || p.alpha === 0) return see(p);
-  if (more) throw new Error(`A colour is made of ${String(from)}, and one name was expected`);
+function ink(p: Paint, from: unknown, known: ReadonlySet<string>): string {
+  const [name = "", more] = Array.isArray(from) ? (from as string[]) : [];
+  // Made of something that is no colour of its own, such as the side of a cap: then the colour that came out.
+  if (p.alpha === 0 || more || !known.has(name)) return see(p);
   return p.alpha === undefined || p.alpha === 1
     ? camel(name)
     : `${camel(name)}/${Math.round(p.alpha * 100)}`;
 }
-const paint = (path: string) => ink(token(path).$value as Paint, ours(at(path)).from);
+/** Colours that change with the accent. Lost in a mix, they would stay red under every accent. */
+const accented = (from: unknown, came: string, path: string) => {
+  if ([from].flat().some((n) => ACCENTED.has(n as string)) && !/^[a-z]/i.test(came))
+    throw new Error(`${path} is mixed with a colour of the accent. Write it another way`);
+  return came;
+};
+const paint = (path: string, known: ReadonlySet<string>) => {
+  const { from } = ours(at(path));
+  return accented(from, ink(token(path).$value as Paint, from, known), path);
+};
 /** Each shadow as `[where, colour]`. One that cannot be seen is left out. */
-function shadow(path: string): [string, string][] {
+function shadow(path: string, known: ReadonlySet<string>): [string, string][] {
   const t = token(path);
-  return ([t.$value].flat() as Cast[])
-    .filter((s) => s.color.alpha !== 0)
-    .map((s) => [
-      `${s.inset ? "inset " : ""}${[s.offsetX, s.offsetY, s.blur, s.spread].map((n) => `${n.value}px`).join(" ")}`,
-      ink(s.color, ours(t).from),
-    ]);
+  const { from } = ours(t);
+  const casts = ([t.$value].flat() as Cast[]).filter((s) => s.color.alpha !== 0);
+  return casts.map((s) => [
+    `${s.inset ? "inset " : ""}${[s.offsetX, s.offsetY, s.blur, s.spread].map((n) => `${n.value}px`).join(" ")}`,
+    // With several casts nothing says which of them the name belongs to.
+    accented(from, ink(s.color, casts.length === 1 ? from : undefined, known), path),
+  ]);
 }
 /** One value, or four that differ, as a style to spread. Left and right are start and end, so they change places from right to left. */
 function edges(path: string, whole: string, parts: Record<string, string>) {
@@ -90,46 +99,10 @@ const corners = (path: string) =>
     "bottom-left": "borderBottomStartRadius",
   });
 
-const rgb = (hex: string) => {
-  const p = parse(hex);
-  if (!p) throw new Error(`${hex} is not a colour`);
-  return p;
-};
-function toOklab(hex: string): [number, number, number] {
-  const line = (x: number) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
-  const p = rgb(hex);
-  const [r, g, b] = [line(p[0]), line(p[1]), line(p[2])];
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ];
-}
-/** `color-mix(in oklab, a share, b)` for two solid colours. */
-export function mix(a: string, share: number, b: string) {
-  const [x, y] = [toOklab(a), toOklab(b)];
-  const to = (i: 0 | 1 | 2) => (x[i] * share + y[i] * (1 - share)).toFixed(6);
-  return hexOf(rgb(`oklab(${to(0)} ${to(1)} ${to(2)})`));
-}
 function shape(id: string) {
   const s = `style.${id}.shape`;
   const n = (k: string) => num(`${s}.${k}`);
   const own = (k: string) => ours(at(`${s}.${k}`));
-  const paints = `style.${id}.light.paint`;
-  const shadows = `style.${id}.light.shadow`;
-  // Lines and shadows are made of the same names in light and dark. A style that changes that has to be written another way.
-  for (const [group, read] of [
-    [paints, paint],
-    [shadows, shadow],
-  ] as const)
-    for (const k of names(group)) {
-      const other = `${group.replace(".light.", ".dark.")}.${k}`;
-      if (JSON.stringify(read(`${group}.${k}`)) !== JSON.stringify(read(other)))
-        throw new Error(`${group}.${k} is made of something else in the dark`);
-    }
   return {
     radius: Object.fromEntries(
       ["control", "field", "item", "box", "pop", "tag", "check", "bar"].map((k) => [
@@ -146,20 +119,8 @@ function shape(id: string) {
       side: n("side-mark"),
       boxHead: n("box-head-line"),
     },
-    shadow: {
-      control: shadow(`${shadows}.sh-control`),
-      field: shadow(`${shadows}.sh-field`),
-      box: shadow(`${shadows}.sh-box`),
-      pop: shadow(`${shadows}.sh-pop`),
-      tabMark: shadow(`${shadows}.tab-mark-sh`),
-    },
-    ink: {
-      fillLine: paint(`${paints}.fill-line`),
-      boxHead: paint(`${paints}.box-head`),
-      tabList: paint(`${paints}.tab-list`),
-      tabMark: paint(`${paints}.tab-mark`),
-      tabOn: paint(`${paints}.tab-on`),
-    },
+    /** How high a control stands on its own side, its edge, and how far a press pushes it in. */
+    depth: { wall: n("wall"), rim: n("rim"), drop: n("press-drop") },
     letters: { label: String(n("w-label")), title: String(n("w-title")), track: n("track-title") },
     press: { scale: n("press-scale"), shift: n("press-shift") },
     pop: { scale: n("pop-scale"), shift: n("pop-shift") },
@@ -178,23 +139,53 @@ function shape(id: string) {
     density: ours(at(`style.${id}`)).density,
   };
 }
+/** What a style draws with, by the name it has here. */
+const SHADOWS = {
+  control: "sh-control",
+  press: "sh-press",
+  field: "sh-field",
+  pick: "sh-pick",
+  well: "sh-well",
+  knob: "sh-knob",
+  key: "sh-key",
+  box: "sh-box",
+  pop: "sh-pop",
+  tabMark: "tab-mark-sh",
+};
+const PAINTS = {
+  fillLine: "fill-line",
+  raise: "raise",
+  pick: "pick",
+  knob: "knob",
+  knobOn: "knob-on",
+  boxHead: "box-head",
+  tabList: "tab-list",
+  tabMark: "tab-mark",
+  tabOn: "tab-on",
+};
+const ACCENTED = new Set(names("accent.red.light"));
 /** On the web these belong to the sidebar and the charts, which have no part here. */
 const LEFT_OUT = /^(sidebar|chart)/;
-function colours(id: string, mode: string) {
-  const from = `style.${id}.${mode}.color`;
-  const get = (k: string) => colour(`${from}.${k}`);
-  return {
-    ...Object.fromEntries(
-      names(from)
-        .filter((k) => !LEFT_OUT.test(k))
-        .map((k) => [camel(k), get(k)]),
-    ),
-    // What a component of the web mixes in its class names, under a finger instead of a mouse.
-    secondaryPress: mix(get("secondary"), 0.9, get("foreground")),
-    destructivePress: mix(get("destructive-soft"), 0.88, get("destructive")),
-    switchOff: mix(get("input"), 0.82, get("card")),
-  };
-}
+const colourNames = (id: string, mode: string) =>
+  names(`style.${id}.${mode}.color`).filter((k) => !LEFT_OUT.test(k));
+const colours = (id: string, mode: string) =>
+  Object.fromEntries(
+    colourNames(id, mode).map((k) => [camel(k), colour(`style.${id}.${mode}.color.${k}`)]),
+  );
+const known = (id: string, mode: string) => new Set([...ACCENTED, ...colourNames(id, mode)]);
+const drawn = <T,>(
+  all: Record<string, string>,
+  group: string,
+  read: (path: string, known: ReadonlySet<string>) => T,
+  id: string,
+  mode: string,
+) =>
+  Object.fromEntries(
+    Object.entries(all).map(([name, k]) => [
+      name,
+      read(`style.${id}.${mode}.${group}.${k}`, known(id, mode)),
+    ]),
+  );
 const accent = (id: string, mode: string) =>
   Object.fromEntries(
     names(`accent.${id}.${mode}`).map((k) => [camel(k), colour(`accent.${id}.${mode}.${k}`)]),
@@ -285,11 +276,14 @@ type Corners = Pick<
   | "borderBottomStartRadius"
 >;
 type Weight = NonNullable<TextStyle["fontWeight"]>;
+export type ShadowId = ${union(Object.keys(SHADOWS))};
+export type PaintId = ${union(Object.keys(PAINTS))};
+type Mode = "light" | "dark";
 export type Shape = {
   radius: Record<"control" | "field" | "item" | "box" | "pop" | "tag" | "check" | "bar", number>;
   line: { control: number; field: Lines; box: Lines; pop: number; row: number; side: number; boxHead: number };
-  shadow: Record<"control" | "field" | "box" | "pop" | "tabMark", Shadow>;
-  ink: Record<"fillLine" | "boxHead" | "tabList" | "tabMark" | "tabOn", Ink>;
+  /** How high a control stands on its own darker side, the width of its edge, and how far a press pushes it in. */
+  depth: { wall: number; rim: number; drop: number };
   /** Weight of a label and a title, and the room between the letters of a title in parts of their size. */
   letters: { label: Weight; title: Weight; track: number };
   /** What a button does under a finger: how small it gets, how far it moves. */
@@ -340,13 +334,24 @@ ${put(
 )}
 ${put("SHAPES", "Record<StyleId, Shape>", each(STYLE_IDS, shape))}
 ${put(
+  "SHADOWS",
+  "Record<StyleId, Record<Mode, Record<ShadowId, Shadow>>>",
+  each(STYLE_IDS, (id) => both((mode) => drawn(SHADOWS, "shadow", shadow, id, mode))),
+)}
+/** What a raised cap, a knob, the ground of the tabs and the head of a card are made of. */
+${put(
+  "PAINTS",
+  "Record<StyleId, Record<Mode, Record<PaintId, Ink>>>",
+  each(STYLE_IDS, (id) => both((mode) => drawn(PAINTS, "paint", paint, id, mode))),
+)}
+${put(
   "COLOURS",
-  'Record<StyleId, Record<"light" | "dark", Record<Exclude<Colour, AccentColour>, string>>>',
+  "Record<StyleId, Record<Mode, Record<Exclude<Colour, AccentColour>, string>>>",
   each(STYLE_IDS, (id) => both((mode) => colours(id, mode))),
 )}
 ${put(
   "ACCENTS",
-  'Record<AccentId, Record<"light" | "dark", Record<AccentColour, string>>>',
+  "Record<AccentId, Record<Mode, Record<AccentColour, string>>>",
   each(ACCENT_IDS, (id) => both((mode) => accent(id, mode))),
 )}
 ${put("SIZES", "Record<DensityId, Size>", each(DENSITY_IDS, density))}`;

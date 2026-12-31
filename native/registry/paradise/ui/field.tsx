@@ -4,6 +4,7 @@ import {
   type StyleProp,
   Text,
   type TextProps,
+  useWindowDimensions,
   View,
   type ViewProps,
   type ViewStyle,
@@ -191,5 +192,61 @@ export function FieldItem({
         {...props}
       />
     </Context>
+  );
+}
+const Legend = React.createContext<((words: string) => () => void) | null>(null);
+/** Questions that belong together, with a legend above them. A screen reader says the legend with the group. */
+export function FieldSet({ style, ...props }: ViewProps) {
+  const [words, set] = React.useState("");
+  const say = React.useCallback((now: string) => {
+    set(now);
+    return () => set("");
+  }, []);
+  return (
+    <Legend value={say}>
+      <View
+        accessibilityLabel={words || undefined}
+        {...web({ role: "group" })}
+        style={[{ gap: 12, minWidth: 0 }, style]}
+        {...props}
+      />
+    </Legend>
+  );
+}
+export function FieldLegend({ children, style, ...props }: TextProps) {
+  const t = useTheme();
+  const say = React.use(Legend);
+  const words = wordsOf(children);
+  React.useEffect(() => say?.(words), [say, words]);
+  return (
+    <Text
+      accessibilityRole="header"
+      style={[letters(t, { size: t.size.fsControl, weight: "600" }), style]}
+      {...props}
+    >
+      {children}
+    </Text>
+  );
+}
+/** Fields under each other, and beside each other where there is room, on a tablet. */
+export function FieldGroup({ style, children, ...props }: ViewProps) {
+  const t = useTheme();
+  const wide = useWindowDimensions().width >= 640;
+  return (
+    <View
+      style={[
+        { gap: t.size.gapBox, minWidth: 0 },
+        wide && { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start" },
+        style,
+      ]}
+      {...props}
+    >
+      {wide
+        ? React.Children.map(
+            children,
+            (c) => c && <View style={{ flexGrow: 1, flexBasis: 208, minWidth: 0 }}>{c}</View>,
+          )
+        : children}
+    </View>
   );
 }

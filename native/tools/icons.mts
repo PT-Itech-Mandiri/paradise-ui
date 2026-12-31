@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const NAMES =
-  "alert-circle alert-triangle arrow-left arrow-right box check chevron-down chevron-right circle-check file info-circle inbox loader-2 message minus plus search x xbox-x".split(
+  "alert-circle alert-triangle arrow-left arrow-right bell box check chevron-down chevron-right chevrons-right circle-check copy download file folder home inbox info-circle layout-grid list loader-2 lock lock-open message minus pencil plus printer search selector send settings ship trash truck user x xbox-x".split(
     " ",
   );
 const range = (

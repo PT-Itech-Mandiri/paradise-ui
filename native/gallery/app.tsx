@@ -1,7 +1,9 @@
 import { StatusBar } from "expo-status-bar";
+import * as React from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { DEMOS } from "@/demos";
+import { PARTS } from "@/docs/items";
 import { useParadiseFonts } from "@/registry/paradise/lib/fonts";
 import { type Look, letters, LookProvider, useLook, useTheme } from "@/registry/paradise/lib/theme";
 import { STYLE_NAMES, type StyleId } from "@/registry/paradise/lib/themes";
@@ -62,7 +64,7 @@ function Choice() {
 }
 function Page() {
   const insets = useSafeAreaInsets();
-  const one = part ? DEMOS[part] : undefined;
+  const One = part ? DEMOS[part] : undefined;
   return (
     <ScrollView
       automaticallyAdjustKeyboardInsets
@@ -77,16 +79,16 @@ function Page() {
         alignSelf: "center",
       }}
     >
-      {one ? (
+      {One ? (
         <View testID="stage">
-          <one.Demo />
+          <One />
         </View>
       ) : (
         <>
           <Choice />
-          {Object.entries(DEMOS).map(([id, { title, Demo }]) => (
+          {Object.entries(DEMOS).map(([id, Demo]) => (
             <View key={id} testID={`part-${id}`} style={{ gap: 14 }}>
-              <Heading>{title}</Heading>
+              <Heading>{PARTS[id]?.title ?? id}</Heading>
               <Demo />
             </View>
           ))}
@@ -94,6 +96,21 @@ function Page() {
       )}
     </ScrollView>
   );
+}
+/** In the docs it stands in a frame and follows the look of the page round it, which the browser keeps. */
+function Follow() {
+  const { setLook } = useLook();
+  React.useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const heard = (e: StorageEvent) => {
+      if (e.key !== "paradise-ui" || !e.newValue) return;
+      const { style, accent, density, mode } = JSON.parse(e.newValue) as Look;
+      setLook({ style, accent, density, mode });
+    };
+    addEventListener("storage", heard);
+    return () => removeEventListener("storage", heard);
+  }, [setLook]);
+  return null;
 }
 function Bar() {
   return <StatusBar style={useTheme().mode === "dark" ? "light" : "dark"} />;
@@ -104,6 +121,7 @@ export default function App() {
     <SafeAreaProvider>
       <LookProvider first={first} remember={null} rtl={asked.has("rtl") || undefined}>
         <Bar />
+        <Follow />
         <Page />
         <Toaster />
       </LookProvider>

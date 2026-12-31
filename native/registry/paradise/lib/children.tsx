@@ -64,7 +64,7 @@ export function wordsOf(children: React.ReactNode): string {
 export function drawAs(
   render: React.ReactElement | undefined,
   usual: React.ReactElement,
-  props: { onPress: () => void; children?: React.ReactNode; [more: string]: unknown },
+  props: { onPress: (e?: unknown) => void; children?: React.ReactNode; [more: string]: unknown },
 ) {
   const el = (render ?? usual) as React.ReactElement<Record<string, unknown>>;
   const own = el.props.onPress as ((e: unknown) => void) | undefined;
@@ -73,7 +73,7 @@ export function drawAs(
     children: props.children ?? el.props.children,
     onPress: (e: unknown) => {
       own?.(e);
-      props.onPress();
+      props.onPress(e);
     },
   });
 }

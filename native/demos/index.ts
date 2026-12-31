@@ -1,21 +1,79 @@
 import type { ComponentType } from "react";
-import button from "./button";
-import card from "./card";
-import drawer from "./drawer";
-import field from "./field";
-import listRow from "./list-row";
+import accordionDemo from "./accordion";
+import alertDemo from "./alert";
+import avatarDemo from "./avatar";
+import badgeDemo from "./badge";
+import buttonDemo from "./button";
+import cardDemo from "./card";
+import checkboxDemo from "./checkbox";
+import dialogDemo from "./dialog";
+import drawerDemo from "./drawer";
+import drumPickerDemo from "./drum-picker";
+import emptyDemo from "./empty";
+import fieldDemo from "./field";
+import holdButtonDemo from "./hold-button";
+import iconButtonDemo from "./icon-button";
+import inputDemo from "./input";
+import listRowDemo from "./list-row";
+import menuDemo from "./menu";
+import progressDemo from "./progress";
+import pushButtonDemo from "./push-button";
+import radioGroupDemo from "./radio-group";
+import ratchetDialDemo from "./ratchet-dial";
+import rockerSwitchDemo from "./rocker-switch";
+import rollStepperDemo from "./roll-stepper";
+import segmentedControlDemo from "./segmented-control";
+import selectDemo from "./select";
+import skeletonDemo from "./skeleton";
+import slideUnlockDemo from "./slide-unlock";
+import spinnerDemo from "./spinner";
+import stampPadDemo from "./stamp-pad";
 import switchDemo from "./switch";
-import tabs from "./tabs";
-import toast from "./toast";
+import tabBarDemo from "./tab-bar";
+import tabsDemo from "./tabs";
+import textDemo from "./text";
+import textareaDemo from "./textarea";
+import toastDemo from "./toast";
+import toggleSwitch3dDemo from "./toggle-switch-3d";
+import topBarDemo from "./top-bar";
 
-/** The example of each part, by the name of its file. */
-export const DEMOS: Record<string, { title: string; Demo: ComponentType }> = {
-  button: { title: "Button", Demo: button },
-  field: { title: "Input and field", Demo: field },
-  switch: { title: "Switch", Demo: switchDemo },
-  card: { title: "Card", Demo: card },
-  drawer: { title: "Bottom sheet", Demo: drawer },
-  tabs: { title: "Tabs", Demo: tabs },
-  toast: { title: "Toast", Demo: toast },
-  "list-row": { title: "List row", Demo: listRow },
+/** The example of each part, by the name of its file. Written by tools/demos.mts. */
+export const DEMOS: Record<string, ComponentType> = {
+  button: buttonDemo,
+  "icon-button": iconButtonDemo,
+  text: textDemo,
+  input: inputDemo,
+  textarea: textareaDemo,
+  field: fieldDemo,
+  select: selectDemo,
+  checkbox: checkboxDemo,
+  "radio-group": radioGroupDemo,
+  switch: switchDemo,
+  "segmented-control": segmentedControlDemo,
+  card: cardDemo,
+  "list-row": listRowDemo,
+  accordion: accordionDemo,
+  avatar: avatarDemo,
+  badge: badgeDemo,
+  alert: alertDemo,
+  toast: toastDemo,
+  progress: progressDemo,
+  spinner: spinnerDemo,
+  skeleton: skeletonDemo,
+  empty: emptyDemo,
+  tabs: tabsDemo,
+  "top-bar": topBarDemo,
+  "tab-bar": tabBarDemo,
+  dialog: dialogDemo,
+  drawer: drawerDemo,
+  menu: menuDemo,
+  "push-button": pushButtonDemo,
+  "hold-button": holdButtonDemo,
+  "slide-unlock": slideUnlockDemo,
+  "rocker-switch": rockerSwitchDemo,
+  "toggle-switch-3d": toggleSwitch3dDemo,
+  "roll-stepper": rollStepperDemo,
+  "ratchet-dial": ratchetDialDemo,
+  "drum-picker": drumPickerDemo,
+  "stamp-pad": stampPadDemo,
 };

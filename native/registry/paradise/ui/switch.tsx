@@ -65,6 +65,7 @@ export function Switch({
               ? t.colors.primary
               : t.colors.input,
           backgroundColor: on ? t.colors.primary : t.colors.switchOff,
+          boxShadow: t.shadow.well,
         },
         style,
       ]}
@@ -76,8 +77,8 @@ export function Switch({
             width: inside,
             height: inside,
             borderRadius: t.radius.bar,
-            backgroundColor: on ? t.colors.primaryForeground : t.colors.card,
-            boxShadow: "0px 1px 2px 0px rgba(0, 0, 0, 0.25)",
+            backgroundColor: on ? t.ink.knobOn : t.ink.knob,
+            boxShadow: t.shadow.knob,
             transform: [{ translateX: on ? (width - height) * (t.rtl ? -1 : 1) : 0 }],
           },
         ]}

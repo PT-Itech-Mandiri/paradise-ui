@@ -22,6 +22,7 @@ import {
   IconXboxX,
 } from "@/registry/paradise/lib/icons";
 import { TopLayer, useTopLayer } from "@/registry/paradise/lib/overlay";
+import { thrown } from "@/registry/paradise/lib/spring";
 import { letters, moves, useTheme } from "@/registry/paradise/lib/theme";
 import { Button } from "@/registry/paradise/ui/button";
 import { Spinner } from "@/registry/paradise/ui/spinner";
@@ -132,6 +133,7 @@ function One({
   const [held, setHeld] = React.useState(false);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
+  const last = useSharedValue(0);
   const { id, leaving } = item;
   React.useEffect(() => {
     if (own) setHere(true);
@@ -151,13 +153,14 @@ function One({
     },
     onUpdate: (e) => {
       "worklet";
+      last.set(Date.now());
       x.set(e.translationX);
       y.set(e.translationY > 0 ? e.translationY : e.translationY * 0.15);
     },
     onDeactivate: (e) => {
       "worklet";
-      const aside = Math.abs(e.translationX) > 90 || Math.abs(e.velocityX) > 700;
-      const down = e.translationY > 40 || e.velocityY > 700;
+      const aside = Math.abs(e.translationX) > 90 || Math.abs(thrown(e.velocityX, last)) > 700;
+      const down = e.translationY > 40 || thrown(e.velocityY, last) > 700;
       if (!e.canceled && (aside || down)) {
         if (aside) x.set(withTiming(Math.sign(e.translationX) * 500, { duration: AWAY }));
         else y.set(withTiming(200, { duration: AWAY }));

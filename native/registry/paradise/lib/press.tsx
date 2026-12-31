@@ -30,6 +30,7 @@ export function Press({
   const t = useTheme();
   const [down, setDown] = React.useState(false);
   const { scale, shift } = t.press;
+  const drop = t.depth.drop;
   return (
     <Moving
       accessible
@@ -51,7 +52,7 @@ export function Press({
         shifts && {
           transform:
             down && !t.still
-              ? [{ translateX: shift }, { translateY: shift }, { scale }]
+              ? [{ translateX: shift }, { translateY: drop }, { scale }]
               : [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }],
         },
         style as ViewStyle,

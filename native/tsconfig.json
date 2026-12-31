@@ -9,5 +9,5 @@
     "types": ["jest", "node"],
     "paths": { "@/*": ["./*"] }
   },
-  "include": ["registry", "demos", "gallery", "tests", "tools", "index.ts", "expo-env.d.ts"]
+  "include": ["registry", "demos", "docs", "gallery", "tests", "tools", "index.ts", "expo-env.d.ts"]
 }
