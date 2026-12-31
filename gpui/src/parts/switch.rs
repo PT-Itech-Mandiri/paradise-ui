@@ -6,7 +6,7 @@ use gpui::{App, ElementId, SharedString, Window, div, px};
 use gpui_base::transition;
 use std::rc::Rc;
 
-type Change = Rc<dyn Fn(bool, &mut Window, &mut App)>;
+type Change = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 
 /// On or off at once, without a save button. You keep the value: `on_change` says what it should become.
 #[derive(IntoElement)]
@@ -36,7 +36,7 @@ impl Switch {
         self.disabled = disabled;
         self
     }
-    pub fn on_change(mut self, then: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_change(mut self, then: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
         self.on_change = Some(Rc::new(then));
         self
     }
@@ -86,7 +86,7 @@ impl RenderOnce for Switch {
             .gap(px(10.))
             .text_size(m.fs_control)
             .map(|d| if self.disabled { d.opacity(0.5).cursor_not_allowed() } else { d.cursor_pointer() })
-            .when_some(self.on_change, |d, then| d.on_change(move |on, _, window, cx| then(on, window, cx)))
+            .when_some(self.on_change, |d, then| d.on_change(move |on, _, window, cx| then(&on, window, cx)))
             .child(track)
             .when(!self.silent, |d| d.child(self.label))
     }
