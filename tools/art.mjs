@@ -27,7 +27,9 @@ const lines = [
   "/** Pipo as SVG text, one constant a pose, so a bundle holds only those it uses. Written by tools/art.mjs. */",
 ];
 for (const [id, about] of Object.entries(POSES))
-  lines.push(`/** ${about}. */\nexport const ${id} =\n  ${JSON.stringify(less(await p.evaluate((i) => art(i, 0, 0, 600, 640), id)))};`);
+  lines.push(
+    `/** ${about}. */\nexport const ${id} =\n  ${JSON.stringify(less(await p.evaluate((i) => art(i, 0, 0, 600, 640), id)))};`,
+  );
 for (const to of [LIB, OUT]) writeFileSync(resolve(to, "pipo-poses.ts"), `${lines.join("\n")}\n`);
 const icons = await p.evaluate(() => icons());
 const word = (id) => (["map", "switch", "delete", "import", "in"].includes(id) ? `${id}Icon` : id);
@@ -40,5 +42,11 @@ const text = [
   ),
 ];
 for (const to of [LIB, OUT]) writeFileSync(resolve(to, "glyphs.ts"), `${text.join("\n")}\n`);
-console.log(icons.length, "icons", Object.keys(icons[0]), lines.join("").length, text.join("").length);
+console.log(
+  icons.length,
+  "icons",
+  Object.keys(icons[0]),
+  lines.join("").length,
+  text.join("").length,
+);
 await b.close();

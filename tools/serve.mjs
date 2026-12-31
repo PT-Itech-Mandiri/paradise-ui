@@ -17,11 +17,20 @@ export const serve = (port) =>
   new Promise((ready) => {
     const s = createServer(async (req, res) => {
       const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
-      const at = path.startsWith("/ui/") ? path.slice(4) || "index.html" : path.startsWith("/r/") ? path.slice(1) : null;
+      const at = path.startsWith("/ui/")
+        ? path.slice(4) || "index.html"
+        : path.startsWith("/r/")
+          ? path.slice(1)
+          : null;
       try {
         if (at === null) throw new Error("not here");
         const data = await readFile(join(DIST, at));
-        res.writeHead(200, { "content-type": TYPES[extname(at)] ?? "application/octet-stream", "access-control-allow-origin": "*" }).end(data);
+        res
+          .writeHead(200, {
+            "content-type": TYPES[extname(at)] ?? "application/octet-stream",
+            "access-control-allow-origin": "*",
+          })
+          .end(data);
       } catch {
         res.writeHead(404).end("Not found");
       }

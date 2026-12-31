@@ -5,11 +5,19 @@ import { extname, join } from "node:path";
 import { launch } from "./browser.mjs";
 
 const [dist, out] = process.argv.slice(2);
-const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const TYPE = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+};
 const s = createServer(async (q, r) => {
   const f = join(dist, q.url === "/" ? "index.html" : q.url.split("?")[0]);
   try {
-    r.writeHead(200, { "content-type": TYPE[extname(f)] ?? "application/octet-stream" }).end(await readFile(f));
+    r.writeHead(200, { "content-type": TYPE[extname(f)] ?? "application/octet-stream" }).end(
+      await readFile(f),
+    );
   } catch {
     r.writeHead(404).end();
   }

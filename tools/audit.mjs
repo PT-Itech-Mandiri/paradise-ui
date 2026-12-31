@@ -5,10 +5,18 @@ import { resolve } from "node:path";
 import { site } from "./browser.mjs";
 
 const args = process.argv.slice(2);
-const styles = (args.find((a) => /lobby|steel|outline|pop/.test(a)) ?? "lobby,steel,outline,pop").split(",");
-const want = (a) => args.includes(a) || !args.some((x) => ["axe", "keys", "shift", "narrow"].includes(x));
-const axe = readFileSync(resolve(import.meta.dirname, "../node_modules/axe-core/axe.min.js"), "utf8");
-const SCREENS = ["dashboard", "orders", "product", "quotation", "settings", "inbox", "sign-in"].map((s) => `screens/${s}`);
+const styles = (
+  args.find((a) => /lobby|steel|outline|pop/.test(a)) ?? "lobby,steel,outline,pop"
+).split(",");
+const want = (a) =>
+  args.includes(a) || !args.some((x) => ["axe", "keys", "shift", "narrow"].includes(x));
+const axe = readFileSync(
+  resolve(import.meta.dirname, "../node_modules/axe-core/axe.min.js"),
+  "utf8",
+);
+const SCREENS = ["dashboard", "orders", "product", "quotation", "settings", "inbox", "sign-in"].map(
+  (s) => `screens/${s}`,
+);
 const { go, end } = await site(Number(process.env.PORT ?? 4471));
 const bad = [];
 const check = (ok, what) => {
@@ -24,32 +32,68 @@ if (want("axe"))
         const r = await p.evaluate(() => axe.run(document, { resultTypes: ["violations"] }));
         const v = r.violations.filter((x) => ["serious", "critical"].includes(x.impact));
         check(!v.length, `axe ${style} ${mode} ${path}`);
-        for (const x of v) console.log(`     ${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 3).map((n) => `${n.target.join(" ").slice(0, 110)} ${(n.any[0]?.message ?? n.all[0]?.message ?? "").slice(0, 160)}`).join("\n       ")}`);
+        for (const x of v)
+          console.log(
+            `     ${x.id} (${x.nodes.length}): ${x.nodes
+              .slice(0, 3)
+              .map(
+                (n) =>
+                  `${n.target.join(" ").slice(0, 110)} ${(n.any[0]?.message ?? n.all[0]?.message ?? "").slice(0, 160)}`,
+              )
+              .join("\n       ")}`,
+          );
         await p.context().close();
       }
 if (want("narrow"))
   for (const style of styles)
-    for (const path of [...SCREENS, "board", "home", "start", "themes", "view/phones", "components/data-table"]) {
+    for (const path of [
+      ...SCREENS,
+      "board",
+      "home",
+      "start",
+      "themes",
+      "view/phones",
+      "components/data-table",
+    ]) {
       const p = await go(path, { style }, { width: 360, height: 740 }, { wait: 700, touch: true });
       const wide = await p.evaluate(() => {
         const w = document.documentElement.scrollWidth;
-        return w <= 360 ? 0 : [...document.querySelectorAll("body *")].filter((e) => {
+        return w <= 360
+          ? 0
+          : [...document.querySelectorAll("body *")]
+              .filter((e) => {
                 const r = e.getBoundingClientRect();
                 let up = e.parentElement;
-                while (up && !/auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowX)) up = up.parentElement;
+                while (up && !/auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowX))
+                  up = up.parentElement;
                 return r.right > 360.5 && (!up || up === document.body);
-              }).slice(0, 4).map((e) => `${e.tagName}.${String(e.className).slice(0, 60)}`).concat(String(w));
+              })
+              .slice(0, 4)
+              .map((e) => `${e.tagName}.${String(e.className).slice(0, 60)}`)
+              .concat(String(w));
       });
       check(!wide, `360 pixels ${style} ${path}${wide ? ` ${wide.join(" | ")}` : ""}`);
       const small = await p.evaluate(() =>
-        [...document.querySelectorAll("button,a[href],[role=checkbox],[role=radio],[role=switch],[role=tab]")]
-          .filter((e) => e.offsetParent && !e.closest("p,td,li,nav,th,[data-slot=calendar],[role=radiogroup],pre") && !e.classList.contains("sr-only"))
+        [
+          ...document.querySelectorAll(
+            "button,a[href],[role=checkbox],[role=radio],[role=switch],[role=tab]",
+          ),
+        ]
+          .filter(
+            (e) =>
+              e.offsetParent &&
+              !e.closest("p,td,li,nav,th,[data-slot=calendar],[role=radiogroup],pre") &&
+              !e.classList.contains("sr-only"),
+          )
           .filter((e) => {
             const r = e.getBoundingClientRect();
             const a = getComputedStyle(e, "::after");
             return r.width > 1 && Math.max(r.height, Number.parseFloat(a.height) || 0) < 31.5;
           })
-          .map((e) => `${e.tagName} ${e.getAttribute("aria-label") ?? e.textContent?.slice(0, 20)} ${Math.round(e.getBoundingClientRect().height)}`),
+          .map(
+            (e) =>
+              `${e.tagName} ${e.getAttribute("aria-label") ?? e.textContent?.slice(0, 20)} ${Math.round(e.getBoundingClientRect().height)}`,
+          ),
       );
       if (small.length) console.log("     small to touch:", small.slice(0, 6).join("; "));
       await p.context().close();
@@ -58,9 +102,16 @@ if (want("shift")) {
   /** Where things on the page are before and while something is open. */
   const mark = (p) =>
     p.evaluate(() => {
-      const box = (e) => ((r) => [r.x, r.y, r.width].map(Math.round).join())(e.getBoundingClientRect());
-      const all = [...document.querySelectorAll("#root [data-slot], #root main *")].map((e) => [e, box(e)]);
-      window.moved = () => all.filter(([e, was]) => e.isConnected && box(e) !== was).map(([e, was]) => `${e.tagName} ${e.dataset.slot ?? ""} ${String(was)} > ${box(e)}`);
+      const box = (e) =>
+        ((r) => [r.x, r.y, r.width].map(Math.round).join())(e.getBoundingClientRect());
+      const all = [...document.querySelectorAll("#root [data-slot], #root main *")].map((e) => [
+        e,
+        box(e),
+      ]);
+      window.moved = () =>
+        all
+          .filter(([e, was]) => e.isConnected && box(e) !== was)
+          .map(([e]) => `${e.tagName} ${e.dataset.slot ?? ""} now ${box(e)}`);
     });
   for (const [path, name, role] of [
     ["screens/dashboard", /^Search/, "button"],
@@ -82,13 +133,22 @@ if (want("shift")) {
     await p.waitForTimeout(450);
     const moved = await p.evaluate(() => window.moved());
     const open = await p.evaluate(() => !!document.querySelector("[data-open]"));
-    check(open && !moved.length, `nothing moves when ${name} opens on ${path}${open ? "" : " (it did not open)"} ${moved.slice(0, 3).join(" | ")}`);
+    check(
+      open && !moved.length,
+      `nothing moves when ${name} opens on ${path}${open ? "" : " (it did not open)"} ${moved.slice(0, 3).join(" | ")}`,
+    );
     await p.context().close();
   }
 }
 if (want("keys")) {
   const p = await go("components/dialog", {}, { width: 1280, height: 800 });
-  const at = () => p.evaluate(() => document.activeElement?.getAttribute("aria-label") || document.activeElement?.textContent?.slice(0, 40) || document.activeElement?.tagName);
+  const at = () =>
+    p.evaluate(
+      () =>
+        document.activeElement?.getAttribute("aria-label") ||
+        document.activeElement?.textContent?.slice(0, 40) ||
+        document.activeElement?.tagName,
+    );
   const keys = async (...k) => {
     for (const x of k) await p.keyboard.press(x);
     await p.waitForTimeout(260);
@@ -96,11 +156,20 @@ if (want("keys")) {
   await p.getByRole("button", { name: "Ask for a price" }).focus();
   await keys("Enter");
   check(await p.getByRole("dialog").isVisible(), "dialog: Enter opens it");
-  check(await p.evaluate(() => !!document.activeElement?.closest("[role=dialog]")), "dialog: the focus goes into it");
+  check(
+    await p.evaluate(() => !!document.activeElement?.closest("[role=dialog]")),
+    "dialog: the focus goes into it",
+  );
   for (let i = 0; i < 9; i++) await p.keyboard.press("Tab");
-  check(await p.evaluate(() => !!document.activeElement?.closest("[role=dialog]")), "dialog: Tab stays in it");
+  check(
+    await p.evaluate(() => !!document.activeElement?.closest("[role=dialog]")),
+    "dialog: Tab stays in it",
+  );
   await keys("Escape");
-  check((await p.getByRole("dialog").count()) === 0 && (await at()) === "Ask for a price", "dialog: Esc closes it and the focus goes back");
+  check(
+    (await p.getByRole("dialog").count()) === 0 && (await at()) === "Ask for a price",
+    "dialog: Esc closes it and the focus goes back",
+  );
   const open = async (path) => {
     await p.goto(`${p.url().split("#")[0]}#/${path}`);
     await p.waitForTimeout(500);
@@ -123,22 +192,37 @@ if (want("keys")) {
   await p.waitForTimeout(200);
   check((await p.getByRole("option").count()) === 1, "combobox: typing leaves the one that fits");
   await keys("ArrowDown", "Enter");
-  check((await p.getByRole("combobox", { name: "One" }).inputValue()) === "Port Placeholder", "combobox: Enter takes it");
+  check(
+    (await p.getByRole("combobox", { name: "One" }).inputValue()) === "Port Placeholder",
+    "combobox: Enter takes it",
+  );
   await p.getByRole("combobox", { name: "Several" }).focus();
   await keys("Backspace");
-  check((await p.getByRole("button", { name: "Remove Packing list" }).count()) === 0, "combobox: Backspace takes the last chip away");
+  check(
+    (await p.getByRole("button", { name: "Remove Packing list" }).count()) === 0,
+    "combobox: Backspace takes the last chip away",
+  );
   await open("components/data-table");
   await p.getByRole("button", { name: "Tons", exact: true }).focus();
   await keys("Enter");
-  check((await p.getByRole("columnheader", { name: "Tons" }).getAttribute("aria-sort")) === "ascending", "table: Enter sorts");
+  check(
+    (await p.getByRole("columnheader", { name: "Tons" }).getAttribute("aria-sort")) === "ascending",
+    "table: Enter sorts",
+  );
   await p.getByRole("checkbox").nth(1).focus();
   await keys("Space");
-  check((await p.getByRole("checkbox").nth(1).getAttribute("aria-checked")) === "true", "table: Space chooses a row");
+  check(
+    (await p.getByRole("checkbox").nth(1).getAttribute("aria-checked")) === "true",
+    "table: Space chooses a row",
+  );
   await p.getByRole("button", { name: "Page 2" }).focus();
   await keys("Enter");
   check((await at()) === "Page 2", "table: the focus stays on the page that was pressed");
   await keys("Control+k");
-  check((await p.getByRole("dialog", { name: "Commands" }).count()) === 1, "command: Ctrl K opens it");
+  check(
+    (await p.getByRole("dialog", { name: "Commands" }).count()) === 1,
+    "command: Ctrl K opens it",
+  );
   await p.keyboard.type("dashb");
   await p.waitForTimeout(200);
   await keys("Enter");

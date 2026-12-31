@@ -6,20 +6,41 @@ import { serve } from "./serve.mjs";
 
 export async function launch() {
   const base = `${homedir()}/.cache/ms-playwright/`;
-  const dir = `${base}${readdirSync(base).filter((d) => d.startsWith("chromium_headless_shell")).sort().at(-1)}/`;
+  const dir = `${base}${readdirSync(base)
+    .filter((d) => d.startsWith("chromium_headless_shell"))
+    .sort()
+    .at(-1)}/`;
   const sub = readdirSync(dir).find((d) => existsSync(`${dir}${d}/chrome-headless-shell`));
-  return chromium.launch({ executablePath: `${dir}${sub}/chrome-headless-shell`, args: ["--disable-gpu", "--font-render-hinting=none"] });
+  return chromium.launch({
+    executablePath: `${dir}${sub}/chrome-headless-shell`,
+    args: ["--disable-gpu", "--font-render-hinting=none"],
+  });
 }
 export async function site(PORT = 4471) {
   const server = await serve(PORT);
   const b = await launch();
   /** A page in a look: `go("frame/dashboard", { style: "pop", mode: "dark" }, { width: 390, height: 844 })`. */
   const go = async (path, look = {}, size = { width: 1440, height: 900 }, o = {}) => {
-    const c = await b.newContext({ viewport: size, reducedMotion: o.motion ? "no-preference" : "reduce", deviceScaleFactor: o.scale ?? 1, hasTouch: o.touch ?? false, isMobile: o.touch ?? false });
+    const c = await b.newContext({
+      viewport: size,
+      reducedMotion: o.motion ? "no-preference" : "reduce",
+      deviceScaleFactor: o.scale ?? 1,
+      hasTouch: o.touch ?? false,
+      isMobile: o.touch ?? false,
+    });
     const p = await c.newPage();
     p.on("pageerror", (e) => console.log("ERR", path, e.message));
-    p.on("console", (m) => m.type() === "error" && console.log("LOG", path, m.text().slice(0, 300)));
-    await p.addInitScript((l) => localStorage.setItem("paradise-ui", JSON.stringify(l)), { style: "lobby", accent: "red", density: null, mode: "light", ...look });
+    p.on(
+      "console",
+      (m) => m.type() === "error" && console.log("LOG", path, m.text().slice(0, 300)),
+    );
+    await p.addInitScript((l) => localStorage.setItem("paradise-ui", JSON.stringify(l)), {
+      style: "lobby",
+      accent: "red",
+      density: null,
+      mode: "light",
+      ...look,
+    });
     await p.goto(`http://127.0.0.1:${PORT}/ui/#/${path}`);
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(o.wait ?? 350);

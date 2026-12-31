@@ -108,28 +108,28 @@ function Numbers({
   return (
     <div className="sr-only">
       <table>
-      <caption>{label}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{x}</th>
-          {series.map((s) => (
-            <th key={s.key} scope="col">
-              {s.label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {data.map((d) => (
-          <tr key={String(d[x])}>
-            <th scope="row">{d[x]}</th>
+        <caption>{label}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{x}</th>
             {series.map((s) => (
-              <td key={s.key}>{format(Number(d[s.key]))}</td>
+              <th key={s.key} scope="col">
+                {s.label}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {data.map((d) => (
+            <tr key={String(d[x])}>
+              <th scope="row">{d[x]}</th>
+              {series.map((s) => (
+                <td key={s.key}>{format(Number(d[s.key]))}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
