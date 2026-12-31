@@ -1,9 +1,10 @@
-import { type Look as Choice, useLook } from "@/components/theme-switch";
-import { Card, CardBody, CardHeader, CardText, CardTitle } from "@/components/ui/card";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { SelectField } from "@/components/ui/select";
-import { Field, FieldGroup, FieldHelp, FieldLabel } from "@/components/ui/field";
-import { PageHeader } from "@/components/ui/top-bar";
+"use client";
+import { type Look as Choice, useLook } from "@/registry/paradise/lib/theme-switch";
+import { Card, CardBody, CardHeader, CardText, CardTitle } from "@/registry/paradise/ui/card";
+import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
+import { SelectField } from "@/registry/paradise/ui/select";
+import { Field, FieldGroup, FieldHelp, FieldLabel } from "@/registry/paradise/ui/field";
+import { PageHeader } from "@/registry/paradise/ui/top-bar";
 
 const STYLES: { value: Choice["style"]; label: string; note: string }[] = [
 {{styles}}
@@ -20,7 +21,7 @@ const MODES: { value: Choice["mode"]; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
-export function Look() {
+export function LookPage() {
   const { look, setLook } = useLook();
   const style = STYLES.find((s) => s.value === look.style);
   return (

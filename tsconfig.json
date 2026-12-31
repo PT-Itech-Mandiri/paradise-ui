@@ -15,5 +15,5 @@
     "paths": { "@/*": ["./*"] }
   },
   "include": ["registry", "themes", "docs", "app", "tests", "tools", "cli", "address.ts"],
-  "exclude": ["cli/template"]
+  "exclude": ["cli/starters/*/files"]
 }

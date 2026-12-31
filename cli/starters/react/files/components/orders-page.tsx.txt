@@ -1,9 +1,10 @@
+"use client";
 import { IconPlus, IconSearch, IconX } from "@tabler/icons-react";
 import * as React from "react";
-import { Badge, type BadgeVariant } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { type Column, DataTable } from "@/components/ui/data-table";
+import { Badge, type BadgeVariant } from "@/registry/paradise/ui/badge";
+import { Button } from "@/registry/paradise/ui/button";
+import { Card } from "@/registry/paradise/ui/card";
+import { type Column, DataTable } from "@/registry/paradise/ui/data-table";
 import {
   Dialog,
   DialogBody,
@@ -14,17 +15,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Empty } from "@/components/ui/empty";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Form } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { NumberField } from "@/components/ui/number-field";
-import { SelectField } from "@/components/ui/select";
-import { toast } from "@/components/ui/toast";
-import { PageHeader } from "@/components/ui/top-bar";
-import { ORDERS, type Order, type State } from "@/data/orders";
+} from "@/registry/paradise/ui/dialog";
+import { Empty } from "@/registry/paradise/ui/empty";
+import { Field, FieldError, FieldLabel } from "@/registry/paradise/ui/field";
+import { Form } from "@/registry/paradise/ui/form";
+import { Input } from "@/registry/paradise/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/registry/paradise/ui/input-group";
+import { NumberField } from "@/registry/paradise/ui/number-field";
+import { SelectField } from "@/registry/paradise/ui/select";
+import { toast } from "@/registry/paradise/ui/toast";
+import { PageHeader } from "@/registry/paradise/ui/top-bar";
+import { ORDERS, type Order, type State } from "@/registry/paradise/lib/orders";
 
 const STATE: Record<State, { label: string; variant: BadgeVariant }> = {
   open: { label: "Open", variant: "info" },
@@ -54,7 +55,7 @@ const COLUMNS: Column<Order>[] = [
   },
 ];
 
-export function Orders() {
+export function OrdersPage() {
   const [orders, setOrders] = React.useState(ORDERS);
   const [words, setWords] = React.useState("");
   const [state, setState] = React.useState("all");

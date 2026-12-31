@@ -15,12 +15,12 @@ export default defineConfig({
       "registry/paradise/lib/paradise-themes.css",
       "tools/schema",
       "registry/paradise/assets",
-      "cli/template",
+      "cli/starters/*/files",
     ],
   },
   test: { include: ["tests/**/*.test.{ts,tsx}"], environment: "happy-dom" },
   lint: {
-    ignorePatterns: ["dist", "tools/schema", "registry/paradise/assets", "cli/template"],
+    ignorePatterns: ["dist", "tools/schema", "registry/paradise/assets", "cli/starters/*/files"],
     options: { typeAware: true, typeCheck: true },
   },
 });

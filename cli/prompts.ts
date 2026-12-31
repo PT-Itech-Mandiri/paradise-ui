@@ -33,6 +33,9 @@ export type Tool = "pnpm" | "npm" | "bun";
 /** The start of every command. Bun has no word for running a tarball, so it borrows the one of npm. */
 export const runner = (address: string, tool: Tool = "pnpm") =>
   `${tool === "pnpm" ? "pnpm dlx" : "npx --yes"} ${address}/r/paradise-ui.tgz`;
+export const dev = (tool: Tool = "pnpm") => (tool === "pnpm" ? "pnpm dev" : `${tool} run dev`);
+/** npx runs our command for bun as well, so bun has to be named. */
+export const made = (tool: Tool) => (tool === "bun" ? " --pm bun" : "");
 /** The look as flags. What a style brings by itself is left out. */
 export const flags = (l: Look) =>
   `--style ${l.style} --accent ${l.accent}${l.density ? ` --density ${l.density}` : ""}${l.mode === "dark" ? " --mode dark" : ""}`;
@@ -93,7 +96,7 @@ const END = `Work through this list and say for each line that it holds, or what
 - axe finds nothing serious on those screens, if axe can run in this project.
 - No error in the console.`;
 
-function start(w: Words, l: Look, run: string) {
+function start(w: Words, l: Look, run: string, tool: Tool) {
   return `# Start a new app with Paradise UI
 
 You are starting a new web app: Vite, React, TypeScript, Tailwind 4 and Paradise UI, our company's component library on Base UI. Its parts are copied into the project as source files, the way of shadcn, so you can read them.
@@ -109,9 +112,9 @@ ${lookWords(w, l)}
 ## Order of work
 
 1. Make the app. Choose a short folder name.
-${code(`${run} new my-app ${flags(l)} --yes`)}
+${code(`${run} new my-app ${flags(l)}${made(tool)} --yes`)}
    It installs, and has a shell with a sidebar, one example screen (orders) and a page for the look. For Next.js it says how to go: that is \`create-next-app\` and then \`init\`.
-2. Go into the folder, run \`pnpm dev\` and look at it in a browser. Read \`AGENTS.md\`, \`src/shell.tsx\` and \`src/pages/orders.tsx\`: they show how the parts are meant to be put together.
+2. Go into the folder, run \`${dev(tool)}\` and look at it in a browser. Read \`AGENTS.md\`, \`src/shell.tsx\` and \`src/pages/orders.tsx\`: they show how the parts are meant to be put together.
 3. Write down the screens and what each one is for, in one line each. Show that to the person before you build.
 4. Replace the pages in \`src/shell.tsx\` with the real ones. Then build one screen at a time, starting with the one people will use most. Take the example away when the first real screen stands.
 5. For each screen: name the parts you will use, look at each with \`show\`, add what is missing, build it, and look at it at 1440 and 360 pixels before the next one.
@@ -165,7 +168,7 @@ ${lookWords(w, l)}
 **1. Know where you stand.** Read the project's own README, AGENTS.md or CLAUDE.md. Find the commands for its type check, linter, tests and build, and run them, so you know what failed before you came. The git tree has to be clean. Start the app and take a picture of every screen at 1440 and 360 pixels, in light and dark if it has both. Keep the pictures outside the project. They are what you compare with.
 
 **2. Audit.** Changes nothing.
-${code(`${run} audit --save before\n${run} audit --out /tmp/paradise-audit.md   # the whole list, with file and line`)}
+${code(`${run} audit --save before\n${run} audit --out ../paradise-audit.md   # the whole list, with file and line`)}
 
 **3. The safe part, by the tool.** Look first, then let it write.
 ${code(`${run} migrate ${flags(l)} --dry-run\n${run} migrate ${flags(l)}`)}
@@ -255,7 +258,7 @@ ${reach(w)}
 ## Order of work
 
 1. Run the tool. It reads the code and writes nothing into the project.
-${code(`${run} audit --out /tmp/paradise-audit.md\n${run} audit --json --out /tmp/paradise-audit.json`)}
+${code(`${run} audit --out ../paradise-audit.md\n${run} audit --json --out ../paradise-audit.json`)}
    If something is in the way of moving at all (Tailwind 3, React 18, no TypeScript), \`${run} migrate ${flags(l)} --dry-run\` says so, and also shows what the tool could do by itself. It needs a clean git tree and changes nothing with \`--dry-run\`.
 2. Do not trust it blindly. It reads code, so it guesses. Open ten places it calls "sure", ten "likely" and all it calls "have a look", and note where it is wrong.
 3. Look for what it cannot see. Start the app if you can do so without passwords or real data, and go through the main screens at 1440 and 360 pixels, in light and dark:
@@ -275,7 +278,7 @@ ${code(`${run} audit --out /tmp/paradise-audit.md\n${run} audit --json --out /tm
 - Parts of the app that do something Paradise UI has no part for.
 - The steps, and the questions somebody has to answer first.
 
-Keep it to two pages. The long list stays in /tmp/paradise-audit.md.
+Keep it to two pages. The long list stays in ../paradise-audit.md.
 
 ## What it is held against
 
@@ -299,7 +302,7 @@ Props and examples of all parts: ${w.address}/r/llms-full.txt
 }
 export function promptFor(id: PromptId, w: Words, l: Look, tool: Tool = "pnpm") {
   const run = runner(w.address, tool);
-  return (id === "new" ? start : id === "migrate" ? migrate : check)(w, l, run);
+  return (id === "new" ? start : id === "migrate" ? migrate : check)(w, l, run, tool);
 }
 /** For one part, from its page in the showcase. */
 export function promptForPart(

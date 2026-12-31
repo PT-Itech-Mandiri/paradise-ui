@@ -93,10 +93,12 @@ function installed(root: string, name: string) {
     }
   }
 }
-export function project(folder: string): Project {
+/** With `changes` it is the project as it will be once they are written. */
+export function project(folder: string, changes?: ReadonlyMap<string, string | null>): Project {
   const root = resolve(folder);
-  const has = (f: string) => existsSync(join(root, f));
-  const read = (f: string) => readFileSync(join(root, f), "utf8");
+  const has = (f: string) =>
+    changes?.has(f) ? changes.get(f) !== null : existsSync(join(root, f));
+  const read = (f: string) => changes?.get(f) ?? readFileSync(join(root, f), "utf8");
   if (!has("package.json"))
     throw new Stop(
       `${root} has no package.json. Go into the folder of the app, or name it: paradise-ui <command> <folder>.`,
@@ -144,7 +146,8 @@ export function project(folder: string): Project {
   const said2 = (components?.tailwind as { css?: string } | undefined)?.css;
   let css = said2 && has(said2) ? said2 : null;
   css ??=
-    files(root).find((f) => f.endsWith(".css") && /@import\s+["']tailwindcss["']/.test(read(f))) ??
+    [...(changes?.keys() ?? []), ...files(root)].find(
+      (f) => f.endsWith(".css") && has(f) && /@import\s+["']tailwindcss["']/.test(read(f))) ??
     null;
 
   const locks = (

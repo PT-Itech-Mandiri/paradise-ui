@@ -1,0 +1,274 @@
+/**
+ * Every framework Paradise UI starts from, one entry each, for the command, the docs and the prompts. No Node in here: the
+ * site reads it too. What an entry does beyond its official command is in `starters/<id>.ts`, its files in `starters/<id>/files/`.
+ */
+export type Group = "react" | "html" | "native";
+export const FRAMEWORK_GROUPS: Record<Group, string> = {
+  react: "React",
+  html: "HTML and CSS",
+  native: "Phone apps",
+};
+export type Framework = {
+  /** As in `paradise-ui new my-app --framework <id>`. */
+  id: string;
+  name: string;
+  group: Group;
+  /** One line: what you get. */
+  about: string;
+  language: string;
+  /** False while its starter does not pass every check. Then the command and the site leave it out. */
+  ready: boolean;
+  /** Programs a person needs, other than Node. */
+  needs: string[];
+  /**
+   * How it is made: the framework's own command, so it never goes stale. `npm` runs with pnpm dlx, npx or bunx. `own` means
+   * that there is no such command and all files come from `starters/<id>/files/`. {name} is the folder, {pm} the package manager.
+   */
+  made: { by: "npm" | "composer" | "own"; args: string[] };
+  /** What `init` does in a project that is there, and `add` after it, in one or two sentences. */
+  added: string;
+  /** Starts it. {run} is `pnpm`, `npm run` or `bun run`. */
+  run: string;
+  /** Where it answers then, or null when it is not in a browser. */
+  opens: string | null;
+  /** Which parts `add` puts in: the React ones, plain CSS classes, or the ones for React Native. */
+  parts: "react" | "css" | "native";
+  /** How `init`, `add` and `audit` know it: the first entry with one of these packages or files. */
+  find: { deps?: string[]; files?: string[] };
+  /** Plain sentences for the docs. `not` says honestly what is missing. */
+  works: string[];
+  not: string[];
+  docs: string;
+};
+
+const REACT_ADDED =
+  "Adds the theme, our fonts and the address of the parts. The parts come in as source files you own.";
+/* React: branch wip/ui-start. The order counts for `find`: the special ones stand before plain Vite. */
+const REACT: Framework[] = [
+  {
+    id: "vite",
+    name: "Vite",
+    group: "react",
+    about: "A React app that runs in the browser. The usual choice for an internal tool.",
+    language: "TypeScript",
+    ready: true,
+    needs: [],
+    made: {
+      by: "npm",
+      args: ["create-vite@latest", "{name}", "--template", "react-ts", "--no-interactive"],
+    },
+    added: REACT_ADDED,
+    run: "{run} dev",
+    opens: "http://localhost:5173",
+    parts: "react",
+    find: { deps: ["vite"] },
+    works: ["Every part", "Changing the look while the app runs"],
+    not: ["Pages made on a server. Take Next.js, TanStack Start or React Router for those."],
+    docs: "https://vite.dev/guide/",
+  },
+  {
+    id: "viteplus",
+    name: "Vite+",
+    group: "react",
+    about: "The same app with one tool for checking, testing and building.",
+    language: "TypeScript",
+    ready: false,
+    needs: [],
+    made: {
+      by: "npm",
+      args: [
+        "create-vite-plus@latest",
+        "vite",
+        "--directory",
+        "{name}",
+        "--package-manager",
+        "{pm}",
+        "--no-interactive",
+        "--no-agent",
+        "--no-editor",
+        "--no-git",
+        "--no-hooks",
+        "--",
+        "--template",
+        "react-ts",
+      ],
+    },
+    added: REACT_ADDED,
+    run: "{run} dev",
+    opens: "http://localhost:5173",
+    parts: "react",
+    find: { deps: ["vite-plus"] },
+    works: ["Every part", "Changing the look while the app runs"],
+    not: [],
+    docs: "https://viteplus.dev/guide/",
+  },
+  {
+    id: "next",
+    name: "Next.js",
+    group: "react",
+    about: "React with pages made on the server.",
+    language: "TypeScript",
+    ready: false,
+    needs: [],
+    made: {
+      by: "npm",
+      args: [
+        "create-next-app@latest",
+        "{name}",
+        "--ts",
+        "--tailwind",
+        "--app",
+        "--src-dir",
+        "--import-alias",
+        "@/*",
+        "--use-{pm}",
+        "--skip-install",
+        "--disable-git",
+        "--yes",
+      ],
+    },
+    added: REACT_ADDED,
+    run: "{run} dev",
+    opens: "http://localhost:3000",
+    parts: "react",
+    find: { deps: ["next"] },
+    works: ["Every part", "Server components round our parts"],
+    not: [],
+    docs: "https://nextjs.org/docs",
+  },
+  {
+    id: "tanstack",
+    name: "TanStack Start",
+    group: "react",
+    about: "React with typed routes and server functions.",
+    language: "TypeScript",
+    ready: false,
+    needs: [],
+    made: {
+      by: "npm",
+      args: [
+        "@tanstack/cli@latest",
+        "create",
+        "{name}",
+        "--framework",
+        "React",
+        "--package-manager",
+        "{pm}",
+        "--no-examples",
+        "--no-toolchain",
+        "--no-install",
+        "--no-git",
+        "--non-interactive",
+        "--yes",
+      ],
+    },
+    added: REACT_ADDED,
+    run: "{run} dev",
+    opens: "http://localhost:3000",
+    parts: "react",
+    find: { deps: ["@tanstack/react-start"] },
+    works: ["Every part"],
+    not: [],
+    docs: "https://tanstack.com/start/latest",
+  },
+  {
+    id: "react-router",
+    name: "React Router",
+    group: "react",
+    about: "React with routes, loaders and forms, made on the server.",
+    language: "TypeScript",
+    ready: false,
+    needs: [],
+    made: {
+      by: "npm",
+      args: [
+        "create-react-router@latest",
+        "{name}",
+        "--yes",
+        "--no-install",
+        "--no-git-init",
+        "--no-agent-skills",
+      ],
+    },
+    added: REACT_ADDED,
+    run: "{run} dev",
+    opens: "http://localhost:5173",
+    parts: "react",
+    find: { deps: ["@react-router/dev"] },
+    works: ["Every part"],
+    not: [],
+    docs: "https://reactrouter.com/start/framework/installation",
+  },
+  {
+    id: "astro",
+    name: "Astro",
+    group: "react",
+    about: "Mostly still pages, with our React parts where something moves.",
+    language: "TypeScript",
+    ready: false,
+    needs: [],
+    made: {
+      by: "npm",
+      args: [
+        "create-astro@latest",
+        "{name}",
+        "--template",
+        "minimal",
+        "--no-install",
+        "--no-git",
+        "--no-ai",
+        "--yes",
+      ],
+    },
+    added: REACT_ADDED,
+    run: "{run} dev",
+    opens: "http://localhost:4321",
+    parts: "react",
+    find: { deps: ["astro"] },
+    works: ["Every part, inside a React island"],
+    not: ["Parts of one island do not know those of another: put what belongs together in one."],
+    docs: "https://docs.astro.build",
+  },
+  {
+    id: "laravel-react",
+    name: "Laravel with Inertia and React",
+    group: "react",
+    about: "Laravel behind, React in front, with sign-in ready.",
+    language: "PHP and TypeScript",
+    ready: false,
+    needs: ["PHP 8.4", "Composer"],
+    made: {
+      by: "composer",
+      args: ["create-project", "laravel/react-starter-kit", "{name}", "--no-interaction"],
+    },
+    added: REACT_ADDED,
+    run: "composer run dev",
+    opens: "http://localhost:8000",
+    parts: "react",
+    find: { deps: ["@inertiajs/react"] },
+    works: ["Every part"],
+    not: [],
+    docs: "https://laravel.com/docs/starter-kits",
+  },
+];
+/* HTML and CSS: branch wip/ui-html. */
+const HTML: Framework[] = [];
+/* Phone apps: branch wip/ui-native. */
+const NATIVE: Framework[] = [];
+
+export const ALL_FRAMEWORKS: Framework[] = [...REACT, ...HTML, ...NATIVE];
+export const FRAMEWORKS: Framework[] = ALL_FRAMEWORKS.filter((f) => f.ready);
+/** Special ones first: a project with Next.js, Astro or Vite+ in it may have `vite` as well. */
+export function frameworkOf(
+  deps: Record<string, string>,
+  has: (file: string) => boolean,
+): Framework | null {
+  const fits = (f: Framework) =>
+    f.find.deps?.some((d) => d in deps) || f.find.files?.some((n) => has(n));
+  const last = ["vite"];
+  return (
+    ALL_FRAMEWORKS.find((f) => !last.includes(f.id) && fits(f)) ??
+    ALL_FRAMEWORKS.find((f) => last.includes(f.id) && fits(f)) ??
+    null
+  );
+}

@@ -166,12 +166,26 @@ export function data(): Data {
 export function folder(to: string, all: Data) {
   rmSync(to, { recursive: true, force: true });
   mkdirSync(to, { recursive: true });
-  for (const f of readdirSync(join(ROOT, "cli")).filter((f) => f.endsWith(".ts")))
-    writeFileSync(
-      join(to, f.replace(/ts$/, "js")),
-      stripTypeScriptTypes(read(`cli/${f}`)).replaceAll(/(from\s+"\.\/[\w-]+)\.ts"/g, '$1.js"'),
-    );
-  cpSync(join(ROOT, "cli/template"), join(to, "template"), { recursive: true });
+  // What a starter puts into an app lies in a folder `files` and goes along as it is.
+  const walk = (dir: string) => {
+    mkdirSync(join(to, dir), { recursive: true });
+    for (const e of readdirSync(join(ROOT, "cli", dir), { withFileTypes: true })) {
+      const f = join(dir, e.name);
+      if (e.isDirectory() && e.name === "files")
+        cpSync(join(ROOT, "cli", f), join(to, f), { recursive: true });
+      else if (e.isDirectory()) walk(f);
+      else if (f.endsWith(".ts"))
+        writeFileSync(
+          join(to, f.replace(/ts$/, "js")),
+          stripTypeScriptTypes(read(`cli/${f}`)).replaceAll(
+            /(from\s+"\.{1,2}\/[\w./-]+)\.ts"/g,
+            '$1.js"',
+          ),
+        );
+      else if (f !== "package.json") cpSync(join(ROOT, "cli", f), join(to, f));
+    }
+  };
+  walk("");
   const own = JSON.parse(read("cli/package.json")) as {
     version: string;
     dependencies: Record<string, string>;
