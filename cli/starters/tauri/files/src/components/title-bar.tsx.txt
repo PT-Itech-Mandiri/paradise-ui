@@ -29,7 +29,8 @@ function Bar({ title }: { title: string }) {
   }, [shown]);
   if (!shown) return null;
   return (
-    <header
+    <section
+      aria-label="Window"
       data-slot="title-bar"
       data-tauri-drag-region
       className="z-100 flex h-(--title-bar) shrink-0 items-center border-b border-border bg-background text-(length:--fs-small) text-foreground select-none data-idle:text-muted-foreground"
@@ -60,7 +61,7 @@ function Bar({ title }: { title: string }) {
           </WindowButton>
         </div>
       )}
-    </header>
+    </section>
   );
 }
 function WindowButton({

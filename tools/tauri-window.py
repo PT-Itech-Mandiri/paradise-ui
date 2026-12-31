@@ -1,6 +1,6 @@
 # tauri-window.py <program> <folder>: opens a built Tauri app in a screen of its own (Xvfb), looks at it and presses its
-# buttons. Linux only, without a window manager: so no maximise here. It needs Xvfb, ffmpeg, libX11 and libXtst.
-import ctypes, os, shutil, subprocess, sys, tempfile, time
+# buttons. Linux only, without a window manager: so no maximise here. It needs Xvfb, libX11 and libXtst.
+import ctypes, os, shutil, struct, subprocess, sys, tempfile, time, zlib
 
 program, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
@@ -13,6 +13,9 @@ screen = subprocess.Popen(["Xvfb", SCREEN, "-screen", "0", "1280x800x24", "-noli
 time.sleep(1)
 x11, xtst = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXtst.so.6")
 x11.XOpenDisplay.restype = ctypes.c_void_p
+x11.XGetImage.restype = ctypes.c_void_p
+x11.XGetImage.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int, ctypes.c_uint, ctypes.c_uint, ctypes.c_ulong, ctypes.c_int]
+x11.XDefaultRootWindow.restype = ctypes.c_ulong
 display = ctypes.c_void_p(x11.XOpenDisplay(SCREEN.encode()))
 bad = 0
 
@@ -21,9 +24,18 @@ def said(what, ok, more=""):
     bad += not ok
     print("ok  " if ok else "BAD ", what, more, flush=True)
 def picture(name):
-    file = f"{out}/{name}.png"
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "x11grab", "-video_size", "1280x800", "-i", SCREEN, "-frames:v", "1", "-update", "1", file], check=True)
-    return subprocess.run(["ffmpeg", "-loglevel", "error", "-i", file, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE).stdout
+    """The whole screen as RGB, and as a PNG in the folder."""
+    x11.XSync(display, 0)
+    at = x11.XGetImage(display, x11.XDefaultRootWindow(display), 0, 0, 1280, 800, 2 ** 32 - 1, 2)
+    raw = ctypes.string_at(ctypes.cast(at + 16, ctypes.POINTER(ctypes.c_void_p))[0], 1280 * 800 * 4)
+    x11.XDestroyImage(ctypes.c_void_p(at))
+    rgb = bytearray(1280 * 800 * 3)
+    rgb[0::3], rgb[1::3], rgb[2::3] = raw[2::4], raw[1::4], raw[0::4]
+    part = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    lines = b"".join(b"\0" + rgb[y * 3840:(y + 1) * 3840] for y in range(800))
+    with open(f"{out}/{name}.png", "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", 1280, 800, 8, 2, 0, 0, 0)) + part(b"IDAT", zlib.compress(lines, 6)) + part(b"IEND", b""))
+    return bytes(rgb)
 def press(x, y):
     xtst.XTestFakeMotionEvent(display, -1, x, y, 0)
     x11.XFlush(display); time.sleep(0.25)

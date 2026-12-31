@@ -11,6 +11,8 @@ type Conf = {
 const CSP = {
   "default-src": "'self'",
   "img-src": "'self' data: blob:",
+  // Vite writes the smallest font files into the CSS.
+  "font-src": "'self' data:",
   "connect-src": "ipc: http://ipc.localhost",
   "object-src": "'none'",
   "base-uri": "'none'",

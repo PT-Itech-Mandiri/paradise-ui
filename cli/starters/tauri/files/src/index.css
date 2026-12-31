@@ -26,3 +26,11 @@ body,
   height: auto;
   max-height: calc(100dvh - var(--title-bar, 0px));
 }
+
+/* Base UI writes these two into the page itself elsewhere. */
+.base-ui-disable-scrollbar {
+  scrollbar-width: none;
+}
+.base-ui-hide-native-reveal::-ms-reveal {
+  display: none;
+}

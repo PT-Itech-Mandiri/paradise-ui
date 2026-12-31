@@ -1,3 +1,4 @@
+import { CSPProvider } from "@base-ui/react/csp-provider";
 import * as React from "react";
 import { Frame } from "@/registry/paradise/components/frame";
 import { LookPage } from "@/registry/paradise/components/look-page";
@@ -13,7 +14,8 @@ const listen = (tell: () => void) => {
 export default function App() {
   const path = React.useSyncExternalStore(listen, () => location.hash.slice(1) || "/");
   return (
-    <>
+    // The policy of the window lets no part write a style tag. The rules of those tags stand in index.css.
+    <CSPProvider disableStyleElements>
       <TitleBar title="{{title}}" />
       <div className="window-body">
         <Frame
@@ -25,6 +27,6 @@ export default function App() {
           {path === "/look" ? <LookPage /> : <OrdersPage />}
         </Frame>
       </div>
-    </>
+    </CSPProvider>
   );
 }
