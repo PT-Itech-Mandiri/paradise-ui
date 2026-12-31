@@ -73,8 +73,8 @@ const tauri: Starter = {
   prepare(c) {
     tailwindVite(c);
     paths(c, "tsconfig.json", "./src");
-    // Its template stops at ES2020. Our parts use a little of ES2022, which every webview of Tauri 2 knows.
-    c.edit("tsconfig.json", (t) => t.replaceAll('"ES2020"', '"ES2022"'));
+    // Its template stops at ES2020. Our parts use a little of ES2023, which the webviews know since 2022 (Safari 15.4).
+    c.edit("tsconfig.json", (t) => t.replaceAll('"ES2020"', '"ES2023"'));
     c.put("src/index.css", '@import "tailwindcss";\n');
     c.edit("src/main.tsx", (t) => t.replace(/import App from .*\n/, '$&import "./index.css";\n'));
   },

@@ -23,6 +23,8 @@ class Screen:
         self.x11.XStringToKeysym.restype = ctypes.c_ulong
         self.x11.XKeysymToKeycode.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
         self.display = ctypes.c_void_p(self.x11.XOpenDisplay(name.encode()))
+        # A new screen has its pointer in the middle, where something in the window would look hovered.
+        self.over(2, self.HIGH - 2)
 
     def __enter__(self):
         return self
@@ -55,9 +57,12 @@ class Screen:
         i = (y * self.WIDE + x) * 3
         return tuple(raw[i:i + 3])
 
-    def press(self, x, y):
+    def over(self, x, y):
         self.xtst.XTestFakeMotionEvent(self.display, -1, x, y, 0)
         self.x11.XFlush(self.display)
+
+    def press(self, x, y):
+        self.over(x, y)
         time.sleep(0.25)
         for down in (1, 0):
             self.xtst.XTestFakeButtonEvent(self.display, 1, down, 0)
