@@ -1,4 +1,4 @@
-import { IconAlertCircle, IconInbox, IconInfoCircle } from "@/registry/paradise/lib/icons";
+import { IconBox, IconFile, IconMessage } from "@/registry/paradise/lib/icons";
 import { Tab, TabPanel, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 
 export default function Demo() {
@@ -6,15 +6,15 @@ export default function Demo() {
     <Tabs defaultValue="goods">
       <TabsList accessibilityLabel="Parts of the order">
         <Tab value="goods">
-          <IconInbox />
+          <IconBox />
           Goods
         </Tab>
         <Tab value="papers">
-          <IconInfoCircle />
+          <IconFile />
           Papers
         </Tab>
         <Tab value="talk">
-          <IconAlertCircle />
+          <IconMessage />
           Remarks
         </Tab>
       </TabsList>

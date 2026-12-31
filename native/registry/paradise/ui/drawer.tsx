@@ -67,7 +67,11 @@ export function Drawer({
 type Part = { render?: React.ReactElement; children?: React.ReactNode };
 export function DrawerTrigger({ render, children }: Part) {
   const { open, setOpen } = useOpen();
-  return drawAs(render, <Button />, { children, "aria-expanded": open, onPress: () => setOpen(true) });
+  return drawAs(render, <Button />, {
+    children,
+    "aria-expanded": open,
+    onPress: () => setOpen(true),
+  });
 }
 export function DrawerClose({ render, children }: Part) {
   const { setOpen } = useOpen();
@@ -152,11 +156,16 @@ export function DrawerContent({
   const shade = useAnimatedStyle(() => ({
     opacity: interpolate(y.get(), [0, Math.max(height.get(), 1)], [1, 0], "clamp"),
   }));
-  const value = React.useMemo(() => ({ title, pan, scrolled, inBody }), [title, pan, scrolled, inBody]);
+  const value = React.useMemo(
+    () => ({ title, pan, scrolled, inBody }),
+    [title, pan, scrolled, inBody],
+  );
   const round = { borderTopStartRadius: t.radius.box, borderTopEndRadius: t.radius.box };
   return (
     <Overlay shown={shown} onClose={close} title={title}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(20, 18, 30, 0.5)" }, shade]}>
+      <Animated.View
+        style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(20, 18, 30, 0.5)" }, shade]}
+      >
         {/* A finger beside the sheet closes it. A screen reader has the button for that. */}
         <Pressable
           style={{ flex: 1 }}
@@ -270,7 +279,12 @@ export function DrawerTitle({ style, ...props }: TextProps) {
 }
 export function DrawerDescription({ style, ...props }: TextProps) {
   const t = useTheme();
-  return <Text style={[letters(t, { size: t.size.fsControl, ink: "mutedForeground" }), style]} {...props} />;
+  return (
+    <Text
+      style={[letters(t, { size: t.size.fsControl, ink: "mutedForeground" }), style]}
+      {...props}
+    />
+  );
 }
 /** What is long scrolls here, and the head and the buttons stay. */
 export function DrawerBody({ style, children, ...props }: ViewProps) {
@@ -297,7 +311,13 @@ export function DrawerFooter({ style, children, ...props }: ViewProps) {
   return (
     <View
       style={[
-        { flexDirection: "row", gap: 8, padding: 20, borderTopWidth: 1, borderColor: t.colors.border },
+        {
+          flexDirection: "row",
+          gap: 8,
+          padding: 20,
+          borderTopWidth: 1,
+          borderColor: t.colors.border,
+        },
         style,
       ]}
       {...props}

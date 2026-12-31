@@ -1,7 +1,15 @@
 import * as React from "react";
-import { Pressable, Text, type TextProps, View, type ViewProps } from "react-native";
-import { wordsOf } from "@/registry/paradise/lib/children";
-import { IconAlertCircle } from "@/registry/paradise/lib/icons";
+import {
+  Pressable,
+  type StyleProp,
+  Text,
+  type TextProps,
+  View,
+  type ViewProps,
+  type ViewStyle,
+} from "react-native";
+import { dressed, wordsOf } from "@/registry/paradise/lib/children";
+import { IconAlertCircle, type IconProps } from "@/registry/paradise/lib/icons";
 import { letters, TOUCH, useTheme, web } from "@/registry/paradise/lib/theme";
 
 type Said = "label" | "help" | "error";
@@ -57,7 +65,8 @@ export function useField(own: {
       ...web({
         "aria-invalid": invalid || undefined,
         "aria-describedby":
-          c && [invalid && c.said.error && `${c.id}-error`, c.said.help && `${c.id}-help`]
+          c &&
+          [invalid && c.said.error && `${c.id}-error`, c.said.help && `${c.id}-help`]
             .filter(Boolean)
             .join(" "),
       }),
@@ -126,7 +135,7 @@ export function FieldError({
   children,
   style,
   ...props
-}: TextProps & { reserve?: boolean }) {
+}: Omit<TextProps, "style"> & { reserve?: boolean; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
   const wrong = React.use(Context)?.invalid ?? true;
   const c = useSay("error", children, wrong);
@@ -138,15 +147,25 @@ export function FieldError({
       nativeID={c ? `${c.id}-error` : undefined}
     >
       {wrong && (
-        <View style={{ flexDirection: "row", gap: 6 }}>
-          <View style={{ height: text.lineHeight, justifyContent: "center" }}>
-            <IconAlertCircle color={t.colors.destructive} size={t.size.fsSmall * 1.15} />
-          </View>
-          <Text style={[text, { flexShrink: 1 }, style]} {...props}>
-            {children}
-          </Text>
+        <View style={[{ flexDirection: "row", gap: 6 }, style]}>
+          {dressed(children, {
+            color: t.colors.destructive,
+            size: t.size.fsSmall * 1.1,
+            text,
+            props,
+          })}
         </View>
       )}
+    </View>
+  );
+}
+/** Before the words of an error, for a form where the colour alone is easy to miss. */
+export function FieldErrorIcon({ color, size }: IconProps) {
+  const t = useTheme();
+  // As high as the first line of the words.
+  return (
+    <View style={{ height: t.size.fsSmall * 1.5, justifyContent: "center" }}>
+      <IconAlertCircle color={color} size={size} />
     </View>
   );
 }

@@ -53,7 +53,9 @@ function ink(p: Paint, from: unknown): string {
   const [name, more] = Array.isArray(from) ? (from as string[]) : [];
   if (!name || p.alpha === 0) return see(p);
   if (more) throw new Error(`A colour is made of ${String(from)}, and one name was expected`);
-  return p.alpha === undefined || p.alpha === 1 ? camel(name) : `${camel(name)}/${Math.round(p.alpha * 100)}`;
+  return p.alpha === undefined || p.alpha === 1
+    ? camel(name)
+    : `${camel(name)}/${Math.round(p.alpha * 100)}`;
 }
 const paint = (path: string) => ink(token(path).$value as Paint, ours(at(path)).from);
 /** Each shadow as `[where, colour]`. One that cannot be seen is left out. */
@@ -69,7 +71,9 @@ function shadow(path: string): [string, string][] {
 /** One value, or four that differ, as a style to spread. Left and right are start and end, so they change places from right to left. */
 function edges(path: string, whole: string, parts: Record<string, string>) {
   if (isToken(at(path))) return { [whole]: num(path) };
-  return Object.fromEntries(Object.entries(parts).map(([side, style]) => [style, num(`${path}.${side}`)]));
+  return Object.fromEntries(
+    Object.entries(parts).map(([side, style]) => [style, num(`${path}.${side}`)]),
+  );
 }
 const lines = (path: string) =>
   edges(path, "borderWidth", {
@@ -128,7 +132,10 @@ function shape(id: string) {
     }
   return {
     radius: Object.fromEntries(
-      ["control", "field", "item", "box", "pop", "tag", "check", "bar"].map((k) => [k, n(`r-${k}`)]),
+      ["control", "field", "item", "box", "pop", "tag", "check", "bar"].map((k) => [
+        k,
+        n(`r-${k}`),
+      ]),
     ),
     line: {
       control: n("bw-control"),
@@ -189,7 +196,9 @@ function colours(id: string, mode: string) {
   };
 }
 const accent = (id: string, mode: string) =>
-  Object.fromEntries(names(`accent.${id}.${mode}`).map((k) => [camel(k), colour(`accent.${id}.${mode}.${k}`)]));
+  Object.fromEntries(
+    names(`accent.${id}.${mode}`).map((k) => [camel(k), colour(`accent.${id}.${mode}.${k}`)]),
+  );
 const density = (id: string) =>
   Object.fromEntries(names(`density.${id}`).map((k) => [camel(k), num(`density.${id}.${k}`)]));
 /** The name a font is loaded under: the one without "Variable". */
@@ -204,8 +213,16 @@ const fonts = Object.fromEntries(
 const roles = Object.fromEntries(
   names("type").flatMap((role) => {
     const t = token(`type.${role}.phone`);
-    const v = t.$value as { fontFamily: string; fontSize: string; fontWeight: number; lineHeight: number };
-    const { letterSpacingEm = 0, from } = ours(t) as { letterSpacingEm?: number; from?: Record<string, string> };
+    const v = t.$value as {
+      fontFamily: string;
+      fontSize: string;
+      fontWeight: number;
+      lineHeight: number;
+    };
+    const { letterSpacingEm = 0, from } = ours(t) as {
+      letterSpacingEm?: number;
+      from?: Record<string, string>;
+    };
     const font = v.fontFamily.replace(/^\{font\.(.+)\}$/, "$1");
     if (!FONT_IDS.includes(font)) return [];
     const weight = { "w-title": "title", "w-label": "label" }[from?.fontWeight ?? ""];
@@ -231,8 +248,9 @@ const DENSITY_IDS = names("density");
 const put = (name: string, type: string, value: unknown) =>
   `export const ${name}: ${type} = ${JSON.stringify(value, null, 2).replaceAll(/^(\s*)"([A-Za-z]\w*)":/gm, "$1$2:")};\n`;
 const union = (list: readonly string[]) => list.map((n) => `"${n}"`).join(" | ");
-const each = <T>(list: string[], make: (id: string) => T) => Object.fromEntries(list.map((id) => [id, make(id)]));
-const both = <T>(make: (mode: string) => T) => ({ light: make("light"), dark: make("dark") });
+const each = <T,>(list: string[], make: (id: string) => T) =>
+  Object.fromEntries(list.map((id) => [id, make(id)]));
+const both = <T,>(make: (mode: string) => T) => ({ light: make("light"), dark: make("dark") });
 
 export function themes(): string {
   return `/**
@@ -333,10 +351,16 @@ ${put(
 )}
 ${put("SIZES", "Record<DensityId, Size>", each(DENSITY_IDS, density))}`;
 }
-if (/tokens\.mts$/.test(process.argv[1] ?? "")) {
+/** What is said, however the formatter broke the lines. */
+const bare = (code: string) =>
+  code
+    .replaceAll(/\s+/g, "")
+    .replaceAll(/[,;](?=[}\])>])/g, "")
+    .replaceAll(/([:=<])\|/g, "$1");
+if (process.argv[1]?.endsWith("tokens.mts")) {
   const file = join(ROOT, "registry/paradise/lib/themes.ts");
   if (process.argv[2] === "check") {
-    if (readFileSync(file, "utf8") !== themes()) {
+    if (bare(readFileSync(file, "utf8")) !== bare(themes())) {
       console.log("lib/themes.ts is older than ui/tokens. Run node tools/tokens.mts");
       process.exit(1);
     }

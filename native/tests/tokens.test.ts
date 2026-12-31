@@ -41,7 +41,9 @@ test("words stay readable while a finger is on them", () => {
     ).flatMap(([front, back]) => {
       const [a, b] = [light(c[front]), light(c[back])];
       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      return ratio < 4.5 ? [`${look.style} ${look.mode} ${front} on ${back}: ${ratio.toFixed(2)}`] : [];
+      return ratio < 4.5
+        ? [`${look.style} ${look.mode} ${front} on ${back}: ${ratio.toFixed(2)}`]
+        : [];
     });
   });
   expect([...new Set(poor)]).toEqual([]);

@@ -4,7 +4,7 @@ import { Text } from "react-native";
 import { DEMOS } from "@/demos";
 import { IconX } from "@/registry/paradise/lib/icons";
 import { type Look, useLook } from "@/registry/paradise/lib/theme";
-import { type StyleId, STYLE_NAMES } from "@/registry/paradise/lib/themes";
+import { COLOURS, type StyleId, STYLE_NAMES } from "@/registry/paradise/lib/themes";
 import { Button } from "@/registry/paradise/ui/button";
 import { Field, FieldError, FieldHelp, FieldItem, FieldLabel } from "@/registry/paradise/ui/field";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
@@ -64,6 +64,15 @@ test("a field gives its words to the control", async () => {
   );
   const input = screen.getByLabelText("Weight");
   expect(input.props.accessibilityHint).toBe("Write it in numbers. In tons");
+});
+test("a disabled or read-only field stands on the ground of the web", async () => {
+  const seen = () => JSON.stringify(screen.toJSON());
+  const muted = COLOURS.lobby.light.muted;
+  const r = await show(<Input accessibilityLabel="Weight" />);
+  expect(seen()).not.toContain(muted);
+  await r.unmount();
+  await show(<Input accessibilityLabel="Weight" disabled />);
+  expect(seen()).toContain(muted);
 });
 test("an error is only there while the field is wrong", async () => {
   await show(

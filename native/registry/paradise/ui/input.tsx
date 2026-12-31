@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  Platform,
   type StyleProp,
   TextInput,
   type TextInputProps,
@@ -11,7 +12,7 @@ import { FONTS, TOUCH, useTheme, web } from "@/registry/paradise/lib/theme";
 import { useField } from "@/registry/paradise/ui/field";
 
 export type InputProps = Omit<TextInputProps, "style" | "editable"> & {
-  ref?: React.Ref<TextInput>;
+  ref?: React.Ref<React.ComponentRef<typeof TextInput>>;
   disabled?: boolean;
   invalid?: boolean;
   /** Of the box. The letters follow the theme. */
@@ -43,7 +44,7 @@ export function Input({
           ...t.line.field,
           borderStyle: "solid",
           borderColor: field.invalid ? t.colors.destructive : t.colors.input,
-          backgroundColor: readOnly ? t.colors.muted : t.colors.card,
+          backgroundColor: readOnly || field.disabled ? t.colors.muted : t.colors.card,
           boxShadow: t.shadow.field,
           opacity: field.disabled ? 0.5 : 1,
           // The ring of the web, a line with a gap, so it shows on every ground.
@@ -85,7 +86,7 @@ export function Input({
             ...(FONTS.sans ? { fontFamily: FONTS.sans } : null),
             fontWeight: "400",
             color: t.colors.foreground,
-            textAlign: t.rtl ? "right" : "left",
+            textAlign: Platform.OS !== "web" ? "start" : t.rtl ? "right" : "left",
             textAlignVertical: multiline ? "top" : "center",
           },
           web({ outlineStyle: "none" }),

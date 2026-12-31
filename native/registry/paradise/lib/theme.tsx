@@ -163,7 +163,11 @@ export function LookProvider({
   return (
     <Context value={value}>
       <View
-        style={{ flex: 1, direction: rtl ? "rtl" : "ltr", backgroundColor: value.theme.colors.background }}
+        style={{
+          flex: 1,
+          direction: rtl ? "rtl" : "ltr",
+          backgroundColor: value.theme.colors.background,
+        }}
         {...web({ dir: rtl ? "rtl" : "ltr" })}
       >
         {children}
@@ -220,6 +224,8 @@ export function letters(
     letterSpacing: size * track,
     color: t.colors[ink],
     ...(Platform.OS === "android" ? { includeFontPadding: false } : null),
+    // A phone starts at the side the app reads from. A browser looks at the words, and puts Latin ones left.
+    ...(Platform.OS === "web" && t.rtl ? { textAlign: "right" } : null),
   };
 }
 /** The properties that go to their new value in the time and curve of the style, or at once when movement is off. */

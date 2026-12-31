@@ -1,17 +1,21 @@
-// icons.mts: writes registry/paradise/lib/icons.tsx, the few Tabler icons the parts draw themselves (MIT). Reads them from the
+// icons.mts: writes registry/paradise/lib/icons.tsx, the few Tabler icons the parts and their examples draw (MIT). Reads them from the
 // version the web parts use, so both show the same drawing.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const NAMES =
-  "alert-circle alert-triangle arrow-left check chevron-down chevron-right circle-check info-circle inbox loader-2 minus search x xbox-x".split(
+  "alert-circle alert-triangle arrow-left arrow-right box check chevron-down chevron-right circle-check file info-circle inbox loader-2 message minus plus search x xbox-x".split(
     " ",
   );
-const range = (JSON.parse(readFileSync(join(ROOT, "../package.json"), "utf8")) as { dependencies: Record<string, string> })
-  .dependencies["@tabler/icons-react"];
+const range = (
+  JSON.parse(readFileSync(join(ROOT, "../package.json"), "utf8")) as {
+    dependencies: Record<string, string>;
+  }
+).dependencies["@tabler/icons-react"];
 const version = (range ?? "").replace(/^\D+/, "");
-const icon = (name: string) => `Icon${name.replaceAll(/(?:^|-)(\w)/g, (_, c: string) => c.toUpperCase())}`;
+const icon = (name: string) =>
+  `Icon${name.replaceAll(/(?:^|-)(\w)/g, (_, c: string) => c.toUpperCase())}`;
 const found = await Promise.all(
   NAMES.map(async (name) => {
     const r = await fetch(`https://unpkg.com/@tabler/icons@${version}/icons/outline/${name}.svg`);
@@ -23,7 +27,7 @@ const found = await Promise.all(
 );
 writeFileSync(
   join(ROOT, "registry/paradise/lib/icons.tsx"),
-  `/** The Tabler icons the parts themselves need, version ${version}, MIT License. Yours may come from any set that takes \`color\` and \`size\`. */
+  `/** The Tabler icons the parts and their examples need, version ${version}, MIT License. Yours may come from any set that takes \`color\` and \`size\`. */
 import type { ColorValue } from "react-native";
 import Svg, { Path } from "react-native-svg";
 

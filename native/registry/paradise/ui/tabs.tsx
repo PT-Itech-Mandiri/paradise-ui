@@ -31,7 +31,11 @@ export function Tabs({
 }) {
   const t = useTheme();
   const id = React.useId();
-  const [now, set] = useKept<string | undefined>(value, defaultValue, (v) => v !== undefined && onValueChange?.(v));
+  const [now, set] = useKept<string | undefined>(
+    value,
+    defaultValue,
+    (v) => v !== undefined && onValueChange?.(v),
+  );
   const [places, setPlaces] = React.useState<Record<string, Place>>({});
   const place = React.useCallback((v: string, { x, width }: Place) => {
     setPlaces((all) =>
@@ -50,7 +54,7 @@ export function TabsList({ style, children, ...props }: ViewProps) {
   const { value, places } = useTabs();
   const [wide, setWide] = React.useState(0);
   const [view, setView] = React.useState(0);
-  const scroll = React.useRef<ScrollView>(null);
+  const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const at = value === undefined ? undefined : places[value];
   // The first place is taken without moving there.
   const [placed, setPlaced] = React.useState(false);
@@ -58,7 +62,10 @@ export function TabsList({ style, children, ...props }: ViewProps) {
   React.useEffect(() => setPlaced(known), [known]);
   React.useEffect(() => {
     if (at && view && wide > view)
-      scroll.current?.scrollTo({ x: Math.max(0, at.x + at.width / 2 - view / 2), animated: !t.still });
+      scroll.current?.scrollTo({
+        x: Math.max(0, at.x + at.width / 2 - view / 2),
+        animated: !t.still,
+      });
   }, [at, view, wide, t.still]);
   const { pad, markHeight } = t.tab;
   return (
@@ -138,7 +145,10 @@ export function Tab({
       haptic={on ? null : "tick"}
       onLayout={(e) => c.place(value, e.nativeEvent.layout)}
       onPress={() => c.set(value)}
-      {...web({ id: `${c.id}-tab-${value}`, "aria-controls": on ? `${c.id}-panel-${value}` : undefined })}
+      {...web({
+        id: `${c.id}-tab-${value}`,
+        "aria-controls": on ? `${c.id}-panel-${value}` : undefined,
+      })}
       style={[
         {
           flexGrow: 1,
@@ -171,7 +181,11 @@ export function TabPanel({ value, children, style, ...props }: ViewProps & { val
   const words = React.Children.toArray(children).every((n) => typeof n !== "object");
   return (
     <View
-      {...web({ role: "tabpanel", id: `${c.id}-panel-${value}`, "aria-labelledby": `${c.id}-tab-${value}` })}
+      {...web({
+        role: "tabpanel",
+        id: `${c.id}-panel-${value}`,
+        "aria-labelledby": `${c.id}-tab-${value}`,
+      })}
       style={[{ minWidth: 0 }, style]}
       {...props}
     >

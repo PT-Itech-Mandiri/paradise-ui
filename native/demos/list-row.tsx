@@ -1,4 +1,4 @@
-import { IconAlertTriangle, IconCircleCheck, IconInbox } from "@/registry/paradise/lib/icons";
+import { IconAlertTriangle, IconCircleCheck, IconBox } from "@/registry/paradise/lib/icons";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Card } from "@/registry/paradise/ui/card";
 import { List, ListRow } from "@/registry/paradise/ui/list-row";
@@ -12,7 +12,7 @@ export default function Demo() {
         <ListRow
           title="SO-1042"
           text="Acme Refinery"
-          leading={<IconInbox />}
+          leading={<IconBox />}
           trailing={
             <Badge dot variant="info">
               On the road

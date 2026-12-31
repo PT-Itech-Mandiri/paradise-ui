@@ -58,19 +58,30 @@ export function ListRow({
     paddingHorizontal: t.boxPad,
     paddingVertical: Math.max(6, t.size.padCell * 0.6),
   } as const;
-  const front = dressed(leading, { color: t.colors.mutedForeground, size: 22, text: letters(t, { size: t.size.fsControl }) });
-  const back = dressed(trailing, {
+  const front = dressed(leading, {
     color: t.colors.mutedForeground,
-    size: 18,
-    text: letters(t, { size: t.size.fsSmall }),
+    size: 22,
+    text: letters(t, { size: t.size.fsControl }),
   });
+  // In a box of its own, so a badge stands in the middle of the row.
+  const back = trailing != null && trailing !== false && (
+    <View style={{ alignItems: "flex-end", flexShrink: 1 }}>
+      {dressed(trailing, {
+        color: t.colors.mutedForeground,
+        size: 18,
+        text: letters(t, { size: t.size.fsSmall }),
+      })}
+    </View>
+  );
   const strong = letters(t, { size: t.size.fsControl + 1, weight: "600", lead: 1.35 });
   if (control)
     return (
       <FieldItem disabled={disabled} style={row}>
         {front}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <FieldLabel style={[strong, { flex: undefined, alignSelf: "flex-start" }]}>{title}</FieldLabel>
+          <FieldLabel style={[strong, { flex: undefined, alignSelf: "flex-start" }]}>
+            {title}
+          </FieldLabel>
           {text && <FieldHelp>{text}</FieldHelp>}
         </View>
         {back}

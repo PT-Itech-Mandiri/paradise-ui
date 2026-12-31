@@ -3,7 +3,10 @@ import Animated from "react-native-reanimated";
 import { IconLoader2 } from "@/registry/paradise/lib/icons";
 import { useTheme } from "@/registry/paradise/lib/theme";
 
-const TURN = { from: { transform: [{ rotate: "0deg" }] }, to: { transform: [{ rotate: "360deg" }] } };
+const TURN = {
+  from: { transform: [{ rotate: "0deg" }] },
+  to: { transform: [{ rotate: "360deg" }] },
+};
 export function Spinner({
   label = "Loading",
   color,

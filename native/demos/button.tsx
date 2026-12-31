@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { IconChevronRight, IconSearch } from "@/registry/paradise/lib/icons";
+import { IconArrowRight, IconPlus } from "@/registry/paradise/lib/icons";
 import { Button } from "@/registry/paradise/ui/button";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 
@@ -24,15 +24,15 @@ export default function Demo() {
       <View style={row}>
         <Button size="sm">Small</Button>
         <Button>
-          <IconSearch />
+          <IconPlus />
           Usual
         </Button>
         <Button size="lg">
           Large
-          <IconChevronRight />
+          <IconArrowRight />
         </Button>
-        <IconButton label="Search" variant="outline">
-          <IconSearch />
+        <IconButton label="Add" variant="outline">
+          <IconPlus />
         </IconButton>
         <Button loading>Sending</Button>
         <Button disabled>Not now</Button>

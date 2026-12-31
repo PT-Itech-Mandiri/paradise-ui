@@ -24,10 +24,7 @@ const part = asked.get("part");
 function Heading({ children }: { children: string }) {
   const t = useTheme();
   return (
-    <Text
-      accessibilityRole="header"
-      style={letters(t, { role: "heading" })}
-    >
+    <Text accessibilityRole="header" style={letters(t, { role: "heading" })}>
       {children}
     </Text>
   );

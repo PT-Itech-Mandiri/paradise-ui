@@ -56,7 +56,12 @@ export function Badge({
     >
       {dot && (
         <View
-          style={{ width: size / 2, height: size / 2, borderRadius: size, backgroundColor: t.colors[ink] }}
+          style={{
+            width: size / 2,
+            height: size / 2,
+            borderRadius: size,
+            backgroundColor: t.colors[ink],
+          }}
         />
       )}
       {dressed(children, {

@@ -59,7 +59,11 @@ export function Switch({
           alignItems: "flex-start",
           borderRadius: t.radius.bar,
           borderWidth: t.line.control,
-          borderColor: field.invalid ? t.colors.destructive : on ? t.colors.primary : t.colors.input,
+          borderColor: field.invalid
+            ? t.colors.destructive
+            : on
+              ? t.colors.primary
+              : t.colors.input,
           backgroundColor: on ? t.colors.primary : t.colors.switchOff,
         },
         style,

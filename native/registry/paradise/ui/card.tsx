@@ -82,7 +82,9 @@ export function CardText({ style, ...props }: TextProps) {
 }
 /** Buttons or a state at the end of the title. */
 export function CardAction({ style, ...props }: ViewProps) {
-  return <View style={[{ flexDirection: "row", alignItems: "center", gap: 6 }, style]} {...props} />;
+  return (
+    <View style={[{ flexDirection: "row", alignItems: "center", gap: 6 }, style]} {...props} />
+  );
 }
 /** Plain words inside become a paragraph. */
 export function CardBody({ style, children, ...props }: ViewProps) {
@@ -91,7 +93,12 @@ export function CardBody({ style, children, ...props }: ViewProps) {
   return (
     <View
       style={[
-        { minWidth: 0, paddingHorizontal: t.boxPad, paddingTop: t.size.padBox * 0.5, paddingBottom: t.size.padBox },
+        {
+          minWidth: 0,
+          paddingHorizontal: t.boxPad,
+          paddingTop: t.size.padBox * 0.5,
+          paddingBottom: t.size.padBox,
+        },
         style,
       ]}
       {...props}

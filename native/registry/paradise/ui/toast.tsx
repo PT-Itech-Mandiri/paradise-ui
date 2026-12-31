@@ -1,7 +1,16 @@
 import * as React from "react";
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+} from "react-native-gesture-handler";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { feel } from "@/registry/paradise/lib/feel";
@@ -226,9 +235,22 @@ function One({
             >
               {item.type && <Sign type={item.type} />}
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[letters(t, { size: t.size.fsControl, weight: "600" }), { lineHeight: 20 }]}>{item.title}</Text>
+                <Text
+                  style={[
+                    letters(t, { size: t.size.fsControl, weight: "600" }),
+                    { lineHeight: 20 },
+                  ]}
+                >
+                  {item.title}
+                </Text>
                 {item.description && (
-                  <Text style={letters(t, { size: t.size.fsControl, ink: "mutedForeground", lead: 1.375 })}>
+                  <Text
+                    style={letters(t, {
+                      size: t.size.fsControl,
+                      ink: "mutedForeground",
+                      lead: 1.375,
+                    })}
+                  >
                     {item.description}
                   </Text>
                 )}
@@ -316,7 +338,14 @@ function List() {
             accessibilityRole="button"
             accessibilityLabel={`Show all ${there.length} messages`}
             onPress={() => setOpen(true)}
-            style={{ position: "absolute", start: 0, end: 0, bottom: front, height: 44, zIndex: 2000 }}
+            style={{
+              position: "absolute",
+              start: 0,
+              end: 0,
+              bottom: front,
+              height: 44,
+              zIndex: 2000,
+            }}
           />
         )}
       </View>

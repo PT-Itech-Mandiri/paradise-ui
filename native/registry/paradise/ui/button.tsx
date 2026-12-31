@@ -28,6 +28,8 @@ export type ButtonProps = Omit<
   haptic?: Feel | null;
   style?: StyleProp<ViewStyle>;
 };
+/** Busy: it can still be found and read, but a press does nothing. */
+const idle = () => {};
 export function Button({
   variant = "default",
   size = "default",
@@ -57,7 +59,11 @@ export function Button({
   const pieces = dressed(children, {
     color,
     size: icon,
-    text: { ...words, textAlign: "center", ...(variant === "link" && { textDecorationLine: "underline" }) },
+    text: {
+      ...words,
+      textAlign: "center",
+      ...(variant === "link" && { textDecorationLine: "underline" }),
+    },
   });
   const box: ViewStyle =
     variant === "link"
@@ -83,19 +89,19 @@ export function Button({
       disabled={disabled}
       height={height}
       haptic={loading ? null : haptic}
-      shifts={raised}
-      look={{
-        ...(paint.press && { backgroundColor: t.colors[paint.press] }),
-        ...(raised && t.shadow.control && { boxShadow: FLAT }),
-        ...(variant === "link" && { opacity: 0.7 }),
-      }}
-      style={[
-        { alignItems: "center", justifyContent: "center" },
-        box,
-        style,
-      ]}
+      shifts={raised && !loading}
+      look={
+        loading
+          ? undefined
+          : {
+              ...(paint.press && { backgroundColor: t.colors[paint.press] }),
+              ...(raised && t.shadow.control && { boxShadow: FLAT }),
+              ...(variant === "link" && { opacity: 0.7 }),
+            }
+      }
+      style={[{ alignItems: "center", justifyContent: "center" }, box, style]}
       {...props}
-      {...(loading && { onPress: undefined, onLongPress: undefined })}
+      {...(loading && { onPress: idle, onLongPress: undefined })}
     >
       <View
         style={{
@@ -109,7 +115,9 @@ export function Button({
         {pieces}
       </View>
       {loading && (
-        <View style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center" }}>
+        <View
+          style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center" }}
+        >
           <Spinner color={color} size={icon} />
         </View>
       )}

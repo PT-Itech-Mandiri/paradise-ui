@@ -1,6 +1,11 @@
 import { setUpTests } from "react-native-reanimated";
 
 setUpTests();
+// Gesture Handler asks Worklets for the native side, which a test does not have.
+jest.mock("react-native-worklets", () => ({
+  ...jest.requireActual("react-native-worklets"),
+  getUIRuntimeHolder: () => ({}),
+}));
 // The window has no notch in a test.
 jest.mock("react-native-safe-area-context", () => ({
   ...jest.requireActual("react-native-safe-area-context"),
