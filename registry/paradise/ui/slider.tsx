@@ -42,7 +42,7 @@ export function Slider<Value extends number | readonly number[]>({
               key={name}
               index={i}
               aria-label={name}
-              className="size-5 rounded-(--r-bar) border-2 border-primary bg-card shadow-[0_1px_3px_rgb(0_0_0/0.25)] transition-[scale] duration-(--t-fast) hover:scale-110 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring data-dragging:scale-115 motion-reduce:transition-none"
+              className="size-5 rounded-(--r-bar) border-2 border-primary bg-card shadow-[0_1px_3px_rgb(0_0_0/0.25)] transition-[scale] duration-(--m-fast) hover:scale-110 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring data-dragging:scale-115"
             />
           ))}
         </Primitive.Track>

@@ -1,7 +1,9 @@
 "use client";
 import { AlertDialog as Primitive } from "@base-ui/react/alert-dialog";
 import { cn } from "cn";
-import type * as React from "react";
+import * as React from "react";
+import { actions, beat } from "@/registry/paradise/lib/look";
+import { nudge } from "@/registry/paradise/lib/motion";
 import { Button } from "@/registry/paradise/ui/button";
 import { backdrop, modal } from "@/registry/paradise/ui/dialog";
 
@@ -27,19 +29,24 @@ export function AlertDialogContent({
   danger?: boolean;
   icon?: React.ReactNode;
 }) {
+  const box = React.useRef<HTMLDivElement>(null);
   return (
     <Primitive.Portal>
-      <Primitive.Backdrop className={backdrop} />
+      <Primitive.Backdrop
+        className={backdrop}
+        onPointerDown={() => box.current && nudge(box.current)}
+      />
       <Primitive.Popup
+        ref={box}
         data-slot="alert-dialog-content"
         className={cn(
           modal,
-          "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2 gap-4 p-6 sm:max-w-md",
+          "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2 gap-4 overflow-y-auto p-6 data-starting-style:-translate-y-[calc(50%-var(--m-box-shift))] sm:max-w-md",
           className,
         )}
         {...props}
       >
-        <div className="flex gap-4">
+        <div className={cn("flex gap-4", beat)}>
           {icon && (
             <span
               className={cn(
@@ -50,7 +57,7 @@ export function AlertDialogContent({
               {icon}
             </span>
           )}
-          <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-1.5 wrap-anywhere">
             <Primitive.Title className="text-lg leading-tight font-heading font-(weight:--w-title) tracking-(--track-title)">
               {title}
             </Primitive.Title>
@@ -62,7 +69,7 @@ export function AlertDialogContent({
             </Primitive.Description>
           </div>
         </div>
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className={cn(actions, beat, "delay-[calc(var(--m-beat)*2)]")}>
           <Primitive.Close render={<Button variant="outline" />}>{cancel}</Primitive.Close>
           <Primitive.Close
             render={<Button variant={danger ? "destructive" : "default"} />}

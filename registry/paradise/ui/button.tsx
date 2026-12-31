@@ -1,15 +1,17 @@
 "use client";
 import { Button as Primitive } from "@base-ui/react/button";
+import { IconCheck, IconX } from "@tabler/icons-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
+import * as React from "react";
 import { focus, press, touch } from "@/registry/paradise/lib/look";
 import { Spinner } from "@/registry/paradise/ui/spinner";
 
 const raised =
-  "border-(--fill-line) shadow-(--sh-control) hover:not-data-disabled:shadow-(--sh-lift) hover:not-data-disabled:not-active:translate-(--lift-shift) active:not-data-disabled:shadow-none";
+  "border-(--fill-line) shadow-(--sh-control) hover:not-data-disabled:shadow-(--sh-lift) hover:not-data-disabled:not-active:translate-(--m-lift-shift) active:not-data-disabled:shadow-none";
 export const buttonVariants = cva(
   cn(
-    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--r-control) border-(length:--bw-control) border-transparent bg-clip-border text-(length:--fs-control) font-(weight:--w-label) whitespace-nowrap select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+    "inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--r-control) border-(length:--bw-control) border-transparent bg-clip-border text-(length:--fs-control) font-(weight:--w-label) whitespace-nowrap select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
     focus,
     press,
     touch,
@@ -50,36 +52,102 @@ export const buttonVariants = cva(
   },
 );
 
-/** `loading` keeps the width and the focus, and tells a screen reader that it is busy. */
+/** Words that are longer than the button may be end in dots. `Send {n} mails` stays one piece. */
+function cut(children: React.ReactNode) {
+  const all: React.ReactNode[] = [];
+  for (const c of React.Children.toArray(children)) {
+    const before = all.at(-1);
+    if (typeof c === "string" || typeof c === "number")
+      if (typeof before === "string") all[all.length - 1] = before + c;
+      else all.push(String(c));
+    else all.push(c);
+  }
+  return all.map((c, i) =>
+    typeof c === "string" ? (
+      // oxlint-disable-next-line react/no-array-index-key
+      <span key={i} className="min-w-0 truncate">
+        {c}
+      </span>
+    ) : (
+      c
+    ),
+  );
+}
+export type ButtonState = "idle" | "loading" | "done" | "error";
+const SIGN = {
+  loading: <Spinner />,
+  done: <IconCheck aria-hidden stroke={2.8} />,
+  error: <IconX aria-hidden stroke={2.8} />,
+};
+/**
+ * `loading` keeps the width and the focus, and tells a screen reader that it is busy. `state` also shows how it ended: give it
+ * what `useWork` says. The words come back when it is `idle` again.
+ */
 export function Button({
   className,
   variant,
   size,
   loading = false,
+  state = loading ? "loading" : "idle",
+  stateLabel = { done: "Done", error: "That did not work" },
   disabled,
   children,
   ...props
-}: Primitive.Props & VariantProps<typeof buttonVariants> & { loading?: boolean }) {
+}: Primitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    loading?: boolean;
+    state?: ButtonState;
+    /** Read aloud with the tick and the cross. */
+    stateLabel?: { done: string; error: string };
+  }) {
+  const busy = state === "loading";
+  const words = cut(children);
+  // The words only get a box of their own once there is something to show in their place, and keep it so they can come back.
+  const [boxed, setBoxed] = React.useState(state !== "idle");
+  if (state !== "idle" && !boxed) setBoxed(true);
+  const [sign, setSign] = React.useState<Exclude<ButtonState, "idle">>("loading");
+  if (state !== "idle" && state !== sign) setSign(state);
   return (
     <Primitive
       data-slot="button"
-      disabled={disabled || loading}
-      focusableWhenDisabled={loading}
-      aria-busy={loading || undefined}
+      data-state={state === "idle" ? undefined : state}
+      disabled={disabled || busy}
+      focusableWhenDisabled={busy}
+      aria-busy={busy || undefined}
       className={cn(
         buttonVariants({ variant, size }),
-        loading && "data-disabled:opacity-100",
+        busy && "data-disabled:opacity-100",
+        state === "error" && "animate-[paradise-shake_calc(var(--m-box)*1.2)_ease-out]",
         className,
       )}
       {...props}
     >
-      {loading ? (
+      {boxed ? (
         <>
-          <span className="inline-flex items-center gap-[inherit] opacity-0">{children}</span>
-          <Spinner className="absolute" />
+          <span
+            className={cn(
+              "flex min-w-0 flex-1 items-[inherit] justify-[inherit] gap-[inherit] transition-[opacity,scale] duration-(--m-fast) ease-(--ease) [flex-direction:inherit]",
+              state !== "idle" &&
+                "scale-(--m-tick) opacity-0 duration-(--m-out) starting:scale-100 starting:opacity-100",
+            )}
+          >
+            {words}
+          </span>
+          <span
+            key={sign}
+            className={cn(
+              "absolute inset-0 flex items-center justify-center transition-[opacity,scale] duration-(--m-fast) ease-(--ease) starting:scale-(--m-tick) starting:opacity-0",
+              state === "idle" && "scale-(--m-tick) opacity-0 duration-(--m-out)",
+            )}
+          >
+            {SIGN[sign]}
+            {(state === "done" || state === "error") && (
+              <span className="sr-only">{stateLabel[state]}</span>
+            )}
+          </span>
         </>
       ) : (
-        children
+        words
       )}
     </Primitive>
   );

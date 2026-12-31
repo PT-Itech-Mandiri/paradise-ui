@@ -43,7 +43,7 @@ export function Meter({
         <Primitive.Indicator
           style={{ width: undefined, translate: `${((value - min) / (max - min) - 1) * 100}%` }}
           className={cn(
-            "h-full w-full rounded-(--r-bar) transition-[translate] duration-300 ease-(--ease) motion-reduce:transition-none",
+            "h-full w-full rounded-(--r-bar) transition-[translate,background-color] duration-(--m-box) ease-(--ease-glide)",
             TONE[tone],
           )}
         />

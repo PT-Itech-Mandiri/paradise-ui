@@ -5,6 +5,7 @@ import { IconLayoutSidebar, IconMenu2 } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
 import { useMedia } from "@/registry/paradise/hooks/use-media";
+import { Glide, play } from "@/registry/paradise/lib/motion";
 import { Drawer, DrawerContent, DrawerTitle } from "@/registry/paradise/ui/drawer";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { Tooltip } from "@/registry/paradise/ui/tooltip";
@@ -35,11 +36,41 @@ export function SidebarProvider({
     () => ({ narrow, setNarrow, phone, open, setOpen }),
     [narrow, phone, open],
   );
+  const box = React.useRef<HTMLDivElement>(null);
+  const edge = React.useRef<number | null>(null);
+  const run = React.useRef<Animation>(null);
+  // The page is laid out once, for the new width, and then glides there over the sidebar. A width that changes in every frame
+  // would lay out a whole table sixty times a second.
+  React.useLayoutEffect(() => {
+    const page = box.current?.querySelector<HTMLElement>(":scope > [data-slot=sidebar] + *");
+    if (!box.current || !page) return;
+    const now = page.offsetLeft;
+    const seen = run.current ? new DOMMatrixReadOnly(getComputedStyle(page).transform).m41 : 0;
+    const by = edge.current === null ? 0 : edge.current + seen - now;
+    edge.current = now;
+    if (Math.abs(by) < 1) return;
+    run.current?.cancel();
+    const a = play(page, [{ transform: `translateX(${by}px)` }, { transform: "none" }]);
+    run.current = a;
+    if (!a) return;
+    const root = box.current;
+    root.dataset.moving = "";
+    root.style.setProperty("--sidebar-was", `${Math.max(now, now + by)}px`);
+    a.onfinish = () => {
+      if (run.current !== a) return;
+      run.current = null;
+      delete root.dataset.moving;
+    };
+  }, [narrow, phone]);
   return (
     <Context value={state}>
       <div
+        ref={box}
         data-slot="sidebar-provider"
-        className={cn("flex min-h-dvh w-full", className)}
+        className={cn(
+          "relative isolate flex min-h-dvh w-full overflow-x-clip before:absolute before:inset-y-0 before:left-0 before:-z-1 before:w-(--sidebar-was) before:bg-sidebar not-data-moving:before:hidden data-moving:[&>[data-slot=sidebar]+*]:relative data-moving:[&>[data-slot=sidebar]+*]:z-1 data-moving:[&>[data-slot=sidebar]+*]:bg-background data-moving:[&>[data-slot=sidebar]+*]:outline data-moving:[&>[data-slot=sidebar]+*]:outline-sidebar-border",
+          className,
+        )}
         {...props}
       />
     </Context>
@@ -77,13 +108,17 @@ export function Sidebar({
       data-narrow={narrow || undefined}
       className={cn(
         ground,
-        "group/sidebar sticky top-0 h-dvh shrink-0 gap-1 overflow-y-auto border-r border-sidebar-border p-3 [scrollbar-width:thin]",
+        "group/sidebar isolate sticky top-0 h-dvh shrink-0 gap-1 overflow-y-auto border-r border-sidebar-border p-3 [scrollbar-width:thin]",
         narrow ? "w-[calc(var(--h-md)+1.5rem)]" : "w-60",
         className,
       )}
       {...props}
     >
       {children}
+      <Glide
+        to="[aria-current=page]"
+        className="rounded-[min(var(--r-control),12px)] bg-sidebar-primary before:absolute before:inset-y-1.5 before:left-0 before:w-(--side-mark) before:rounded-full before:bg-primary"
+      />
     </nav>
   );
 }
@@ -172,9 +207,9 @@ export function SidebarItem({
         "aria-label": small ? children : undefined,
         onClick: () => phone && setOpen(false),
         className: cn(
-          "relative flex min-h-(--h-item) cursor-pointer items-center gap-2.5 rounded-[min(var(--r-control),12px)] px-2.5 text-(length:--fs-control) font-medium text-inherit no-underline transition-colors duration-(--t-fast) outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring pointer-coarse:min-h-11 [&_svg]:size-5 [&_svg]:shrink-0",
+          "relative flex min-h-(--h-item) cursor-pointer items-center gap-2.5 rounded-[min(var(--r-control),12px)] px-2.5 text-(length:--fs-control) font-medium text-inherit no-underline transition-colors duration-(--m-fast) outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring pointer-coarse:min-h-11 [&_svg]:size-5 [&_svg]:shrink-0",
           active &&
-            "bg-sidebar-primary font-bold text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-(--side-mark) before:rounded-full before:bg-primary",
+            "bg-sidebar-primary font-bold text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-(--side-mark) before:rounded-full before:bg-primary group-data-glides/sidebar:bg-transparent group-data-glides/sidebar:before:hidden",
           small && "justify-center px-0",
           className,
         ),

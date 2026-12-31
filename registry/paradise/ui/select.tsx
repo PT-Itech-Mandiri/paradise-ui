@@ -8,10 +8,14 @@ import {
   fieldText,
   focus,
   item,
+  itemBox,
+  itemGround,
   itemLabel,
   itemLine,
+  itemTick,
   popup,
 } from "@/registry/paradise/lib/look";
+import { Glide } from "@/registry/paradise/lib/motion";
 
 /** Pass `items` so the closed field shows the label and not the value. */
 export const Select = Primitive.Root;
@@ -79,8 +83,14 @@ export function SelectContent({
           className={cn(popup, "min-w-(--anchor-width) max-w-(--available-width)", className)}
           {...props}
         >
-          <Primitive.List className="max-h-[min(var(--available-height),20rem)] scroll-py-1 overflow-y-auto overscroll-contain p-1">
+          <Primitive.List
+            className={cn(
+              itemBox,
+              "max-h-[min(var(--available-height),20rem)] scroll-py-1 overflow-y-auto overscroll-contain p-1",
+            )}
+          >
             {children}
+            <Glide list to="[data-highlighted]" className={itemGround} />
           </Primitive.List>
         </Primitive.Popup>
       </Primitive.Positioner>
@@ -99,7 +109,7 @@ export function SelectItem({
         {children}
       </Primitive.ItemText>
       {note && <span className="text-(length:--fs-small) text-muted-foreground">{note}</span>}
-      <Primitive.ItemIndicator className="absolute right-2.5 flex text-link">
+      <Primitive.ItemIndicator className={cn("absolute right-2.5 flex text-link", itemTick)}>
         <IconCheck stroke={2.6} />
       </Primitive.ItemIndicator>
     </Primitive.Item>

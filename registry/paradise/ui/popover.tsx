@@ -2,6 +2,7 @@
 import { Popover as Primitive } from "@base-ui/react/popover";
 import { cn } from "cn";
 import { popup } from "@/registry/paradise/lib/look";
+import { Room } from "@/registry/paradise/lib/motion";
 
 export const Popover = Primitive.Root;
 export const PopoverTrigger = Primitive.Trigger;
@@ -11,6 +12,7 @@ export function PopoverContent({
   side = "bottom",
   align = "center",
   sideOffset = 8,
+  children,
   ...props
 }: Primitive.Popup.Props & Pick<Primitive.Positioner.Props, "side" | "align" | "sideOffset">) {
   return (
@@ -25,11 +27,14 @@ export function PopoverContent({
           data-slot="popover-content"
           className={cn(
             popup,
-            "max-h-(--available-height) w-72 max-w-(--available-width) overflow-y-auto p-4 text-(length:--fs-control)",
+            "max-h-(--available-height) w-72 max-w-(--available-width) overflow-y-auto p-4 data-moving:overflow-clip text-(length:--fs-control)",
             className,
           )}
           {...props}
-        />
+        >
+          {children}
+          <Room />
+        </Primitive.Popup>
       </Primitive.Positioner>
     </Primitive.Portal>
   );

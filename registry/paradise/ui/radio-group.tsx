@@ -19,7 +19,7 @@ export function RadioItem<Value>({ className, ...props }: Radio.Root.Props<Value
     <Radio.Root
       data-slot="radio-item"
       className={cn(
-        "inline-flex size-[calc(var(--fs-control)*1.35)] shrink-0 cursor-pointer items-center justify-center rounded-full border-(length:--bw-control) border-input bg-card transition-colors duration-(--t-fast) hover:not-data-disabled:border-foreground data-checked:border-primary data-checked:bg-primary data-invalid:border-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "inline-flex size-[calc(var(--fs-control)*1.35)] shrink-0 cursor-pointer items-center justify-center rounded-full border-(length:--bw-control) border-input bg-card transition-[background-color,border-color,scale] duration-(--m-fast) ease-(--ease) active:not-data-disabled:scale-90 hover:not-data-disabled:border-foreground data-checked:border-primary data-checked:bg-primary data-invalid:border-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50",
         focus,
         touch,
         className,
@@ -28,7 +28,7 @@ export function RadioItem<Value>({ className, ...props }: Radio.Root.Props<Value
     >
       <Radio.Indicator
         keepMounted
-        className="size-[42%] rounded-full bg-primary-foreground transition-[opacity,scale] duration-(--t-fast) ease-(--ease) data-unchecked:scale-0 data-unchecked:opacity-0 motion-reduce:transition-none"
+        className="size-[42%] rounded-full bg-primary-foreground transition-[opacity,scale] duration-(--m-pop) ease-(--ease-mark) data-unchecked:scale-(--m-tick) data-unchecked:opacity-0 data-unchecked:duration-(--m-out)"
       />
     </Radio.Root>
   );
@@ -45,14 +45,14 @@ export function RadioCard<Value>({
     <Radio.Root
       data-slot="radio-card"
       className={cn(
-        "group/card flex cursor-pointer items-start gap-3 rounded-[min(var(--r-box),14px)] border-(length:--bw-control) border-edge bg-card p-3.5 text-left transition-[background-color,border-color,box-shadow] duration-(--t-fast) hover:not-data-disabled:bg-accent data-checked:border-link data-checked:shadow-[inset_0_0_0_1px_var(--link)] data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "group/card flex cursor-pointer items-start gap-3 rounded-[min(var(--r-box),14px)] border-(length:--bw-control) border-edge bg-card p-3.5 text-left transition-[background-color,border-color,box-shadow,scale] duration-(--m-fast) active:not-data-disabled:scale-(--m-press-scale) hover:not-data-disabled:bg-accent data-checked:border-link data-checked:shadow-[inset_0_0_0_1px_var(--link)] data-disabled:cursor-not-allowed data-disabled:opacity-50",
         focus,
         className,
       )}
       {...props}
     >
       {icon && (
-        <span className="mt-0.5 text-muted-foreground group-data-checked/card:text-link [&_svg]:size-5.5">
+        <span className="mt-0.5 text-muted-foreground transition-colors duration-(--m-fast) group-data-checked/card:text-link [&_svg]:size-5.5">
           {icon}
         </span>
       )}
@@ -64,7 +64,7 @@ export function RadioCard<Value>({
       </span>
       <span
         aria-hidden
-        className="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full border border-input group-data-checked/card:border-link group-data-checked/card:bg-link after:size-1.5 after:rounded-full after:bg-card after:opacity-0 group-data-checked/card:after:opacity-100"
+        className="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full border border-input transition-colors duration-(--m-fast) group-data-checked/card:border-link group-data-checked/card:bg-link after:size-1.5 after:rounded-full after:scale-(--m-tick) after:bg-card after:opacity-0 after:transition-[opacity,scale] after:duration-(--m-pop) after:ease-(--ease-mark) group-data-checked/card:after:scale-100 group-data-checked/card:after:opacity-100"
       />
     </Radio.Root>
   );

@@ -33,6 +33,8 @@ export function Alert({
   banner?: boolean;
 }) {
   const { look, Icon } = TONE[tone];
+  // On a phone the button goes under a long text, which then has the whole width.
+  const under = action && title.length > 28;
   return (
     <div
       data-slot="alert"
@@ -43,6 +45,7 @@ export function Alert({
         banner
           ? "items-center border-b-(length:--bw-control) border-(--fill-line) px-(--pad-box) py-2"
           : "rounded-[min(var(--r-box),14px)] border-(length:--bw-control) border-(--fill-line) px-4 py-3",
+        under && "max-sm:flex-wrap",
         className,
       )}
       {...props}
@@ -52,7 +55,7 @@ export function Alert({
         <p className="font-semibold">{title}</p>
         {children && <div className="leading-normal text-foreground/85">{children}</div>}
       </div>
-      {action}
+      {under ? <div className="flex gap-2 max-sm:order-last max-sm:basis-full max-sm:pl-[calc(1.4em+0.75rem)]">{action}</div> : action}
       {onClose && (
         <Button
           variant="ghost"

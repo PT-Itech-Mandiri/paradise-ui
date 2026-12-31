@@ -1,7 +1,8 @@
 "use client";
 import { ContextMenu as Primitive } from "@base-ui/react/context-menu";
 import { cn } from "cn";
-import { popup } from "@/registry/paradise/lib/look";
+import { itemBox, itemGround, popup } from "@/registry/paradise/lib/look";
+import { Glide } from "@/registry/paradise/lib/motion";
 
 /** The menu of the right mouse button, or of a long press. Its lines are those of `menu`. */
 export const ContextMenu = Primitive.Root;
@@ -14,7 +15,7 @@ export function ContextMenuTrigger({ className, ...props }: Primitive.Trigger.Pr
     />
   );
 }
-export function ContextMenuContent({ className, ...props }: Primitive.Popup.Props) {
+export function ContextMenuContent({ className, children, ...props }: Primitive.Popup.Props) {
   return (
     <Primitive.Portal>
       <Primitive.Positioner className="isolate z-50 outline-none">
@@ -22,11 +23,15 @@ export function ContextMenuContent({ className, ...props }: Primitive.Popup.Prop
           data-slot="context-menu-content"
           className={cn(
             popup,
+            itemBox,
             "max-h-(--available-height) min-w-48 overflow-y-auto p-1",
             className,
           )}
           {...props}
-        />
+        >
+          {children}
+          <Glide list to="[data-highlighted]" className={itemGround} />
+        </Primitive.Popup>
       </Primitive.Positioner>
     </Primitive.Portal>
   );

@@ -1,8 +1,10 @@
 "use client";
-import { IconArrowDown, IconArrowUp, IconArrowsSort } from "@tabler/icons-react";
+import { IconArrowsSort, IconArrowUp, IconChevronRight } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
 import { focus } from "@/registry/paradise/lib/look";
+import { Presence, useOrder } from "@/registry/paradise/lib/motion";
+import { Button } from "@/registry/paradise/ui/button";
 import { Checkbox } from "@/registry/paradise/ui/checkbox";
 import { Pagination } from "@/registry/paradise/ui/pagination";
 import { Skeleton } from "@/registry/paradise/ui/skeleton";
@@ -64,6 +66,7 @@ export function DataTable<Row>({
   noun,
   className,
   boxClassName,
+  detail,
 }: {
   label: string;
   rows: readonly Row[];
@@ -82,6 +85,8 @@ export function DataTable<Row>({
   noun?: string;
   className?: string;
   boxClassName?: string;
+  /** What a row shows under itself when it is opened. Null for a row without more. */
+  detail?: (row: Row) => React.ReactNode;
 }) {
   const [sort, setSort] = React.useState<Sort>(null);
   const [size, setSize] = React.useState(firstSize);
@@ -90,6 +95,15 @@ export function DataTable<Row>({
   const setPage = (next: number) => setPlace({ page: next, rows });
   const sorted = React.useMemo(() => sortRows(rows, columns, sort), [rows, columns, sort]);
   const shown = sorted.slice((page - 1) * size, page * size);
+  const body = useOrder<HTMLTableSectionElement>(loading || sorted);
+  const [opened, setOpened] = React.useState<ReadonlySet<string>>(new Set());
+  const fold = (id: string) =>
+    setOpened((o) => {
+      const next = new Set(o);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const wide = columns.length + (onSelectedChange ? 1 : 0) + 1;
   const chosen = selected ?? new Set<string>();
   const here = shown.filter((r) => chosen.has(rowId(r))).length;
   const choose = (ids: string[], on: boolean) => {
@@ -114,7 +128,7 @@ export function DataTable<Row>({
         <TableHead>
           <tr>
             {onSelectedChange && (
-              <TableHeader className="w-10 pr-0!">
+              <TableHeader className="w-10 pr-[calc(var(--cell-line)*10)]!">
                 <Checkbox
                   aria-label="Choose all rows on this page"
                   className="align-middle"
@@ -124,9 +138,14 @@ export function DataTable<Row>({
                 />
               </TableHeader>
             )}
+            {detail && (
+              <TableHeader className="w-10 pr-[calc(var(--cell-line)*10)]!">
+                <span className="sr-only">More</span>
+              </TableHeader>
+            )}
             {columns.map((c) => {
               const on = sort?.id === c.id;
-              const Icon = on ? (sort.down ? IconArrowDown : IconArrowUp) : IconArrowsSort;
+              const Icon = on ? IconArrowUp : IconArrowsSort;
               return (
                 <TableHeader
                   key={c.id}
@@ -150,7 +169,11 @@ export function DataTable<Row>({
                       {c.head}
                       <Icon
                         aria-hidden
-                        className={cn("size-4", !on && "opacity-45 group-hover/sort:opacity-100")}
+                        className={cn(
+                          "size-4 transition-[rotate,opacity] duration-(--m-glide) ease-(--ease-glide)",
+                          !on && "opacity-45 group-hover/sort:opacity-100",
+                          on && sort.down && "rotate-180",
+                        )}
                       />
                     </button>
                   ) : (
@@ -161,12 +184,15 @@ export function DataTable<Row>({
             })}
           </tr>
         </TableHead>
-        <TableBody>
+        <TableBody ref={body} className="[&>tr]:bg-card">
           {loading
             ? Array.from({ length: size }, (_, i) => (
                 // oxlint-disable-next-line react/no-array-index-key
                 <TableRow key={i}>
-                  {onSelectedChange && <TableCell className="w-10 pr-0!" />}
+                  {onSelectedChange && (
+                    <TableCell className="w-10 pr-[calc(var(--cell-line)*10)]!" />
+                  )}
+                  {detail && <TableCell className="w-10 pr-[calc(var(--cell-line)*10)]!" />}
                   {columns.map((c) => (
                     <TableCell key={c.id} className={c.className}>
                       <Skeleton className={cn("w-3/4", c.align === "end" && "ml-auto")} />
@@ -176,7 +202,9 @@ export function DataTable<Row>({
               ))
             : shown.map((r) => {
                 const id = rowId(r);
-                return (
+                const more = detail?.(r);
+                const isOpen = opened.has(id);
+                const row = (
                   <TableRow
                     key={id}
                     selected={chosen.has(id) || active === id}
@@ -189,13 +217,35 @@ export function DataTable<Row>({
                     className={onRowClick && "cursor-pointer"}
                   >
                     {onSelectedChange && (
-                      <TableCell className="w-10 pr-0!">
+                      <TableCell className="w-10 pr-[calc(var(--cell-line)*10)]!">
                         <Checkbox
                           aria-label={`Choose ${rowName?.(r) ?? id}`}
                           className="align-middle"
                           checked={chosen.has(id)}
                           onCheckedChange={(on) => choose([id], on)}
                         />
+                      </TableCell>
+                    )}
+                    {detail && (
+                      <TableCell className="w-10 pr-[calc(var(--cell-line)*10)]!">
+                        {more && (
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-expanded={isOpen}
+                            aria-label={`More of ${rowName?.(r) ?? id}`}
+                            onClick={() => fold(id)}
+                            className="-my-1 aria-expanded:bg-transparent"
+                          >
+                            <IconChevronRight
+                              aria-hidden
+                              className={cn(
+                                "transition-[rotate] duration-(--m-glide) ease-(--ease-glide)",
+                                isOpen && "rotate-90",
+                              )}
+                            />
+                          </Button>
+                        )}
                       </TableCell>
                     )}
                     {columns.map((c) => (
@@ -205,10 +255,20 @@ export function DataTable<Row>({
                     ))}
                   </TableRow>
                 );
+                return more
+                  ? [
+                      row,
+                      <Detail key={`${id} more`} open={isOpen} wide={wide}>
+                        {more}
+                      </Detail>,
+                    ]
+                  : row;
               })}
         </TableBody>
       </Table>
-      {!loading && rows.length === 0 && empty}
+      {!loading && rows.length === 0 && empty && (
+        <div className="transition-opacity duration-(--m-pop) starting:opacity-0">{empty}</div>
+      )}
       {rows.length > 0 && (
         <Pagination
           page={page}
@@ -224,5 +284,32 @@ export function DataTable<Row>({
         />
       )}
     </div>
+  );
+}
+/** The row under a row. It is there while it is open or on its way. */
+function Detail({
+  open,
+  wide,
+  children,
+}: {
+  open: boolean;
+  wide: number;
+  children: React.ReactNode;
+}) {
+  const [here, setHere] = React.useState(open);
+  if (open && !here) setHere(true);
+  if (!here) return null;
+  return (
+    <tr data-detail="" data-slot="table-detail">
+      <td colSpan={wide} className="p-0">
+        <Presence appear onEmpty={() => setHere(false)}>
+          {open && (
+            <div key="more" className="border-b border-border bg-muted/50 px-(--box-x) py-3">
+              {children}
+            </div>
+          )}
+        </Presence>
+      </td>
+    </tr>
   );
 }
