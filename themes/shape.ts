@@ -374,15 +374,15 @@ export const STYLES: Record<StyleId, { name: string; about: string }> = {
   },
   pop: { name: "Pop", about: "Thick lines and hard shadows that a press pushes flat." },
   space: {
-    name: "Space",
-    about: "Matched to Paradise Space: warm tinted neutrals, crisp 6px controls, compact issue density.",
+    name: "Linen",
+    about: "Warm tinted neutrals, crisp 6px controls and tight rows.",
   },
   foundry: {
     name: "Foundry",
-    about: "Matched to the 3D landing page: square mill-scale geometry, daylight slate and cap orange.",
+    about: "Square and dark as mill scale, with a cap orange lead.",
   },
   brand: {
     name: "Brand",
-    about: "Matched to the brand site: paper ground, tight display weight and pill actions.",
+    about: "Paper ground, tight display weight and pill actions.",
   },
 };
