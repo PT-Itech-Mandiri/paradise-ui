@@ -47,7 +47,7 @@ export function addReact(
 export function copyReact(c: Context, from: string, to?: string) {
   const p = project(c.root, c.changes);
   for (const [f, text] of filesOf(from, wordsOf(c)))
-    c.put(to === undefined ? target(p, f) : to + f, fit(p, text));
+    c.put(to === undefined ? target(p, f) : to + f, typeof text === "string" ? fit(p, text) : text);
 }
 /** The two pages, their frame and the parts they are made of, a README and what a coding agent has to know. */
 export function exampleReact(c: Context, o: { aside?: boolean } = {}) {

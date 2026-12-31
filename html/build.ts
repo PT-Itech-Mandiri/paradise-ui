@@ -1,0 +1,115 @@
+// build.ts: Paradise UI without React, in dist/html: paradise.css, paradise.js and the letters. Every value comes from
+// tokens/paradise.tokens.json, as in every other version; html/src holds only what a part does with them.
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
+import { ICONS } from "./icons.ts";
+import { ACCENTS, DENSITIES, FIRST, FONTS, STYLES } from "./tokens.ts";
+
+const HERE = import.meta.dirname;
+const OUT = resolve(HERE, "../dist/html");
+const need = createRequire(import.meta.url);
+const pkg = JSON.parse(readFileSync(join(HERE, "../package.json"), "utf8")) as { version: string };
+
+const block = (selector: string, vars: Record<string, string>) =>
+  `${selector} {\n${Object.entries(vars)
+    .map(([k, v]) => `  ${k === "color-scheme" ? k : `--${k}`}: ${v};`)
+    .join("\n")}\n}\n`;
+/** Dark on <html> itself, or on something round it. */
+const dark = (attr: string) => `.dark${attr}, .dark ${attr}`;
+function values() {
+  const first = STYLES.find((s) => s.id === FIRST.style);
+  if (!first) throw new Error(`There is no style ${FIRST.style}`);
+  const letters = Object.fromEntries(FONTS.map((f) => [`font-${f.id}`, f.family]));
+  return [
+    block(":root", { "color-scheme": "light", ...first.css.light, ...letters }),
+    block(".dark", { "color-scheme": "dark", ...first.css.dark }),
+    ...STYLES.flatMap(({ id, css }) => [
+      block(`[data-style="${id}"]`, css.light),
+      block(dark(`[data-style="${id}"]`), css.dark),
+    ]),
+    ...ACCENTS.flatMap((a) => [
+      block(`[data-accent="${a.id}"]`, a.light),
+      block(dark(`[data-accent="${a.id}"]`), a.dark),
+    ]),
+    ...DENSITIES.map((d) => block(`[data-density="${d.id}"]`, d.vars)),
+  ].join("");
+}
+type Node = readonly [tag: string, attributes: Record<string, string>];
+const tabler = dirname(need.resolve("@tabler/icons-react/package.json"));
+async function drawing(name: string): Promise<string> {
+  const file = `Icon${name.replaceAll(/(^|-)(\w)/g, (_, _d, c: string) => c.toUpperCase())}.mjs`;
+  const { __iconNode } = (await import(join(tabler, "dist/esm/icons", file))) as {
+    __iconNode: readonly Node[];
+  };
+  return __iconNode
+    .map(([tag, { key: _, ...a }]) => {
+      const text = Object.entries(a).map(([k, v]) => ` ${k}='${v}'`);
+      return `<${tag}${text.join("")}/>`;
+    })
+    .join("");
+}
+const picture = (inside: string, stroke = 2, colour = "#000") =>
+  `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${colour}' stroke-width='${stroke}' stroke-linecap='round' stroke-linejoin='round'>${inside}</svg>`
+    .replaceAll("#", "%23")
+    .replaceAll("<", "%3C")
+    .replaceAll(">", "%3E")}")`;
+
+async function icons() {
+  const vars: Record<string, string> = {};
+  for (const n of ICONS) vars[`pd-i-${n}`] = picture(await drawing(n));
+  vars["pd-i-tick"] = picture(await drawing("check"), 2.6);
+  // A background can't take the colour of the text, so a closed <select> in an older browser has one for light and dark.
+  const arrows = await drawing("selector");
+  vars["pd-i-select-field"] = picture(arrows, 2, "#5B616B");
+  const dark = { "pd-i-select-field": picture(arrows, 2, "#B4BAC3") };
+  return [
+    block(":root", vars),
+    block(".dark", dark),
+    ...ICONS.map((n) => `.pd-icon[data-icon="${n}"] {\n  --pd-i: var(--pd-i-${n});\n}\n`),
+    `.pd-icon[data-icon="mode"] {\n  --pd-i: var(--pd-i-moon);\n  .dark & {\n    --pd-i: var(--pd-i-sun);\n  }\n}\n`,
+  ].join("");
+}
+/** The letters lie beside the stylesheet, so no page asks another server for them. A browser takes only what a page shows. */
+function fonts() {
+  mkdirSync(join(OUT, "fonts"), { recursive: true });
+  return FONTS.map(({ npm }) => {
+    const from = dirname(need.resolve(`${npm}/package.json`));
+    copyFileSync(join(from, "LICENSE"), join(OUT, `fonts/OFL-${npm.split("/").at(-1)}.txt`));
+    return readFileSync(join(from, "index.css"), "utf8")
+      .replaceAll(/url\(\.\/files\/([\w.-]+)\)/g, (_, f: string) => {
+        copyFileSync(join(from, "files", f), join(OUT, "fonts", f));
+        return `url("fonts/${f}")`;
+      })
+      .trim();
+  }).join("\n");
+}
+const part = (f: string) => readFileSync(join(HERE, "src", f), "utf8").trim();
+const ORDER = ["popup.css"];
+const parts = readdirSync(join(HERE, "src/parts")).sort(
+  (a, b) => ORDER.indexOf(b) - ORDER.indexOf(a) || (a < b ? -1 : 1),
+);
+
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+const head = `/*! Paradise UI ${pkg.version} without React: https://ui.paradiseperkasa.com. Icons: Tabler, MIT. Letters: Archivo, Plus Jakarta Sans, Geist Mono and Newsreader, SIL OFL 1.1. */`;
+const css = [
+  head,
+  "/* Load it before Tailwind or your own rules. Theirs win, whatever they look like. */",
+  "@layer theme, base, paradise, components, utilities;",
+  fonts(),
+  "@layer paradise {",
+  "/* Values. The usual style is Lobby; data-style, data-accent and data-density on <html> choose another. */",
+  values(),
+  await icons(),
+  part("base.css"),
+  ...parts.map((f) => part(`parts/${f}`)),
+  "}",
+].join("\n");
+writeFileSync(join(OUT, "paradise.css"), `${css}\n`);
+const js = `${head}\n${part("paradise.js")}\n`;
+writeFileSync(join(OUT, "paradise.js"), js);
+const size = (s: string) =>
+  `${(s.length / 1024).toFixed(1)} KB, ${(gzipSync(s).length / 1024).toFixed(1)} KB sent`;
+console.log(`paradise.css ${size(css)}\nparadise.js ${size(js)}`);

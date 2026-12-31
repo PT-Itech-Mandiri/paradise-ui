@@ -94,11 +94,14 @@ function installed(root: string, name: string) {
   }
 }
 /** With `changes` it is the project as it will be once they are written. */
-export function project(folder: string, changes?: ReadonlyMap<string, string | null>): Project {
+export function project(folder: string, changes?: ReadonlyMap<string, string | Uint8Array | null>): Project {
   const root = resolve(folder);
   const has = (f: string) =>
     changes?.has(f) ? changes.get(f) !== null : existsSync(join(root, f));
-  const read = (f: string) => changes?.get(f) ?? readFileSync(join(root, f), "utf8");
+  const read = (f: string) => {
+    const noted = changes?.get(f);
+    return noted instanceof Uint8Array ? "" : (noted ?? readFileSync(join(root, f), "utf8"));
+  };
   if (!has("package.json"))
     throw new Stop(
       `${root} has no package.json. Go into the folder of the app, or name it: paradise-ui <command> <folder>.`,

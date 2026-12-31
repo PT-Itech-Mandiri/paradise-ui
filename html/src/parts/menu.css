@@ -1,0 +1,91 @@
+/* A menu: <div class="pd-menu" popover id="x"> and a button with popovertarget="x". data-align: start, center, end. */
+.pd-menu {
+  min-width: 11rem;
+  max-width: min(20rem, 100vw - 1rem);
+  padding: 0.25rem;
+}
+.pd-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: var(--h-item);
+  margin: 0;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-radius: var(--r-item);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-control);
+  text-align: left;
+  text-decoration: none;
+  cursor: default;
+  user-select: none;
+  outline: none;
+  & > :is(svg, .pd-icon) {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    pointer-events: none;
+  }
+  &:focus {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  &[data-variant="destructive"] {
+    color: var(--destructive);
+    &:focus {
+      background: var(--destructive-soft);
+    }
+  }
+  &:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  /* One that is on or off, or one of several. */
+  &[aria-checked] {
+    padding-left: 2.25rem;
+  }
+  &[aria-checked="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0.625rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    background: var(--link);
+    mask: var(--pd-i-tick) center / contain no-repeat;
+  }
+  &[role="menuitemradio"][aria-checked="true"]::before {
+    left: 1rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    mask: none;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+.pd-menu-keys {
+  margin-left: auto;
+  padding-left: 1.5rem;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--fs-small);
+  letter-spacing: 0.025em;
+}
+.pd-menu-label {
+  padding: 0.5rem 0.625rem 0.25rem;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.pd-menu-line {
+  height: 1px;
+  margin: 0.25rem -0.25rem;
+  border: 0;
+  background: var(--border);
+  color: inherit;
+}
