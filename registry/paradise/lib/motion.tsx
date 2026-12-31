@@ -268,7 +268,10 @@ export function Presence({
     // Those that left keep their place behind the one they stood after.
     kept.forEach((k, i) => {
       if (next.some((n) => n.key === k.key)) return;
-      const before = kept.slice(0, i).findLast((b) => next.some((n) => n.key === b.key));
+      const before = kept
+        .slice(0, i)
+        .filter((b) => next.some((n) => n.key === b.key))
+        .at(-1);
       next.splice(before ? next.findIndex((n) => n.key === before.key) + 1 : 0, 0, {
         ...k,
         here: false,
