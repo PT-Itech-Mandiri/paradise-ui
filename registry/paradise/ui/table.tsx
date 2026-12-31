@@ -12,7 +12,7 @@ export function Table({
     <div
       data-slot="table-frame"
       className={cn(
-        "relative flex w-full min-w-0 flex-col first:rounded-t-[inherit] last:rounded-b-[inherit]",
+        "relative isolate flex w-full min-w-0 flex-col first:rounded-t-[inherit] last:rounded-b-[inherit]",
         boxClassName,
       )}
     >
@@ -37,7 +37,7 @@ export function Table({
       {/* The line of the keyboard lies over the head, which stays in place and would cover it. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-20 rounded-[inherit] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-ring"
+        className="pointer-events-none absolute inset-0 z-11 rounded-[inherit] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-ring"
       />
     </div>
   );
