@@ -4,10 +4,10 @@
  */
 /** The ring of the keyboard: a line with a gap, so it shows on every ground. */
 export const focus =
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 /** The same ring on something that holds the field, such as a group with an icon. */
 export const focusWithin =
-  "outline-none has-[[data-control]:focus-visible]:outline-2 has-[[data-control]:focus-visible]:outline-offset-1 has-[[data-control]:focus-visible]:outline-ring";
+  "has-[[data-control]:focus-visible]:outline-2 has-[[data-control]:focus-visible]:outline-offset-1 has-[[data-control]:focus-visible]:outline-ring";
 /** At least 44 pixels to touch, without looking larger. */
 export const touch =
   "relative pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 pointer-coarse:after:-translate-1/2";

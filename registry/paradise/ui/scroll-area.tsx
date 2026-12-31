@@ -21,7 +21,7 @@ export function ScrollArea({
       <Primitive.Viewport
         aria-label={label}
         role={label ? "region" : undefined}
-        className="size-full overscroll-contain rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        className="size-full overscroll-contain rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <Primitive.Content>{children}</Primitive.Content>
       </Primitive.Viewport>
