@@ -9,7 +9,7 @@ export function Switch({ className, ...props }: Primitive.Root.Props) {
     <Primitive.Root
       data-slot="switch"
       className={cn(
-        "inline-flex h-[calc(var(--h-sm)*0.75)] w-[calc(var(--h-sm)*1.32)] shrink-0 cursor-pointer items-center rounded-(--r-bar) border-(length:--bw-control) border-input bg-[color-mix(in_oklab,var(--input)_82%,var(--card))] p-[2px] shadow-(--sh-well) transition-colors duration-(--t-fast) data-checked:border-primary data-checked:bg-primary data-invalid:border-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "inline-flex h-[calc(var(--h-sm)*0.75)] w-[calc(var(--h-sm)*1.32)] shrink-0 cursor-pointer items-center rounded-(--r-bar) border-(length:--bw-control) border-input bg-switch-off p-[2px] shadow-(--sh-well) transition-colors duration-(--t-fast) data-checked:border-primary data-checked:bg-primary data-invalid:border-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50",
         focus,
         touch,
         className,
