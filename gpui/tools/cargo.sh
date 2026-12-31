@@ -9,5 +9,5 @@ if ! pkg-config --exists xkbcommon-x11 2>/dev/null; then
   [ -n "$so" ] && ln -sf "$so" "$cache/lib/libxkbcommon-x11.so"
   export LIBRARY_PATH="$cache/lib${LIBRARY_PATH:+:$LIBRARY_PATH}"
 fi
-export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$cache" CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" CARGO_INCREMENTAL=0
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$cache" CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}" CARGO_INCREMENTAL=0
 exec cargo "$@"

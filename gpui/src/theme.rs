@@ -44,7 +44,7 @@ impl Theme {
     pub fn new(look: Look, dark: bool) -> Self {
         let colours = tokens::colours(look.style, dark, look.accent);
         let metrics = tokens::metrics(look.density.unwrap_or(look.style.density()));
-        let shape = tokens::shape(look.style, &colours, &metrics);
+        let shape = tokens::shape(look.style, dark, &colours, &metrics);
         Self { look, dark, colours, metrics, shape, fonts: Fonts::default() }
     }
     /// The look of now. Without [`crate::init`] it is the first one, in light.
