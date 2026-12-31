@@ -141,7 +141,10 @@
     const p = byId(b?.getAttribute("popovertarget"));
     if (p) openers.set(p, b);
   }, true);
-  const anchors = CSS.supports("position-area", "block-end");
+  // Chromium knew position-area some versions before it tied a popup to the button that opens it.
+  const anchors = CSS.supports("position-area", "block-end") && !(/Chrome\/(\d+)/.exec(navigator.userAgent)?.[1] < 135);
+  /** The list of a select is always placed here: no button of its own opens it. */
+  const byScript = (popup) => !anchors || popup.hasAttribute("data-by-script");
   /** Before it shows: over or under, and where the corner is it grows from. */
   function place(popup, from) {
     const a = from.getBoundingClientRect();
@@ -162,7 +165,7 @@
     if (x + w > wide - 4 && align === "start") x = a.right - w;
     x = Math.max(4, Math.min(x, wide - w - 4));
     popup.style.setProperty("--pd-from", `${Math.round(a.left + a.width / 2 - x)}px`);
-    if (anchors && !popup.dataset.byScript) return;
+    if (!byScript(popup)) return;
     const s = popup.style;
     s.positionArea = "none";
     s.margin = "0";
@@ -193,7 +196,7 @@
     if (!p.matches(POPUP)) return;
     const from = opener(p);
     if (from) put(from, "aria-expanded", String(now));
-    if (!anchors || p.dataset.byScript) following = now ? p : null;
+    if (byScript(p)) following = now ? p : null;
     if (now && p.matches(".pd-menu")) enter(p);
   }, true);
   // A dialog that closes takes its place in the toggle too late for some browsers.

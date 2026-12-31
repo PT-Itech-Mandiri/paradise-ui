@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run.sh [react|php|measure|shots|act|firefox|old|axe ...]: builds the stylesheet and the pages, then the checks asked for. On a
+# run.sh [react|php|measure|shots|act|firefox|old|livewire|ring|axe ...]: builds the stylesheet and the pages, then the checks asked for. On a
 # build machine. NOBUILD=1 takes what is built, so several can run at once. KINDS=html and STYLES=lobby,steel narrow it.
 cd "$(dirname "$0")/.." || exit 1
 T=${PD_TOOLS:-$HOME/code/pb-ui-html-tools}
@@ -23,6 +23,7 @@ for what in "$@"; do
     firefox) node html/compare/act.mjs firefox ${K//,/ } || r=1 ;;
     old) node html/compare/act.mjs chromium old ${K//,/ } || r=1; node html/compare/act.mjs firefox old ${K//,/ } || r=1 ;;
     livewire) node html/compare/livewire.mjs chromium || r=1 ;;
+    ring) node html/compare/ring.mjs ${ENGINE:-chromium} || r=1 ;;
     axe) node html/compare/axe.mjs $K || r=1 ;;
   esac
 done

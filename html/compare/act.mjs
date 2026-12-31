@@ -180,8 +180,13 @@ if (kinds.includes("html")) {
   const p = await go(b, "html", {}, { motion: false });
   await p.getByRole("tab", { name: "Late" }).click();
   await p.getByRole("button", { name: "New order" }).click();
-  const run = await p.evaluate(() => document.getAnimations().filter((a) => (a.transitionProperty ?? "translate").match(/translate|scale|rotate/)).length);
-  ok(run === 0, "with less movement asked for, nothing moves", String(run));
+  const run = await p.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => (a.transitionProperty ?? "translate").match(/translate|scale|rotate/))
+      .map((a) => `${a.constructor.name} ${a.transitionProperty ?? a.animationName ?? ""} on ${a.effect.target?.className} ${a.effect.pseudoElement ?? ""}, ${JSON.stringify(a.effect.getKeyframes().map((k) => k.translate ?? k.scale))}, ${matchMedia("(prefers-reduced-motion: reduce)").matches}`),
+  );
+  ok(!run.length, "with less movement asked for, nothing moves", run);
   await p.context().close();
 }
 {

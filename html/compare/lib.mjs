@@ -36,14 +36,25 @@ async function php(dir, port, args = [], version = "php85") {
   const p = spawn(`${TOOLS}/${version}/php`, ["-S", `127.0.0.1:${port}`, ...args], {
     cwd: dir,
     stdio: ["ignore", "ignore", "pipe"],
+    detached: true,
     env: { ...process.env, PHP_CLI_SERVER_WORKERS: "4" },
   });
+  // PHP with workers is five processes in a group of their own. All of them go, also when a check breaks off.
+  const end = () => {
+    try {
+      process.kill(-p.pid);
+    } catch {
+      // Gone already.
+    }
+  };
+  process.on("exit", end);
+  for (const s of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(s, () => process.exit(1));
   p.stderr.on("data", (d) => /error|warning|notice|deprecated/i.test(d) && console.log(`php: ${d}`));
   for (let i = 0; i < 50; i++) {
     await new Promise((r) => setTimeout(r, 100));
     if (await fetch(`http://127.0.0.1:${port}/`).then(() => true, () => false)) break;
   }
-  return () => p.kill();
+  return end;
 }
 export async function serve(...kinds) {
   const stop = [];
