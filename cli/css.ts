@@ -105,15 +105,7 @@ ${Object.keys(data.fonts)
 ${variant ? `@custom-variant dark (&:is(${dark} *));\n\n` : ""}${block("@theme inline", data.theme)}
 ${block(":root", v.light)}
 ${block(dark, v.dark)}
-@keyframes paradise-slide {
-  from {
-    translate: -110%;
-  }
-  to {
-    translate: 330%;
-  }
-}
-@layer base {
+${data.motion}@layer base {
   * {
     border-color: var(--border);
   }

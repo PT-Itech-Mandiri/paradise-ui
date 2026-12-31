@@ -20,8 +20,9 @@ import { scan, shape } from "../cli/scan.ts";
 import { PROMPTS, promptFor, wordsFor } from "../cli/prompts.ts";
 import { llms, llmsFull } from "../cli/llms.ts";
 import { GROUPS, ITEMS } from "../docs/items.ts";
+import { PART_IDS } from "../docs/words.ts";
 import { ACCENT_IDS, accentColours, STYLE_IDS } from "../themes/colours.ts";
-import { FONT_VARS, OWN_COLOURS, styleVars } from "../themes/css.ts";
+import { CORE_CSS, FONT_VARS, OWN_COLOURS, ruleCss, styleVars } from "../themes/css.ts";
 import { DENSITY, DENSITY_IDS, STYLE_DENSITY, STYLES } from "../themes/shape.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -47,19 +48,11 @@ const strip = <T extends Record<string, string>>(v: T) => ({ ...v }) as Record<s
 export function data(): Data {
   const items = (JSON.parse(read("registry.json")) as { items: Item[] }).items;
   const parts: Record<string, Part> = {};
-  for (const i of items) {
-    if (
-      ![
-        "registry:ui",
-        "registry:lib",
-        "registry:hook",
-        "registry:component",
-        "registry:block",
-      ].includes(i.type)
-    )
-      continue;
-    const doc = ITEMS[i.name];
-    if (!doc) throw new Error(`docs/items.ts says nothing about ${i.name}`);
+  // In the order of the showcase, where the parts used most stand first.
+  for (const id of PART_IDS) {
+    const doc = ITEMS[id];
+    const i = items.find((x) => x.name === id);
+    if (!doc || !i) throw new Error(`registry.json has no ${id}. Run tools/registry.ts first.`);
     const files = (i.files ?? []).map((f) => ({
       to: f.target
         ? f.target.replace("@components/", "components/")
@@ -82,11 +75,6 @@ export function data(): Data {
       base: doc.base,
     };
   }
-  // In the order of the showcase, where the parts used most stand first.
-  const at = Object.keys(ITEMS);
-  const inOrder = Object.fromEntries(
-    Object.entries(parts).sort(([a], [b]) => at.indexOf(a) - at.indexOf(b)),
-  );
   const colours =
     (createRequire(import.meta.url)("tailwindcss/colors") as {
       default?: Record<string, unknown>;
@@ -130,6 +118,7 @@ export function data(): Data {
       "radius-3xl": "calc(var(--radius) * 2.2)",
       "radius-4xl": "calc(var(--radius) * 2.6)",
     },
+    motion: ruleCss(CORE_CSS),
     fonts: Object.fromEntries(
       ["@fontsource-variable/plus-jakarta-sans", "@fontsource-variable/geist-mono"].map((f) => [
         f,
@@ -148,7 +137,7 @@ export function data(): Data {
       vite: "^8.0.0",
     },
     palette,
-    parts: inOrder,
+    parts,
     examples: demos(),
   };
   const code = readdirSync(join(ROOT, "cli"), { recursive: true, withFileTypes: true })

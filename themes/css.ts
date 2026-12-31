@@ -58,6 +58,22 @@ export const SHAKE = Object.fromEntries(
     ([at, k]) => [at, { transform: `translateX(calc(var(--m-shake) * ${k}))` }],
   ),
 );
+type Rules = { [name: string]: string | number | Rules };
+/** What the parts need beside values. The registry and our own command both write it from here. */
+export const CORE_CSS = {
+  [CALM]: { ":root": { "--travel": "0" } },
+  "@keyframes paradise-slide": { from: { translate: "-110%" }, to: { translate: "330%" } },
+  "@keyframes paradise-shake": SHAKE,
+} satisfies Rules;
+/** Rules as CSS text. */
+export const ruleCss = (rules: Rules, deep = ""): string =>
+  Object.entries(rules)
+    .map(([k, v]) =>
+      typeof v === "object"
+        ? `${deep}${k} {\n${ruleCss(v, `${deep}  `)}${deep}}\n`
+        : `${deep}${k}: ${v};\n`,
+    )
+    .join("");
 /** One look fades into the next, and nothing under it waits for that. */
 export const LOOK_FADE = `::view-transition { pointer-events: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: calc(160ms * var(--motion, 1)); }

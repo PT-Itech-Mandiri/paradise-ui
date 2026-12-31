@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { afterAll, beforeEach, expect, test } from "vite-plus/test";
 import { audit } from "../cli/audit";
 import { create, dress, framework, frameworkAt, official } from "../cli/create";
-import { valuesOf } from "../cli/css";
+import { themeCss, valuesOf } from "../cli/css";
 import { FIRST, type Look } from "../cli/data";
 import { ALL_FRAMEWORKS, FRAMEWORK_GROUPS, FRAMEWORKS, startWords } from "../cli/frameworks";
 import { llms, llmsFull } from "../cli/llms";
@@ -16,7 +16,9 @@ import { setupReact } from "../cli/react";
 import { context } from "../cli/starter";
 import { project } from "../cli/project";
 import { PROMPTS, promptFor, promptForPart, wordsFor } from "../cli/prompts";
-import { WORDS } from "../docs/words";
+import { ITEMS } from "../docs/items";
+import { OTHER_LETTERS, PART_IDS, WORDS } from "../docs/words";
+import { CORE_CSS } from "../themes/css";
 import { data } from "../tools/cli";
 
 const DATA = data();
@@ -532,6 +534,17 @@ test("the showcase gives the same prompts as the command", () => {
   const one = promptForPart(WORDS, { id: "dialog", ...p, example: DATA.examples.dialog ?? "" });
   expect(one).toContain("add dialog");
   expect(one).toContain("`size`");
+});
+test("the showcase and the command read one list of parts, and fonts by themselves are in neither", () => {
+  expect(Object.keys(DATA.parts)).toEqual(PART_IDS);
+  expect(WORDS.parts.map((p) => p.id)).toEqual(PART_IDS);
+  expect([...PART_IDS, ...OTHER_LETTERS].sort()).toEqual(Object.keys(ITEMS).sort());
+  expect(OTHER_LETTERS).toContain("font");
+});
+test("a theme file has every movement of the registry, and less of them for who asked for that", () => {
+  const css = themeCss(DATA, LOOK);
+  for (const rule of Object.keys(CORE_CSS)) expect(css).toContain(`${rule} {`);
+  expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s+:root \{\s+--travel: 0;/);
 });
 test("every prompt offers all styles, by the name people read", () => {
   for (const id of PROMPTS) {
