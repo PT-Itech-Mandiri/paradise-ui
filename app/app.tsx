@@ -1,7 +1,9 @@
 import {
   IconBrandCss3,
+  IconBriefcase,
   IconDeviceDesktop,
   IconDeviceMobile,
+  IconHandClick,
   IconLayoutDashboard,
   IconLayoutGrid,
   IconPalette,
@@ -36,6 +38,8 @@ const Home = React.lazy(() => import("./pages/home"));
 const Start = React.lazy(() => import("./pages/start"));
 const Themes = React.lazy(() => import("./pages/themes"));
 const Board = React.lazy(() => import("./pages/board"));
+const Feel = React.lazy(() => import("./pages/feel"));
+const Products = React.lazy(() => import("./pages/products"));
 const View = React.lazy(() => import("./pages/view"));
 const ComponentPage = React.lazy(() => import("./pages/component"));
 
@@ -62,6 +66,8 @@ const PAGES = [
   { path: "home", label: "What it is", icon: <IconPalette /> },
   { path: "start", label: "How to start", icon: <IconRocket /> },
   { path: "themes", label: "Styles and colours", icon: <IconBrandCss3 /> },
+  { path: "products", label: "Product presets", icon: <IconBriefcase /> },
+  { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
 ];
 
@@ -136,6 +142,10 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Start />
     ) : area === "themes" ? (
       <Themes />
+    ) : area === "products" ? (
+      <Products />
+    ) : area === "feel" ? (
+      <Feel />
     ) : area === "board" ? (
       <Board />
     ) : (
@@ -212,7 +222,7 @@ function Shell({ area, id }: { area: string; id: string }) {
           <LookBar />
         </TopBar>
         <main className="flex min-w-0 flex-1 flex-col px-4 py-6 sm:px-8 sm:py-9">
-          <React.Suspense fallback={<Skeleton className="h-10 w-64" />}>{page}</React.Suspense>
+          <React.Suspense fallback={<Skeleton data-page-loading="" className="h-10 w-64" />}>{page}</React.Suspense>
         </main>
       </div>
       <CommandPalette

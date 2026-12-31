@@ -10,7 +10,7 @@ mkdirSync(OUT, { recursive: true });
 writeFileSync(
   resolve(ROOT, "out/uiart.ts"),
   `import { toSvg } from "../src/svgctx"; import { pose } from "../src/poses"; import "../src/pack";
-Object.assign(window, { art: (id: any, x: number, y: number, w: number, h: number) => toSvg(w, h, (c) => pose(c, "pipo", id, 300, 610, 520), x, y), icons: async () => (await (window as any).glyphFiles()).map(({ png, ...o }: any) => o) });`,
+Object.assign(window, { art: (who: any, id: any, x: number, y: number, w: number, h: number) => toSvg(w, h, (c) => pose(c, who, id, 300, 610, 520), x, y), icons: async () => (await (window as any).glyphFiles()).map(({ png, ...o }: any) => o) });`,
 );
 const { p, b } = await open("out/uiart.ts");
 const POSES = {
@@ -19,6 +19,7 @@ const POSES = {
   cheer: "All done",
   coffee: "Nothing to do for now",
   sleep: "Nobody has written",
+  sit: "Sits on the edge of something",
   carry: "On its way",
   reject: "Something went wrong",
 };
@@ -28,9 +29,26 @@ const lines = [
 ];
 for (const [id, about] of Object.entries(POSES))
   lines.push(
-    `/** ${about}. */\nexport const ${id} =\n  ${JSON.stringify(less(await p.evaluate((i) => art(i, 0, 0, 600, 640), id)))};`,
+    `/** ${about}. */\nexport const ${id} =\n  ${JSON.stringify(less(await p.evaluate((i) => art("pipo", i, 0, 0, 600, 640), id)))};`,
   );
 for (const to of [LIB, OUT]) writeFileSync(resolve(to, "pipo-poses.ts"), `${lines.join("\n")}\n`);
+const MASCOT_POSES = ["wave", "think", "cheer", "coffee", "sleep", "reject"];
+const mascotLines = [
+  "/** Pipo, Flo and Flavo poses as SVG text for empty states and lobby art. Written by tools/art.mjs. */",
+  'export type MascotName = "pipo" | "flo" | "flavo";',
+  `export type MascotPoseId = ${MASCOT_POSES.map((m) => JSON.stringify(m)).join(" | ")};`,
+  "export const MASCOT_POSES: Record<MascotName, Record<MascotPoseId, string>> = {",
+];
+for (const who of ["pipo", "flo", "flavo"]) {
+  mascotLines.push(`  ${who}: {`);
+  for (const id of MASCOT_POSES) {
+    const svg = less(await p.evaluate(([w, i]) => art(w, i, 0, 0, 600, 640), [who, id]));
+    mascotLines.push(`    ${id}: ${JSON.stringify(svg)},`);
+  }
+  mascotLines.push("  },");
+}
+mascotLines.push("};");
+for (const to of [LIB, OUT]) writeFileSync(resolve(to, "mascot-poses.ts"), `${mascotLines.join("\n")}\n`);
 const icons = await p.evaluate(() => icons());
 const word = (id) => (["map", "switch", "delete", "import", "in"].includes(id) ? `${id}Icon` : id);
 const text = [

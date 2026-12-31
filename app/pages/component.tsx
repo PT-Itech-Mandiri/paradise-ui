@@ -22,7 +22,7 @@ export function Stage({ id }: { id: string }) {
   const demo = DEMOS[id];
   if (!demo) return null;
   return (
-    <React.Suspense fallback={null}>
+    <React.Suspense fallback={<span data-stage-loading="" className="sr-only" />}>
       <demo.Demo />
     </React.Suspense>
   );

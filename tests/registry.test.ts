@@ -9,7 +9,10 @@ const ROOT = resolve(import.meta.dirname, "..");
 const SRC = join(ROOT, "registry/paradise");
 const names = (dir: string) => readdirSync(join(SRC, dir)).map((f) => f.replace(/\.tsx?$/, ""));
 const text = (p: string) => readFileSync(p, "utf8");
-const UI = names("ui");
+const EVERY = names("ui");
+/** The controls you feel and the lobby art have a page of their own and are not in the screens. */
+const ART = EVERY.filter((u) => ["feel", "lobby"].includes(ITEMS[u]?.group ?? ""));
+const UI = EVERY.filter((u) => !ART.includes(u));
 /** Files of the screens and of the frame they stand in. */
 const screens = [
   join(SRC, "components/app-shell.tsx"),
@@ -29,9 +32,14 @@ test("the screens together use every component", () => {
     expect(text(join(SRC, "ui", `${whole}.tsx`))).toContain(`/ui/${part}"`);
   expect(missing).toEqual([]);
 });
+test("the art and the controls are all on their page", () => {
+  const page = text(join(ROOT, "app/pages/feel.tsx"));
+  const inside = new Set(["drawn-tick"]);
+  expect(ART.filter((u) => !inside.has(u) && !page.includes(`/ui/${u}"`))).toEqual([]);
+});
 test("every component has words, an example and a place on the board", () => {
   const demos = new Set(readdirSync(join(ROOT, "docs/demos")).map((f) => f.slice(0, -4)));
-  expect(UI.filter((u) => !ITEMS[u] || !demos.has(u))).toEqual([]);
+  expect(EVERY.filter((u) => !ITEMS[u] || !demos.has(u))).toEqual([]);
 });
 test("a prop that is written down exists", () => {
   // Said of Base UI's own part, which our file only passes on.
