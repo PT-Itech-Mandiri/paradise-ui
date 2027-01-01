@@ -185,3 +185,27 @@ pub use editable_table::{EditColumn, EditRow, EditableTable};
 pub use file_preview::{FileKind, FilePreview, file_kind};
 pub use gallery::Gallery;
 pub use lightbox::{Lightbox, LightboxState, Media};
+
+// ---- loaders: its modules and what they give away, in this block only ----
+// end of loaders
+// (kept apart)
+// (kept apart)
+// (kept apart)
+
+// ---- keys: its modules and what they give away, in this block only ----
+// end of keys
+// (kept apart)
+// (kept apart)
+// (kept apart)
+
+// ---- dials: its modules and what they give away, in this block only ----
+// end of dials
+// (kept apart)
+// (kept apart)
+// (kept apart)
+
+// ---- shows: its modules and what they give away, in this block only ----
+// end of shows
+// (kept apart)
+// (kept apart)
+// (kept apart)

@@ -16,6 +16,14 @@ mod data;
 mod demo;
 #[path = "support/everyday.rs"]
 mod everyday;
+#[path = "support/dials.rs"]
+mod dials;
+#[path = "support/keys.rs"]
+mod keys;
+#[path = "support/loaders.rs"]
+mod loaders;
+#[path = "support/shows.rs"]
+mod shows;
 #[path = "support/flows.rs"]
 mod flows;
 #[path = "support/records.rs"]

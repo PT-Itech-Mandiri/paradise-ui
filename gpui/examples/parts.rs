@@ -16,6 +16,22 @@ mod data;
 mod demo;
 #[path = "support/everyday.rs"]
 mod everyday;
+#[path = "support/dials.rs"]
+mod dials;
+#[path = "support/keys.rs"]
+mod keys;
+#[path = "support/loaders.rs"]
+mod loaders;
+#[path = "support/shows.rs"]
+mod shows;
+#[path = "support/dials_work.rs"]
+mod dials_work;
+#[path = "support/keys_work.rs"]
+mod keys_work;
+#[path = "support/loaders_work.rs"]
+mod loaders_work;
+#[path = "support/shows_work.rs"]
+mod shows_work;
 #[path = "support/flows.rs"]
 mod flows;
 #[path = "support/records.rs"]
@@ -887,6 +903,10 @@ fn main() {
     let day = |d| Date::new(2027, 1, d);
     let moved = kept!("gantt", vec![Task::new("draw", "Drawings", day(4), day(8))], checks::plan, "tab right");
     is("right moves a task a day", moved[0].start, day(5));
+    loaders_work::shoot(&mut m);
+    keys_work::shoot(&mut m);
+    dials_work::shoot(&mut m);
+    shows_work::shoot(&mut m);
     println!("all parts drawn");
     assert_eq!(WRONG.load(std::sync::atomic::Ordering::Relaxed), 0, "wrong");
 }

@@ -26,11 +26,13 @@
 
 mod colour;
 mod date;
+mod draw;
 mod feel;
 mod float;
 mod fonts;
 mod ground;
 mod icon;
+mod motion;
 mod parts;
 mod skin;
 pub mod theme;
