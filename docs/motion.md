@@ -6,18 +6,18 @@ This is a tool people use all day, so movement is short and quiet. It answers a 
 
 Each style has its own times, distances and curves at the end of its block in [`themes/shape.ts`](../themes/shape.ts). A style that names none gets the standard ones. Parts never read those directly. They read the `--m-*` values, which already include what the app and the reader want.
 
-| The style says          | Parts read                      | For                                                        |
-| ----------------------- | ------------------------------- | ---------------------------------------------------------- |
-| `t-press`               | `--m-press`                     | going down under a finger                                  |
-| `t-fast`                | `--m-fast`                      | hover, colours, coming back up                             |
-| `t-pop`, `pop-*`        | `--m-pop`, `--m-pop-scale`, ... | what opens beside something: menus, lists, tips            |
-| `t-out`                 | `--m-out`                       | everything that closes. Always shorter than the opening    |
-| `t-box`, `box-*`        | `--m-box`, `--m-box-scale`, ... | what opens over the page: dialogs, drawers, toasts         |
-| `t-glide`, `ease-glide` | `--m-glide`                     | what moves or grows on the page                            |
-| `ease-mark`             | `--ease-mark`                   | the mark behind a tab. Lobby and Pop let it swing a little |
-| `beat`                  | `--m-beat`                      | how long the inside of a box waits for the box             |
-| `slide`, `shake`        | `--m-slide`, `--m-shake`        | steps and tabs from the side, "no"                         |
-| `press-tone`            | `--press-tone`                  | how much darker a press is                                 |
+| The style says          | Parts read                      | For                                                     |
+| ----------------------- | ------------------------------- | ------------------------------------------------------- |
+| `t-press`               | `--m-press`                     | going down under a finger                               |
+| `t-fast`                | `--m-fast`                      | hover, colours, coming back up                          |
+| `t-pop`, `pop-*`        | `--m-pop`, `--m-pop-scale`, ... | what opens beside something: menus, lists, tips         |
+| `t-out`                 | `--m-out`                       | everything that closes. Always shorter than the opening |
+| `t-box`, `box-*`        | `--m-box`, `--m-box-scale`, ... | what opens over the page: dialogs, drawers, toasts      |
+| `t-glide`, `ease-glide` | `--m-glide`                     | what moves or grows on the page                         |
+| `ease-mark`             | `--ease-mark`                   | the mark behind a tab. It stops where it is going       |
+| `beat`                  | `--m-beat`                      | how long the inside of a box waits for the box          |
+| `slide`, `shake`        | `--m-slide`, `--m-shake`        | steps and tabs from the side, "no"                      |
+| `press-tone`            | `--press-tone`                  | how much darker a press is                              |
 
 |                       | lobby | steel | outline | pop | linen | foundry | brand | console |
 | --------------------- | ----- | ----- | ------- | --- | ----- | ------- | ----- | ------- |
@@ -26,7 +26,7 @@ Each style has its own times, distances and curves at the end of its block in [`
 | dialog opens, ms      | 260   | 130   | 260     | 280 | 200   | 190     | 240   | 210     |
 | mark or row moves, ms | 240   | 110   | 240     | 260 | 180   | 170     | 220   | 190     |
 
-Pop is the loudest and Steel hardly moves. In Console a key goes down at once and stops hard at the end of its way.
+Pop is the loudest and Steel hardly moves. No curve and no spring goes visibly past its goal: overshoot grows with the way, so a mark that crossed a long sidebar or a cap in a short tray left its box. The springs of the controls keep their damping at three quarters of critical or more, and a test looks. In Console a key goes down at once and stops hard at the end of its way.
 
 ### Turning it down
 
@@ -131,7 +131,7 @@ What a press costs before anything is seen counts more than the frames after it.
 | -------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | accordion, collapsible           | text slid, everything under it jumped | the height glides both ways                                                                                                                                                                            |
 | tree                             | arrow turned, branches jumped         | branches fold and unfold                                                                                                                                                                               |
-| sidebar                          | jumped                                | one layout change, then the page slides to its place; the mark goes to the current page                                                                                                                |
+| sidebar                          | jumped                                | the width glides, the words fade and are cut by the edge, the icons stay put, the mark goes to the current page                                                                                        |
 | data-table                       | nothing                               | up to 12 rows glide to their place after sorting; a longer table, or a page of other rows, fades in as one, and so does a table that gets other columns; the arrow turns; `detail` unfolds under a row |
 | tag, file lists, quotation lines | nothing                               | a new one makes room, a removed one closes its gap                                                                                                                                                     |
 | tabs, content                    | nothing                               | comes from the side of its tab, the box glides to its height                                                                                                                                           |
@@ -187,11 +187,12 @@ What the finger holds stays without delay, and so do the figures beside it (rota
 - Real height, in `Room`, `Presence`, accordion and collapsible. What is under them has to follow, and a stretched text looks broken.
 - Width and height of the marks behind tabs and rows. They are placed absolutely, so nothing around them is laid out again.
 - Size and place of the navigation-menu's box, for the same reason.
+- Width of the sidebar, as above.
 - Colours and shadows on hover and press.
 
 The table in Orders takes its new width at once when the panel opens, and a short fade covers the jump. Gliding there would lay out every cell in every frame.
 
-The sidebar does not change its width frame by frame. It takes its new width once and the page slides there. When it has arrived, the browser works out the page once more; nothing moves by then.
+The sidebar changes its width frame by frame. It used to take the new width once and slide the page there, which left an empty strip of sidebar behind the page on one way and cut the words with it on the other. Twelve layouts of a page are the price of a fold that looks right.
 
 ## No gloss
 
