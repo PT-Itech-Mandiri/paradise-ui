@@ -2,7 +2,7 @@ import { type Look, Stop } from "../data.ts";
 import type { Context, Starter } from "../starter.ts";
 
 /** The version of `gpui/Cargo.toml`. `gpui/tools/crate.ts` stops when the two differ. */
-export const CRATE = "0.1.1";
+export const CRATE = "0.1.2";
 const GPUI = "0.3.0";
 const RUST = "1.100";
 const NEEDS: Record<string, string> = {

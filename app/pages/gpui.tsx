@@ -56,7 +56,7 @@ const CARGO = `[registries.paradise]
 index = "sparse+${ADDRESS}/cargo/"`;
 const NEEDS = `gpui = { version = "=0.3.0", default-features = false }
 gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11"] }
-paradise-gpui = { version = "0.1.0", registry = "paradise" }`;
+paradise-gpui = { version = "0.1.2", registry = "paradise" }`;
 const LOOK = `use paradise_gpui::theme::change;
 use paradise_gpui::{Mode, StyleId, Theme};
 
@@ -115,7 +115,8 @@ export default function Gpui() {
           "Letters stand as the font sets them. The web pulls the big titles together a little.",
           "GPUI cuts off along straight lines only, so a picture of yours in the corner of a card needs its own round corner.",
           "GPUI does not read whether the system asks for less movement. Your app says it: theme::calm(cx, true).",
-          "Charts, calendars, sliders, trees and the other parts of the web are not made for GPUI.",
+          "A part of the web that is not on this page is not made for GPUI yet.",
+          "There is no reader of PDF and no video or sound player, so a file preview offers those as files.",
         ]}
       </Lines>
       {Object.entries(GPUI_PARTS).map(([id, part]) => (

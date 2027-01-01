@@ -84,7 +84,7 @@ impl Board {
             .footer(Button::new("where", "Where is it?").size(ButtonSize::Small).variant(ButtonVariant::Ghost))
     }
     fn buttons(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let row = || div().flex().items_center().gap(px(12.));
+        let row = || div().flex().flex_wrap().items_center().gap(px(12.));
         div()
             .flex()
             .flex_col()

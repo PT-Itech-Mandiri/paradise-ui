@@ -1,14 +1,15 @@
 use crate::float::sheet;
+use crate::skin::Skin as _;
 use crate::{ButtonSize, Icon, IconButton, Theme};
 use gpui::prelude::*;
-use gpui::{AnyElement, App, Context, ElementId, Entity, EntityId, FocusHandle, Focusable, FontWeight, Global, Pixels, SharedString, Window, div, px, rgba};
+use gpui::{AnyElement, App, Context, Edges, ElementId, Entity, EntityId, FocusHandle, Focusable, Global, Pixels, SharedString, Window, WindowId, div, px, rgba};
 use gpui_base::motion::PresencePhase;
 use gpui_base::{ElementExt as _, Presence, transition};
 use std::rc::Rc;
 
-/// The dialogs that are open, the last one on top.
+/// The dialogs that are open, each with its window, the last one on top.
 #[derive(Default)]
-struct Stack(Vec<EntityId>);
+struct Stack(Vec<(EntityId, WindowId)>);
 impl Global for Stack {}
 
 /// Whether a [`Dialog`] is open. Keep it in your view: `cx.new(DialogState::new)`.
@@ -37,7 +38,7 @@ impl DialogState {
         self.back = window.focused(cx);
         self.focus.focus(window, cx);
         let id = cx.entity_id();
-        cx.default_global::<Stack>().0.push(id);
+        cx.default_global::<Stack>().0.push((id, window.window_handle().window_id()));
         cx.notify();
         window.refresh();
     }
@@ -56,7 +57,7 @@ impl DialogState {
     }
 }
 fn leave(id: EntityId, cx: &mut App) {
-    cx.default_global::<Stack>().0.retain(|one| *one != id);
+    cx.default_global::<Stack>().0.retain(|(one, _)| *one != id);
 }
 impl Focusable for DialogState {
     fn focus_handle(&self, _: &App) -> FocusHandle {
@@ -72,6 +73,14 @@ pub enum DialogSize {
     Large,
     Wide,
 }
+/// Where a [`crate::Drawer`] comes from.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DrawerSide {
+    #[default]
+    Right,
+    Left,
+    Bottom,
+}
 type Confirm = Rc<dyn Fn(&mut Window, &mut App) -> bool>;
 
 /// A question or a small form over the page. Nothing behind it can be reached until it is closed. Put it anywhere in your
@@ -83,6 +92,14 @@ pub struct Dialog {
     text: Option<SharedString>,
     size: DialogSize,
     stays: bool,
+    /// A picture beside the title, and whether it is one of danger.
+    icon: Option<(Icon, bool)>,
+    width: Option<Pixels>,
+    side: Option<DrawerSide>,
+    /// Nothing but its body, high up and at once: the box of [`crate::Command`].
+    bare: bool,
+    /// The whole window: the box of [`crate::Lightbox`].
+    full: bool,
     body: Vec<AnyElement>,
     footer: Vec<AnyElement>,
     on_confirm: Option<Confirm>,
@@ -95,6 +112,11 @@ impl Dialog {
             text: None,
             size: DialogSize::default(),
             stays: false,
+            icon: None,
+            width: None,
+            side: None,
+            bare: false,
+            full: false,
             body: vec![],
             footer: vec![],
             on_confirm: None,
@@ -111,6 +133,26 @@ impl Dialog {
     /// It wants an answer: a press beside it does not close it, and there is no cross. Escape still does.
     pub fn stays(mut self) -> Self {
         self.stays = true;
+        self
+    }
+    pub(super) fn icon(mut self, icon: Icon, danger: bool) -> Self {
+        self.icon = Some((icon, danger));
+        self
+    }
+    pub(super) fn width(mut self, width: Pixels) -> Self {
+        self.width = Some(width);
+        self
+    }
+    pub(super) fn side(mut self, side: DrawerSide) -> Self {
+        self.side = Some(side);
+        self
+    }
+    pub(super) fn bare(mut self) -> Self {
+        self.bare = true;
+        self
+    }
+    pub(super) fn full(mut self) -> Self {
+        (self.bare, self.full) = (true, true);
         self
     }
     /// Buttons under it, the most important one last.
@@ -139,12 +181,21 @@ impl RenderOnce for Dialog {
             let d = self.state.read(cx);
             (d.open, d.fresh, d.focus.clone())
         };
-        let come = if open { t.boxed() } else { t.out() };
-        let at = Presence::new((key.clone(), "come"), open).transition(come).sample(window, cx);
+        let come = if self.bare {
+            gpui_base::Transition::new(std::time::Duration::ZERO)
+        } else if open {
+            t.boxed()
+        } else {
+            t.out()
+        };
+        let at = Presence::new((key.clone(), "come"), open).transition(come.clone()).sample(window, cx);
         // What is inside comes a beat after its box.
-        let late = if open { t.boxed().delay(s.beat) } else { t.out() };
+        let late = if self.bare { come.clone() } else if open { t.boxed().delay(s.beat) } else { t.out() };
         let inner = Presence::new((key.clone(), "inside"), open).transition(late).sample(window, cx);
-        let stack = cx.try_global::<Stack>().map(|s| s.0.clone()).unwrap_or_default();
+        // A dialog in another window is neither above nor below this one.
+        let here = window.window_handle().window_id();
+        let stack: Vec<EntityId> =
+            cx.try_global::<Stack>().map(|s| s.0.iter().filter(|(_, w)| *w == here).map(|(one, _)| *one).collect()).unwrap_or_default();
         let index = stack.iter().position(|one| *one == id).unwrap_or(stack.len());
         let behind = open && index + 1 < stack.len();
         let dim = transition((key, "dim"), if behind { 1_f32 } else { 0. }, t.fast(), window, cx);
@@ -161,40 +212,53 @@ impl RenderOnce for Dialog {
             DialogSize::Large => px(672.),
             DialogSize::Wide => px(896.),
         };
+        let width = self.width.unwrap_or(width);
         let view = window.viewport_size();
         let close = {
             let state = self.state.clone();
             move |window: &mut Window, cx: &mut App| state.update(cx, |d, cx| d.close(window, cx))
         };
         let cross = close.clone();
+        let close_too = close.clone();
         let (body, footer) = (self.body, self.footer);
         let under = footer.is_empty();
+        let (side, bare, full) = (self.side, self.bare, self.full);
+        let words = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w_0()
+            .child(super::base::heading(&t, self.title.clone()).text_size(px(18.)).line_height(px(24.)))
+            .children(self.text.clone().map(|text| {
+                div().mt(px(6.)).line_height(m.fs_control * 1.625).text_color(c.muted_foreground).child(text)
+            }));
+        let picture = self.icon.map(|(icon, danger)| {
+            let (ground, ink) = if danger { (c.destructive_soft, c.destructive) } else { (c.info_soft, c.info) };
+            div()
+                .flex()
+                .flex_none()
+                .items_center()
+                .justify_center()
+                .size(px(44.))
+                .rounded(s.r_control)
+                .bg(ground)
+                .child(icon.size(px(24.)).colour(ink))
+        });
         let inside = div()
             .flex()
             .flex_col()
             .min_h_0()
             .flex_1()
             .relative()
-            .top(way(s.box_shift * 0.6, inner.progress))
+            .top(if bare || side.is_some() { px(0.) } else { way(s.box_shift * 0.6, inner.progress) })
             .opacity(inner.progress)
-            .child(
-                div()
-                    .flex_none()
-                    .p(px(24.))
-                    .pr(px(56.))
-                    .pb(px(12.))
-                    .child(
-                        div()
-                            .font_family(t.fonts.heading.clone())
-                            .font_weight(FontWeight(s.w_title))
-                            .text_size(px(18.))
-                            .line_height(px(24.))
-                            .child(self.title.clone()),
-                    )
-                    .children(self.text.clone().map(|text| {
-                        div().mt(px(6.)).line_height(m.fs_control * 1.625).text_color(c.muted_foreground).child(text)
-                    })),
-            )
+            .when(!bare, |d| {
+                d.child(
+                    div().flex().flex_none().gap(px(16.)).p(px(24.)).pr(px(if self.stays { 24. } else { 56. })).pb(px(12.))
+                        .children(picture)
+                        .child(words),
+                )
+            })
             .when(!body.is_empty(), |d| {
                 d.child(
                     div()
@@ -202,30 +266,59 @@ impl RenderOnce for Dialog {
                         .flex()
                         .flex_col()
                         .min_h_0()
-                        .gap(px(16.))
+                        .when(side.is_some(), |d| d.flex_1())
+                        .when(!bare, |d| d.gap(px(16.)).px(px(24.)).py(px(8.)))
                         .overflow_y_scroll()
-                        .px(px(24.))
-                        .py(px(8.))
                         .children(body),
                 )
             })
-            .when(under, |d| d.pb(px(16.)))
+            .when(under && !bare, |d| d.pb(px(16.)))
             .when(!under, |d| {
                 d.child(
-                    div().flex().flex_none().justify_end().gap(px(8.)).p(px(24.)).pt(px(16.)).children(footer),
+                    div()
+                        .flex()
+                        .flex_none()
+                        .justify_end()
+                        .gap(px(8.))
+                        .p(px(24.))
+                        .pt(px(16.))
+                        .when(side.is_some(), |d| d.border_t_1().border_color(c.border))
+                        .children(footer.into_iter().map(|one| {
+                            let one = div().flex().child(one);
+                            if side.is_some() { one.flex_1().flex_col() } else { one }
+                        })),
                 )
             });
-        let popup = sheet(&t)
+        // A drawer has a line only on the side it turns to the page, and what fills the window has none.
+        let popup = if side.is_none() && !full {
+            sheet(&t)
+        } else {
+            let line = |own| if side == Some(own) { s.bw_pop } else { px(0.) };
+            let edges = Edges { top: line(DrawerSide::Bottom), right: line(DrawerSide::Left), bottom: px(0.), left: line(DrawerSide::Right) };
+            let d = div().relative().lines(&edges, c.edge).bg(c.popover).shadow(s.sh_pop.clone());
+            d.text_color(c.popover_foreground).text_size(t.metrics.fs_control)
+        };
+        let popup = popup
             .rounded(s.r_box)
             .occlude()
             .flex()
             .flex_col()
-            .w(width.min(view.width - px(32.)))
-            .max_h(view.height - px(32.))
-            .top(way(s.box_shift, at.progress))
-            .opacity(at.progress)
+            .map(|d| match side {
+                None => d
+                    .w(width.min(view.width - px(32.)))
+                    .max_h(if bare { px(480.).min(view.height * 0.7) } else { view.height - px(32.) })
+                    .top(if bare { px(0.) } else { way(s.box_shift, at.progress) })
+                    .opacity(at.progress),
+                Some(DrawerSide::Right) => d.w(px(448.).min(view.width - px(40.))).h_full().rounded_r(px(0.)),
+                Some(DrawerSide::Left) => d.w(px(320.).min(view.width - px(40.))).h_full().rounded_l(px(0.)),
+                Some(DrawerSide::Bottom) => d.w(px(576.).min(view.width)).max_h(view.height * 0.88).rounded_b(px(0.)),
+            })
+            .when(full, |d| d.w(view.width).h(view.height).max_h(view.height).rounded(px(0.)))
+            .when(side == Some(DrawerSide::Bottom), |d| {
+                d.child(div().mx_auto().mt(px(10.)).h(px(6.)).w(px(44.)).flex_none().rounded_full().bg(c.input.opacity(0.5)))
+            })
             .child(inside)
-            .when(!self.stays, |d| {
+            .when(!self.stays && !bare, |d| {
                 d.child(
                     div().absolute().top(px(14.)).right(px(14.)).child(
                         IconButton::new("close", Icon::X, "Close")
@@ -254,6 +347,27 @@ impl RenderOnce for Dialog {
             d.bg(gpui::Hsla::from(shade).opacity(if index == 0 { at.progress } else { 0. }))
         });
         let (confirm, stays) = (self.on_confirm, self.stays);
+        // The box stands in the middle by itself. What stands elsewhere gets a room as large as the window to stand in.
+        let popup = if side.is_none() && !bare {
+            popup.into_any_element()
+        } else {
+            let far = 1. - at.progress;
+            let beside = close_too.clone();
+            let room = div().w(view.width).h(view.height).flex().on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
+                if !stays {
+                    beside(window, cx)
+                }
+            });
+            let popup = popup.on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation());
+            match side {
+                None if full => room.child(popup),
+                None => room.flex_col().items_center().pt(px(144.).min(view.height * 0.16)).child(popup),
+                Some(DrawerSide::Right) => room.justify_end().child(popup.left(px(448.) * far)),
+                Some(DrawerSide::Left) => room.justify_start().child(popup.left(px(-320.) * far)),
+                Some(DrawerSide::Bottom) => room.flex_col().justify_end().items_center().child(popup.top(px(320.) * far)),
+            }
+            .into_any_element()
+        };
         gpui_base::Dialog::new(cx)
             .open(true)
             .focus_handle(focus)

@@ -45,7 +45,7 @@ Our apps each draw their own buttons and tables. Paradise UI is one set in the b
 - `themes/` is the one source of colours, shape and the foundations. `tools/tokens.ts` writes `tokens/paradise.tokens.json` from it, and the web, HTML, phone and GPUI parts read the same values.
 - `app/` and `docs/` are the showcase, a Vite+ app with React and Tailwind 4.
 - `cli/` is the `paradise-ui` command, packed by `tools/cli.ts` into a tarball beside the registry.
-- `html/` has the parts without React, `native/` those for Expo and React Native, `gpui/` those in Rust.
+- `html/` has the parts without React, `native/` those for Expo and React Native, `gpui/` those in Rust: 96 parts, with a picture and its Rust for each on the page "GPUI". Parts of the web added after these come in later batches.
 - `shared/` holds the drawings of the loaders and loading screens, and the few helpers they need. It came from the brand repository and is maintained here now. `tools/made.ts` writes the React and HTML files from it.
 - The public site is a Cloudflare Pages project, built and checked by `tools/cloud-ui.sh` and `tools/cloud-ui.mjs`.
 

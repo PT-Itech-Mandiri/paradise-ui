@@ -87,6 +87,15 @@ impl<'a> Shots<'a> {
             click_count: 1,
         }));
     }
+    /// A press of the right button.
+    // Not every program of the examples uses it.
+    #[allow(dead_code)]
+    pub fn right(&mut self, x: f32, y: f32) {
+        self.over(x, y);
+        let (button, modifiers) = (MouseButton::Right, Modifiers::default());
+        self.send(PlatformInput::MouseDown(MouseDownEvent { position: at(x, y), button, modifiers, click_count: 1, first_mouse: false }));
+        self.send(PlatformInput::MouseUp(MouseUpEvent { position: at(x, y), button, modifiers, click_count: 1 }));
+    }
     pub fn press(&mut self, x: f32, y: f32) {
         self.over(x, y);
         self.down(x, y);
