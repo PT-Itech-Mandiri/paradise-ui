@@ -57,6 +57,9 @@ const MOVES = {
     ours: ".pd-tooltip",
   },
   "accordion opens": {
+    live: true,
+    // First there: what the mouse does to the line is over when it is pressed.
+    before: async (p) => p.getByText("Can I send goods back?").hover(),
     press: async (p) => p.getByText("Can I send goods back?").click(),
     react: "[data-part=accordion] [data-slot=accordion-item]:nth-child(2)",
     ours: "[data-part=accordion] .pd-accordion-item:nth-child(2)",
@@ -130,6 +133,30 @@ const watch = ([sel, at]) =>
     };
     requestAnimationFrame(shown);
   });
+/** What grows in <details> no script may stop, so it is followed as it goes, from the last frame before it changes. */
+const follow = ([sel, at]) =>
+  new Promise((done) => {
+    const began = performance.now();
+    const all = [];
+    const look = () => {
+      const r = document.querySelector(sel).getBoundingClientRect();
+      const t = performance.now();
+      if (all.length === 1 && Math.abs(all[0].r[3] - r.height) < 0.05) all.pop();
+      all.push({ t, r: [r.x, r.y, r.width, r.height, 100] });
+      if (all.length > 1 && t - all[0].t > at.at(-1) + 50)
+        return done(
+          at.map((want) => {
+            const n = all.findIndex((x) => x.t - all[0].t >= want);
+            const [a, z] = [all[Math.max(0, n - 1)], all[n]];
+            const part = z.t === a.t ? 1 : (want - a.t + all[0].t) / (z.t - a.t);
+            return a.r.map((v, k) => Math.round((v + (z.r[k] - v) * part) * 10) / 10);
+          }),
+        );
+      if (all.length < 2 && t - began > 3000) return done(null);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
 const b = await launch();
 const stop = await serve("react", ...kinds);
 let bad = 0;
@@ -146,7 +173,10 @@ async function film(kind, move, style, again = 1) {
     await move.before(p);
     await p.waitForTimeout(900);
   }
-  const film_ = p.evaluate(watch, [kind === "react" ? move.react : move.ours, AT]);
+  const film_ = p.evaluate(move.live ? follow : watch, [
+    kind === "react" ? move.react : move.ours,
+    AT,
+  ]);
   await p.waitForTimeout(30);
   await move.press(p);
   const got = await film_;
@@ -182,7 +212,9 @@ await Promise.all(
             n,
           ]).filter(
             ([, d, n]) =>
-              d[4] > 10 || (Math.max(react[n][4], o[n][4]) > 5 && d.slice(0, 4).some((x) => x > 4)),
+              d[4] > 10 ||
+              (Math.max(react[n][4], o[n][4]) > 5 &&
+                d.slice(0, 4).some((x) => x > (move.live && AT[n] < 200 ? 16 : 4))),
           );
           if (!off.length || move.only) return;
           bad++;

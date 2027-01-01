@@ -112,7 +112,7 @@
   /* The button for dark mode says it is pressed, and its picture shows it. */
   &:is([data-variant="outline"], [data-variant="ghost"]):is(
       [aria-expanded="true"],
-      [aria-pressed="true"]:not([data-pd-look="mode"]:not([value]))
+      [aria-pressed="true"]:not(:where([data-pd-look="mode"]:not([value])))
     ) {
     background: var(--accent);
   }

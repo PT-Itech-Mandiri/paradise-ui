@@ -145,12 +145,8 @@ async function make(id, n) {
   said(id, "add says that it is there", added.ok, added.ok ? "" : tail(added.text));
   for (const cmd of how.build ?? []) {
     const r = await run(cmd, dir);
-    said(
-      id,
-      cmd.join(" "),
-      r.ok && !/ warning/i.test(r.text),
-      r.ok && !/ warning/i.test(r.text) ? "" : tail(r.text, 30),
-    );
+    const clean = r.ok && !/(?<!\b0) warning/i.test(r.text);
+    said(id, cmd.join(" "), clean, clean ? "" : tail(r.text, 30));
     if (!r.ok) return;
   }
   const port = String(PORT + 301 + n);

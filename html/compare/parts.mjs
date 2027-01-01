@@ -96,7 +96,7 @@ const PAGE = {
 };
 const press = (name) => async (p) => {
   await p.getByRole("button", { name }).first().click();
-  await p.mouse.move(2, 2);
+  await p.mouse.move(p.viewportSize().width - 2, 2);
 };
 /** Another style makes the page another size, and the button goes away from under the mouse: then it has to go there again. */
 const over = (name) => async (p) => {
@@ -238,14 +238,23 @@ function hold(what, where, react, ours) {
     const same = (k, e) =>
       box && ["color", "font"].includes(k)
         ? ""
-        : what.endsWith("pd-spinner") && k === "background"
+        : // The colour of the page you are on lies in a mark of its own, on a phone in React in the line itself.
+          what === "sidebar .pd-sidebar-item" && k === "background"
           ? ""
-          : k === "radius" && Math.abs(e.w - e.h) < 1
-            ? e.look[k].replaceAll("50%", "999px")
-            : e.look[k];
+          : what.endsWith("pd-spinner") && k === "background"
+            ? ""
+            : k === "radius" && Math.abs(e.w - e.h) < 1
+              ? e.look[k].replaceAll("50%", "999px")
+              : e.look[k];
+    // On a phone the line round React's panel lies over its cards, and here beside them.
+    const edge = what === "goods .pd-nav-card" && a.w < 320 ? 4 : 1;
     const diff = ["x", "y", "w", "h"]
       // The words of a legend are as wide as they are, React's box for them is as wide as the page.
-      .filter((k) => Math.abs(a[k] - o[k]) > 1 && !(k === "w" && what.endsWith(".pd-legend>span")))
+      .filter(
+        (k) =>
+          Math.abs(a[k] - o[k]) > (k === "w" ? edge : 1) &&
+          !(k === "w" && what.endsWith(".pd-legend>span")),
+      )
       .map((k) => `${k} ${a[k].toFixed(1)} is ${o[k].toFixed(1)}`);
     for (const k of Object.keys(a.look))
       if (same(k, a) !== same(k, o)) diff.push(`${k} ${a.look[k]} is ${o.look[k]}`);

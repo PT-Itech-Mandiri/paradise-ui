@@ -322,7 +322,10 @@
       const from = opener(p);
       if (e.newState === "open") delete p.dataset.glides;
       if (e.newState === "open" && from) place(p, from);
-      if (e.newState === "open" && p.matches(".pd-nav-panel")) takeOver(p);
+      if (e.newState === "open" && p.matches(".pd-nav-panel")) {
+        held = keys;
+        takeOver(p);
+      }
     },
     true,
   );
@@ -506,13 +509,18 @@
   // A mouse opens a panel by going there. It has a moment to get from the word to the panel.
   let hover;
   let hovered = -1000;
+  // One that the keys opened stays while the mouse only lies somewhere. A page that scrolls also tells where the mouse is.
+  let held = false;
   on("pointerover", (e) => {
     if (e.pointerType !== "mouse") return;
     const b = up(e, ".pd-nav-link[popovertarget]");
     const p = byId(b?.getAttribute("popovertarget"));
-    if (up(e, ".pd-nav-panel")) return clearTimeout(hover);
+    if (up(e, ".pd-nav-panel")) {
+      held = false;
+      return clearTimeout(hover);
+    }
     const shown = document.querySelector(".pd-nav-panel:popover-open");
-    if (!b && !shown) return clearTimeout(hover);
+    if (!b && (!shown || held)) return clearTimeout(hover);
     if (p && p === shown) return clearTimeout(hover);
     clearTimeout(hover);
     hover = setTimeout(
@@ -741,6 +749,13 @@
     t.h = t.el.offsetHeight;
     t.el.style.height = "";
   };
+  // Another style, or a narrower window, makes them another height.
+  const remeasure = () => {
+    waiting.forEach(measure);
+    stack();
+  };
+  on("pd:look", remeasure);
+  addEventListener("resize", remeasure);
   const runs = () => !document.hidden && region && !("expanded" in region.dataset);
   const clock = (t) => {
     clearTimeout(t.timer);
@@ -982,7 +997,7 @@
     clearTimeout(soon);
     const quick = tipped || performance.now() - left < 120;
     if (tipped) hideTip();
-    soon = setTimeout(() => el.matches(":hover") && showTip(el), quick ? 0 : 350);
+    soon = setTimeout(() => el.isConnected && showTip(el), quick ? 0 : 350);
   });
   on("pointerout", (e) => {
     const el = tipOf(e);

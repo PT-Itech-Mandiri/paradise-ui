@@ -159,7 +159,8 @@ async function most(kind) {
   ok(
     c &&
       Math.abs(c.x + c.width / 2 - a.x - a.width / 2) < 1.5 &&
-      Math.abs(c.y - a.y - a.height - 6) < 4,
+      // Over it where there is no room below.
+      Math.min(Math.abs(c.y - a.y - a.height - 6), Math.abs(a.y - c.y - c.height - 6)) < 4,
     `${kind}: a popover stands under its button, in the middle`,
     [a, c],
   );
@@ -232,6 +233,13 @@ async function most(kind) {
   await key(p, "Enter");
   await p.waitForTimeout(250);
   ok(await panel.isVisible(), `${kind}: Enter opens it as well`);
+  await p.evaluate(() =>
+    document.body.dispatchEvent(
+      new PointerEvent("pointerover", { pointerType: "mouse", bubbles: true }),
+    ),
+  );
+  await p.waitForTimeout(350);
+  ok(await panel.isVisible(), `${kind}: and a mouse that only lies there does not close it`);
   await key(p, "Tab");
   ok(
     await panel.evaluate((d) => d.contains(document.activeElement)),
@@ -520,7 +528,8 @@ const runs = kinds.flatMap((k) =>
 );
 // A few at a time: a machine that is out of breath lets a toast leave before it is looked at.
 await Promise.all(
-  Array.from({ length: 5 }, async () => {
+  // In Firefox only the window in front hears the mouse at once.
+  Array.from({ length: engine === "firefox" ? 1 : 4 }, async () => {
     for (let job = runs.shift(); job; job = runs.shift()) {
       const [k, run] = /** @type {[string, (kind: string) => Promise<void>]} */ (job);
       await run(k).catch((e) =>

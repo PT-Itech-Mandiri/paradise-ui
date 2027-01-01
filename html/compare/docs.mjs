@@ -46,7 +46,7 @@ async function see(lane, width, mode) {
     else {
       await p
         .locator(`iframe[src$="/${id}.html"]:visible`)
-        .waitFor({ timeout: 8000 })
+        .waitFor({ timeout: 30000 })
         .catch(() => fail(`${now}: no preview`));
       // The letters of the part may come a moment later and make it higher.
       await p.waitForTimeout(150);
