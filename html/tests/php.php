@@ -57,6 +57,16 @@ $parts = [
     'badge' => static fn(string $x) => pd\badge($x, $x, true),
     'card' => static fn(string $x) => pd\card($x, $x, $x, $x, $x),
     'dialog' => static fn(string $x) => pd\dialog($x, $x, $x, $x, $x, ['action' => $x], true, $x, $x),
+    'alert_dialog' => static fn(string $x) => pd\alert_dialog($x, $x, $x, $x, true, $x, $x, ['action' => $x], $x, true),
+    'context_menu' => static fn(string $x) => pd\context_menu($x, $x, [pd\menu_item($x)], $x, true),
+    'collapsible' => static fn(string $x) => pd\collapsible($x, $x, true, true, lang: $x),
+    'kbd' => static fn(string $x) => pd\kbd($x) . pd\kbd($x, $x),
+    'separator' => static fn(string $x) => pd\separator($x, title: $x) . pd\separator(vertical: true, title: $x),
+    'toolbar' => static fn(string $x) => pd\toolbar($x, [pd\toolbar_button($x, $x, $x, true), pd\toolbar_button($x, href: $x), pd\toolbar_group([$x], $x), pd\toolbar_separator()]),
+    'scroll_area' => static fn(string $x) => pd\scroll_area($x, $x, title: $x),
+    'menubar' => static fn(string $x) => pd\menubar($x, [pd\menubar_menu($x, $x, [pd\menu_item($x)])]),
+    'command' => static fn(string $x) => pd\command($x, [$x => [pd\command_item($x, $x, $x, $x, null, $x), pd\command_item($x, href: $x, value: $x)]], $x, false, $x, $x),
+    'preview_card' => static fn(string $x) => pd\preview_card($x, $x, $x, pd\preview_row($x, $x, $x), $x),
     'menu' => static fn(string $x) => pd\menu($x, $x, [$x, pd\menu_item($x, $x, $x), pd\menu_item($x, href: $x)], $x),
     'tabs' => static fn(string $x) => pd\tabs($x, $x, [$x => [$x, $x]], $x),
     'table' => static fn(string $x) => pd\table($x, ['a' => $x, 'b' => ['head' => $x, 'align' => $x, 'cell' => static fn() => $x]], [['a' => $x], (object) ['a' => $x]]),
@@ -85,6 +95,24 @@ $parts = [
     'avatar' => static fn(string $x) => pd\avatar($x, $x, $x, $x),
     'avatars' => static fn(string $x) => pd\avatars([$x, $x, $x], 2, $x),
     'loader' => static fn(string $x) => pd\loader('ring', $x, 40, $x, true, LOADERS),
+    'input_group' => static fn(string $x) => pd\input_group($x, $x, $x, $x, $x, pd\button($x), $x, $x, placeholder: $x),
+    'number_field' => static fn(string $x) => pd\number_field($x, $x, $x, 1, 9, 1, $x, $x, $x, decrease: $x, increase: $x, title: $x, class: $x),
+    'otp_field' => static fn(string $x) => pd\otp_field($x, $x, $x, 6, 3, $x, $x, $x, title: $x, class: $x),
+    'slider' => static fn(string $x) => pd\slider($x, [$x, $x], $x, thumbLabels: [$x, $x], title: $x, class: $x),
+    'toggle_button' => static fn(string $x) => pd\toggle_button($x, true, $x, $x, $x, $x, title: $x),
+    'toggle_group' => static fn(string $x) => pd\toggle_group($x, [pd\toggle_button($x)], true, $x, title: $x),
+    'button_group' => static fn(string $x) => pd\button_group($x, [pd\button($x)], $x, title: $x),
+    'combobox' => static fn(string $x) => pd\combobox($x, [$x, ['label' => $x, 'note' => $x]], $x, $x, $x, server: true, status: $x, empty: $x, error: $x, help: $x),
+    'combobox with chips' => static fn(string $x) => pd\combobox($x, [$x => $x, 'b' => ['label' => $x, 'note' => $x]], $x, [$x], $x, true, help: $x),
+    'autocomplete' => static fn(string $x) => pd\autocomplete($x, [$x], $x, $x, $x, true, $x, $x),
+    'calendar' => static fn(string $x) => pd\calendar($x, ['from' => $x, 'to' => $x], 'range', $x, $x, $x, [$x], label: $x, title: $x),
+    'date_picker' => static fn(string $x) => pd\date_picker($x, $x, $x, $x, $x, $x, error: $x, help: $x),
+    'date_range_picker' => static fn(string $x) => pd\date_range_picker($x, $x, ['from' => $x], $x, error: $x, help: $x),
+    'time_field' => static fn(string $x) => pd\time_field($x, $x, $x, $x, $x, $x),
+    'form' => static fn(string $x) => pd\form([$x, pd\form_actions($x)], $x, title: $x),
+    'file_item' => static fn(string $x) => pd\file_item('a.pdf', 10, $x, null, null, true, $x, class: $x),
+    'file_item, on its way' => static fn(string $x) => pd\file_item($x === "\x80\"><script>alert(1)</script>" ? str_repeat('b', 30) : $x . str_repeat('a', 30), 10, $x, 40, null, true),
+    'color_picker' => static fn(string $x) => pd\color_picker($x, $x, ['#fff' => $x, $x => $x], $x, false, $x),
 ];
 foreach ($parts as $name => $make) {
     $clean = $seen((string) $make('plain'));
@@ -160,5 +188,14 @@ $ok(str_contains((string) pd\textarea('a', 'A', "\nx"), ">\n\nx</textarea>"), 'a
 $box = (string) pd\checkbox('papers', 'All', all: 'papers[]');
 $ok(!str_contains($box, ' name=') && str_contains($box, 'data-all="papers[]"'), 'the box for all of them is not sent itself', $box);
 $ok(str_contains((string) pd\avatar("\u{200b}<'Élodie ünal"), '>ÉÜ<'), 'initials are whole letters', (string) pd\avatar("\u{200b}<'Élodie ünal"));
+$two = (string) pd\slider('Weight', [4, 18], 'weight', max: 30);
+$ok(substr_count($two, 'name="weight[]"') === 2 && str_contains($two, '--pd-lo: 0.1333; --pd-hi: 0.6') && str_contains($two, "4 \u{2013} 18"), 'a pair is sent as a list and drawn from one to the other', $two);
+$ok(str_contains((string) pd\number_field('n', 'N', 6, style: 'width: 1rem'), '<div class="pd-field" style="width: 1rem">'), 'a style goes to the field of a number');
+$ok(str_contains((string) pd\alert_dialog('a', 'A', 'B', 'Go'), 'closedby="closerequest"') && str_contains((string) pd\alert_dialog('a', 'A', 'B', 'Go'), 'method="dialog"'), 'an alert dialog is not closed by a press beside it');
+$ok((string) pd\kbd('Esc') === '<kbd class="pd-kbd">Esc</kbd>', 'one key needs no group', (string) pd\kbd('Esc'));
+$ok(pd\hex_colour(' ABC ') === '#aabbcc' && pd\hex_colour('12345') === null && pd\hex_colour('#fff;x:y') === null, 'a colour is three or six digits');
+$ok(pd\file_size(999) === '999 B' && pd\file_size(96_000) === '96 KB' && pd\file_size(2_410_000) === '2.4 MB', 'bytes as people read them');
+$ok(!str_contains((string) pd\date_picker('d', 'D', 'tomorrow'), 'value='), 'what is not a day does not stand in a date field');
+$ok(str_contains((string) pd\combobox('p', ['A', 'B'], multiple: true, value: ['B']), '<option value="B" selected>B</option>'), 'a list of texts sends the texts');
 echo PHP_VERSION, $bad ? " $bad FAILED" : ' everything holds', "\n";
 exit($bad ? 1 : 0);

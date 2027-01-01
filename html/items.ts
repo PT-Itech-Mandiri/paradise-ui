@@ -29,6 +29,80 @@ export const HTML_GROUPS = [
 ] as const satisfies readonly GroupId[];
 const FIREFOX = "Firefox closes it at once. The other browsers let it go out softly.";
 export const HTML_PARTS: Record<string, HtmlPart> = {
+  "button-group": {
+    title: "Button group",
+    about: "Buttons that belong together, with one line between them.",
+    group: "action",
+    react: "button-group",
+    notes: [
+      'Give it `role="group"` and an `aria-label`. `data-orientation="vertical"` stacks the buttons.',
+      "Only buttons and links with the class `pd-button` join. What a button opens may stand in the group too.",
+    ],
+  },
+  toggle: {
+    title: "Toggle",
+    about: "On or off, such as bold.",
+    group: "action",
+    react: "toggle",
+    notes: [
+      '`aria-pressed` is what it is. A press turns it and sends `pd:change`. `data-size="sm"` is smaller.',
+      "It is not sent with a form. For that use the switch or a checkbox.",
+    ],
+  },
+  "toggle-group": {
+    title: "Toggle group",
+    about: "Toggles in a row, one or several on.",
+    group: "action",
+    react: "toggle-group",
+    notes: [
+      '`data-multiple` lets more than one be on. `data-orientation="vertical"` stacks them.',
+      "One stop for Tab. The arrows, Home and End move. The group sends `pd:change` with the values that are on.",
+    ],
+  },
+  "input-group": {
+    title: "Input group",
+    about: "A field with an icon, a unit or a button inside its line.",
+    group: "form",
+    react: "input-group",
+    notes: [
+      "An `input.pd-input` with `.pd-input-group-addon` or a `.pd-button` before or after it.",
+      "`disabled`, `readonly` and `aria-invalid` on the input show on the whole group.",
+    ],
+  },
+  "number-field": {
+    title: "Number field",
+    about: "A number with steps. Arrows go by one, with Shift by ten.",
+    group: "form",
+    react: "number-field",
+    notes: [
+      'An `<input type="number">`, so `name`, `min`, `max` and `step` are those of HTML. Home and End go to the ends.',
+      "`step` is what the arrows and buttons add. Any number may be typed, and it is held between `min` and `max`.",
+      "Unlike the React part it shows no separators between thousands.",
+      "Without script the buttons are gone and the arrows of the browser stand there.",
+    ],
+  },
+  "otp-field": {
+    title: "OTP field",
+    about: "The code from a message. It can be pasted whole.",
+    group: "form",
+    react: "otp-field",
+    notes: [
+      "One input holds the code and is sent. The script makes a box for each of its `maxlength` characters.",
+      '`data-split="3"` puts a dash after so many. `data-type`: alphanumeric, alpha or text, else numbers only.',
+      "Without script it is one field.",
+    ],
+  },
+  slider: {
+    title: "Slider",
+    about: "One thumb, or two when the value is a pair.",
+    group: "form",
+    react: "slider",
+    notes: [
+      'One or two `<input type="range">`. Two thumbs do not cross: one pushes the other.',
+      "`--pd-lo` and `--pd-hi` are the ends of the filled part from 0 to 1, for the picture before the script runs.",
+      "Shift with an arrow, Page Up and Page Down go by ten.",
+    ],
+  },
   button: {
     title: "Button",
     about: "One default button on a screen. The others step back.",
@@ -320,6 +394,192 @@ export const HTML_PARTS: Record<string, HtmlPart> = {
     react: "accordion",
     notes: [
       "Plain `<details>`, so the search of the browser finds what is closed. The same `name` lets one be open at a time.",
+    ],
+  },
+  "alert-dialog": {
+    title: "Alert dialog",
+    about: "Asks before something that cannot be undone. A click beside it does not close it.",
+    group: "overlay",
+    react: "alert-dialog",
+    notes: [
+      '`role="alertdialog"` with `closedby="closerequest"`: Escape cancels, a press beside it only nudges it.',
+      'The action is the submit of a form. With `method="dialog"` it only closes, and the dialog\'s `returnValue` is `ok`.',
+      "`data-danger` colours the picture. Say on the button what happens.",
+    ],
+  },
+  "preview-card": {
+    title: "Preview card",
+    about: "What is behind a link, for those who rest the mouse on it.",
+    group: "overlay",
+    react: "preview-card",
+    notes: [
+      '`data-preview` on a link names a card with `popover="manual"`. `data-side="top"` puts the card over it.',
+      "It opens after a moment for a mouse and for keyboard focus. A finger just follows the link.",
+      "Inside a paragraph the card has to be made of `<span>` only.",
+    ],
+  },
+  "context-menu": {
+    title: "Context menu",
+    about: "The menu of the right mouse button, or of a long press.",
+    group: "menu",
+    react: "context-menu",
+    notes: [
+      '`data-context-menu` names a `.pd-menu` with `popover="manual"` and `data-context`. Its lines are those of a menu.',
+      'Give the target `tabindex="0"` and the keys open it too, with Shift F10 or the menu key.',
+      "It has no menu inside a menu. Without the script the browser's own menu stays.",
+    ],
+  },
+  menubar: {
+    title: "Menubar",
+    about: "File, Edit, View.",
+    group: "menu",
+    react: "menubar",
+    notes: [
+      "One stop for Tab. Left and Right go from word to word, also while a menu is open.",
+      "Each `.pd-menubar-trigger` has `popovertarget` for its `.pd-menu`, which stands right after it.",
+    ],
+  },
+  command: {
+    title: "Command palette",
+    about: "Every page and action from the keyboard, with Ctrl K.",
+    group: "menu",
+    react: "command",
+    notes: [
+      "A line is a link with `href`, or a button: listen for `pd:select`, its `detail.value` is the `value`. `data-words` are more words it is found by.",
+      '`data-hotkey="off"` leaves Ctrl K and Command K alone.',
+      "Without the script it opens and its links work, but typing does not narrow the list.",
+    ],
+  },
+  toolbar: {
+    title: "Toolbar",
+    about: "Tools that count as one stop for Tab. The arrows go between them.",
+    group: "action",
+    react: "toolbar",
+    notes: [
+      "`aria-pressed` shows that a tool is on; turning it on and off is yours to write.",
+      '`aria-disabled="true"` keeps a tool in reach of the arrows. `disabled` takes it out.',
+    ],
+  },
+  kbd: {
+    title: "Kbd",
+    about: "A key.",
+    group: "show",
+    react: "kbd",
+    notes: ["Keys pressed together stand in `.pd-kbd-group`."],
+  },
+  collapsible: {
+    title: "Collapsible",
+    about: "One part that most people do not need.",
+    group: "layout",
+    react: "collapsible",
+    notes: [
+      "It is the browser's own `<details>`, so it works without a script and a search in the page finds what is closed.",
+      "`data-indent` on the content sets it under the words.",
+    ],
+  },
+  separator: {
+    title: "Separator",
+    about: "A line, with a word in it if you like.",
+    group: "layout",
+    react: "separator",
+    notes: [
+      '`data-orientation="vertical"` stands in a row. `.pd-separator-label` is a line with a word in it.',
+    ],
+  },
+  "scroll-area": {
+    title: "Scroll area",
+    about: "The browser's own scrolling with a thin bar.",
+    group: "layout",
+    react: "scroll-area",
+    notes: [
+      'Give `.pd-scroll-area` its height. `aria-label` with `role="region"` names the part.',
+      "The bar shows under the mouse and while it scrolls. Without the script the browser's own thin bar stands there.",
+    ],
+  },
+  combobox: {
+    title: "Combobox",
+    about: "A list you can type in, for one or several choices, also from your server.",
+    group: "choice",
+    react: "combobox",
+    notes: [
+      "One choice is an `<input>` with a `<datalist>`, several are a `<select multiple>`. Without script the browser's own list stands.",
+      "One choice is sent as its text. What is typed and not in the list goes back to the last choice. Your server still has to check it.",
+      '`data-filter="none"` shows every `<option>`: for a list from your server, change them on `input`. `aria-busy="true"` says it searches, `data-status` what to say instead.',
+      "`data-placeholder` for the chips, `data-empty` for words of your own when nothing is found. `pd:change` fires with the value.",
+    ],
+  },
+  autocomplete: {
+    title: "Autocomplete",
+    about: "Free text with help. What is typed counts, the list only suggests.",
+    group: "choice",
+    react: "autocomplete",
+    notes: [
+      "An `<input>` with a `<datalist>`. Without script the browser's own suggestions stand.",
+      "`data-on-click` opens the list as soon as the field is pressed.",
+    ],
+  },
+  calendar: {
+    title: "Calendar",
+    about: "Days as a grid. Arrows go a day, Page Up and Page Down a month.",
+    group: "time",
+    react: "calendar",
+    notes: [
+      "`data-mode`: single, multiple or range. The values live in its own date fields; without script those are what shows.",
+      "`data-month` (2027-01) is where it begins, `data-min`, `data-max`, `data-disabled` and `data-disabled-weekdays` (0 is Sunday) say which days can't be chosen.",
+      "Weeks begin on Monday. `data-locale` names the days and months in another language.",
+    ],
+  },
+  "date-picker": {
+    title: "Date picker",
+    about: "One day, or from and to with the usual ranges beside it.",
+    group: "time",
+    react: "date-picker",
+    notes: [
+      "Without script it is the browser's own date field, two for a range. With it they keep the values and a button opens the calendar.",
+      '`data-range` with two fields. `data-presets="7,30,90"` are the ranges beside the days, empty for none.',
+      "`data-placeholder`, `data-locale` and `data-disabled-weekdays` go on the box, `min` and `max` on the fields.",
+    ],
+  },
+  "time-field": {
+    title: "Time field",
+    about: "Hours and minutes: typed on a computer, a wheel on a phone.",
+    group: "time",
+    react: "time-field",
+    notes: [
+      "An input group round the browser's own `<input type=time>`: no script at all.",
+      "The browser decides whether it shows 24 hours or AM and PM.",
+    ],
+  },
+  form: {
+    title: "Form",
+    about: "Checks its fields, goes to the first wrong one and takes errors from a server.",
+    group: "form",
+    react: "form",
+    notes: [
+      "The browser checks. The words stand under the field, and `data-value-missing` or `data-pattern-mismatch` on `.pd-error` give each mistake its own.",
+      'A server that draws the page again writes `aria-invalid="true"` and the error. Without a reload, `Paradise.errors(form, { name: "text" })` does the same.',
+    ],
+  },
+  "file-item": {
+    title: "File item",
+    about: "A file with its kind, its size and how far it is.",
+    group: "time",
+    react: "file-item",
+    notes: [
+      "`data-kind`: pdf, sheet, image, zip or text picks the colour of the picture, `data-error` marks it wrong.",
+      "Set `aria-valuenow` on `.pd-file-bar` as the file goes up; the line and the percentage follow. At 100 the line goes.",
+      'The cross takes the line away with `data-pd-dismiss=".pd-file-item"` and fires `pd:dismiss`: tell your server there.',
+    ],
+  },
+  "color-picker": {
+    title: "Colour picker",
+    about:
+      "One colour by swatch, hex digits or an area of hue and saturation that the keys move too.",
+    group: "form",
+    react: "color-picker",
+    notes: [
+      "The value lives in `<input type=color>`, which is all that shows without script. `pd:change` fires with #rrggbb.",
+      '`data-parts="area brightness hex"` says what the script adds; swatches are buttons with `data-color`.',
     ],
   },
 };

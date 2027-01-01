@@ -38,6 +38,8 @@ interface Paradise {
       go?: (page: number) => void;
     },
   ): void;
+  /** The errors of a server, or of your own check, on the fields with these names. A name left out is right again. */
+  errors(form: string | HTMLFormElement, all?: Record<string, string>): void;
   /** The words of the script, to translate. */
   words: Record<string, unknown>;
 }

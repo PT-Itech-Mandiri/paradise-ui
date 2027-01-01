@@ -1,0 +1,25 @@
+<form class="pd-form" id="new-order" style="width: 100%; max-width: 24rem">
+  <div class="pd-field">
+    <label class="pd-label" for="number">Order number</label>
+    <input class="pd-input" id="number" name="number" value="SO-1042" required pattern="SO-\d{4}" />
+    <p
+      class="pd-error"
+      id="number-error"
+      data-reserve
+      data-value-missing="Give it a number"
+      data-pattern-mismatch="Like SO-1042"
+    ></p>
+  </div>
+  <button type="submit" class="pd-button">Make order</button>
+</form>
+<script>
+  // Your server answers here. Its errors go to the field with that name: Paradise.errors(form, { number: "..." }).
+  document.addEventListener("submit", (e) => {
+    if (e.target.id !== "new-order") return;
+    e.preventDefault();
+    const number = e.target.elements.number.value;
+    const taken = ["SO-1042"].includes(number);
+    Paradise.errors(e.target, taken ? { number: `${number} is already an order` } : {});
+    if (!taken) Paradise.toast({ title: `${number} is made`, variant: "success" });
+  });
+</script>

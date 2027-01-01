@@ -1,0 +1,45 @@
+/*
+ * Toggles in a row: <div class="pd-toggle-group" role="group">. data-multiple lets more than one be on,
+ * data-orientation="vertical" puts them over each other. With one on, a mark goes from the last to the next.
+ */
+.pd-toggle-group {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.125rem;
+  border: var(--bw-control) solid var(--edge);
+  border-radius: calc(var(--r-control) + 3px);
+  background: var(--card);
+  &[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+  &[data-glides]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--pd-w);
+    height: var(--pd-h);
+    border: var(--bw-control) solid var(--link);
+    border-radius: var(--r-control);
+    background: var(--accent);
+    box-shadow: var(--sh-well);
+    translate: var(--pd-x) var(--pd-y);
+    pointer-events: none;
+    transition: var(--m-glide) var(--ease-mark);
+    transition-property: translate, width, height;
+  }
+  &[data-still]::before {
+    transition-duration: 0s;
+  }
+}
+.pd-toggle-group[data-glides] > .pd-toggle[aria-pressed="true"] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}

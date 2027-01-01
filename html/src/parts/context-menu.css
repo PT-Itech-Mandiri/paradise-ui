@@ -1,0 +1,29 @@
+/*
+ * The menu of the right mouse button, or of a long press: data-context-menu="x" on an element, and
+ * <div class="pd-menu" popover="manual" id="x" data-context data-align="start">. Its lines are those of a menu.
+ */
+.pd-context-menu-trigger {
+  -webkit-touch-callout: none;
+  user-select: none;
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  &[data-box] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 28rem;
+    height: 9rem;
+    padding: 0 1.5rem;
+    border: 2px dashed var(--input);
+    border-radius: var(--r-field);
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+}
+.pd-menu[data-context] {
+  min-width: 12rem;
+}

@@ -1,0 +1,45 @@
+/*
+ * The code from a message. One input.pd-otp-value holds it and is sent with the form; the script puts a box for every character
+ * into .pd-otp-boxes and hides it. data-split="3" puts a dash after so many.
+ */
+.pd-otp {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.pd-otp-boxes {
+  display: contents;
+}
+.pd-otp-boxes:not(:empty) ~ .pd-otp-value {
+  display: none;
+}
+.pd-otp > .pd-otp-value {
+  height: calc(var(--h-lg) * 1.05);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+}
+.pd-otp .pd-otp-box {
+  width: 100%;
+  max-width: 3rem;
+  height: calc(var(--h-lg) * 1.05);
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.pd-otp:has([aria-invalid="true"]) .pd-otp-box {
+  border-color: var(--destructive);
+}
+.pd-otp-line {
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--input);
+}
+.pd-field:has(.pd-otp-box:disabled) > .pd-label {
+  opacity: 0.6;
+}

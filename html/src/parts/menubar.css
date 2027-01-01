@@ -1,0 +1,81 @@
+/*
+ * File, Edit, View: <div class="pd-menubar" role="menubar" aria-label="..."> with .pd-menubar-trigger buttons, each with
+ * popovertarget for its .pd-menu data-align="start".
+ */
+.pd-menubar {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.125rem;
+  border: var(--bw-control) solid var(--edge);
+  border-radius: calc(var(--r-control) + 2px);
+  background: var(--card);
+  /* One ground goes from word to word. The script says where; without it each has its own. */
+  &[data-glides] {
+    --pd-row: transparent;
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      left: 0;
+      width: var(--pd-w);
+      height: var(--pd-h);
+      border-radius: var(--r-control);
+      background: var(--accent);
+      translate: var(--pd-x) var(--pd-y);
+      pointer-events: none;
+      transition: calc(var(--m-glide) * 0.45) var(--ease-mark);
+      transition-property: translate, width, height;
+    }
+    &[data-still]::before {
+      transition: none;
+    }
+  }
+}
+.pd-menubar-trigger {
+  display: inline-flex;
+  align-items: center;
+  height: var(--h-sm);
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-control);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+  outline: none;
+  @media (hover: hover) {
+    &:hover:where(:not([aria-expanded="true"], :disabled)) {
+      background: var(--accent);
+    }
+  }
+  &[aria-expanded="true"] {
+    background: var(--pd-row, var(--accent));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  &:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.45;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+  @media (forced-colors: active) {
+    &[aria-expanded="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

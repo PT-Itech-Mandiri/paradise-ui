@@ -1431,7 +1431,7 @@
       const s = mouse && field(e);
       if (s) openList(s);
       const line = up(e, ".pd-option");
-      if (line && !off(line)) choose(line);
+      if (line && list?.contains(line) && !off(line)) choose(line);
     });
     on("keydown", (e) => {
       const s = field(e);

@@ -96,6 +96,11 @@ const Lines = ({ of }: { of: readonly string[] }) => (
 
 /** Room for what opens: a frame cuts off what is larger than it is. */
 const ROOM: Record<string, number> = {
+  "alert-dialog": 440,
+  "context-menu": 340,
+  "preview-card": 200,
+  menubar: 280,
+  command: 480,
   dialog: 440,
   drawer: 440,
   menu: 340,
@@ -105,6 +110,9 @@ const ROOM: Record<string, number> = {
   toast: 340,
   nav: 340,
   tooltip: 180,
+  combobox: 420,
+  autocomplete: 280,
+  "date-picker": 480,
 };
 /** The part itself, without React, in a page of its own. It wears the look at the top of this page. */
 function Preview({ id, title }: { id: string; title: string }) {

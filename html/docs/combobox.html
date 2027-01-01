@@ -1,0 +1,94 @@
+<div
+  style="
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+    max-width: 42rem;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  "
+>
+  <div class="pd-field">
+    <label class="pd-label" for="port">One</label>
+    <div class="pd-combobox">
+      <div class="pd-combo">
+        <input
+          type="text"
+          id="port"
+          name="port"
+          value="Port Example"
+          placeholder="Choose a port"
+          list="port-list"
+          autocomplete="off"
+        />
+        <button type="button" tabindex="-1" class="pd-combo-clear" aria-label="Clear">
+          <span class="pd-icon" data-icon="x" aria-hidden="true"></span>
+        </button>
+        <button type="button" tabindex="-1" class="pd-combo-open" aria-label="Open the list">
+          <span class="pd-icon" data-icon="selector" aria-hidden="true"></span>
+        </button>
+      </div>
+      <datalist id="port-list">
+        <option value="Bay of Test"></option>
+        <option value="Lake Sample"></option>
+        <option value="Mount Demo"></option>
+        <option value="Port Example"></option>
+        <option value="Port Placeholder"></option>
+      </datalist>
+    </div>
+  </div>
+  <div class="pd-field">
+    <label class="pd-label" for="town">From a server</label>
+    <div class="pd-combobox" data-filter="none" data-status="Type a name">
+      <div class="pd-combo">
+        <input
+          type="text"
+          id="town"
+          name="town"
+          placeholder="Type port"
+          list="town-list"
+          autocomplete="off"
+        />
+        <button type="button" tabindex="-1" class="pd-combo-clear" aria-label="Clear">
+          <span class="pd-icon" data-icon="x" aria-hidden="true"></span>
+        </button>
+        <button type="button" tabindex="-1" class="pd-combo-open" aria-label="Open the list">
+          <span class="pd-icon" data-icon="selector" aria-hidden="true"></span>
+        </button>
+      </div>
+      <datalist id="town-list"></datalist>
+    </div>
+  </div>
+  <div class="pd-field" style="grid-column: 1 / -1">
+    <label class="pd-label" for="papers">Several</label>
+    <div class="pd-combobox" data-placeholder="Choose papers">
+      <select class="pd-input" id="papers" name="papers[]" multiple>
+        <option value="Mill certificate" selected>Mill certificate</option>
+        <option value="Packing list" selected>Packing list</option>
+        <option value="Inspection report">Inspection report</option>
+        <option value="Paint report">Paint report</option>
+      </select>
+    </div>
+  </div>
+</div>
+<script>
+  // Stands for your server: new <option> lines in the datalist, and aria-busy while you wait.
+  (() => {
+    const ports = ["Bay of Test", "Lake Sample", "Mount Demo", "Port Example", "Port Placeholder"];
+    let last = 0;
+    document.addEventListener("input", (e) => {
+      if (e.target.id !== "town" || e.inputType === "insertReplacementText") return;
+      const box = e.target.closest(".pd-combobox");
+      const text = e.target.value.toLowerCase();
+      const mine = ++last;
+      box.setAttribute("aria-busy", "true");
+      setTimeout(() => {
+        if (mine !== last) return;
+        const found = ports.filter((p) => p.toLowerCase().includes(text));
+        box.querySelector("datalist").replaceChildren(...found.map((p) => new Option(p, p)));
+        box.removeAttribute("aria-busy");
+        if (found.length) delete box.dataset.status;
+        else box.dataset.status = "Type a name";
+      }, 500);
+    });
+  })();
+</script>

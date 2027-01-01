@@ -1,0 +1,43 @@
+<button
+  class="pd-button"
+  type="button"
+  data-variant="outline"
+  commandfor="palette"
+  command="show-modal"
+>
+  Open the palette
+  <span class="pd-kbd-group"><kbd class="pd-kbd">Ctrl</kbd><kbd class="pd-kbd">K</kbd></span>
+</button>
+<dialog class="pd-dialog pd-command" id="palette" aria-label="Commands">
+  <div class="pd-command-head">
+    <span class="pd-icon" data-icon="search" aria-hidden="true"></span>
+    <input class="pd-command-input" type="text" placeholder="Search pages and actions" />
+    <kbd class="pd-kbd">Esc</kbd>
+  </div>
+  <p class="pd-command-empty" role="status" hidden>No page or action with that name</p>
+  <div class="pd-command-list">
+    <div class="pd-command-group">
+      <div class="pd-menu-label">Pages</div>
+      <a class="pd-command-item" href="#orders">
+        <span class="pd-icon" data-icon="truck"></span>
+        <span class="pd-command-text">Orders</span>
+      </a>
+      <a class="pd-command-item" href="#products" data-words="stock goods">
+        <span class="pd-icon" data-icon="box"></span>
+        <span class="pd-command-text">Products</span>
+      </a>
+    </div>
+    <div class="pd-command-group">
+      <div class="pd-menu-label">Actions</div>
+      <button class="pd-command-item" type="button" value="new-order">
+        <span class="pd-icon" data-icon="plus"></span>
+        <span class="pd-command-text">New order</span>
+        <kbd class="pd-kbd">N</kbd>
+      </button>
+      <button class="pd-command-item" type="button" value="new-quotation" data-words="price offer">
+        <span class="pd-icon" data-icon="file-invoice"></span>
+        <span class="pd-command-text">New quotation</span>
+      </button>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,77 @@
+/*
+ * One part that most people do not need: <details class="pd-collapsible"><summary class="pd-collapsible-trigger">.
+ * data-indent on the content sets it under the words, in a quieter colour.
+ */
+.pd-collapsible {
+  interpolate-size: allow-keywords;
+  &::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height var(--m-glide) var(--ease-glide),
+      opacity var(--m-pop) var(--ease-glide),
+      content-visibility var(--m-glide) allow-discrete;
+  }
+  &[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+  &[data-moving] {
+    overflow: clip;
+  }
+}
+.pd-collapsible-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--h-sm);
+  padding: 0 0.5rem 0 0;
+  border-radius: var(--r-item);
+  font-size: var(--fs-control);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+  outline: none;
+  transition: color var(--m-fast);
+  &::-webkit-details-marker {
+    display: none;
+  }
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    background: var(--muted-foreground);
+    mask: var(--pd-i-chevron-right) center / contain no-repeat;
+    transition: rotate var(--m-glide) var(--ease-glide);
+  }
+  [open] > &::before {
+    rotate: 90deg;
+  }
+  @media (hover: hover) {
+    &:hover {
+      color: var(--link);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+  @media (forced-colors: active) {
+    &::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}
+.pd-collapsible-content {
+  padding-top: 0.5rem;
+  &[data-indent] {
+    padding-left: 1.5rem;
+    color: var(--muted-foreground);
+  }
+}

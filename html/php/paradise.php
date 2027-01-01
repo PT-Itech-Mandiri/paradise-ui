@@ -1016,3 +1016,860 @@ function loader(string $name = 'ring', ?string $label = 'Loading', ?float $value
         'style' => $style ?: null,
     ], new Html($css . preg_replace('/^<svg/', '<svg aria-hidden="true"' . ($part === null ? '' : ' data-value'), $svg)));
 }
+
+/**
+ * Asks before something that cannot be undone; a click beside it does not close it. Open it with
+ * button('...', commandfor: $id, command: 'show-modal'). The action sends the form: method "dialog" only closes it, and the
+ * dialog's returnValue is then "ok". $fields are hidden inputs of yours, such as a token.
+ *
+ * @param array<int|string, mixed>|null $form
+ */
+function alert_dialog(
+    string $id,
+    string $title,
+    mixed $text,
+    string $action,
+    bool $danger = false,
+    ?string $icon = null,
+    string $cancel = 'Cancel',
+    ?array $form = null,
+    mixed $fields = null,
+    bool $open = false,
+    mixed ...$attrs,
+): Html {
+    return tag('dialog', with_class('pd-dialog pd-alert-dialog', $attrs) + [
+        'id' => $id,
+        'role' => 'alertdialog',
+        'closedby' => 'closerequest',
+        'aria-labelledby' => "$id-title",
+        'aria-describedby' => "$id-text",
+        'data-danger' => $danger,
+        'data-open' => $open,
+    ], [
+        tag('div', ['class' => 'pd-alert-dialog-head'], [
+            $icon === null ? null : tag('span', ['class' => 'pd-alert-dialog-icon', 'aria-hidden' => 'true'], icon($icon)),
+            tag('div', ['class' => 'pd-alert-dialog-words'], [
+                tag('h2', ['class' => 'pd-dialog-title', 'id' => "$id-title"], $title),
+                tag('div', ['class' => 'pd-dialog-text', 'id' => "$id-text"], $text),
+            ]),
+        ]),
+        tag('form', $form ?? ['method' => 'dialog'], [
+            $fields,
+            tag('div', ['class' => 'pd-dialog-footer'], [
+                dialog_close($id, $cancel),
+                button($action, $danger ? 'destructive' : 'default', type: 'submit', value: 'ok'),
+            ]),
+        ]),
+    ]);
+}
+
+/**
+ * The menu of the right mouse button, or of a long press, on $target. $items is a list of menu_item() and menu_line().
+ * More attributes go to the target. $box draws the dashed place of the demo.
+ */
+function context_menu(string $id, mixed $target, array $items, ?string $label = null, bool $box = false, mixed ...$attrs): Html
+{
+    return new Html(
+        tag('div', with_class('pd-context-menu-trigger', $attrs) + ['data-context-menu' => $id, 'data-box' => $box, 'tabindex' => '0'], $target)
+        . tag('div', [
+            'class' => 'pd-menu',
+            'id' => $id,
+            'popover' => 'manual',
+            'data-context' => true,
+            'data-align' => 'start',
+            'role' => 'menu',
+            'tabindex' => '-1',
+            'aria-label' => $label,
+        ], $items),
+    );
+}
+
+/** One part that most people do not need. $indent sets it under the words, in a quieter colour. */
+function collapsible(mixed $title, mixed $body, bool $open = false, bool $indent = false, mixed ...$attrs): Html
+{
+    return tag('details', with_class('pd-collapsible', $attrs) + ['open' => $open], [
+        tag('summary', ['class' => 'pd-collapsible-trigger'], $title),
+        tag('div', ['class' => 'pd-collapsible-content', 'data-indent' => $indent], $body),
+    ]);
+}
+
+/** A key, or keys that are pressed together: kbd('Esc'), kbd('Ctrl', 'K'). */
+function kbd(string ...$keys): Html
+{
+    $all = array_map(static fn(string $k) => tag('kbd', ['class' => 'pd-kbd'], $k), array_values($keys));
+    return count($all) === 1 ? $all[0] : tag('span', ['class' => 'pd-kbd-group'], $all);
+}
+
+/** A line between two things, with a word in it if you like. A vertical one stands in a row. */
+function separator(?string $label = null, bool $vertical = false, mixed ...$attrs): Html
+{
+    $orientation = $vertical ? ['role' => 'separator', 'aria-orientation' => 'vertical', 'data-orientation' => 'vertical'] : [];
+    $make = static fn(array $more): Html => $vertical
+        ? tag('div', $more + $orientation)
+        : new Html('<hr' . attrs($more) . '>');
+    if ($label === null) {
+        return $make(with_class('pd-separator', $attrs));
+    }
+    return tag('div', with_class('pd-separator-label', $attrs), [
+        $make(['class' => 'pd-separator']),
+        tag('span', [], $label),
+        tag('span', ['class' => 'pd-separator', 'aria-hidden' => 'true']),
+    ]);
+}
+
+/** Tools in a row that count as one stop for Tab. $inside is a list of toolbar_button() and toolbar_separator(). */
+function toolbar(string $label, array $inside, mixed ...$attrs): Html
+{
+    return tag('div', with_class('pd-toolbar', $attrs) + ['role' => 'toolbar', 'aria-label' => $label], $inside);
+}
+
+/** One tool. Give $label when it is only a picture. $pressed makes it say that it is on or off. */
+function toolbar_button(mixed $text = null, ?string $icon = null, ?string $label = null, ?bool $pressed = null, mixed ...$attrs): Html
+{
+    $attrs = with_class('pd-toolbar-button', $attrs) + [
+        'aria-label' => $label,
+        'aria-pressed' => $pressed === null ? null : ($pressed ? 'true' : 'false'),
+    ];
+    $inside = [$icon === null ? null : icon($icon), $text];
+    return isset($attrs['href']) ? tag('a', $attrs, $inside) : tag('button', $attrs + ['type' => 'button'], $inside);
+}
+
+function toolbar_group(array $inside, ?string $label = null): Html
+{
+    return tag('div', ['class' => 'pd-toolbar-group', 'role' => 'group', 'aria-label' => $label], $inside);
+}
+
+function toolbar_separator(): Html
+{
+    return new Html('<div class="pd-toolbar-separator" role="separator" aria-orientation="vertical"></div>');
+}
+
+/** The browser's own scrolling with a thin bar. Give it its height, such as style: 'height:13rem'. $label names it. */
+function scroll_area(mixed $body, ?string $label = null, mixed ...$attrs): Html
+{
+    return tag('div', with_class('pd-scroll-area', $attrs), tag('div', [
+        'class' => 'pd-scroll-view',
+        'tabindex' => '0',
+        'role' => $label === null ? null : 'region',
+        'aria-label' => $label,
+    ], $body));
+}
+
+/** File, Edit, View. $menus is a list of menubar_menu(). */
+function menubar(string $label, array $menus, mixed ...$attrs): Html
+{
+    return tag('div', with_class('pd-menubar', $attrs) + ['role' => 'menubar', 'aria-label' => $label], $menus);
+}
+
+/** One word of a menubar and its menu of menu_item() and menu_line(). */
+function menubar_menu(string $id, mixed $label, array $items, mixed ...$attrs): Html
+{
+    return new Html(
+        tag('button', with_class('pd-menubar-trigger', $attrs) + [
+            'type' => 'button',
+            'role' => 'menuitem',
+            'id' => "$id-button",
+            'popovertarget' => $id,
+            'aria-haspopup' => 'menu',
+            'aria-expanded' => 'false',
+        ], $label)
+        . tag('div', [
+            'class' => 'pd-menu',
+            'id' => $id,
+            'popover' => true,
+            'role' => 'menu',
+            'tabindex' => '-1',
+            'aria-labelledby' => "$id-button",
+            'data-align' => 'start',
+        ], $items),
+    );
+}
+
+/**
+ * Every page and action from the keyboard. Open it with button('...', commandfor: $id, command: 'show-modal') or with Ctrl K.
+ * $groups is name => list of command_item().
+ *
+ * @param array<string, list<Html>> $groups
+ */
+function command(
+    string $id,
+    array $groups,
+    string $placeholder = 'Search pages and actions',
+    bool $hotkey = true,
+    string $empty = 'No page or action with that name',
+    string $label = 'Commands',
+    mixed ...$attrs,
+): Html {
+    $all = [];
+    $at = 0;
+    foreach ($groups as $name => $items) {
+        $head = "$id-group-" . $at++;
+        $all[] = tag('div', ['class' => 'pd-command-group', 'role' => 'group', 'aria-labelledby' => $head], [
+            tag('div', ['class' => 'pd-menu-label', 'id' => $head], (string) $name),
+            $items,
+        ]);
+    }
+    return tag('dialog', with_class('pd-dialog pd-command', $attrs) + [
+        'id' => $id,
+        'closedby' => 'any',
+        'aria-label' => $label,
+        'data-hotkey' => $hotkey ? null : 'off',
+    ], [
+        tag('div', ['class' => 'pd-command-head'], [
+            icon('search'),
+            new Html('<input' . attrs([
+                'class' => 'pd-command-input',
+                'type' => 'text',
+                'role' => 'combobox',
+                'aria-expanded' => 'true',
+                'aria-controls' => "$id-list",
+                'aria-autocomplete' => 'list',
+                'aria-label' => $placeholder,
+                'placeholder' => $placeholder,
+                'autocomplete' => 'off',
+                'spellcheck' => 'false',
+            ]) . '>'),
+            kbd('Esc'),
+        ]),
+        tag('p', ['class' => 'pd-command-empty', 'role' => 'status', 'hidden' => true], $empty),
+        tag('div', ['class' => 'pd-command-list', 'id' => "$id-list", 'role' => 'listbox', 'aria-label' => $label], $all),
+    ]);
+}
+
+/**
+ * One line of a command(). With $href it is a link; else listen for pd:select, whose detail.value is $value. $words are
+ * more words it is found by.
+ */
+function command_item(string $label, ?string $icon = null, ?string $keys = null, ?string $words = null, ?string $href = null, ?string $value = null, mixed ...$attrs): Html
+{
+    $attrs = with_class('pd-command-item', $attrs) + ['role' => 'option', 'tabindex' => '-1', 'data-words' => $words];
+    $inside = [
+        $icon === null ? null : icon($icon),
+        tag('span', ['class' => 'pd-command-text'], $label),
+        $keys === null ? null : kbd($keys),
+    ];
+    return $href === null
+        ? tag('button', $attrs + ['type' => 'button', 'value' => $value], $inside)
+        : tag('a', $attrs + ['href' => $href, 'data-value' => $value], $inside);
+}
+
+/**
+ * A link that shows what is behind it to who rests the mouse on it. The card is a <span>, so all of it can stand in a
+ * paragraph: put only spans in it, such as preview_row().
+ *
+ * @param 'bottom'|'top' $side
+ */
+function preview_card(string $id, mixed $text, string $href, mixed $card, string $side = 'bottom', mixed ...$attrs): Html
+{
+    return new Html(
+        tag('a', with_class('pd-preview-link', $attrs) + ['href' => $href, 'data-preview' => $id], $text)
+        . tag('span', [
+            'class' => 'pd-preview-card',
+            'id' => $id,
+            'popover' => 'manual',
+            'data-align' => 'center',
+            'data-side' => $side === 'bottom' ? null : $side,
+        ], $card),
+    );
+}
+
+/** A picture with a name and a line under it, for a preview_card(). */
+function preview_row(string $title, ?string $text = null, ?string $icon = null): Html
+{
+    return tag('span', ['class' => 'pd-preview-row'], [
+        $icon === null ? null : icon($icon),
+        tag('span', [], [tag('strong', [], $title), $text === null ? null : tag('small', [], $text)]),
+    ]);
+}
+
+/**
+ * A field with an icon, a unit or a button inside its line. $before and $after are words or an icon. Attributes go to the input.
+ */
+function input_group(
+    string $name,
+    ?string $label = null,
+    string|int|float|null $value = null,
+    mixed $before = null,
+    mixed $after = null,
+    ?Html $button = null,
+    ?string $error = null,
+    ?string $help = null,
+    bool $optional = false,
+    bool $reserve = false,
+    string $type = 'text',
+    ?string $id = null,
+    ?string $wrong = null,
+    mixed ...$attrs,
+): Html {
+    $id ??= id_of($name);
+    $value = in_array($type, ['password', 'file'], true) ? null : $value;
+    $input = new Html('<input' . attrs(control('pd-input', $name, $id, $help, $error, $attrs) + ['type' => $type, 'value' => $value]) . '>');
+    $addon = static fn(mixed $what): ?Html => $what === null ? null : tag('span', ['class' => 'pd-input-group-addon'], $what);
+    $box = tag('div', ['class' => 'pd-input-group'], [$addon($before), $input, $addon($after), $button]);
+    return $label === null ? $box : field($id, $label, $box, $help, $error, $optional, $reserve, $wrong);
+}
+
+/**
+ * A number with steps. The arrows go by one step, with Shift by ten. $unit stands behind the number. Attributes go to the
+ * input; class and style go to the field.
+ */
+function number_field(
+    string $name,
+    ?string $label = null,
+    int|float|string|null $value = null,
+    int|float|null $min = null,
+    int|float|null $max = null,
+    int|float|null $step = null,
+    ?string $unit = null,
+    ?string $error = null,
+    ?string $help = null,
+    bool $optional = false,
+    bool $reserve = false,
+    ?string $id = null,
+    ?string $wrong = null,
+    string $decrease = 'Decrease',
+    string $increase = 'Increase',
+    mixed ...$attrs,
+): Html {
+    $id ??= id_of($name);
+    $outer = array_intersect_key($attrs, ['class' => 1, 'style' => 1]);
+    $input = new Html('<input' . attrs(control('pd-number-input', $name, $id, $help, $error, array_diff_key($attrs, $outer)) + [
+        'type' => 'number',
+        'inputmode' => 'decimal',
+        'value' => $value,
+        'min' => $min,
+        'max' => $max,
+        'step' => $step,
+    ]) . '>');
+    $button = static fn(int $way, string $words, string $picture): Html => tag('button', ['type' => 'button', 'class' => 'pd-number-step', 'data-step' => $way, 'tabindex' => '-1', 'aria-label' => $words], icon($picture));
+    $bare = $label === null;
+    $box = tag('div', with_class('pd-number-field', $bare ? $outer : []), [
+        $button(-1, $decrease, 'minus'),
+        $input,
+        $unit === null ? null : tag('span', ['class' => 'pd-number-unit', 'aria-hidden' => 'true'], $unit),
+        $button(1, $increase, 'plus'),
+    ]);
+    return $bare ? $box : own_field($id, $label, $box, $help, $error, $optional, $reserve, $wrong, $outer);
+}
+
+/** field() with a class or a style of yours on it. @param array<int|string, mixed> $attrs */
+function own_field(string $id, string $label, Html $control, ?string $help, ?string $error, bool $optional, bool $reserve, ?string $wrong, array $attrs): Html
+{
+    $made = (string) field($id, $label, $control, $help, $error, $optional, $reserve, $wrong);
+    $attrs = with_class('pd-field', $attrs);
+    return new Html('<div' . attrs(['class' => $attrs['class']] + $attrs) . '>' . substr($made, strlen('<div class="pd-field">')));
+}
+
+/**
+ * The code from a message. One input holds it and is sent; the script makes a box for every character.
+ *
+ * @param 'numeric'|'alphanumeric'|'alpha'|'text' $type
+ */
+function otp_field(
+    string $name,
+    ?string $label = null,
+    ?string $value = null,
+    int $length = 6,
+    ?int $split = null,
+    string $type = 'numeric',
+    ?string $error = null,
+    ?string $help = null,
+    bool $optional = false,
+    bool $reserve = false,
+    ?string $id = null,
+    ?string $wrong = null,
+    mixed ...$attrs,
+): Html {
+    $id ??= id_of($name);
+    $outer = array_intersect_key($attrs, ['class' => 1, 'style' => 1]);
+    $input = new Html('<input' . attrs(control('pd-input pd-otp-value', $name, $id, $help, $error, array_diff_key($attrs, $outer)) + [
+        'inputmode' => $type === 'numeric' ? 'numeric' : 'text',
+        'autocomplete' => 'one-time-code',
+        'maxlength' => $length,
+        'value' => $value,
+    ]) . '>');
+    $bare = $label === null;
+    $box = tag('div', with_class('pd-otp', $bare ? $outer : []) + [
+        'data-split' => $split,
+        'data-type' => $type === 'numeric' ? null : $type,
+    ], [tag('div', ['class' => 'pd-otp-boxes']), $input]);
+    return $bare ? $box : own_field($id, $label, $box, $help, $error, $optional, $reserve, $wrong, $outer);
+}
+
+/**
+ * One thumb, or two when $value is a pair. With a name a pair is sent as name[]. Attributes go to the inputs; class and style
+ * go to the slider.
+ *
+ * @param int|float|string|array{int|float|string, int|float|string} $value
+ * @param array{string, string} $thumbLabels
+ */
+function slider(
+    string $label,
+    int|float|string|array $value = 0,
+    ?string $name = null,
+    int|float $min = 0,
+    int|float $max = 100,
+    int|float $step = 1,
+    bool $showValue = true,
+    array $thumbLabels = ['Least', 'Most'],
+    ?string $id = null,
+    mixed ...$attrs,
+): Html {
+    $range = is_array($value);
+    $values = array_map(static fn($v): int|float => +(is_numeric($v) ? $v : $min), array_values((array) $value));
+    $id ??= id_of($name ?? $label);
+    $span = ($max - $min) ?: 1;
+    $at = array_map(static fn($v) => round(max(0, min(1, ($v - $min) / $span)), 4), $values);
+    $outer = array_intersect_key($attrs, ['class' => 1, 'style' => 1]);
+    $inner = array_diff_key($attrs, $outer);
+    $inputs = [];
+    foreach ($values as $i => $v) {
+        $inputs[] = new Html('<input' . attrs(with_class('pd-slider-input', $inner) + [
+            'id' => $i ? null : $id,
+            'name' => $name === null ? null : ($range && !str_ends_with($name, '[]') ? $name . '[]' : $name),
+            'type' => 'range',
+            'min' => $min,
+            'max' => $max,
+            'step' => $step,
+            'value' => $v,
+            'aria-label' => $range ? ($thumbLabels[$i] ?? null) : null,
+        ]) . '>');
+    }
+    $outer['style'] = '--pd-lo: ' . ($range ? $at[0] : 0) . '; --pd-hi: ' . ($at[count($at) - 1] ?? 0) . (isset($outer['style']) ? '; ' . $outer['style'] : '');
+    return tag('div', with_class('pd-slider', $outer) + ($range ? ['role' => 'group', 'aria-labelledby' => "$id-label"] : []), [
+        tag('label', ['class' => $showValue ? 'pd-slider-label' : 'pd-slider-label pd-sr-only', 'id' => "$id-label", 'for' => $id], $label),
+        $showValue ? tag('output', ['class' => 'pd-slider-value', 'for' => $id], implode(" \u{2013} ", $values)) : null,
+        tag('div', ['class' => 'pd-slider-control'], $inputs),
+    ]);
+}
+
+/**
+ * On or off, such as bold in an editor. pd\toggle() is the switch, so this is toggle_button. $label names one that is only a
+ * picture.
+ *
+ * @param 'default'|'sm' $size
+ */
+function toggle_button(mixed $text = null, bool $pressed = false, string|int|null $value = null, string $size = 'default', ?string $icon = null, ?string $label = null, mixed ...$attrs): Html
+{
+    return tag('button', with_class('pd-toggle', $attrs) + [
+        'type' => 'button',
+        'value' => $value,
+        'aria-pressed' => $pressed ? 'true' : 'false',
+        'aria-label' => $label,
+        'data-size' => $size === 'default' ? null : $size,
+    ], [$icon === null ? null : icon($icon), $text]);
+}
+
+/**
+ * Toggles in a row, made with toggle_button(). $multiple lets more than one be on.
+ *
+ * @param list<Html> $toggles
+ * @param 'horizontal'|'vertical' $orientation
+ */
+function toggle_group(string $label, array $toggles, bool $multiple = false, string $orientation = 'horizontal', mixed ...$attrs): Html
+{
+    return tag('div', with_class('pd-toggle-group', $attrs) + [
+        'role' => 'group',
+        'aria-label' => $label,
+        'data-multiple' => $multiple,
+        'data-orientation' => $orientation === 'vertical' ? 'vertical' : null,
+    ], $toggles);
+}
+
+/**
+ * Buttons that belong together, with one line between them.
+ *
+ * @param list<Html> $buttons
+ * @param 'horizontal'|'vertical' $orientation
+ */
+function button_group(?string $label, array $buttons, string $orientation = 'horizontal', mixed ...$attrs): Html
+{
+    return tag('div', with_class('pd-button-group', $attrs) + [
+        'role' => 'group',
+        'aria-label' => $label,
+        'data-orientation' => $orientation === 'vertical' ? 'vertical' : null,
+    ], $buttons);
+}
+
+// ---- Combobox, autocomplete, calendar, date picker, time field, form, file item, colour picker
+
+/** A cross, an arrow: a button inside a field. */
+function field_button(string $class, string $label, string $icon): Html
+{
+    return tag('button', ['type' => 'button', 'tabindex' => '-1', 'class' => $class, 'aria-label' => $label], icon($icon));
+}
+
+/** The choices of a list: texts, or value => text, or value => [label, note, disabled]. @param array<int|string, mixed> $options @return list<array{value: string, label: string, note: ?string, disabled: bool}> */
+function choices_of(array $options): array
+{
+    $list = array_is_list($options);
+    $out = [];
+    foreach ($options as $v => $o) {
+        $o = is_array($o) ? $o : ['label' => $o];
+        $out[] = [
+            'value' => (string) ($list ? $o['label'] : $v),
+            'label' => (string) $o['label'],
+            'note' => $o['note'] ?? null,
+            'disabled' => (bool) ($o['disabled'] ?? false),
+        ];
+    }
+    return $out;
+}
+
+/** The field with its <datalist>, as combobox() and autocomplete() make it. @param array<int|string, mixed> $attrs */
+function listed(string $class, array $texts, array $attrs, array $buttons, array $box): Html
+{
+    $id = (string) $attrs['id'];
+    return tag('div', ['class' => $class] + $box, [
+        tag('div', ['class' => 'pd-combo'], [new Html('<input' . attrs($attrs + ['type' => 'text', 'list' => "$id-list", 'autocomplete' => 'off']) . '>'), ...$buttons]),
+        tag('datalist', ['id' => "$id-list"], array_map(
+            static fn(array $c) => tag('option', ['value' => $c['label'], 'data-note' => $c['note'], 'disabled' => $c['disabled']]),
+            choices_of($texts),
+        )),
+    ]);
+}
+
+/**
+ * A list you can type in. One choice is sent as its text. With $multiple the choices become chips and their values are sent
+ * as name[]. For a list from your server set $server, change the <option> lines yourself and say $status while you wait.
+ *
+ * @param array<int|string, mixed> $options texts, or value => text, or value => ['label' => …, 'note' => …, 'disabled' => …]
+ * @param string|list<string>|null $value
+ */
+function combobox(
+    string $name,
+    array $options,
+    ?string $label = null,
+    string|array|null $value = null,
+    ?string $placeholder = null,
+    bool $multiple = false,
+    bool $server = false,
+    ?string $status = null,
+    ?string $empty = null,
+    ?string $error = null,
+    ?string $help = null,
+    bool $optional = false,
+    bool $reserve = false,
+    ?string $id = null,
+    ?string $wrong = null,
+    mixed ...$attrs,
+): Html {
+    $id ??= id_of($name);
+    $tied = control('', $name, $id, $help, $error, $attrs);
+    unset($tied['class']);
+    $tied['class'] = $attrs['class'] ?? null;
+    $box = ['data-filter' => $server ? 'none' : null, 'data-status' => $status, 'data-empty' => $empty];
+    if ($multiple) {
+        $chosen = array_map('strval', (array) ($value ?? []));
+        $control = tag('div', ['class' => 'pd-combobox', 'data-placeholder' => $placeholder] + $box, tag(
+            'select',
+            with_class('pd-input', ['name' => str_ends_with($name, '[]') ? $name : $name . '[]', 'multiple' => true] + $tied),
+            array_map(static fn(array $c) => tag('option', [
+                'value' => $c['value'],
+                'selected' => in_array($c['value'], $chosen, true),
+                'disabled' => $c['disabled'],
+                'data-note' => $c['note'],
+            ], $c['label']), choices_of($options)),
+        ));
+    } else {
+        $control = listed('pd-combobox', $options, $tied + ['value' => is_array($value) ? null : $value, 'placeholder' => $placeholder], [
+            field_button('pd-combo-clear', 'Clear', 'x'),
+            field_button('pd-combo-open', 'Open the list', 'selector'),
+        ], $box);
+    }
+    return $label === null ? $control : field($id, $label, $control, $help, $error, $optional, $reserve, $wrong);
+}
+
+/**
+ * Free text with help: what is typed counts, the list only suggests. $onClick opens it as soon as the field is pressed.
+ *
+ * @param list<string|array{label: string, note?: string, disabled?: bool}> $suggestions
+ */
+function autocomplete(
+    string $name,
+    array $suggestions,
+    ?string $label = null,
+    ?string $value = null,
+    ?string $placeholder = null,
+    bool $onClick = false,
+    ?string $error = null,
+    ?string $help = null,
+    bool $optional = false,
+    bool $reserve = false,
+    ?string $id = null,
+    ?string $wrong = null,
+    mixed ...$attrs,
+): Html {
+    $id ??= id_of($name);
+    $tied = control('', $name, $id, $help, $error, $attrs);
+    unset($tied['class']);
+    $tied['class'] = $attrs['class'] ?? null;
+    $control = listed('pd-autocomplete', $suggestions, $tied + ['value' => $value, 'placeholder' => $placeholder], [
+        field_button('pd-combo-clear', 'Clear', 'x'),
+    ], ['data-on-click' => $onClick]);
+    return $label === null ? $control : field($id, $label, $control, $help, $error, $optional, $reserve, $wrong);
+}
+
+/** A day as the date field takes it, or nothing. */
+function day(?string $date): ?string
+{
+    return $date !== null && preg_match('/^\d{4}-\d\d-\d\d$/D', $date) ? $date : null;
+}
+
+/**
+ * Days as a grid. $value is a day as 2027-01-14, or for a range ['from' => …, 'to' => …], or a list of days. It is sent as
+ * name, name[from] and name[to], or name[].
+ *
+ * @param 'single'|'multiple'|'range' $mode
+ * @param string|array<int|string, string>|null $value
+ * @param list<string> $disabled days that can't be chosen
+ * @param list<int> $daysOff days of the week that can't be chosen, 0 is Sunday
+ */
+function calendar(
+    string $name,
+    string|array|null $value = null,
+    string $mode = 'single',
+    ?string $month = null,
+    ?string $min = null,
+    ?string $max = null,
+    array $disabled = [],
+    array $daysOff = [],
+    string $label = 'Date',
+    mixed ...$attrs,
+): Html {
+    $input = static fn(string $name, ?string $value, string $label) => new Html('<input' . attrs([
+        'class' => 'pd-input', 'type' => 'date', 'name' => $name, 'value' => day($value), 'min' => $min, 'max' => $max, 'aria-label' => $label,
+    ]) . '>');
+    $inputs = match ($mode) {
+        'range' => [
+            $input($name . '[from]', ((array) $value)['from'] ?? null, "$label, from"),
+            $input($name . '[to]', ((array) $value)['to'] ?? null, "$label, to"),
+        ],
+        'multiple' => array_map(static fn($v) => $input($name . '[]', $v, $label), array_values((array) $value) ?: [null]),
+        default => [$input($name, is_array($value) ? null : $value, $label)],
+    };
+    return tag('div', with_class('pd-calendar', $attrs) + [
+        'data-mode' => $mode === 'single' ? null : $mode,
+        'data-name' => $mode === 'multiple' ? $name . '[]' : null,
+        'data-month' => $month,
+        'data-min' => $min,
+        'data-max' => $max,
+        'data-disabled' => $disabled ? implode(',', $disabled) : null,
+        'data-disabled-weekdays' => $daysOff ? implode(',', $daysOff) : null,
+    ], $inputs);
+}
+
+/**
+ * One day, in a field. Without script it is the browser's own date field. More attributes go on that field.
+ *
+ * @param list<int> $daysOff 0 is Sunday
+ */
+function date_picker(
+    string $name,
+    ?string $label = null,
+    ?string $value = null,
+    ?string $placeholder = null,
+    ?string $min = null,
+    ?string $max = null,
+    array $daysOff = [],
+    ?string $error = null,
+    ?string $help = null,
+    bool $optional = false,
+    bool $reserve = false,
+    ?string $id = null,
+    ?string $wrong = null,
+    mixed ...$attrs,
+): Html {
+    $id ??= id_of($name);
+    $input = new Html('<input' . attrs(control('pd-input', $name, $id, $help, $error, $attrs) + [
+        'type' => 'date', 'value' => day($value), 'min' => $min, 'max' => $max, 'aria-label' => $label === null ? $placeholder ?? 'Date' : null,
+    ]) . '>');
+    $control = tag('div', [
+        'class' => 'pd-date',
+        'data-placeholder' => $placeholder,
+        'data-disabled-weekdays' => $daysOff ? implode(',', $daysOff) : null,
+    ], $input);
+    return $label === null ? $control : field($id, $label, $control, $help, $error, $optional, $reserve, $wrong);
+}
+
+/**
+ * From and to, sent as name[from] and name[to], with the usual ranges beside the days.
+ *
+ * @param array{from?: ?string, to?: ?string} $value
+ * @param list<int> $presets how many days back; an empty list for none
+ */
+function date_range_picker(
+    string $name,
+    ?string $label = null,
+    array $value = [],
+    ?string $placeholder = null,
+    array $presets = [7, 30, 90],
+    ?string $error = null,
+    ?string $help = null,
+    bool $optional = false,
+    ?string $id = null,
+    mixed ...$attrs,
+): Html {
+    $id ??= id_of($name);
+    $input = static fn(string $end, array $more) => new Html('<input' . attrs($more + [
+        'class' => 'pd-input', 'type' => 'date', 'name' => $name . "[$end]", 'value' => day($value[$end] ?? null), 'aria-label' => ($label ?? 'Dates') . ", $end",
+    ]) . '>');
+    $tied = control('', $name, $id, $help, $error, []);
+    unset($tied['name'], $tied['class']);
+    $control = tag('div', with_class('pd-date', $attrs) + [
+        'data-range' => true,
+        'data-placeholder' => $placeholder,
+        'data-presets' => implode(',', $presets),
+    ], [$input('from', $tied), $input('to', [])]);
+    return $label === null ? $control : field($id, $label, $control, $help, $error, $optional);
+}
+
+/** Hours and minutes. $zone stands behind them. class and style go on the box, the others on the field: min, max, step. */
+function time_field(
+    string $name,
+    ?string $label = null,
+    ?string $value = null,
+    ?string $zone = null,
+    ?string $error = null,
+    ?string $help = null,
+    bool $optional = false,
+    bool $reserve = false,
+    ?string $id = null,
+    ?string $wrong = null,
+    mixed ...$attrs,
+): Html {
+    $id ??= id_of($name);
+    $input = control('pd-input', $name, $id, $help, $error, []);
+    $control = tag('div', with_class('pd-input-group pd-time', array_intersect_key($attrs, ['class' => 1, 'style' => 1])), [
+        tag('span', ['class' => 'pd-input-group-addon'], icon('clock')),
+        new Html('<input' . attrs($input + array_diff_key($attrs, ['class' => 1, 'style' => 1]) + ['type' => 'time', 'value' => $value]) . '>'),
+        $zone === null ? null : tag('span', ['class' => 'pd-input-group-addon pd-time-zone'], $zone),
+    ]);
+    return $label === null ? $control : field($id, $label, $control, $help, $error, $optional, $reserve, $wrong);
+}
+
+/**
+ * Fields under each other. The errors of your server go to the fields themselves, with their $error argument; the script moves
+ * to the first wrong one. A token against forged requests is yours to add.
+ */
+function form(mixed $body, ?string $action = null, string $method = 'post', mixed ...$attrs): Html
+{
+    return tag('form', with_class('pd-form', $attrs) + ['method' => $method, 'action' => $action], $body);
+}
+
+/** The buttons under a form, the main one last. */
+function form_actions(mixed ...$inside): Html
+{
+    return tag('div', ['class' => 'pd-form-actions'], $inside);
+}
+
+/** Bytes as people read them. */
+function file_size(int $bytes): string
+{
+    return match (true) {
+        $bytes < 1000 => "$bytes B",
+        $bytes < 1_000_000 => round($bytes / 1000) . ' KB',
+        default => number_format($bytes / 1_000_000, 1, '.', '') . ' MB',
+    };
+}
+
+/**
+ * A file with its kind, size and how far it is. $progress below 100 shows a line. $remove draws a cross that takes the line
+ * away and fires pd:dismiss; tell your server from that event.
+ */
+function file_item(
+    string $name,
+    ?int $size = null,
+    ?string $note = null,
+    int|float|null $progress = null,
+    ?string $error = null,
+    bool $remove = false,
+    ?string $href = null,
+    mixed $action = null,
+    mixed ...$attrs,
+): Html {
+    [$kind, $picture] = match (true) {
+        (bool) preg_match('/\.pdf$/i', $name) => ['pdf', 'file-type-pdf'],
+        (bool) preg_match('/\.(xlsx?|csv)$/i', $name) => ['sheet', 'file-spreadsheet'],
+        (bool) preg_match('/\.(png|jpe?g|webp|gif|svg)$/i', $name) => ['image', 'photo'],
+        (bool) preg_match('/\.(zip|rar|7z)$/i', $name) => ['zip', 'file-zip'],
+        (bool) preg_match('/\.(docx?|txt|md)$/i', $name) => ['text', 'file-text'],
+        default => [null, 'file'],
+    };
+    $busy = $progress !== null && $progress < 100 && $error === null;
+    $under = $busy
+        ? round($progress) . '% of ' . ($size === null ? 'file' : file_size($size))
+        : $error ?? implode(" \u{00b7} ", array_filter([$size === null ? null : file_size($size), $note], static fn($x) => $x !== null && $x !== ''));
+    // Files often differ at the end, so a long name is cut before it.
+    // Not UTF-8 gives no letters, and then it stays whole.
+    $letters = preg_split('//u', $name, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $shown = count($letters) < 28 ? $name : tag('span', ['class' => 'pd-file-item-split', 'title' => $name], [
+        tag('span', [], implode('', array_slice($letters, 0, -14))),
+        tag('span', [], implode('', array_slice($letters, -14))),
+    ]);
+    return tag('div', with_class('pd-file-item', $attrs) + ['data-kind' => $kind, 'data-error' => $error !== null], [
+        icon($picture),
+        tag('div', ['class' => 'pd-file-item-body'], [
+            $href === null
+                ? tag('p', ['class' => 'pd-file-item-name'], $shown)
+                : tag('a', ['class' => 'pd-file-item-name', 'href' => $href, 'download' => true], $shown),
+            tag('p', ['class' => 'pd-file-item-under'], $under),
+        ]),
+        $action,
+        $remove ? icon_button("Remove $name", 'x', 'ghost', 'icon-sm', ...['data-pd-dismiss' => '.pd-file-item']) : null,
+        $busy ? tag('span', [
+            'class' => 'pd-file-bar',
+            'role' => 'progressbar',
+            'aria-label' => "Uploading $name",
+            'aria-valuenow' => (string) $progress,
+            'aria-valuemin' => '0',
+            'aria-valuemax' => '100',
+            'style' => '--pd-value:' . max(0, min(100, $progress)),
+        ]) : null,
+    ]);
+}
+
+/** `#abc`, `AABBCC` and the like as `#aabbcc`, or null for what is not a colour. */
+function hex_colour(string $text): ?string
+{
+    if (!preg_match('/^#?([\da-f]{3}|[\da-f]{6})$/iD', trim($text), $m)) {
+        return null;
+    }
+    $raw = strtolower($m[1]);
+    return '#' . (strlen($raw) === 3 ? preg_replace('/./', '$0$0', $raw) : $raw);
+}
+
+/**
+ * One colour, sent as #rrggbb. Without script it is the browser's own colour field.
+ *
+ * @param array<string, string> $swatches colour => name
+ * @param string $parts what the script adds: any of area, brightness and hex
+ */
+function color_picker(
+    string $name,
+    string $value = '#3366cc',
+    array $swatches = [],
+    string $label = 'Colour',
+    bool $disabled = false,
+    string $parts = 'area brightness hex',
+    mixed ...$attrs,
+): Html {
+    $value = hex_colour($value) ?? '#000000';
+    $ready = [];
+    foreach ($swatches as $colour => $title) {
+        $colour = hex_colour((string) $colour) ?? '#000000';
+        $n = (int) hexdec(substr($colour, 1));
+        // Black or white, whichever is read on that colour.
+        $ink = ($n >> 16) * 0.299 + (($n >> 8) & 255) * 0.587 + ($n & 255) * 0.114 > 150 ? '#000' : '#fff';
+        $ready[] = tag('button', [
+            'type' => 'button', 'class' => 'pd-swatch', 'data-color' => $colour, 'aria-label' => $title, 'title' => $title,
+            'disabled' => $disabled, 'style' => "--pd-swatch:$colour;color:$ink",
+        ], icon('check'));
+    }
+    return tag('div', with_class('pd-color', $attrs) + [
+        'role' => 'group', 'aria-label' => $label, 'data-parts' => $parts === 'area brightness hex' ? null : $parts,
+    ], [
+        new Html('<input' . attrs(['type' => 'color', 'name' => $name, 'value' => $value, 'disabled' => $disabled, 'aria-label' => $label]) . '>'),
+        $ready ? tag('div', ['class' => 'pd-color-swatches', 'aria-label' => 'Swatches'], $ready) : null,
+    ]);
+}
