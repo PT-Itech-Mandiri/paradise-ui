@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import accordionDemo from "./accordion";
 import alertDemo from "./alert";
+import alertDialogDemo from "./alert-dialog";
 import autocompleteDemo from "./autocomplete";
 import avatarDemo from "./avatar";
 import badgeDemo from "./badge";
@@ -8,8 +9,13 @@ import buttonDemo from "./button";
 import buttonGroupDemo from "./button-group";
 import cardDemo from "./card";
 import checkboxDemo from "./checkbox";
+import codeBlockDemo from "./code-block";
 import comboboxDemo from "./combobox";
+import commandDemo from "./command";
+import contextMenuDemo from "./context-menu";
+import copyButtonDemo from "./copy-button";
 import dialogDemo from "./dialog";
+import diffViewDemo from "./diff-view";
 import drawerDemo from "./drawer";
 import drumPickerDemo from "./drum-picker";
 import emptyDemo from "./empty";
@@ -19,6 +25,7 @@ import holdButtonDemo from "./hold-button";
 import iconButtonDemo from "./icon-button";
 import inputDemo from "./input";
 import inputGroupDemo from "./input-group";
+import kbdDemo from "./kbd";
 import listRowDemo from "./list-row";
 import loaderBarDemo from "./loader-bar";
 import loaderFlangeDemo from "./loader-flange";
@@ -26,9 +33,13 @@ import loaderRingDemo from "./loader-ring";
 import loadingBarDemo from "./loading-bar";
 import loadingStepsDemo from "./loading-steps";
 import menuDemo from "./menu";
+import menubarDemo from "./menubar";
+import navigationMenuDemo from "./navigation-menu";
 import numberFieldDemo from "./number-field";
 import otpFieldDemo from "./otp-field";
 import paginationDemo from "./pagination";
+import popoverDemo from "./popover";
+import previewCardDemo from "./preview-card";
 import progressDemo from "./progress";
 import pushButtonDemo from "./push-button";
 import radioGroupDemo from "./radio-group";
@@ -48,13 +59,16 @@ import tabsDemo from "./tabs";
 import tagDemo from "./tag";
 import textDemo from "./text";
 import textareaDemo from "./textarea";
+import themeSwitcherDemo from "./theme-switcher";
 import timeFieldDemo from "./time-field";
 import toastDemo from "./toast";
 import toggleDemo from "./toggle";
 import toggleGroupDemo from "./toggle-group";
 import toggleSwitch3dDemo from "./toggle-switch-3d";
 import toolbarDemo from "./toolbar";
+import tooltipDemo from "./tooltip";
 import topBarDemo from "./top-bar";
+import userMenuDemo from "./user-menu";
 
 /** The example of each part, by the name of its file. Written by tools/demos.mts. */
 export const DEMOS: Record<string, ComponentType> = {
@@ -114,4 +128,18 @@ export const DEMOS: Record<string, ComponentType> = {
   "time-field": timeFieldDemo,
   form: formDemo,
   tag: tagDemo,
+  "alert-dialog": alertDialogDemo,
+  popover: popoverDemo,
+  tooltip: tooltipDemo,
+  "preview-card": previewCardDemo,
+  "context-menu": contextMenuDemo,
+  menubar: menubarDemo,
+  "navigation-menu": navigationMenuDemo,
+  command: commandDemo,
+  "user-menu": userMenuDemo,
+  "theme-switcher": themeSwitcherDemo,
+  kbd: kbdDemo,
+  "copy-button": copyButtonDemo,
+  "code-block": codeBlockDemo,
+  "diff-view": diffViewDemo,
 };

@@ -730,4 +730,188 @@ export const PARTS: Record<string, NativePart> = {
     ],
     differs: ["On Android the touch of the small cross does not reach past the edge of the tag."],
   },
+  "alert-dialog": {
+    title: "Alert dialog",
+    about: "Asks before something that cannot be undone. A finger beside it does not close it.",
+    group: "overlay",
+    props: [
+      ["title", "string", "", ""],
+      ["action", "string", "", "Say what happens: Delete order"],
+      ["onAction", "() => void", "", ""],
+      ["danger", "boolean", "false", ""],
+    ],
+    differs: [
+      "`onPress` instead of `onClick` on the trigger.",
+      "A press beside it makes it give a little. The back button of Android and Escape close it, as on the web.",
+    ],
+  },
+  popover: {
+    title: "Popover",
+    about: "A little more beside a button.",
+    group: "overlay",
+    props: [
+      [
+        "side",
+        "top | right | bottom | left",
+        "bottom",
+        "Goes to the other side when there is no room",
+      ],
+      ["align", "start | center | end", "center", ""],
+      ["sideOffset", "number", "8", ""],
+    ],
+    differs: [
+      "It opens in a window of its own, also in a browser.",
+      "Left and right need room beside the button. On a narrow screen it opens below.",
+    ],
+  },
+  tooltip: {
+    title: "Tooltip",
+    about: "Names a control. Never the only place for something needed.",
+    group: "overlay",
+    props: [
+      ["label", "ReactNode", "", ""],
+      ["keys", "string", "", "The keys that do the same"],
+      ["delay", "number", "350", "Milliseconds, in a browser"],
+    ],
+    differs: [
+      "In a browser it opens on the mouse and the keyboard. On a phone it opens on a long press and goes after two seconds.",
+      "On a phone a long press shows the name and does not press the control.",
+      "The child has to take `onLongPress`, `onHoverIn` and `onFocus`, as a `Button` does. It is drawn in a `View` of its own.",
+    ],
+  },
+  "preview-card": {
+    title: "Preview card",
+    about: "What is behind a link, for those who rest the mouse on it or press it long.",
+    group: "overlay",
+    differs: [
+      "On a phone it opens on a long press at the finger, and a tap follows the link.",
+      "`PreviewCardTrigger` is a piece of text, so it can stand in a sentence. It is as high as its letters, not 44 points.",
+      "Put `PreviewCardContent` beside the sentence, not inside its `Text`.",
+    ],
+  },
+  "context-menu": {
+    title: "Context menu",
+    about: "The menu of the right mouse button, or of a long press.",
+    group: "overlay",
+    differs: [
+      "A screen reader opens it with the action Open menu. In a browser Enter or Shift F10 opens it from the keyboard.",
+      "`keys` on a line shows in a browser only.",
+    ],
+  },
+  menubar: {
+    title: "Menubar",
+    about: "File, Edit, View.",
+    group: "overlay",
+    differs: [
+      "Each menu opens on a press and has to close before the next opens. The mouse or an arrow key does not move an open menu on.",
+      "`keys` on a line shows in a browser only.",
+      "Name it with `accessibilityLabel`, where the web takes `aria-label`.",
+    ],
+  },
+  "navigation-menu": {
+    title: "Navigation menu",
+    about: "The first row of a site, with links under a word.",
+    group: "nav",
+    props: [
+      ["value, onValueChange", "string | null", "", "The word whose panel is open"],
+      ["current", "boolean", "false", "On NavigationMenuLink: this is the page"],
+    ],
+    differs: [
+      "On a phone a panel opens on a press, in a window of its own: close it before pressing the next word. In a browser the mouse opens it and it slides along.",
+      "A phone opens `href` outside the app. Give `onPress` to go to a screen of your own.",
+      "Items have to stand straight inside `NavigationMenu`.",
+    ],
+  },
+  command: {
+    title: "Command palette",
+    about: "Every page and action from one field.",
+    group: "overlay",
+    props: [
+      ["groups", "{ label, items }[]", "", "items: label, icon, keys, words, run"],
+      ["open, onOpenChange", "", "", ""],
+      ["hotkey", "boolean", "true", "Ctrl K and Command K, in a browser"],
+    ],
+    differs: [
+      "A phone has no Ctrl K: open it from a button. It has a cross where the web shows Esc.",
+      "The search matches a part of the words, without regard to case. Marks on letters have to match.",
+    ],
+  },
+  "user-menu": {
+    title: "User menu",
+    about: "A face that opens a menu with the name, what can be done and the way out.",
+    group: "overlay",
+    props: [
+      ["name, email", "string", "", "Shown at the top of the menu"],
+      ["src, status", "string, online | away", "", "Of the avatar"],
+      ["UserMenuSignOut", "MenuItem", "", "The last line. Other lines are menu items"],
+    ],
+    differs: ["`style` instead of `className`, `onPress` instead of `onClick`."],
+  },
+  "theme-switcher": {
+    title: "Theme switcher",
+    about: "Light, dark, or as the phone has it. The app keeps and paints the choice.",
+    group: "choice",
+    props: [
+      ["value, defaultValue", "light | dark | system", "system", ""],
+      ["onValueChange", "(theme) => void", "", "What was chosen"],
+      ["useResolvedTheme", "(theme) => light | dark", "", "Follows the phone on system"],
+      ["iconOnly", "boolean", "false", "Only the pictures"],
+    ],
+    differs: [
+      "No `name`: there are no HTML forms.",
+      "Once the app has set light or dark with `setLook`, the phone reports that until the app goes back to system.",
+    ],
+  },
+  kbd: {
+    title: "Kbd",
+    about: "A key.",
+    group: "action",
+    differs: ["A phone has no keys to press, so show it only where a keyboard is likely."],
+  },
+  "copy-button": {
+    title: "Copy button",
+    about: "Copies text, shows a tick and says so. Says so too when the clipboard will not.",
+    group: "action",
+    props: [
+      ["text", "string | () => string", "", "What goes to the clipboard"],
+      ["label", "string", "Copy", "The name when it is only a picture"],
+      ["copiedLabel, failedLabel", "string", "Copied, Could not copy", "Read out after the press"],
+      ["rest", "number", "1600", "How long the tick or the cross stays, ms"],
+      ["onCopy, onCopyError", "(text) => void, (error) => void", "", ""],
+    ],
+    differs: ["Needs `expo-clipboard`."],
+  },
+  "code-block": {
+    title: "Code block",
+    about: "Code or a log with line numbers, long lines wrapped or not, and a key that copies it.",
+    group: "data",
+    props: [
+      ["code, label", "string", "", "The text, and the name of the file or the log"],
+      ["lineNumbers", "boolean", "true", ""],
+      ["start", "number", "1", "The number of the first line"],
+      ["lineTone", "(line, number) => tone", "", "error, warning or success behind a line"],
+      ["wrap, defaultWrap, onWrapChange", "boolean", "false", "Whether long lines break"],
+      ["actions", "ReactNode", "", "More keys in the head"],
+    ],
+    differs: [
+      "`style={{ maxHeight }}` instead of a class.",
+      "On a phone text is selected one line at a time. The copy key takes all of it.",
+      "Every line is drawn at once, so it is not for a very long log.",
+    ],
+  },
+  "diff-view": {
+    title: "Diff view",
+    about: "How one text became another, by line and by word, in one column or side by side.",
+    group: "data",
+    props: [
+      ["before, after, label", "string", "", "The two texts and what they are"],
+      ["view, defaultView, onViewChange", "unified | split", "unified", ""],
+      ["context", "number", "3", "Unchanged lines kept round a change; the rest folds away"],
+    ],
+    differs: [
+      "Side by side scrolls sideways on a phone.",
+      "It is not a table: a screen reader on a phone reads line by line, with Added or Removed before it.",
+      "On a phone text is selected one line at a time.",
+    ],
+  },
 };

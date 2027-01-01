@@ -1,5 +1,13 @@
 import * as React from "react";
-import { Linking, ScrollView, Text, useWindowDimensions, View, type ViewProps } from "react-native";
+import {
+  Linking,
+  Platform,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+  type ViewProps,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { drawAs, dressed, useKept } from "@/registry/paradise/lib/children";
@@ -10,6 +18,7 @@ import { Overlay } from "@/registry/paradise/lib/overlay";
 import { Press } from "@/registry/paradise/lib/press";
 import { type Colour, letters, moves, TOUCH, useTheme, web } from "@/registry/paradise/lib/theme";
 import { Button } from "@/registry/paradise/ui/button";
+import { Kbd } from "@/registry/paradise/ui/kbd";
 
 type Box = { x: number; y: number; width: number; height: number };
 const Context = React.createContext<{
@@ -180,13 +189,20 @@ function Row({
 export function MenuItem({
   danger = false,
   closeOnPress = true,
+  keys,
   onPress,
   ...props
-}: Line & { danger?: boolean; closeOnPress?: boolean }) {
+}: Line & {
+  danger?: boolean;
+  closeOnPress?: boolean;
+  /** The keys that do the same, shown in a browser only. */
+  keys?: string;
+}) {
   const { setOpen } = useMenu();
   return (
     <Row
       {...props}
+      end={keys && Platform.OS === "web" ? <Kbd>{keys}</Kbd> : undefined}
       ink={danger ? "destructive" : undefined}
       down={danger ? "destructiveSoft" : undefined}
       haptic="press"
