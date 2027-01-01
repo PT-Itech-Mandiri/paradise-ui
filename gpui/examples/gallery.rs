@@ -4,6 +4,8 @@ mod basics;
 #[path = "support/board.rs"]
 #[allow(dead_code)]
 mod board;
+#[path = "support/boards.rs"]
+mod boards;
 #[path = "support/controls.rs"]
 mod controls;
 #[path = "support/demo.rs"]

@@ -2,8 +2,9 @@ import parts from "../gpui/examples/parts.rs?raw";
 import basics from "../gpui/examples/support/basics.rs?raw";
 import controls from "../gpui/examples/support/controls.rs?raw";
 import records from "../gpui/examples/support/records.rs?raw";
+import boards from "../gpui/examples/support/boards.rs?raw";
 
-const code = [parts, basics, controls, records].join("\n");
+const code = [parts, basics, controls, records, boards].join("\n");
 
 /** The parts of paradise-gpui for the page "GPUI". The Rust of each is the one its picture was drawn from. */
 export type GpuiPart = {
@@ -474,6 +475,36 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     about: "The places of an app at the foot of a narrow window.",
     size: [416, 130],
     differs: ["Put it at the end of a column. It is not fixed to the window."],
+  },
+  "sortable-list": {
+    title: "Sortable list",
+    about: "Lines that are put in order, by hand or with the keys, in numbered pages if there are many.",
+    size: [416, 270],
+    differs: ["The other lines take their new places at once, without gliding."],
+  },
+  "column-chooser": {
+    title: "Column chooser",
+    about: "Which columns a table shows, and in what order.",
+    size: [336, 300],
+    differs: [],
+  },
+  kanban: {
+    title: "Kanban",
+    about: "Columns of cards that move within a column and between columns. A full column refuses another one.",
+    size: [716, 420],
+    differs: ["You are given the ids of the cards in each column, not the cards.", "The other cards take their new places at once, without gliding."],
+  },
+  bento: {
+    title: "Bento",
+    about: "Tiles of different sizes in a grid that follows its room, and can be put in another order.",
+    size: [856, 420],
+    differs: ["The other tiles take their new places at once, without gliding."],
+  },
+  resizable: {
+    title: "Resizable",
+    about: "Panels whose borders can be pulled, with the mouse or the arrow keys.",
+    size: [536, 256],
+    differs: ["The panels of one group are given as a list, each with its size in per cent."],
   },
 };
 /** The lines between the two marks of a part. */

@@ -2,6 +2,8 @@
 //! there has been compiled and drawn: `cargo run --example parts -- <folder> <style,style>`.
 #[path = "support/basics.rs"]
 mod basics;
+#[path = "support/boards.rs"]
+mod boards;
 #[path = "support/controls.rs"]
 mod controls;
 #[path = "support/demo.rs"]
