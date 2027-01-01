@@ -9,6 +9,7 @@ import { Button } from "@/registry/paradise/ui/button";
 import { Drawing, Empty } from "@/registry/paradise/ui/empty";
 import { Input } from "@/registry/paradise/ui/input";
 import { ListRow } from "@/registry/paradise/ui/list-row";
+import { Pagination } from "@/registry/paradise/ui/pagination";
 import { SelectField } from "@/registry/paradise/ui/select";
 import { TopBar, TopBarTitle } from "@/registry/paradise/ui/top-bar";
 
@@ -16,6 +17,8 @@ const SHOW: { value: State | "all"; label: string }[] = [
   { value: "all", label: "All orders" },
   ...(Object.keys(STATES) as State[]).map((value) => ({ value, label: STATES[value].label })),
 ];
+/** How many on a page. */
+const SIZE = 10;
 export function OrdersScreen({
   onOpen,
   onNew,
@@ -27,6 +30,18 @@ export function OrdersScreen({
   const orders = useOrders();
   const [words, setWords] = React.useState("");
   const [state, setState] = React.useState<State | "all">("all");
+  const [page, setPage] = React.useState(1);
+  const list = React.useRef<FlatList>(null);
+  const go = (to: number) => {
+    setPage(to);
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  };
+  // Another search is another list, so it starts at its first page.
+  const look = (words: string, state: State | "all") => {
+    setWords(words);
+    setState(state);
+    go(1);
+  };
   const rows = React.useMemo(() => {
     const w = words.trim().toLowerCase();
     return orders.filter(
@@ -34,6 +49,8 @@ export function OrdersScreen({
         (state === "all" || o.state === state) && `${o.id} ${o.customer}`.toLowerCase().includes(w),
     );
   }, [orders, words, state]);
+  // The last order of the last page may be deleted while somebody is on it.
+  const at = Math.min(page, Math.max(1, Math.ceil(rows.length / SIZE)));
   return (
     <View style={{ flex: 1, backgroundColor: t.colors.background }}>
       <TopBar>
@@ -48,7 +65,7 @@ export function OrdersScreen({
           accessibilityLabel="Search orders"
           placeholder="Number or customer"
           value={words}
-          onChangeText={setWords}
+          onChangeText={(w) => look(w, state)}
           autoCorrect={false}
           returnKeyType="search"
           style={{ flex: 1 }}
@@ -57,12 +74,13 @@ export function OrdersScreen({
           accessibilityLabel="State"
           options={SHOW}
           value={state}
-          onValueChange={setState}
+          onValueChange={(s) => look(words, s)}
           style={{ width: 136 }}
         />
       </View>
       <FlatList
-        data={rows}
+        ref={list}
+        data={rows.slice((at - 1) * SIZE, at * SIZE)}
         keyExtractor={(o) => o.id}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -74,13 +92,7 @@ export function OrdersScreen({
             picture={<Drawing of="rack" />}
             title="No order fits"
             action={
-              <Button
-                variant="outline"
-                onPress={() => {
-                  setWords("");
-                  setState("all");
-                }}
-              >
+              <Button variant="outline" onPress={() => look("", "all")}>
                 Clear the search
               </Button>
             }
@@ -97,6 +109,15 @@ export function OrdersScreen({
           />
         )}
       />
+      {rows.length > 0 && (
+        <View
+          style={{ borderTopWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.card }}
+        >
+          <View style={{ ...WIDE, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}>
+            <Pagination page={at} size={SIZE} total={rows.length} noun="orders" onPageChange={go} />
+          </View>
+        </View>
+      )}
     </View>
   );
 }

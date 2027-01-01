@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { expect, it } from "vite-plus/test";
+import { missing } from "../tools/native.mjs";
 import { check, found, headers, serve, untar } from "../../tools/cloud-ui.mjs";
 
 it("finds what may not go out to everybody", () => {
@@ -83,6 +84,31 @@ it("stops a folder that is not whole", () => {
   writeFileSync(join(dir, "index.html"), "PT Maju Jaya");
   const { bad } = check(dir, []);
   expect(bad.join("\n")).toMatch(/_headers is not there[\s\S]*a real company: PT Maju Jaya/);
+  rmSync(dir, { recursive: true });
+});
+it("stops a site without the previews of the phone parts", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cloud-ui-"));
+  const put = (f: string, text: string) => {
+    mkdirSync(dirname(join(dir, f)), { recursive: true });
+    writeFileSync(join(dir, f), text);
+  };
+  const app = "native/_expo/static/js/web/index-1.js";
+  const gone = "the preview of the phone parts is not there";
+  const now = () => missing(join(dir, "native"), "/native");
+  put("index.html", "");
+  expect(check(dir, []).bad).toContain(gone);
+  put("native/index.html", `<script src="/${app}" defer></script>`);
+  expect(now()).toContain(`/${app} is not there`);
+  put(app, 'a="/native/assets/packages/a.ttf"');
+  put("native/THIRD-PARTY.txt", "");
+  expect(now()).toEqual(["the preview has no fonts", "/native/assets/packages/a.ttf is not there"]);
+  put("native/assets/packages/a.ttf", "");
+  expect(now()).toEqual([]);
+  // Built for another address, it would ask for its script in the wrong place.
+  expect(missing(join(dir, "native"), "/ui/native")).toContain(`/${app} is not there`);
+  put("native/assets/node_modules/b.ttf", "");
+  expect(now()).toEqual(["a node_modules in the preview"]);
+  expect(check(dir, []).bad).not.toContain(gone);
   rmSync(dir, { recursive: true });
 });
 it("sends the headers as Pages would", async () => {
