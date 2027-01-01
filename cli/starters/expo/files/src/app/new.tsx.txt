@@ -1,0 +1,13 @@
+import { useRouter } from "expo-router";
+import { NewOrderScreen } from "@/screens/new-order";
+
+export default function NewOrder() {
+  const router = useRouter();
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  return (
+    <NewOrderScreen
+      onBack={back}
+      onSaved={(id) => router.replace({ pathname: "/orders/[id]", params: { id } })}
+    />
+  );
+}

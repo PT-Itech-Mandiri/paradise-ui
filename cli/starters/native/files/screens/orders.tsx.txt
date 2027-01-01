@@ -1,0 +1,106 @@
+import * as React from "react";
+import { FlatList, View } from "react-native";
+import { StateBadge, STATES } from "@/components/state-badge";
+import { WIDE } from "@/components/page";
+import { day, type State, useOrders } from "@/data/orders";
+import { IconPlus } from "@/registry/paradise/lib/icons";
+import { useTheme } from "@/registry/paradise/lib/theme";
+import { Button } from "@/registry/paradise/ui/button";
+import { Drawing, Empty } from "@/registry/paradise/ui/empty";
+import { Input } from "@/registry/paradise/ui/input";
+import { ListRow } from "@/registry/paradise/ui/list-row";
+import { SelectField } from "@/registry/paradise/ui/select";
+import { TopBar, TopBarTitle } from "@/registry/paradise/ui/top-bar";
+
+const SHOW: { value: State | "all"; label: string }[] = [
+  { value: "all", label: "All orders" },
+  ...(Object.keys(STATES) as State[]).map((value) => ({ value, label: STATES[value].label })),
+];
+export function OrdersScreen({
+  onOpen,
+  onNew,
+}: {
+  onOpen: (id: string) => void;
+  onNew: () => void;
+}) {
+  const t = useTheme();
+  const orders = useOrders();
+  const [words, setWords] = React.useState("");
+  const [state, setState] = React.useState<State | "all">("all");
+  const rows = React.useMemo(() => {
+    const w = words.trim().toLowerCase();
+    return orders.filter(
+      (o) =>
+        (state === "all" || o.state === state) && `${o.id} ${o.customer}`.toLowerCase().includes(w),
+    );
+  }, [orders, words, state]);
+  return (
+    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+      <TopBar>
+        <TopBarTitle>Orders</TopBarTitle>
+        <Button size="sm" onPress={onNew}>
+          <IconPlus />
+          New order
+        </Button>
+      </TopBar>
+      <View style={{ ...WIDE, flexDirection: "row", gap: 8, padding: 16 }}>
+        <Input
+          accessibilityLabel="Search orders"
+          placeholder="Number or customer"
+          value={words}
+          onChangeText={setWords}
+          autoCorrect={false}
+          returnKeyType="search"
+          style={{ flex: 1 }}
+        />
+        <SelectField
+          accessibilityLabel="State"
+          options={SHOW}
+          value={state}
+          onValueChange={setState}
+          style={{ width: 136 }}
+        />
+      </View>
+      <FlatList
+        data={rows}
+        keyExtractor={(o) => o.id}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        style={{ flex: 1, borderTopWidth: 1, borderColor: t.colors.border }}
+        contentContainerStyle={{ ...WIDE, flexGrow: 1, backgroundColor: t.colors.card }}
+        ItemSeparatorComponent={Line}
+        ListEmptyComponent={
+          <Empty
+            picture={<Drawing of="rack" />}
+            title="No order fits"
+            action={
+              <Button
+                variant="outline"
+                onPress={() => {
+                  setWords("");
+                  setState("all");
+                }}
+              >
+                Clear the search
+              </Button>
+            }
+          >
+            Try another word or another state.
+          </Empty>
+        }
+        renderItem={({ item: o }) => (
+          <ListRow
+            title={o.customer}
+            text={`${o.id}, ${o.tons.toFixed(1)} t, due ${day(o.due)}`}
+            trailing={<StateBadge state={o.state} />}
+            onPress={() => onOpen(o.id)}
+          />
+        )}
+      />
+    </View>
+  );
+}
+function Line() {
+  const t = useTheme();
+  return <View style={{ height: t.line.row, backgroundColor: t.colors.border }} />;
+}

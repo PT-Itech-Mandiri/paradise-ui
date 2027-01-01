@@ -1,0 +1,13 @@
+# Paradise UI
+
+This app is made with {{framework}} and built from the React Native parts of Paradise UI. They are in `src/components/ui/` as source, and what they share is in `src/lib/`.
+
+- Take a part before you write one: `{{run}} list`, `show <part>` for props and an example, `add <part>` to put it in.
+- There are no class names. `useTheme()` from `@/lib/theme` has every colour, size, corner and shadow: `t.colors.primary`, `t.size.hMd`, `t.radius.box`, `t.shadow.box`. Letters come from `letters(t, { ... })` or the part `Text`. No #hex of your own.
+- Write `start` and `end`, not left and right, so the app works from right to left.
+- It is `onPress`, not `onClick`. Every icon button has a `label`, every field a `FieldLabel`.
+- What somebody presses is at least 44 points high. Text may grow with the setting of the phone, so give boxes a `minHeight` and no `height`.
+- Things that move use Reanimated and stand still when `t.still` is true.
+- Keep clear of the clock and the bar at the foot: `TopBar` and `TabBar` do it, elsewhere `useSafeAreaInsets()`.
+- No emojis and no em dashes.
+- Before you say it is done: `{{check}}`, then look at it on a phone in light and dark, with large letters.

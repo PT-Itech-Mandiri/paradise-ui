@@ -264,7 +264,78 @@ const REACT: Framework[] = [
 /* HTML and CSS: branch wip/ui-html. */
 const HTML: Framework[] = [];
 /* Phone apps: branch wip/ui-native. */
-const NATIVE: Framework[] = [];
+const NATIVE_ADDED =
+  "Adds the theme, our fonts, the path @/ and the packages they need. The parts come in as source files you own, made for React Native.";
+const UNTRIED =
+  "Our tests run without a phone: types, bundles for both systems and a browser at phone size. Try it on yours before you count on it.";
+const NATIVE: Framework[] = [
+  {
+    id: "expo",
+    name: "Expo",
+    group: "native",
+    about: "An app for Android, iOS and the browser, without Android Studio or Xcode to begin.",
+    language: "TypeScript",
+    ready: true,
+    needs: [],
+    made: {
+      by: "npm",
+      args: [
+        "create-expo-app@latest",
+        "{name}",
+        "--template",
+        "default@sdk-58",
+        "--no-install",
+        "--yes",
+      ],
+    },
+    added: NATIVE_ADDED,
+    run: "{run} start",
+    opens: null,
+    parts: "native",
+    find: { deps: ["expo"] },
+    works: [
+      "Every part for React Native, with haptics",
+      "Changing the look while the app runs",
+      "The same app in a browser",
+    ],
+    not: [
+      UNTRIED,
+      "The parts of the web do not run here. These have the same names and are made anew.",
+    ],
+    docs: "https://docs.expo.dev",
+  },
+  {
+    id: "react-native",
+    name: "React Native",
+    group: "native",
+    about: "An app with its own android and ios folders, for code of your own in Kotlin or Swift.",
+    language: "TypeScript, Kotlin and Swift",
+    ready: true,
+    needs: ["Android Studio, or Xcode on a Mac"],
+    made: {
+      by: "npm",
+      args: [
+        "create-expo-app@latest",
+        "{name}",
+        "--template",
+        "bare-minimum@sdk-58",
+        "--no-install",
+        "--yes",
+      ],
+    },
+    added: `${NATIVE_ADDED} An app of the React Native command line needs "npx install-expo-modules@latest" first.`,
+    run: "{run} android",
+    opens: null,
+    parts: "native",
+    find: { deps: ["react-native"] },
+    works: ["Every part for React Native, with haptics", "Changing the look while the app runs"],
+    not: [
+      UNTRIED,
+      "It is not free of Expo: fonts and haptics come from two of its modules, and so do the commands.",
+    ],
+    docs: "https://reactnative.dev/docs/getting-started",
+  },
+];
 
 export const ALL_FRAMEWORKS: Framework[] = [...REACT, ...HTML, ...NATIVE];
 export const FRAMEWORKS: Framework[] = ALL_FRAMEWORKS.filter((f) => f.ready);

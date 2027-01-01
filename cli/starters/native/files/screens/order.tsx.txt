@@ -1,0 +1,146 @@
+import * as React from "react";
+import { Page } from "@/components/page";
+import { StateBadge, STATES } from "@/components/state-badge";
+import { changeOrder, day, deleteOrder, type State, useOrder } from "@/data/orders";
+import { Button } from "@/registry/paradise/ui/button";
+import { Card } from "@/registry/paradise/ui/card";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/registry/paradise/ui/dialog";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/registry/paradise/ui/drawer";
+import { Empty } from "@/registry/paradise/ui/empty";
+import { List, ListRow } from "@/registry/paradise/ui/list-row";
+import { RadioCard, RadioGroup } from "@/registry/paradise/ui/radio-group";
+import { toast } from "@/registry/paradise/ui/toast";
+
+const ABOUT: Record<State, string> = {
+  open: "Nothing is packed yet",
+  packed: "It stands ready in the yard",
+  sent: "It is on the road",
+  late: "The customer is waiting",
+};
+export function OrderScreen({ id, onBack }: { id: string; onBack: () => void }) {
+  const order = useOrder(id);
+  if (!order)
+    return (
+      <Page title={id} onBack={onBack}>
+        <Empty
+          title="This order is not there"
+          action={
+            <Button variant="outline" onPress={onBack}>
+              Back to the orders
+            </Button>
+          }
+        >
+          Somebody may have deleted it.
+        </Empty>
+      </Page>
+    );
+  return (
+    <Page
+      title={order.id}
+      onBack={onBack}
+      foot={
+        <>
+          <DeleteOrder id={order.id} onDone={onBack} />
+          <ChangeState key={order.state} id={order.id} state={order.state} />
+        </>
+      }
+    >
+      <Card>
+        <List>
+          <ListRow title="Customer" trailing={order.customer} />
+          <ListRow title="Goods" trailing={order.goods} />
+          <ListRow title="Weight" trailing={`${order.tons.toFixed(1)} t`} />
+          <ListRow title="Due" trailing={day(order.due)} />
+          <ListRow title="State" trailing={<StateBadge state={order.state} />} />
+        </List>
+      </Card>
+    </Page>
+  );
+}
+function ChangeState({ id, state }: { id: string; state: State }) {
+  const [open, setOpen] = React.useState(false);
+  const [next, setNext] = React.useState<State>(state);
+  return (
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger render={<Button style={{ flex: 1 }} />}>Change state</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Change state</DrawerTitle>
+          <DrawerDescription>{id}</DrawerDescription>
+        </DrawerHeader>
+        <DrawerBody>
+          <RadioGroup
+            accessibilityLabel="State"
+            value={next}
+            onValueChange={(v) => setNext(v as State)}
+            style={{ gap: 8, paddingBottom: 12 }}
+          >
+            {(Object.keys(STATES) as State[]).map((s) => (
+              <RadioCard key={s} value={s} title={STATES[s].label}>
+                {ABOUT[s]}
+              </RadioCard>
+            ))}
+          </RadioGroup>
+        </DrawerBody>
+        <DrawerFooter>
+          <Button
+            onPress={() => {
+              setOpen(false);
+              changeOrder(id, { state: next });
+              toast.add({ title: `${id} is ${STATES[next].label.toLowerCase()}`, type: "success" });
+            }}
+          >
+            Save
+          </Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+function DeleteOrder({ id, onDone }: { id: string; onDone: () => void }) {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant="outline" />}>Delete</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{`Delete ${id}?`}</DialogTitle>
+          <DialogDescription>You can take it back for a few seconds.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline" />}>Keep it</DialogClose>
+          <DialogClose
+            render={<Button variant="destructive" />}
+            onPress={() => {
+              const undo = deleteOrder(id);
+              onDone();
+              toast.add({
+                title: `${id} is deleted`,
+                actionProps: { children: "Undo", onPress: undo },
+              });
+            }}
+          >
+            Delete
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
