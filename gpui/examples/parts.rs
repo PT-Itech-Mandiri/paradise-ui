@@ -4,6 +4,8 @@
 mod basics;
 #[path = "support/boards.rs"]
 mod boards;
+#[path = "support/checks.rs"]
+mod checks;
 #[path = "support/texts.rs"]
 mod texts;
 #[path = "support/controls.rs"]
@@ -867,6 +869,24 @@ fn main() {
     is("a press at the foot folds it", m.cx.update(|cx| frame.read(cx).narrow), true);
     m.part("sidebar-narrow", (300., 386.), |_, cx| cx.new(|_| Frame { page: "orders".into(), narrow: true }), NOTHING);
     m.part("title-bar", (560., 150.), |_, cx| cx.new(|_| BarInWindow), NOTHING);
+    // The newer parts, by their keys.
+    macro_rules! kept {
+        ($name:expr, $value:expr, $draw:path, $keys:expr) => {{
+            let view = m.part(concat!("work-", $name), (476., 260.), |_, cx| cx.new(|_| checks::Kept::new($value, $draw)), |s| s.keys($keys));
+            m.cx.update(|cx| view.read(cx).value.clone())
+        }};
+    }
+    let open = kept!("accordion", Vec::<SharedString>::new(), checks::accordion, "tab enter");
+    is("Enter opens a question", open, vec![SharedString::from("when")]);
+    is("Enter turns a toggle on", kept!("toggle", false, checks::toggle, "tab enter"), true);
+    is("right chooses the next segment", kept!("segments", SharedString::from("road"), checks::segments, "tab right"), "sea".into());
+    is("right moves the thumb a step", kept!("slider", 50., checks::slider, "tab right"), 55.);
+    let liked = kept!("reactions", vec![Reaction { emoji: "👍".into(), count: 3, mine: true }], checks::reactions, "tab enter");
+    is("Enter takes my reaction back", (liked[0].count, liked[0].mine), (2, false));
+    is("right goes to the next slide", kept!("carousel", 0, checks::carousel, "tab right"), 1);
+    let day = |d| Date::new(2027, 1, d);
+    let moved = kept!("gantt", vec![Task::new("draw", "Drawings", day(4), day(8))], checks::plan, "tab right");
+    is("right moves a task a day", moved[0].start, day(5));
     println!("all parts drawn");
     assert_eq!(WRONG.load(std::sync::atomic::Ordering::Relaxed), 0, "wrong");
 }
