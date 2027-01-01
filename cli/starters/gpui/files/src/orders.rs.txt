@@ -4,13 +4,16 @@ use gpui::prelude::*;
 use gpui::{Context, Entity, FontWeight, SharedString, Subscription, Window, div, px};
 use paradise_gpui::{
     self as ui, Badge, Button, ButtonVariant, Card, Choice, Column, Dialog, DialogState, Icon, InputEvent, InputState, ListState,
-    Menu, MenuItem, Place, Select, Sort, Table, TextInput, Theme, Toast, Tone,
+    Menu, MenuItem, Pagination, Place, Select, Sort, Table, TextInput, Theme, Toast, Tone, page_rows,
 };
 
 pub struct OrdersPage {
     all: Vec<Order>,
     /// Which of them are shown, in the order they are shown in.
     shown: Vec<usize>,
+    /// The page of them, counted from 1, and how many stand on one.
+    pub page: usize,
+    size: usize,
     list: Entity<ListState>,
     search: Entity<InputState>,
     state: SharedString,
@@ -32,7 +35,9 @@ impl OrdersPage {
         let all = orders();
         Self {
             shown: (0..all.len()).collect(),
-            list: cx.new(|cx| ListState::new(all.len(), cx)),
+            page: 1,
+            size: 10,
+            list: cx.new(|cx| ListState::new(page_rows(1, all.len(), 10).len(), cx)),
             all,
             search,
             state: "all".into(),
@@ -67,11 +72,13 @@ impl OrdersPage {
                 if way == Sort::Up { by } else { by.reverse() }
             });
         }
-        let count = self.shown.len();
-        self.list.update(cx, |list, cx| {
-            list.choose(None, cx);
-            list.set_count(count, cx);
-        });
+        self.turn(1, cx);
+    }
+    /// The table gets the rows of one page and no more.
+    fn turn(&mut self, page: usize, cx: &mut Context<Self>) {
+        self.page = page;
+        let rows = page_rows(page, self.shown.len(), self.size).len();
+        self.list.update(cx, |list, cx| list.start(rows, cx));
         cx.notify();
     }
     /// Says whether the dialog can close.
@@ -121,7 +128,8 @@ impl OrdersPage {
             })))
     }
     fn table(&self, cx: &mut Context<Self>) -> Table {
-        let rows: Vec<Order> = self.shown.iter().map(|i| self.all[*i].clone()).collect();
+        let here = page_rows(self.page, self.shown.len(), self.size);
+        let rows: Vec<Order> = self.shown[here].iter().map(|i| self.all[*i].clone()).collect();
         let sort = |i: usize| self.sort.filter(|now| now.0 == i).map(|now| now.1);
         let this = cx.entity();
         Table::new(&self.list, "Orders", move |row, column, _, _| {
@@ -139,6 +147,15 @@ impl OrdersPage {
         .column(Column::new("Tons").width(px(110.)).end().sort(sort(2)))
         .column(Column::new("Due").width(px(150.)).sort(sort(3)))
         .column(Column::new("State").width(px(130.)).sort(sort(4)))
+        .pages(
+            Pagination::new("pages", self.page, self.shown.len(), self.size)
+                .noun("orders")
+                .on_page(cx.processor(|this, page, _, cx| this.turn(page, cx)))
+                .on_size(cx.processor(|this, size, _, cx| {
+                    this.size = size;
+                    this.turn(1, cx);
+                })),
+        )
         .on_choose(|_, _, _| {})
         .on_sort(move |column, _, cx| {
             this.update(cx, |this, cx| {

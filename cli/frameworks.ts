@@ -435,13 +435,13 @@ const DESKTOP: Framework[] = [
     // A page with a Cargo.toml beside it is something else with Rust in it.
     find: { files: ["Cargo.toml"], without: ["package.json", "composer.json"] },
     works: [
-      "22 parts in all styles, light and dark, changed while the app runs",
-      "A table that draws only the rows on the screen",
+      "23 parts in all styles, light and dark, changed while the app runs",
+      "Lists in numbered pages, and a table that draws only the rows on the screen",
       "A title bar of its own on each system",
       "Everything from the keyboard",
     ],
     not: [
-      "Charts, calendars, sliders and the other parts of the web that are not among the 22.",
+      "Charts, calendars, sliders and the other parts of the web that are not among the 23.",
       "GPUI is before its version 1.0: names in it still change.",
       "Tried on Linux only. It is made for Windows and macOS too, and nobody has looked at it there yet.",
     ],

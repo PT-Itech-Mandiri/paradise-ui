@@ -15,7 +15,7 @@ You need Rust 1.100 or newer. On Linux also a C compiler, pkg-config and the dev
 | -------------------------------------------- | -------------------- |
 | The window                                   | `src/main.rs`        |
 | What stands round every page: bar and menu   | `src/app.rs`         |
-| The example page, with a table and a dialog  | `src/orders.rs`      |
+| The example page: a table in pages, a dialog | `src/orders.rs`      |
 | Its invented orders                          | `src/data.rs`        |
 | How the app looks at first                   | `src/first.rs`       |
 | The page where a person changes that         | `src/look.rs`        |

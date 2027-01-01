@@ -1,6 +1,6 @@
 # paradise-gpui
 
-Paradise UI for [GPUI](https://gpui.rs), the framework of the Zed editor: 22 parts for desktop apps in Rust, in eight styles, light and dark, all from one set of values shared with the web.
+Paradise UI for [GPUI](https://gpui.rs), the framework of the Zed editor: 23 parts for desktop apps in Rust, in eight styles, light and dark, all from one set of values shared with the web.
 
 ```toml
 # .cargo/config.toml
@@ -37,9 +37,10 @@ fn main() {
 }
 ```
 
-Button, icon button, text input, checkbox, switch, radio group, select, card, badge, alert, dialog, popover, menu, tooltip, tabs, list, table, progress, spinner, toast, sidebar and title bar. Each has a picture and its Rust at https://ui.paradiseperkasa.com/#/gpui.
+Button, icon button, text input, checkbox, switch, radio group, select, card, badge, alert, dialog, popover, menu, tooltip, tabs, list, table, pagination, progress, spinner, toast, sidebar and title bar. Each has a picture and its Rust at https://ui.paradiseperkasa.com/#/gpui.
 
 - `theme::change(cx, |look| look.style = StyleId::Pop)` changes every window at once. `theme::adjust` puts values of your own on top, such as the colour of your company. `theme::calm` takes the movement away.
+- A long list comes in numbered pages: give the table `.pages(Pagination::new("pages", page, total, 10))` and its `ListState` the rows of one page, which `page_rows` counts.
 - The fonts (Archivo, Plus Jakarta Sans, Geist Mono) and the icons are in the crate. Nothing has to be installed.
 - Rust 1.100 or newer. On Linux also a C compiler, pkg-config and the development files of fontconfig, xkbcommon, xcb and Wayland.
 

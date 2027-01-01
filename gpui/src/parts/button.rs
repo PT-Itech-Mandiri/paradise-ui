@@ -4,7 +4,7 @@ use crate::skin::{Skin as _, focus_of, ring};
 use crate::theme::visible;
 use crate::{Icon, Theme};
 use gpui::prelude::*;
-use gpui::{App, ClickEvent, Edges, ElementId, FontWeight, Hsla, SharedString, Window, div, px, relative};
+use gpui::{App, ClickEvent, Edges, ElementId, FocusHandle, FontWeight, Hsla, SharedString, Window, div, px, relative};
 use std::rc::Rc;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -41,6 +41,9 @@ pub struct Button {
     disabled: bool,
     full: bool,
     open: bool,
+    /// The number of a page, and whether it is the one that is shown.
+    number: Option<bool>,
+    focus: Option<FocusHandle>,
     on_click: Option<Click>,
 }
 impl Button {
@@ -57,6 +60,8 @@ impl Button {
             disabled: false,
             full: false,
             open: false,
+            number: None,
+            focus: None,
             on_click: None,
         }
     }
@@ -90,6 +95,16 @@ impl Button {
     /// As wide as what it stands in.
     pub fn full(mut self) -> Self {
         self.full = true;
+        self
+    }
+    /// Close to its letters and never narrower than high. The current one has no ground: the mark of the pages lies under it.
+    pub(super) fn number(mut self, current: bool) -> Self {
+        self.number = Some(current);
+        self
+    }
+    /// The focus of a button whose neighbours send the keys to it.
+    pub(super) fn focus(mut self, focus: &FocusHandle) -> Self {
+        self.focus = Some(focus.clone());
         self
     }
     pub fn on_click(mut self, then: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
@@ -143,6 +158,9 @@ impl IconButton {
     pub fn disabled(self, disabled: bool) -> Self {
         Self(self.0.disabled(disabled))
     }
+    pub(super) fn focus(self, focus: &FocusHandle) -> Self {
+        Self(self.0.focus(focus))
+    }
     pub fn on_click(self, then: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         Self(self.0.on_click(then))
     }
@@ -173,7 +191,10 @@ impl RenderOnce for Button {
         let (m, s) = (&t.metrics, &t.shape);
         let live = !self.disabled && !self.loading;
         let feel = Feel::of(&self.id, live, &t, window, cx);
-        let (focus, ringed) = focus_of(&self.id, window, cx);
+        let (focus, ringed) = match self.focus {
+            Some(focus) => (focus.clone(), focus.is_focused(window) && window.last_input_was_keyboard()),
+            None => focus_of(&self.id, window, cx),
+        };
 
         let link = self.variant == ButtonVariant::Link;
         let (height, room, gap, letters, icon) = match self.size {
@@ -181,7 +202,11 @@ impl RenderOnce for Button {
             ButtonSize::Usual => (m.h_md, m.pad_control, px(8.), m.fs_control, px(18.)),
             ButtonSize::Large => (m.h_lg, m.pad_control * 1.4, px(10.), px(16.), px(20.)),
         };
-        let (ground, over, ink, line, raised) = colours(self.variant, &t);
+        let room = if self.number.is_some() { px(6.) } else { room };
+        let (ground, over, ink, line, raised) = match self.number {
+            Some(true) => (CLEAR, CLEAR, t.colours.secondary_foreground, CLEAR, false),
+            _ => colours(self.variant, &t),
+        };
         let (width, line) = visible(s.bw_control, line);
         // GPUI draws a shadow under the ground too. So the ground of a faded button is the finished colour and lets nothing
         // through, and only the shadow is half there.
@@ -274,12 +299,18 @@ impl RenderOnce for Button {
 
         let button = gpui_base::Button::new(self.id.clone())
             .track_focus(&focus)
-            .accessibility_label(self.label)
+            .accessibility_label(if self.number.is_some() {
+                let now = if self.number == Some(true) { ", current page" } else { "" };
+                format!("Page {}{now}", self.label).into()
+            } else {
+                self.label
+            })
             .disabled(!live)
             .relative()
             .flex_none()
             .when(!link, |b| b.h(height))
             .when(self.only_icon, |b| b.w(height))
+            .when(self.number.is_some(), |b| b.min_w(height))
             .when(self.full, |b| b.w_full())
             .font_weight(FontWeight(s.w_label))
             .text_size(letters)

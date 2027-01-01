@@ -1,4 +1,5 @@
 use super::list::{ListState, go_with_keys};
+use super::pagination::Pagination;
 use crate::colour::mix;
 use crate::skin::{Skin as _, ring};
 use crate::{Icon, Theme};
@@ -50,8 +51,9 @@ impl Column {
 type Cell = Rc<dyn Fn(usize, usize, &mut Window, &mut App) -> AnyElement>;
 type Choose = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 
-/// Rows and columns. Only the rows in sight are made, so a hundred thousand are as quick as ten. Give it a height, or room to
-/// grow in. The keys and the chosen row are in the same [`ListState`] as those of a list.
+/// Rows and columns. Only the rows in sight are made, so a long page is as quick as a short one. Give it a height, or room to
+/// grow in. The keys and the chosen row are in the same [`ListState`] as those of a list. More rows than fit come in numbered
+/// pages: see [`Table::pages`].
 #[derive(IntoElement)]
 pub struct Table {
     state: Entity<ListState>,
@@ -59,6 +61,7 @@ pub struct Table {
     columns: Vec<Column>,
     cell: Cell,
     top: bool,
+    pages: Option<Pagination>,
     on_choose: Option<Choose>,
     on_sort: Option<Choose>,
 }
@@ -75,6 +78,7 @@ impl Table {
             columns: vec![],
             cell: Rc::new(move |row, column, window, cx| cell(row, column, window, cx).into_any_element()),
             top: false,
+            pages: None,
             on_choose: None,
             on_sort: None,
         }
@@ -86,6 +90,12 @@ impl Table {
     /// It is the first thing in its card, so its head follows the round corners there. GPUI cuts off only in straight lines.
     pub fn top(mut self) -> Self {
         self.top = true;
+        self
+    }
+    /// Numbered pages under the rows. Give the [`ListState`] only the rows of one page, with [`ListState::start`] when the page
+    /// changes, and count on from the first of [`crate::page_rows`].
+    pub fn pages(mut self, pages: Pagination) -> Self {
+        self.pages = Some(pages);
         self
     }
     /// A press on a row, or Enter on it.
@@ -216,13 +226,15 @@ impl RenderOnce for Table {
         let pressed = self.on_choose.is_some();
         let (state, columns, cell) = (self.state.clone(), Rc::new(self.columns), self.cell);
         let seen = scroll.clone();
+        // With pages under them the rows do not reach the corners of the card.
+        let foot = self.pages.is_none();
         let rows = uniform_list("rows", count, move |range, window, cx| {
             let t = Theme::of(cx);
             let (at, chosen, focused) = state.read(cx).now(window);
             let high = t.metrics.h_row;
             let foot = {
                 let handle = &seen.0.borrow().base_handle;
-                let corner = (t.shape.r_box - t.shape.bw_box.top).max(px(0.));
+                let corner = if foot { (t.shape.r_box - t.shape.bw_box.top).max(px(0.)) } else { px(0.) };
                 Foot { corner, room: handle.bounds().size.height, gone: handle.offset().y }
             };
             range
@@ -323,6 +335,9 @@ impl RenderOnce for Table {
                     .child(rows)
                     .when(ringed && count == 0, |d| d.child(ring(&t, px(0.), px(-2.)))),
             )
+            .children(self.pages.map(|pages| {
+                div().flex_none().border_t_1().border_color(c.border).px(s.box_x).py(px(10.)).child(pages)
+            }))
     }
 }
 #[cfg(test)]

@@ -32,6 +32,12 @@ impl ListState {
         self.chosen = self.chosen.filter(|i| *i < count);
         cx.notify();
     }
+    /// Other lines now, those of the next page for example: back at the first one, and nothing is chosen.
+    pub fn start(&mut self, count: usize, cx: &mut Context<Self>) {
+        (self.count, self.at, self.chosen) = (count, 0, None);
+        self.scroll.scroll_to_item(0, ScrollStrategy::Top);
+        cx.notify();
+    }
     pub fn chosen(&self) -> Option<usize> {
         self.chosen
     }

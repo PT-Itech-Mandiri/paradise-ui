@@ -120,14 +120,25 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   table: {
     title: "Table",
-    about: "Rows and columns that can be sorted. It draws only the rows on the screen.",
-    size: [676, 336],
+    about: "Rows and columns that can be sorted, in numbered pages. Here they are 100,000 orders.",
+    size: [756, 636],
     differs: [
-      "Sorting is yours: it tells you which head was pressed.",
+      "Sorting and the page are yours: it tells you which head or which number was pressed.",
+      "The rows of a page scroll in the table when they do not fit. On the web the whole page does.",
       "At the top of a card it needs `.top()`, because GPUI does not cut at round corners.",
       "Columns cannot be moved, widened or hidden, and there are no ticks in front of the rows.",
     ],
     web: "data-table",
+  },
+  pagination: {
+    title: "Pagination",
+    about:
+      "Numbered pages for a list, with the way back and on. A table takes it with `.pages()` and puts it under its rows.",
+    size: [728, 92],
+    differs: [
+      "The arrow keys, Home and End go along the pages. On the web only Tab does.",
+      "An arrow that is off cannot be reached with Tab. The keys stay on it when it goes off under them.",
+    ],
   },
   progress: {
     title: "Progress",

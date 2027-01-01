@@ -5,6 +5,7 @@ import "../../../app/app.css";
 import "./main.css";
 import { cn } from "cn";
 import { item } from "@/registry/paradise/lib/look";
+import Pages from "@/docs/demos/pagination";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
 import {
@@ -130,7 +131,15 @@ function Board() {
     </div>
   );
 }
-const [style = "lobby", mode = "light"] = location.hash.slice(1).split(",");
+const [style = "lobby", mode = "light", part] = location.hash.slice(1).split(",");
 document.documentElement.dataset.style = style;
 document.documentElement.classList.toggle("dark", mode === "dark");
-createRoot(document.getElementById("root") as HTMLElement).render(<Board />);
+createRoot(document.getElementById("root") as HTMLElement).render(
+  part === "pagination" ? (
+    <div data-slot="card" className="p-7">
+      <Pages />
+    </div>
+  ) : (
+    <Board />
+  ),
+);

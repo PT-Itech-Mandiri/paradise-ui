@@ -21,7 +21,7 @@ macro_rules! icons {
 }
 icons! {
     Alert = "alert-triangle", ArrowRight = "arrow-right", Box = "box", Calendar = "calendar", Check = "check",
-    ChevronDown = "chevron-down", ChevronRight = "chevron-right", ChevronUp = "chevron-up", CircleCheck = "circle-check",
+    ChevronDown = "chevron-down", ChevronLeft = "chevron-left", ChevronRight = "chevron-right", ChevronUp = "chevron-up", CircleCheck = "circle-check",
     CircleX = "xbox-x", Copy = "copy", Dots = "dots", Download = "download", File = "file", Info = "info-circle",
     Loader = "loader-2", Maximize = "maximize", Menu = "menu-2", Message = "message", Minus = "minus", Moon = "moon",
     Plus = "plus", Search = "search", Selector = "selector", Settings = "settings", Sidebar = "layout-sidebar", Square = "square",

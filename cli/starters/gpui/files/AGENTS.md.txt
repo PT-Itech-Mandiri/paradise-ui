@@ -2,12 +2,12 @@
 
 This app is made with GPUI and built from the crate `paradise-gpui`. All parts are in the crate, so nothing is copied into this project.
 
-- Take a part before you write one: `Button`, `IconButton`, `TextInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Tabs`, `Card`, `Badge`, `Alert`, `Dialog`, `Popover`, `Menu`, `Tooltip`, `List`, `Table`, `Progress`, `Spinner`, `toast`, `Sidebar`, `TitleBar`. `src/orders.rs` shows how they are put together.
+- Take a part before you write one: `Button`, `IconButton`, `TextInput`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Tabs`, `Card`, `Badge`, `Alert`, `Dialog`, `Popover`, `Menu`, `Tooltip`, `List`, `Table`, `Pagination`, `Progress`, `Spinner`, `toast`, `Sidebar`, `TitleBar`. `src/orders.rs` shows how they are put together.
 - Colours, corners and heights come from the theme: `let t = Theme::of(cx);`, then `t.colours.primary`, `t.metrics.h_md`, `t.fonts.heading`. No `rgb(0x...)` in a view, or the look cannot change.
 - An `Entity` holds what lasts (`InputState`, `ListState`, `DialogState`). The parts are made anew in every `render`.
 - Every part with an id needs one of its own among its neighbours. Its movement and its focus hang on it.
 - Every button of one picture needs its label. It is read aloud.
-- Lists come in numbered pages or in a `Table`, which draws only the rows on the screen. Never "Show more".
+- Lists come in numbered pages: `Table` takes a `Pagination` with `.pages()`, and its `ListState` holds the rows of one page. Never "Show more" and never endless scrolling.
 - No emojis and no em dashes. Everything works with the keyboard alone.
 - Raise `gpui` and `paradise-gpui` only together. GPUI changes between versions, so read its source in `~/.cargo/registry/src` before you guess a name.
 - Before you say it is done: `cargo clippy`, `cargo run`, and look at it in light and dark.

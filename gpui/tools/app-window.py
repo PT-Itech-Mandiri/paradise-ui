@@ -13,6 +13,17 @@ with Screen(out, 95, desktop=True) as s:
     raw = s.picture("app")
     # The window stands in the middle: 1080 by 720 on a screen of 1280 by 800. The places are those of the roomy density.
     s.said("opens", sum(s.dot(raw, 700, 750)) > 600, f"{s.dot(raw, 700, 750)} after {time.time() - t:.1f} s")
+    line = lambda raw: raw[434 * 1280 * 3:435 * 1280 * 3]  # the first line of the table
+    # The arrow on, at the end of the foot of the table. From there the keys go back to the last number, page 5.
+    s.press(1110, 706)
+    time.sleep(1)
+    two = s.picture("app-page-2")
+    s.said("the arrow under the table goes to page 2", line(two) != line(raw))
+    for one in ("Left", "Return"):
+        s.key(one)
+    time.sleep(1)
+    five = s.picture("app-page-5")
+    s.said("left and Enter go to page 5", line(five) not in (line(two), line(raw)))
     s.press(1086, 190)
     time.sleep(1)
     now = s.picture("app-dialog")
@@ -22,7 +33,6 @@ with Screen(out, 95, desktop=True) as s:
         s.key(one)
     time.sleep(1.2)
     now = s.picture("app-saved")
-    line = lambda raw: raw[434 * 1280 * 3:435 * 1280 * 3]  # the first line of the table
     s.said("Enter saves it and closes the dialog", s.dot(now, 700, 750) == s.dot(raw, 700, 750) and line(now) != line(raw), str(s.dot(now, 700, 750)))
     # The second line of the menu.
     s.press(170, 214)

@@ -55,6 +55,10 @@ fn draw(to: &str, styles: &str) {
     s.settle(8);
     let orders = s.cx.update(|cx| app.read(cx).orders.clone());
     let dialog = s.cx.update(|cx| orders.read(cx).new.clone());
+    // The arrow on is the last thing in the foot of the table.
+    s.press(1020., 670.);
+    assert_eq!(s.cx.update(|cx| orders.read(cx).page), 2, "the arrow goes to the next page");
+    s.save("orders-page-2");
     // "New order" is the last button in the head of the page.
     s.press(990., 124.);
     assert!(s.cx.update(|cx| dialog.read(cx).is_open()), "the button opens the dialog");
@@ -65,6 +69,7 @@ fn draw(to: &str, styles: &str) {
     s.keys("a c m e enter");
     s.settle(12);
     assert!(!s.cx.update(|cx| dialog.read(cx).is_open()), "Enter saves and closes it");
+    assert_eq!(s.cx.update(|cx| orders.read(cx).page), 1, "a new order stands on the first page");
     s.save("orders-saved");
     println!("the app works");
 }

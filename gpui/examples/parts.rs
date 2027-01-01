@@ -391,17 +391,34 @@ impl Render for Customers {
 struct Orders {
     list: Entity<ListState>,
     way: Option<Sort>,
+    page: usize,
+    size: usize,
 }
 impl Orders {
     fn new(cx: &mut Context<Self>) -> Self {
-        Self { list: cx.new(|cx| ListState::new(100_000, cx)), way: None }
+        Self { list: cx.new(|cx| ListState::new(10, cx)), way: None, page: 1, size: 10 }
+    }
+    /// The list holds the rows of one page and no more.
+    fn turn(&mut self, page: usize, cx: &mut Context<Self>) {
+        self.page = page;
+        let rows = page_rows(page, 100_000, self.size).len();
+        self.list.update(cx, |list, cx| list.start(rows, cx));
+        cx.notify();
     }
 }
 impl Render for Orders {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let (this, way) = (cx.entity(), self.way);
+        let first = page_rows(self.page, 100_000, self.size).start;
+        let pages = Pagination::new("pages", self.page, 100_000, self.size)
+            .noun("orders")
+            .on_page(cx.processor(|this, page, _, cx| this.turn(page, cx)))
+            .on_size(cx.processor(|this, size, _, cx| {
+                this.size = size;
+                this.turn(1, cx);
+            }));
         let table = Table::new(&self.list, "Orders", move |row, column, _, _| {
-            let number = if way == Some(Sort::Down) { 100_000 - row } else { row + 1 };
+            let number = if way == Some(Sort::Down) { 100_000 - first - row } else { first + row + 1 };
             match column {
                 0 => format!("SO-{number}").into_any_element(),
                 1 => ["Acme Refinery", "Contoso Water", "Fabrikam Power"][number % 3].into_any_element(),
@@ -411,6 +428,7 @@ impl Render for Orders {
             }
         })
         .top()
+        .pages(pages)
         .column(Column::new("Order").width(px(140.)).sort(way))
         .column(Column::new("Customer"))
         .column(Column::new("Tons").width(px(90.)).end())
@@ -418,12 +436,35 @@ impl Render for Orders {
         .on_sort(move |_, _, cx| {
             this.update(cx, |this, cx| {
                 this.way = if this.way == Some(Sort::Up) { Some(Sort::Down) } else { Some(Sort::Up) };
-                cx.notify();
+                this.turn(1, cx);
             })
         })
-        .on_choose(|row, _, _| println!("row {row}"));
-        // A table fills what it stands in, so it needs a height.
-        div().flex().w(px(620.)).h(px(280.)).child(Card::new().flush().fill().child(table))
+        .on_choose(move |row, _, _| println!("row {}", first + row + 1));
+        // A table fills what it stands in, so it needs a height: here ten rows, the head and the pages.
+        let high = Theme::of(cx).metrics.h_row * 11. + px(52.);
+        div().flex().w(px(700.)).h(high).child(Card::new().flush().fill().child(table))
+    }
+}
+// end
+// part: pagination
+struct Pages {
+    page: usize,
+    size: usize,
+}
+impl Render for Pages {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div().w_full().max_w(px(672.)).child(
+            Pagination::new("pages", self.page, 287, self.size)
+                .noun("orders")
+                .on_page(cx.processor(|this, page, _, cx| {
+                    this.page = page;
+                    cx.notify();
+                }))
+                .on_size(cx.processor(|this, size, _, cx| {
+                    (this.page, this.size) = (1, size);
+                    cx.notify();
+                })),
+        )
     }
 }
 // end
@@ -675,19 +716,43 @@ fn main() {
         s.over(5., 5.);
     });
     is("a press chooses the line", m.cx.update(|cx| list.read(cx).list.read(cx).chosen()), Some(1));
-    let table = m.part("table", (676., 336.), |_, cx| cx.new(Orders::new), |s| {
+    // Tab comes to the field for the size, then to the arrow back; the arrow keys go along the numbers.
+    let pages = m.part("pagination", (728., 92.), |_, cx| cx.new(|_| Pages { page: 4, size: 25 }), NOTHING);
+    is("nothing turns by itself", m.cx.update(|cx| pages.read(cx).page), 4);
+    let pages = m.part("work-pagination-hand", (728., 92.), |_, cx| cx.new(|_| Pages { page: 4, size: 25 }), |s| s.press(684., 44.));
+    is("a press on the arrow goes on", m.cx.update(|cx| pages.read(cx).page), 5);
+    let pages = m.part("work-pagination-number", (728., 92.), |_, cx| cx.new(|_| Pages { page: 4, size: 25 }), |s| s.press(648., 44.));
+    is("a press on the last number goes there", m.cx.update(|cx| pages.read(cx).page), 12);
+    let pages = m.part("work-pagination-keys", (728., 92.), |_, cx| cx.new(|_| Pages { page: 4, size: 25 }), |s| s.keys("tab tab right right enter"));
+    is("Tab, right, right and Enter go to page 2", m.cx.update(|cx| pages.read(cx).page), 2);
+    let pages = m.part("work-pagination-tab", (728., 92.), |_, cx| cx.new(|_| Pages { page: 4, size: 25 }), |s| s.keys("tab tab tab tab tab enter"));
+    is("Tab goes from number to number", m.cx.update(|cx| pages.read(cx).page), 3);
+    let pages = m.part("work-pagination-end", (728., 92.), |_, cx| cx.new(|_| Pages { page: 10, size: 25 }), |s| {
+        // The arrow is off on the last page and the keys are still on it: one Enter too many does nothing, and left goes back.
+        s.keys("tab tab end enter enter enter left left enter");
+    });
+    is("from the last page the keys come back", m.cx.update(|cx| pages.read(cx).page), 11);
+    let pages = m.part("work-pagination-size", (728., 300.), |_, cx| cx.new(|_| Pages { page: 4, size: 25 }), |s| s.keys("tab enter down enter"));
+    is("another size begins at page 1", m.cx.update(|cx| (pages.read(cx).size, pages.read(cx).page)), (50, 1));
+    m.part("work-pagination-narrow", (400., 92.), |_, cx| cx.new(|_| Pages { page: 4, size: 25 }), NOTHING);
+    let table = m.part("table", (756., 636.), |_, cx| cx.new(Orders::new), |s| {
         s.press(150., 145.);
         s.over(5., 5.);
     });
     is("a press chooses the row", m.cx.update(|cx| table.read(cx).list.read(cx).chosen()), Some(1));
-    let table = m.part("work-table", (676., 336.), |_, cx| cx.new(Orders::new), |s| {
+    let table = m.part("work-table", (756., 636.), |_, cx| cx.new(Orders::new), |s| {
         s.press(70., 48.);
         s.press(70., 48.);
         s.over(5., 5.);
         s.keys("tab end enter");
     });
     is("a second press turns the order round", m.cx.update(|cx| table.read(cx).way), Some(Sort::Down));
-    is("end and Enter take the last row", m.cx.update(|cx| table.read(cx).list.read(cx).chosen()), Some(99_999));
+    is("end and Enter take the last row of the page", m.cx.update(|cx| table.read(cx).list.read(cx).chosen()), Some(9));
+    let table = m.part("work-table-page", (756., 636.), |_, cx| cx.new(Orders::new), |s| {
+        s.press(150., 145.);
+        s.press(690., 581.);
+    });
+    is("the arrow under the table goes on, and nothing is chosen there", m.cx.update(|cx| (table.read(cx).page, table.read(cx).list.read(cx).chosen())), (2, None));
 
     // It goes after five seconds, so each look gets its own.
     let looks = m.looks.clone();
