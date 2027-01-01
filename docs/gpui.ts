@@ -6,8 +6,29 @@ import flows from "../gpui/examples/support/flows.rs?raw";
 import data from "../gpui/examples/support/data.rs?raw";
 import texts from "../gpui/examples/support/texts.rs?raw";
 import boards from "../gpui/examples/support/boards.rs?raw";
+import loaders from "../gpui/examples/support/loaders.rs?raw";
+import { LOADERS } from "./gpui-loaders";
+import keys from "../gpui/examples/support/keys.rs?raw";
+import { KEYS } from "./gpui-keys";
+import dials from "../gpui/examples/support/dials.rs?raw";
+import { DIALS } from "./gpui-dials";
+import shows from "../gpui/examples/support/shows.rs?raw";
+import { SHOWS } from "./gpui-shows";
 
-const code = [parts, basics, controls, records, boards, texts, data, flows].join("\n");
+const code = [
+  parts,
+  basics,
+  controls,
+  records,
+  boards,
+  texts,
+  data,
+  flows,
+  loaders,
+  keys,
+  dials,
+  shows,
+].join("\n");
 
 /** The parts of paradise-gpui for the page "GPUI". The Rust of each is the one its picture was drawn from. */
 export type GpuiPart = {
@@ -712,6 +733,10 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
       "A picture or a text is shown. GPUI has no reader of PDF and no video or sound player, so those are offered as files.",
     ],
   },
+  ...LOADERS,
+  ...KEYS,
+  ...DIALS,
+  ...SHOWS,
 };
 /** The lines between the two marks of a part. */
 export const gpuiCode = (id: string) =>

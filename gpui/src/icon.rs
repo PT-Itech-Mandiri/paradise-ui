@@ -37,7 +37,8 @@ icons! {
     Refresh = "refresh", Send = "send-2", TextWrap = "text-wrap", ZoomIn = "zoom-in", ZoomOut = "zoom-out",
     Slash = "slash", GripVertical = "grip-vertical", GripHorizontal = "grip-horizontal", Star = "star",
     Heart = "heart", Smile = "mood-smile", Bell = "bell", Pencil = "pencil", Eye = "eye", Upload = "upload",
-    Columns = "columns", Filter = "filter", Home = "home",
+    Columns = "columns", Filter = "filter", Home = "home", ArrowBackUp = "arrow-back-up",
+    ArrowDown = "arrow-down",
 }
 impl Icon {
     const fn file(svg: &'static [u8]) -> Self {

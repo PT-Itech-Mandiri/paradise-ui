@@ -10,5 +10,9 @@ pub fn demos() -> Vec<Demo> {
     all.extend(super::data::demos());
     all.extend(super::texts::demos());
     all.extend(super::boards::demos());
+    all.extend(super::loaders::demos());
+    all.extend(super::keys::demos());
+    all.extend(super::dials::demos());
+    all.extend(super::shows::demos());
     all
 }

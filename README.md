@@ -45,7 +45,7 @@ The command of the framework makes the app, then our theme, parts and pages go o
 | `vue`, `svelte` | `create-vite`                                       | The same, and components made for Vue or Svelte: the parts are classes       |
 | `tauri`         | `create-tauri-app`, React                           | Installers for another system than your own                                  |
 | `tauri-html`    | `create-tauri-app`, plain HTML                      | The same. The window waits while a dialog is open                            |
-| `gpui`          | `cargo new`, all in Rust                            | Parts of the web that are not among its 96                                   |
+| `gpui`          | `cargo new`, all in Rust                            | Sounds, and turning or tilting in 3D                                            |
 
 For agents there are also `/r/llms.txt`, `/r/llms-full.txt` and `/r/prompts/*.md`.
 

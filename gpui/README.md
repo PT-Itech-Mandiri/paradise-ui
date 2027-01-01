@@ -1,6 +1,6 @@
 # paradise-gpui
 
-Paradise UI for [GPUI](https://gpui.rs), the framework of the Zed editor: 96 parts for desktop apps in Rust, in eight styles, light and dark, all from one set of values shared with the web.
+Paradise UI for [GPUI](https://gpui.rs), the framework of the Zed editor: 156 parts for desktop apps in Rust, in eight styles, light and dark, all from one set of values shared with the web.
 
 ```toml
 # .cargo/config.toml
@@ -37,7 +37,7 @@ fn main() {
 }
 ```
 
-Button, icon button, text input, checkbox, switch, radio group, select, card, badge, alert, dialog, popover, menu, tooltip, tabs, list, table, pagination, progress, spinner, toast, sidebar and title bar. Also accordion, avatar, breadcrumb, empty, field, skeleton, separator, kbd, link, tag, stat, description list, collapsible, toggle, toggle group, button group, segmented control, input group, number field, OTP field, slider, textarea, alert dialog, drawer, context menu, toolbar, scroll area, menubar, navigation menu, command, combobox, autocomplete, calendar, date picker, time field, form, file item, file upload, color picker, preview card, timeline, tree, chart, meter, heatmap, data table, copy button, theme switcher, user menu, save bar, bottom bar, filter bar, column chooser, carousel, gallery, lightbox, file preview, image compare, code block, diff view, chat bubble, chat composer, comment, reactions, notification list, upload dock, month calendar, gantt, sortable list, kanban, bento, editable table and resizable. Each has a picture and its Rust at https://ui.paradiseperkasa.com/#/gpui.
+Button, icon button, text input, checkbox, switch, radio group, select, card, badge, alert, dialog, popover, menu, tooltip, tabs, list, table, pagination, progress, spinner, toast, sidebar and title bar. Also accordion, avatar, breadcrumb, empty, field, skeleton, separator, kbd, link, tag, stat, description list, collapsible, toggle, toggle group, button group, segmented control, input group, number field, OTP field, slider, textarea, alert dialog, drawer, context menu, toolbar, scroll area, menubar, navigation menu, command, combobox, autocomplete, calendar, date picker, time field, form, file item, file upload, color picker, preview card, timeline, tree, chart, meter, heatmap, data table, copy button, theme switcher, user menu, save bar, bottom bar, filter bar, column chooser, carousel, gallery, lightbox, file preview, image compare, code block, diff view, chat bubble, chat composer, comment, reactions, notification list, upload dock, month calendar, gantt, sortable list, kanban, bento, editable table and resizable. Also the ten loaders, pipe progress, pipe frame, drawn tick, glyph and count-up; push, hold and guard buttons, key bank, magnetic pill, press checkbox, rocker and toggle switches, sound key, download morph button, slide unlock, pull cord, spring tabs and throttle lever; ball valve, bolt ring, breaker panel, bubble slider, code lock, drum picker, pressure gauge, range faders, ratchet dial, roll stepper, rotary knob, stepper, list rows, top bar, shutter dialog and dock; and the showpieces: card fan, card stack, card inspector, tactile card, tilt card, tear ticket, stamp pad, swipe deck, drawer stack, medal reveal, paper tray, drag to bin, story player, flip book and pack opening. Each has a picture and its Rust at https://ui.paradiseperkasa.com/#/gpui.
 
 - `theme::change(cx, |look| look.style = StyleId::Pop)` changes every window at once. `theme::adjust` puts values of your own on top, such as the colour of your company. `theme::calm` takes the movement away.
 - A long list comes in numbered pages: give the table `.pages(Pagination::new("pages", page, total, 10))` and its `ListState` the rows of one page, which `page_rows` counts. Under a `List` put the `Pagination` yourself.
@@ -46,7 +46,7 @@ Button, icon button, text input, checkbox, switch, radio group, select, card, ba
 
 ## What it does not do
 
-There is no reader of PDF and no video or sound player in GPUI, so `FilePreview` offers those as files, and `Gallery` and `Lightbox` take pictures only. The page of the parts says under each one what else differs from the web.
+There is no reader of PDF and no video or sound player in GPUI, so `FilePreview` offers those as files, and `Gallery` and `Lightbox` take pictures only. It makes no sounds, so `SoundKey` only holds the choice for your app to use. Elements and pictures cannot be turned, tilted or scaled there, so cards, pages and wrappers that turn or bend on the web move flat. The page of the parts says under each one what else differs from the web.
 
 ## What was tried and what not
 
