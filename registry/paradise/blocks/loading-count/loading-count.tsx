@@ -30,7 +30,10 @@ const CSS = `
 .pd-loading-count .pd-in .pd-to{transform:translateX(calc(-100% + 100%*var(--l-value)));transition:transform .4s cubic-bezier(.22,1,.36,1)}
 .pd-loading-count .pd-in .pd-walk,.pd-loading-count .pd-in .pd-word{position:absolute;bottom:calc(var(--low) + 8px);font-family:var(--font-heading,var(--font-sans,ui-sans-serif,system-ui,sans-serif));font-weight:800}
 .pd-loading-count .pd-in .pd-walk{left:var(--side);width:max-content;margin-left:-.03em;font-size:min(45cqw,58cqh,480px);line-height:.74;letter-spacing:-.045em;font-variant-numeric:tabular-nums;transform:translateX(calc((100cqw - 2*var(--side) - 100%)*var(--l-value)));transition:transform .4s cubic-bezier(.22,1,.36,1)}
-.pd-loading-count .pd-in .pd-num{font-weight:inherit}
+.pd-loading-count .pd-in .pd-num{font-weight:inherit;transition:opacity .16s .12s}
+.pd-loading-count:not([data-value],[data-done]) .pd-in .pd-num{opacity:0;transition-delay:0s}
+.pd-loading-count .pd-in .pd-word{transition-delay:.12s}
+.pd-loading-count:is([data-value],[data-done]) .pd-in .pd-word{transition:opacity .12s,visibility .12s}
 .pd-loading-count .pd-in .pd-word{left:0;padding:0 var(--side) 30px;font-size:clamp(52px,17cqmin,150px);line-height:.94;letter-spacing:-.04em;text-wrap:balance}
 .pd-loading-count .pd-in .pd-text{position:absolute;left:var(--side);right:var(--side);top:calc(100% - var(--low) + 18px);color:var(--l-soft)}
 .pd-loading-count:not([data-value],[data-done]) .pd-in .pd-text{clip-path:inset(50%)}

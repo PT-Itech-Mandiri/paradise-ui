@@ -39,6 +39,7 @@ if (want("axe"))
         "licence",
         "themes",
         "feel",
+        "showpieces",
         "products",
         "colours",
         "type",
@@ -81,6 +82,7 @@ if (want("narrow"))
       "motion",
       "system",
       "feel",
+      "showpieces",
       "view/phones",
       "components/data-table",
     ]) {

@@ -11,7 +11,7 @@ step() {
     android | ios) CI=1 node_modules/.bin/expo export --platform "$1" --output-dir "dist/$1" ;;
     doctor) pnpm dlx expo-doctor@1.21.9 ;;
     site) cd .. && node tools/registry.ts && node tools/cli.ts && node_modules/.bin/vp build ;;
-    docs) NATIVE_BASE=/ui/native CI=1 node_modules/.bin/expo export --platform web --output-dir ../dist/native ;;
+    docs) node ../tools/native.mjs ../dist/native ;;
   esac
 }
 if [ "$1" = install ]; then

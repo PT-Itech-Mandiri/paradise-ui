@@ -21,6 +21,7 @@ import loaderRingDemo from "./loader-ring";
 import loadingBarDemo from "./loading-bar";
 import loadingStepsDemo from "./loading-steps";
 import menuDemo from "./menu";
+import paginationDemo from "./pagination";
 import progressDemo from "./progress";
 import pushButtonDemo from "./push-button";
 import radioGroupDemo from "./radio-group";
@@ -72,6 +73,7 @@ export const DEMOS: Record<string, ComponentType> = {
   skeleton: skeletonDemo,
   empty: emptyDemo,
   tabs: tabsDemo,
+  pagination: paginationDemo,
   "top-bar": topBarDemo,
   "tab-bar": tabBarDemo,
   dialog: dialogDemo,

@@ -370,6 +370,22 @@ export const PARTS: Record<string, NativePart> = {
     props: [["value, defaultValue, onValueChange", "", "", ""]],
     differs: ["A long list scrolls sideways and brings the chosen one into sight."],
   },
+  pagination: {
+    title: "Pagination",
+    about: "The pages of a long list, by number. Instead of endless scrolling.",
+    group: "nav",
+    props: [
+      ["page, onPageChange", "number", "", "The first page is 1"],
+      ["total", "number", "", "How many there are on all pages"],
+      ["size", "number", "", "How many on one page"],
+      ["noun", "string", "rows", "What is counted, as more than one"],
+    ],
+    differs: [
+      "Every number is 44 points to touch. A phone shows five places, a tablet seven, and a narrow column only the current page.",
+      "There is no choice of how many on a page.",
+      "Go back to page 1 when the search or the filter changes, and scroll the list to its top when the page does.",
+    ],
+  },
   "top-bar": {
     title: "Top bar",
     about: "The bar over a page, and the title of a page with its buttons.",

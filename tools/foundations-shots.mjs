@@ -106,6 +106,56 @@ if (want("screens")) {
         await p.context().close();
       });
 }
+if (only.includes("exits")) {
+  // How every loading screen leaves, every 80 ms: while nobody knew how long, on a computer in light, and from 46 % on, on a
+  // phone in dark. The clock is set by hand, so a busy machine does not skip a frame.
+  const { LOADING_NAMES } = await import("../loading/names.ts");
+  for (const { id, value } of LOADING_NAMES.filter(
+    (s) => !process.env.ONLY || s.id === process.env.ONLY,
+  ))
+    for (const [known, mode, width, height] of /** @type {const} */ ([
+      [false, "light", 1280, 800],
+      [true, "dark", 390, 844],
+    ]))
+      jobs.push(async () => {
+        const path = `starts/${id}${known && value ? "-steps" : ""}/hold`;
+        const p = await go(path, { mode }, { width, height }, { motion: true, wait: 900 });
+        await p.waitForSelector("#pd-loading");
+        await p.waitForTimeout(900);
+        // The same as loadingDone() does, and every movement stopped where it is at that moment.
+        const long = await p.evaluate(() => {
+          const el = document.getElementById("pd-loading");
+          if (el.dataset.value !== undefined) {
+            el.dataset.value = "100";
+            el.style.setProperty("--p-value", "100");
+          }
+          el.dataset.done = "";
+          el.getBoundingClientRect();
+          window.all = el.getAnimations({ subtree: true }).map((a) => {
+            a.pause();
+            const first = a instanceof CSSTransition;
+            return { a, from: first ? 0 : Number(a.currentTime ?? 0) };
+          });
+          return Math.max(
+            ...window.all
+              .filter(({ a }) => a instanceof CSSTransition)
+              .map(({ a }) => Number(a.effect.getComputedTiming().endTime)),
+          );
+        });
+        // After 600 ms it is taken away, whatever still moves.
+        console.log(long < 601 ? "ok  " : "FAIL", "exit", id, known ? "known" : "idle", long);
+        for (let i = 0; i < 8; i++) {
+          await p.evaluate((t) => {
+            for (const { a, from } of window.all) a.currentTime = from + t;
+          }, i * 80);
+          await p.screenshot({
+            path: `${OUT}/exit-${id}-${known ? "known" : "idle"}-${i}.png`,
+            animations: "allow",
+          });
+        }
+        await p.context().close();
+      });
+}
 if (want("html"))
   jobs.push(async () => {
     for (const id of ["loading-bar", "loading-app"])
