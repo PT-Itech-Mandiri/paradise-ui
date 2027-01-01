@@ -274,9 +274,10 @@ const NATIVE: Framework[] = [];
 const WINDOW = [
   "A title bar of its own on each system",
   "Light and dark together with the system",
-  "A tray and a window that opens where it was closed, as options",
 ];
 const NO_WINDOW = [
+  "Tried on Linux only, as the built program. Nobody has looked at its window on Windows or a Mac yet.",
+  "The tray and the window that opens where it was closed are in the code as options, and were never tried. Neither was `tauri dev`.",
   "The snap menu of Windows 11 over our maximise button. Dragging to an edge and the keys work.",
   "Installers for another system than the one you build on.",
 ];

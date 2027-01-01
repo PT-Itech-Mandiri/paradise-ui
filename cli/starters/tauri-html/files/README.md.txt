@@ -25,6 +25,8 @@ Another look: change `data-style`, `data-accent` or `data-density` on `<html>`. 
 
 The bar is ours on Windows and Linux. On a Mac the system keeps its three buttons and draws them over our bar. While a dialog is open the browser holds everything behind it, the bar as well: close the dialog first.
 
+The built program was tried in a window on Linux. Not tried yet: Windows, a Mac, `{{tauri}} dev`, the tray, and the window that opens where it was closed.
+
 Saving a file, printing and other things of the system are not in here, because the page may ask only for its window. Take the plugin of Tauri for it and add its permission to `src-tauri/capabilities/default.json`.
 
 A newer Paradise UI: `{{run}} init`. It writes `src/paradise/` anew and nothing else.

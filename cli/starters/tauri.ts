@@ -114,6 +114,8 @@ const tauri: Starter = {
 | What the page may load           | \`csp\` in \`src-tauri/tauri.conf.json\`                    |
 
 The title bar is ours on Windows and Linux. On a Mac the system keeps its three buttons and draws them over our bar.
+
+The built program was tried in a window on Linux. Not tried yet: Windows, a Mac, \`${run} dev\`, the tray, and the window that opens where it was closed.
 $&`,
       ),
     );
