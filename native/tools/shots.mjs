@@ -1,5 +1,5 @@
 // shots.mjs <style,style> <light,dark> [part,part] [rtl] [tag]: the native parts at phone size, each beside its web version.
-// Needs both built: `expo export --platform web` here and `vp build` in ui/. Pictures in out/native, ten parts on each.
+// Needs both built: `expo export --platform web` here and `vp build` at the root. Pictures in out/native, ten parts on each.
 import { b, close, native, OUT, page, settle, web } from "./stage.mjs";
 import { PARTS } from "../docs/items.ts";
 

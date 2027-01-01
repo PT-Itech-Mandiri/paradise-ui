@@ -1,5 +1,5 @@
-// tokens.ts [check]: writes src/tokens.rs from ui/tokens/paradise.tokens.json, so a colour or a corner is never typed a
-// second time. `check` only compares, and fails when the file is old. Run it with `node ui/gpui/tools/tokens.ts`.
+// tokens.ts [check]: writes src/tokens.rs from tokens/paradise.tokens.json, so a colour or a corner is never typed a
+// second time. `check` only compares, and fails when the file is old. Run it with `node gpui/tools/tokens.ts`.
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 const OUT = resolve(import.meta.dirname, "../src/tokens.rs");
@@ -300,6 +300,7 @@ ${STYLE_IDS.map((i) => `            Self::${pascal(i)} => ${arms(i)},`).join("\n
     }
 `;
 
+// The header names the path of before the split: it is part of the published crate, which may not change under one version.
 const text = `// Written by ui/gpui/tools/tokens.ts from ui/tokens/paradise.tokens.json. Never change it by hand.
 use crate::colour::{CLEAR, hex, shadow};
 use gpui::{BoxShadow, Corners, Edges, Hsla, Pixels, px};
@@ -410,7 +411,7 @@ ${STYLE_IDS.flatMap((s) => {
 if (process.argv[2] === "check") {
   if (readFileSync(OUT, "utf8") !== text) {
     console.error(
-      "src/tokens.rs is older than ui/tokens/paradise.tokens.json. Run: node ui/gpui/tools/tokens.ts",
+      "src/tokens.rs is older than tokens/paradise.tokens.json. Run: node gpui/tools/tokens.ts",
     );
     process.exit(1);
   }

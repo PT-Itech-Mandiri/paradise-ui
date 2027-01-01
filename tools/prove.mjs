@@ -8,7 +8,7 @@ import { launch } from "./browser.mjs";
 
 const UI = resolve(import.meta.dirname, "..");
 const WORK = resolve(process.env.PROVE_WORK ?? join(UI, ".build/prove"));
-const OUT = join(UI, "../out/starters");
+const OUT = join(UI, "out/starters");
 const PORT = 4600 + (process.pid % 300);
 const LOOKS = [
   ["lobby", "red", "regular", "light"],

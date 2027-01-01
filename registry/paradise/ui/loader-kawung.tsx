@@ -1,4 +1,4 @@
-// Drawn once, in src/loaders. Written by tools/loaders.ts.
+// Drawn once, in shared/loaders. Written by tools/loaders.ts.
 import { Loader, type LoaderProps } from "@/registry/paradise/ui/spinner";
 
 const CSS = `

@@ -1,5 +1,5 @@
 /**
- * The loaders that are parts. The drawings live once, in src/loaders of this repository: tools/loaders.ts writes a part and a
+ * The loaders that are parts. The drawings live once, in shared/loaders: tools/loaders.ts writes a part and a
  * plain HTML version of each from there. `loader-flange` is the drawing `flange`.
  */
 export type Mood = "calm" | "lively";

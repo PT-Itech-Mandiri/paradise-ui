@@ -104,7 +104,7 @@ for (const [id, [path, role, name]] of Object.entries(WHAT)) {
   await p.context().close();
 }
 writeFileSync(
-  resolve(import.meta.dirname, `../../out/ui/pace-${process.env.NAME ?? "now"}-${style}.json`),
+  resolve(import.meta.dirname, `../out/ui/pace-${process.env.NAME ?? "now"}-${style}.json`),
   JSON.stringify(out, null, 1),
 );
 await end();

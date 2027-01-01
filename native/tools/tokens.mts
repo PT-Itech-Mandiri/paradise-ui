@@ -366,9 +366,9 @@ if (process.argv[1]?.endsWith("tokens.mts")) {
   const file = join(ROOT, "registry/paradise/lib/themes.ts");
   if (process.argv[2] === "check") {
     if (bare(readFileSync(file, "utf8")) !== bare(themes())) {
-      console.log("lib/themes.ts is older than ui/tokens. Run node tools/tokens.mts");
+      console.log("lib/themes.ts is older than tokens. Run node tools/tokens.mts");
       process.exit(1);
     }
-    console.log("lib/themes.ts holds the values of ui/tokens");
+    console.log("lib/themes.ts holds the values of tokens");
   } else writeFileSync(file, themes());
 }

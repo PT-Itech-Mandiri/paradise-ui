@@ -10,7 +10,7 @@ import { chromium, firefox } from "playwright-core";
 
 export const UI = resolve(import.meta.dirname, "../..");
 export const TOOLS = process.env.PD_TOOLS ?? `${homedir()}/code/pb-ui-html-tools`;
-export const OUT = resolve(UI, "../out/html");
+export const OUT = resolve(UI, "out/html");
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",

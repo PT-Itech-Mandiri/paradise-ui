@@ -1,11 +1,11 @@
-// loading-kit.ts: the loading screens of our own apps, src/loaders/{calm,lively,starts}.ts, as screens for anybody's app: their
+// loading-kit.ts: the loading screens of our own apps, shared/loaders/{calm,lively,starts}.ts, as screens for anybody's app: their
 // colours are those of the theme, their fonts too, and where our mark and name stood there is a place for a logo and a name.
-import { CALM_STARTS } from "../../src/loaders/calm.ts";
-import { pathOf } from "../../src/loaders/kit.ts";
-import { LIVELY_STARTS } from "../../src/loaders/lively.ts";
-import type { ScreenCode } from "../../src/loaders/screens.ts";
-import { SPACE_START } from "../../src/loaders/starts.ts";
-import { corners, hole } from "../../src/shape.ts";
+import { CALM_STARTS } from "../shared/loaders/calm.ts";
+import { pathOf } from "../shared/loaders/kit.ts";
+import { LIVELY_STARTS } from "../shared/loaders/lively.ts";
+import type { ScreenCode } from "../shared/loaders/screens.ts";
+import { SPACE_START } from "../shared/loaders/starts.ts";
+import { corners, hole } from "../shared/shape.ts";
 import { DRAWN } from "../loading/names.ts";
 import type { LoadingScreen } from "../loading/screens.ts";
 
@@ -175,11 +175,11 @@ const FROM: Record<
     more: `${PLACE};position:absolute;left:46.2%;top:51.2%;width:9.2%;height:13.8%}`,
   },
 };
-/** Every change has to find its place: a drawing that was changed in src/loaders must not slip through with our name in it. */
+/** Every change has to find its place: a drawing that was changed in shared/loaders must not slip through with our name in it. */
 const edit = (id: string, text: string, edits: readonly Edit[]) =>
   edits.reduce((all, [from, to]) => {
     const now = all.replace(from, to);
-    if (now === all) throw new Error(`loading-${id}: found no ${from} in src/loaders`);
+    if (now === all) throw new Error(`loading-${id}: found no ${from} in shared/loaders`);
     return now;
   }, text);
 /** Names of ours that would meet another one, or a class of Tailwind. */

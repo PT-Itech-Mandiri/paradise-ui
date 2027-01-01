@@ -108,6 +108,6 @@ X
 say tsc and build
 node_modules/.bin/tsc -b && echo "types hold"
 node_modules/.bin/vite build --base ./ 2>&1 | grep -E "built|rror"
-node "$UI/tools/picture.mjs" "$PWD/dist" "$UI/../out/ui/try-$how-$style"
+node "$UI/tools/picture.mjs" "$PWD/dist" "$UI/out/ui/try-$how-$style"
 find src -name '*.ts*' | wc -l | sed 's/$/ source files in the project/'
 rm -rf "$work"

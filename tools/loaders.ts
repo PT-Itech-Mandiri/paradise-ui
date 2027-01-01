@@ -1,13 +1,13 @@
-// loaders.ts [check]: writes registry/paradise/ui/loader-*.tsx and docs/loaders/*.html from the drawings in ../src/loaders, so a
-// loader is drawn once for the brand site and for Paradise UI. `check` only compares, and fails when a file is old.
+// loaders.ts [check]: writes registry/paradise/ui/loader-*.tsx and docs/loaders/*.html from the drawings in shared/loaders, so a
+// loader is drawn once. `check` only compares, and fails when a file is old.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { join, resolve } from "node:path";
-import type { Spinner } from "../../src/loaders/kit.ts";
+import type { Spinner } from "../shared/loaders/kit.ts";
 import { LOADERS } from "../docs/loaders.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
-// The brand site leaves `.ts` out of its imports.
+// shared/ leaves `.ts` out of its imports.
 registerHooks({
   resolve(name, context, next) {
     try {
@@ -18,13 +18,13 @@ registerHooks({
     }
   },
 });
-const { SPINNERS } = (await import("../../src/loaders/spinners.ts")) as {
+const { SPINNERS } = (await import("../shared/loaders/spinners.ts")) as {
   SPINNERS: readonly Spinner[];
 };
 const { markup, Sheet } =
-  (await import("../../src/loaders/kit.ts")) as typeof import("../../src/loaders/kit.ts");
+  (await import("../shared/loaders/kit.ts")) as typeof import("../shared/loaders/kit.ts");
 const { jsx } =
-  (await import("../../src/loaders/react.ts")) as typeof import("../../src/loaders/react.ts");
+  (await import("../shared/loaders/react.ts")) as typeof import("../shared/loaders/react.ts");
 
 /** The colours of the brand as names of the theme, so a loader follows the accent and the dark. */
 const THEME: Record<string, string> = {
@@ -39,7 +39,7 @@ const own = (s: string) => s.replaceAll("--pm-", "--l-");
 
 function drawing(id: string) {
   const s = SPINNERS.find((one) => one.id === id);
-  if (!s) throw new Error(`src/loaders has no spinner ${id}`);
+  if (!s) throw new Error(`shared/loaders has no spinner ${id}`);
   const root = `pd-loader-${id}`;
   const sheet = new Sheet(root, s.seconds);
   const body = own(markup(s.parts, sheet));
@@ -54,7 +54,7 @@ function drawing(id: string) {
   return { s, root, css, body, tones, box: (s.box ?? [-50, -50, 100, 100]).join(" ") };
 }
 const lines = (html: string, pad: string) => html.replaceAll("><", `>\n${pad}<`);
-const FROM = "Drawn once, in src/loaders. Written by tools/loaders.ts.";
+const FROM = "Drawn once, in shared/loaders. Written by tools/loaders.ts.";
 
 function part(id: string) {
   const d = drawing(id);

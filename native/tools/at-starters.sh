@@ -2,7 +2,7 @@
 # at-starters.sh: makes both starters with the command as somebody would, installs them, and asks types, bundles and the doctor of Expo.
 # Expo with pnpm, React Native with npm. After `at-check.sh site`, which packs the command.
 cd "$(dirname "$0")/../.." || exit 1
-out=$PWD/../out/native work=$HOME/tmp/native-starters bin=$HOME/tmp/native-starters/tool/bin.js
+out=$PWD/out/native work=$HOME/tmp/native-starters bin=$HOME/tmp/native-starters/tool/bin.js
 export PARADISE_FRESH=1 EXPO_NO_TELEMETRY=1
 # A copy of the command, because another job may clean this folder meanwhile.
 rm -rf "$work"; mkdir -p "$work" "$out"; cp -r .build/paradise-ui "$work/tool"; ln -sfn "$PWD/node_modules" "$work/tool/node_modules"; cd "$work" || exit 1

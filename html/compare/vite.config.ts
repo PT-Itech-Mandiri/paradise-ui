@@ -1,4 +1,4 @@
-// The same page from the React parts, to hold against HTML, PHP and Blade: tools in ui/html/compare, output in ui/dist-compare.
+// The same page from the React parts, to hold against HTML, PHP and Blade: tools in html/compare, output in dist-compare.
 import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";

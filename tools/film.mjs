@@ -7,7 +7,7 @@ import { site } from "./browser.mjs";
 import { listen, slow, tape } from "./slow.mjs";
 
 const [style = "console", mode = "light"] = process.argv.slice(2);
-const OUT = resolve(import.meta.dirname, "../../out/ui");
+const OUT = resolve(import.meta.dirname, "../out/ui");
 mkdirSync(OUT, { recursive: true });
 const { go, end } = await site(Number(process.env.PORT ?? 4477));
 const p = await go(

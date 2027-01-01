@@ -1,4 +1,4 @@
-// shots.mjs <style,style> <folder> [pagination]: the React board, or the pages, in the same size as those of GPUI. Run in ui/.
+// shots.mjs <style,style> <folder> [pagination]: the React board, or the pages, in the same size as those of GPUI. Run at the root.
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { createServer } from "vite-plus";

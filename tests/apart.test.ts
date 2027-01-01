@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
-import { contrast } from "../../src/brand";
+import { contrast } from "../shared/contrast";
 import { ACCENT_IDS, accentColours, STYLE_IDS, styleColours } from "../themes/colours";
 import { type Lab, toOklab } from "../themes/scale";
 

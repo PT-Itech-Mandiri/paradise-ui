@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test } from "vite-plus/test";
-import { found } from "../../tools/cloud-ui.mjs";
+import { found } from "../tools/cloud-ui.mjs";
 
 /** People install what is in these folders, so the mark, the name and the line of the house stay out of all of it. */
 const ROOT = resolve(import.meta.dirname, "..");

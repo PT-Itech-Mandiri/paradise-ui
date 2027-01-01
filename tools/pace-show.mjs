@@ -9,7 +9,7 @@ const args = process.argv.slice(2);
 const phone = args.includes("phone");
 const slower = Number(process.env.SLOWER ?? 4);
 const only = args.find((a) => a !== "phone")?.split(",") ?? Object.keys(PLAYS);
-const OUT = resolve(import.meta.dirname, "../../out/show");
+const OUT = resolve(import.meta.dirname, "../out/show");
 mkdirSync(OUT, { recursive: true });
 const { go, end } = await site(Number(process.env.PORT ?? 4500 + (process.pid % 400)));
 /** With TRACE=1: the longest pieces of work and what was in them. */

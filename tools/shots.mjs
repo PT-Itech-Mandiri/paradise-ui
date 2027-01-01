@@ -12,7 +12,7 @@ const [
   accent = "red",
   density = "",
 ] = process.argv.slice(2);
-const OUT = resolve(import.meta.dirname, "../../out/ui");
+const OUT = resolve(import.meta.dirname, "../out/ui");
 mkdirSync(OUT, { recursive: true });
 const touch = size.endsWith("t");
 const [width, height] = size.replace("t", "").split("x").map(Number);

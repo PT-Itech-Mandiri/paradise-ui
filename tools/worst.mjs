@@ -6,7 +6,7 @@ import { site } from "./browser.mjs";
 
 const [styles = "lobby,steel,outline,pop,console,linen,foundry,brand", modes = "light"] =
   process.argv.slice(2);
-const OUT = resolve(import.meta.dirname, "../../out/ui/worst");
+const OUT = resolve(import.meta.dirname, "../out/ui/worst");
 mkdirSync(OUT, { recursive: true });
 const axe = readFileSync(
   resolve(import.meta.dirname, "../node_modules/axe-core/axe.min.js"),

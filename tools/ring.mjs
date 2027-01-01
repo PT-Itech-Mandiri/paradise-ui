@@ -9,7 +9,7 @@ import { site } from "./browser.mjs";
 const args = process.argv.slice(2);
 const some = args.find((a) => a.split(",").every((x) => ITEMS[x] || x === "feel"));
 const styles = (args.find((a) => a !== some) ?? "lobby,console").split(",");
-const OUT = resolve(import.meta.dirname, "../../out/ring");
+const OUT = resolve(import.meta.dirname, "../out/ring");
 mkdirSync(OUT, { recursive: true });
 const pages = some
   ? some.split(",")

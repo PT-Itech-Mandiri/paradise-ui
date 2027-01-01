@@ -6,7 +6,7 @@ import { DO } from "./acts.mjs";
 import { slow } from "./slow.mjs";
 
 const [style = "console", mode = "light", only = ""] = process.argv.slice(2);
-const OUT = resolve(import.meta.dirname, "../../out/ui");
+const OUT = resolve(import.meta.dirname, "../out/ui");
 mkdirSync(OUT, { recursive: true });
 const { b, go, end } = await site(Number(process.env.PORT ?? 4478));
 const rows = [];

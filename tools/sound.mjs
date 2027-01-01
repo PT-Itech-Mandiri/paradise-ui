@@ -5,7 +5,7 @@ import { stripTypeScriptTypes } from "node:module";
 import { resolve } from "node:path";
 import { launch } from "./browser.mjs";
 
-const OUT = resolve(import.meta.dirname, "../../out/ui");
+const OUT = resolve(import.meta.dirname, "../out/ui");
 mkdirSync(OUT, { recursive: true });
 const code = stripTypeScriptTypes(
   readFileSync(resolve(import.meta.dirname, "../registry/paradise/lib/sound.ts"), "utf8"),

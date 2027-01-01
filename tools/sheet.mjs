@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { launch } from "./browser.mjs";
 
 const [out, columns, width, ...list] = process.argv.slice(2);
-const DIR = resolve(import.meta.dirname, "../../out");
+const DIR = resolve(import.meta.dirname, "../out");
 const b = await launch();
 const p = await b.newPage({
   viewport: { width: Number(columns) * (Number(width) + 40) + 40, height: 600 },
