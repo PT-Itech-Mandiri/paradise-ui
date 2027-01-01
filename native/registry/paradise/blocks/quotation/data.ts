@@ -1,13 +1,26 @@
 /** Invented. `search` stands for a server: it takes a moment, and now and then nothing fits. */
-export type Customer = { id: string; name: string; city: string; pays: string };
+/** `label` is what the field shows once one is chosen. */
+export type Customer = { id: string; name: string; label: string; city: string; pays: string };
 const ALL: Customer[] = [
-  { id: "acme", name: "Refinery A", city: "Port Example", pays: "30 days" },
-  { id: "contoso", name: "Waterworks", city: "Lake Sample", pays: "45 days" },
-  { id: "fabrikam", name: "Power plant", city: "Mount Demo", pays: "30 days" },
-  { id: "litware", name: "Chemical works", city: "Port Example", pays: "14 days" },
-  { id: "northwind", name: "Shipyard", city: "Bay of Test", pays: "60 days" },
-  { id: "proseware", name: "Paper mill", city: "Mount Demo", pays: "In advance" },
-  { id: "tailspin", name: "Food plant", city: "Lake Sample", pays: "30 days" },
+  {
+    id: "refinery",
+    name: "Refinery A",
+    label: "Refinery A",
+    city: "Port Example",
+    pays: "30 days",
+  },
+  { id: "water", name: "Waterworks", label: "Waterworks", city: "Lake Sample", pays: "45 days" },
+  { id: "power", name: "Power plant", label: "Power plant", city: "Mount Demo", pays: "30 days" },
+  {
+    id: "chemical",
+    name: "Chemical works",
+    label: "Chemical works",
+    city: "Port Example",
+    pays: "14 days",
+  },
+  { id: "shipyard", name: "Shipyard", label: "Shipyard", city: "Bay of Test", pays: "60 days" },
+  { id: "paper", name: "Paper mill", label: "Paper mill", city: "Mount Demo", pays: "In advance" },
+  { id: "food", name: "Food plant", label: "Food plant", city: "Lake Sample", pays: "30 days" },
 ];
 export const FIRST_CUSTOMER = ALL[2] as Customer;
 export function searchCustomers(text: string, signal: AbortSignal): Promise<Customer[]> {

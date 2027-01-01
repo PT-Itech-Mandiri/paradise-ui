@@ -32,6 +32,8 @@ export function Beside({
       style={[
         { flexDirection: side ? "row" : "column", alignItems: "stretch", gap: t.size.gapBox },
         style,
+        // Stacked, each one takes the whole width, whatever the style says about how they line up in a row.
+        !side && { alignItems: "stretch" },
       ]}
     >
       {React.Children.toArray(children).map((child, i) => (

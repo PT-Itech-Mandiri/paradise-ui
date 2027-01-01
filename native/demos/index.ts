@@ -71,6 +71,7 @@ import inputGroupDemo from "./input-group";
 import kanbanDemo from "./kanban";
 import kbdDemo from "./kbd";
 import keyBankDemo from "./key-bank";
+import libraryDemo from "./library";
 import lightboxDemo from "./lightbox";
 import linkDemo from "./link";
 import listRowDemo from "./list-row";
@@ -102,13 +103,16 @@ import paginationDemo from "./pagination";
 import paperTrayDemo from "./paper-tray";
 import pipeFrameDemo from "./pipe-frame";
 import pipeProgressDemo from "./pipe-progress";
+import pipeSpecCardDemo from "./pipe-spec-card";
 import popoverDemo from "./popover";
 import pressCheckboxDemo from "./press-checkbox";
 import pressureGaugeDemo from "./pressure-gauge";
 import previewCardDemo from "./preview-card";
+import productDemo from "./product";
 import progressDemo from "./progress";
 import pullCordDemo from "./pull-cord";
 import pushButtonDemo from "./push-button";
+import quotationDemo from "./quotation";
 import radioGroupDemo from "./radio-group";
 import rangeFadersDemo from "./range-faders";
 import ratchetDialDemo from "./ratchet-dial";
@@ -125,6 +129,7 @@ import separatorDemo from "./separator";
 import settingsDemo from "./settings";
 import shutterDialogDemo from "./shutter-dialog";
 import sidebarDemo from "./sidebar";
+import signInDemo from "./sign-in";
 import skeletonDemo from "./skeleton";
 import slideUnlockDemo from "./slide-unlock";
 import sliderDemo from "./slider";
@@ -161,6 +166,9 @@ import topBarDemo from "./top-bar";
 import treeDemo from "./tree";
 import uploadDockDemo from "./upload-dock";
 import userMenuDemo from "./user-menu";
+import wallpaperCardDemo from "./wallpaper-card";
+import workItemRowDemo from "./work-item-row";
+import workspaceDemo from "./workspace";
 
 /** The example of each part, by the name of its file. Written by tools/demos.mts. */
 export const DEMOS: Record<string, ComponentType> = {
@@ -326,4 +334,12 @@ export const DEMOS: Record<string, ComponentType> = {
   orders: ordersDemo,
   inbox: inboxDemo,
   settings: settingsDemo,
+  product: productDemo,
+  quotation: quotationDemo,
+  library: libraryDemo,
+  workspace: workspaceDemo,
+  "sign-in": signInDemo,
+  "pipe-spec-card": pipeSpecCardDemo,
+  "wallpaper-card": wallpaperCardDemo,
+  "work-item-row": workItemRowDemo,
 };

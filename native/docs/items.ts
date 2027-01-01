@@ -2203,4 +2203,93 @@ export const PARTS: Record<string, NativePart> = {
       "Change picture is a button only: hand it your picture picker.",
     ],
   },
+  product: {
+    title: "Product",
+    about: "A flange with its measures, stock and papers.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "The gasket card opens at a long press on a phone.",
+      "The table of sizes scrolls sideways and keeps the size in sight.",
+    ],
+  },
+  quotation: {
+    title: "Quotation",
+    about: "A long form in steps, with a server that answers.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "The menu bar is only there from tablet width.",
+      "Files come from the picker of the phone, through expo-document-picker.",
+      "The price stands under the form on a phone and beside it where there is room.",
+    ],
+  },
+  library: {
+    title: "Library",
+    about: "Pictures and files, with uploads, filters and a colour.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "The carousel, the comparison and the gallery are swiped and pinched.",
+      "The two columns stand under each other until there is room.",
+    ],
+  },
+  workspace: {
+    title: "Workspace",
+    about: "A schedule, notices, a chat and a review, with a bar at the foot of a phone.",
+    group: "screens",
+    full: true,
+    props: [
+      ["onNavigate", "(page: string) => void", "", "Give it your router"],
+      ["onMode", '(mode: "light" | "dark") => void', "", "Where your app changes its look"],
+    ],
+    differs: [
+      "The sections are in a bar at the foot of a phone and in a segmented control from tablet width.",
+    ],
+  },
+  "sign-in": {
+    title: "Sign in",
+    about: "Mail and password, then a code of six numbers.",
+    group: "screens",
+    full: true,
+    props: [
+      [
+        "onSignIn",
+        "(step, values) => Promise<string | undefined>",
+        "",
+        "Your server; give back a text when something is wrong",
+      ],
+      ["onNavigate", "(page: string) => void", "", "Give it your router"],
+      ["logo", "ReactNode", "", "28 points high"],
+      ["name", "string", '"Pipe trade"', "The name beside the logo"],
+    ],
+    differs: [
+      "The picture beside the form is only there from 1024 points wide.",
+      "Give `onNavigate` your router; the web one changes the address.",
+    ],
+  },
+  "pipe-spec-card": {
+    title: "Pipe spec card",
+    about: "A pipe with its section, sizes, weight and stock.",
+    group: "screens",
+    props: [],
+    differs: ["The section is drawn with react-native-svg."],
+  },
+  "wallpaper-card": {
+    title: "Wallpaper card",
+    about: "A wallpaper picker with colour pairs and a preview.",
+    group: "screens",
+    props: [],
+    differs: ["The recipe is copied with expo-clipboard."],
+  },
+  "work-item-row": {
+    title: "Work item list",
+    about: "Work items with filters, selection and a state that moves on with a press.",
+    group: "screens",
+    props: [["items", "WorkItem[]", "sample items", "What the list starts with"]],
+    differs: ["`WorkItemRow` is exported too, for your own list."],
+  },
 };
