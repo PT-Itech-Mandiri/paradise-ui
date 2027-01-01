@@ -201,6 +201,11 @@
     on("pointerdown", (e) => (began = beside(e)));
     on("click", (e) => began && beside(e) && e.target.close());
   }
+  // Where the middle scrolls, the browser gives the focus to that box and not to the first field in it.
+  on("focusin", (e) => {
+    const d = e.target.matches?.(".pd-dialog-body, .pd-drawer-body") && e.target.closest("dialog");
+    if (d && !d.contains(e.relatedTarget)) e.target.querySelector(CAN)?.focus();
+  });
   let pile = [];
   function setDialog(d) {
     const at = pile.indexOf(d);
@@ -219,9 +224,6 @@
     }
     // One over the other: those behind know how many are in front of them.
     pile = pile.filter((x) => x !== d && x.matches(":modal"));
-    // Where the middle scrolls, the browser gives the focus to that box and not to the first field in it.
-    const middle = d.querySelector(".pd-dialog-body, .pd-drawer-body");
-    if (at < 0 && middle && document.activeElement === middle) middle.querySelector(CAN)?.focus();
     if (d.matches(":modal")) pile.splice(at < 0 ? pile.length : at, 0, d);
     pile.forEach((x, i) => {
       const front = pile.length - 1 - i;
@@ -503,7 +505,7 @@
   }
   // A mouse opens a panel by going there. It has a moment to get from the word to the panel.
   let hover;
-  let hovered = 0;
+  let hovered = -1000;
   on("pointerover", (e) => {
     if (e.pointerType !== "mouse") return;
     const b = up(e, ".pd-nav-link[popovertarget]");
@@ -980,7 +982,7 @@
     clearTimeout(soon);
     const quick = tipped || performance.now() - left < 120;
     if (tipped) hideTip();
-    soon = setTimeout(() => el.isConnected && showTip(el), quick ? 0 : 350);
+    soon = setTimeout(() => el.matches(":hover") && showTip(el), quick ? 0 : 350);
   });
   on("pointerout", (e) => {
     const el = tipOf(e);
@@ -996,7 +998,8 @@
   });
   on("focusout", (e) => tipOf(e) === tipped && hideTip());
   on("pointerdown", hideTip, true);
-  addEventListener("scroll", hideTip, true);
+  // One that is still to come finds its button where it is by then.
+  addEventListener("scroll", () => tipped && hideTip(), true);
   on("keydown", (e) => e.key === "Escape" && hideTip(), true);
   /** A button that is only a picture is called what its tooltip says. */
   const setTip = (el) =>

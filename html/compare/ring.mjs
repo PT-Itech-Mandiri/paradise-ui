@@ -14,8 +14,8 @@ const LOOKS = [
   ["console", "light"],
 ];
 const VIEWS = {
-  parts: async (p) => void (await p.goto(url("html", "parts.html"), { waitUntil: "load" })),
-  sidebar: async (p) => void (await p.goto(url("html", "sidebar.html"), { waitUntil: "load" })),
+  parts: (p) => p.goto(url("html", "parts.html"), { waitUntil: "load" }),
+  sidebar: (p) => p.goto(url("html", "sidebar.html"), { waitUntil: "load" }),
   page: async () => undefined,
   // The first field has the focus from the start: there and back, so the keys have brought it.
   dialog: async (p) => {
@@ -44,7 +44,7 @@ async function walk(view, style, mode) {
       // The frame round a table draws the ring for the box in it
       const frame = e.parentElement.matches(".pd-table-frame") && e.parentElement;
       // A choice on a card and a place for files draw it round the whole of it
-      const card = getComputedStyle(e).outlineStyle === "none" && e.closest(".pd-choice, .pd-file");
+      const card = e.closest(".pd-choice, .pd-file");
       const r = (card || e).getBoundingClientRect();
       const s = frame ? getComputedStyle(frame, "::after") : getComputedStyle(card || e);
       const name =

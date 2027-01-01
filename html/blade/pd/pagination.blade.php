@@ -10,6 +10,8 @@
     $pages = $counted ? $paginator->lastPage() : 1;
     $total = $counted ? $paginator->total() : null;
     $name = method_exists($paginator, 'getPageName') ? $paginator->getPageName() : 'page';
+    $first = ($page - 1) * ($counted ? $paginator->perPage() : 0) + 1;
+    $last = $counted ? min($page * $paginator->perPage(), $total) : 0;
     // Always as many places, so the arrows stay under the mouse. null is a gap.
     $numbers = match (true) {
         ! $counted => [],
@@ -34,7 +36,7 @@
         @if ($total === 0)
             No {{ $noun }}
         @elseif ($counted)
-            {{ number_format($paginator->firstItem() ?? 0) }}–{{ number_format($paginator->lastItem() ?? 0) }} of {{ number_format($total) }} {{ $total === 1 ? Str::singular($noun) : $noun }}
+            {{ number_format($first) }}–{{ number_format($last) }} of {{ number_format($total) }} {{ $total === 1 ? Str::singular($noun) : $noun }}
         @endif
     </span>
     <nav class="pd-pages" aria-label="{{ $label }}">

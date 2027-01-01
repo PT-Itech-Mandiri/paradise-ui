@@ -11,9 +11,12 @@
   /* The panel of a nav is one of them, with its own room. */
   &.pd-nav-panel {
     --_side: 1rem;
-    width: min(34rem, 100vw - 2rem);
+    /* The line round it comes on top, as in React. */
+    width: calc(min(34rem, 100vw - 2rem) + 2 * var(--bw-pop));
     max-width: none;
     padding: 0.5rem;
+    font-size: 1rem;
+    transition-timing-function: var(--ease-glide);
   }
 }
 .pd-popover-title {

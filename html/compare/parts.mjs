@@ -98,7 +98,9 @@ const press = (name) => async (p) => {
   await p.getByRole("button", { name }).first().click();
   await p.mouse.move(2, 2);
 };
+/** Another style makes the page another size, and the button goes away from under the mouse: then it has to go there again. */
 const over = (name) => async (p) => {
+  await p.mouse.move(2, 2);
   await p.locator("[data-part=tooltip]").getByRole("button", { name }).hover();
   await p.waitForTimeout(800);
 };
@@ -158,18 +160,26 @@ const OPEN = {
   },
   tip: {
     act: over("Send"),
+    again: true,
     from: "tooltip",
     pairs: { [slot("tooltip")]: ".pd-tooltip" },
   },
   tipUnder: {
     act: over("Print"),
+    again: true,
     from: "tooltip",
     pairs: { [slot("tooltip")]: ".pd-tooltip" },
   },
   toast: {
     only: ["html"],
     path: "toast",
-    act: press("Save"),
+    act: async (p) => {
+      // What the server says at first is not in the page of React.
+      for (const x of await p.locator(".pd-toast").getByRole("button", { name: "Dismiss" }).all())
+        await x.click();
+      await p.waitForFunction(() => !document.querySelector(".pd-toast"));
+      await press("Save")(p);
+    },
     pairs: { [slot("toast")]: ".pd-toast:last-child", ...BUTTON },
   },
   sidebar: {
@@ -285,6 +295,7 @@ async function views(width, name) {
       const looks = [];
       for (const [style, mode] of LOOKS) {
         await wear(p, style, mode);
+        if (view?.again) await view.act(p, width);
         await p.waitForTimeout(40);
         looks.push(
           view

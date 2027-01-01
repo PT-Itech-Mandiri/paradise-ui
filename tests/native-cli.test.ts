@@ -8,7 +8,7 @@ import { ALL_FRAMEWORKS, type Framework } from "../cli/frameworks";
 import { filesFor, loadNative, showNative } from "../cli/native";
 import { context, filesOf, starterOf } from "../cli/starter";
 import type { Changes } from "../cli/parts";
-import { nativeData } from "../tools/native";
+import { nativeData } from "../tools/native.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "native-"));
 const DATA = {

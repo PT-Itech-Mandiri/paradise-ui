@@ -56,7 +56,9 @@ await Promise.all(
         runs++;
         if (!found.length) continue;
         bad++;
-        console.log(`FAIL axe ${kind} ${look.join(" ")} on ${path || "the page"} after "${press ?? "nothing"}": ${found.join("; ")}`);
+        console.log(
+          `FAIL axe ${kind} ${look.join(" ")} on ${path || "the page"} after "${press ?? "nothing"}": ${found.join("; ")}`,
+        );
       }
       await p.context().close();
     }

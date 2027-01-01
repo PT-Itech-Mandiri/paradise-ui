@@ -152,6 +152,7 @@ async function most(kind) {
   // Popover
   const ask = s("popover").locator("button").first();
   const bubble = s("popover").locator(".pd-popover").first();
+  await ask.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
   await ask.click();
   await p.waitForTimeout(260);
   const [a, c] = [await ask.boundingBox(), await bubble.boundingBox()];
@@ -238,9 +239,9 @@ async function most(kind) {
     await focus(p),
   );
   await key(p, "Escape");
-  await p.waitForTimeout(250);
   ok(
-    !(await panel.isVisible()) && (await focus(p)) === "Goods",
+    (await until(p, () => !document.querySelector(".pd-nav-panel:popover-open"))) &&
+      (await focus(p)) === "Goods",
     `${kind}: Escape goes back to its button`,
     await focus(p),
   );
@@ -521,7 +522,7 @@ const runs = kinds.flatMap((k) =>
 await Promise.all(
   Array.from({ length: 5 }, async () => {
     for (let job = runs.shift(); job; job = runs.shift()) {
-      const [k, run] = job;
+      const [k, run] = /** @type {[string, (kind: string) => Promise<void>]} */ (job);
       await run(k).catch((e) =>
         ok(false, `${k}: ${run.name} stopped`, e.message.split("\n").slice(0, 3).join(" ")),
       );

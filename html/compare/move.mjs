@@ -11,20 +11,48 @@ const click = (name) => async (p) => button(name)(p).click();
 const escape = (p) => p.keyboard.press("Escape");
 /** name: what to do before, the press that is watched, and what moves in React and here. */
 const MOVES = {
-  "dialog opens": { press: click("Ask for a price"), react: slot("dialog-content"), ours: ".pd-dialog" },
-  "dialog closes": { before: click("Ask for a price"), press: escape, react: slot("dialog-content"), ours: ".pd-dialog" },
-  "drawer opens": { press: click("Show the order"), react: slot("drawer-content"), ours: ".pd-drawer" },
-  "drawer closes": { before: click("Show the order"), press: escape, react: slot("drawer-content"), ours: ".pd-drawer" },
-  "popover opens": { press: click("What is SCH 40?"), react: slot("popover-content"), ours: ".pd-popover:popover-open" },
+  "dialog opens": {
+    press: click("Ask for a price"),
+    react: slot("dialog-content"),
+    ours: ".pd-dialog",
+  },
+  "dialog closes": {
+    before: click("Ask for a price"),
+    press: escape,
+    react: slot("dialog-content"),
+    ours: ".pd-dialog",
+  },
+  "drawer opens": {
+    press: click("Show the order"),
+    react: slot("drawer-content"),
+    ours: ".pd-drawer",
+  },
+  "drawer closes": {
+    before: click("Show the order"),
+    press: escape,
+    react: slot("drawer-content"),
+    ours: ".pd-drawer",
+  },
+  "popover opens": {
+    press: click("What is SCH 40?"),
+    react: slot("popover-content"),
+    ours: ".pd-popover:popover-open",
+  },
   "menu opens": { press: click("Actions"), react: slot("menu-content"), ours: ".pd-menu" },
-  "menu closes": { before: click("Actions"), press: escape, react: slot("menu-content"), ours: ".pd-menu" },
+  "menu closes": {
+    before: click("Actions"),
+    press: escape,
+    react: slot("menu-content"),
+    ours: ".pd-menu",
+  },
   "panel of the nav opens": {
     press: async (p) => p.locator("[data-part=nav]").getByRole("button", { name: "Goods" }).hover(),
     react: slot("navigation-menu-popup"),
     ours: ".pd-nav-panel",
   },
   "tooltip comes": {
-    press: async (p) => p.locator("[data-part=tooltip]").getByRole("button", { name: "Send" }).hover(),
+    press: async (p) =>
+      p.locator("[data-part=tooltip]").getByRole("button", { name: "Send" }).hover(),
     react: slot("tooltip"),
     ours: ".pd-tooltip",
   },
@@ -41,6 +69,11 @@ const MOVES = {
   },
   "toast comes": {
     path: "toast",
+    // What the server says at first is not in the page of React.
+    before: async (p) => {
+      for (const x of await p.locator(".pd-toast").getByRole("button", { name: "Dismiss" }).all())
+        await x.click();
+    },
     press: click("Save"),
     react: slot("toast"),
     ours: ".pd-toast",
@@ -68,7 +101,14 @@ const watch = ([sel, at]) =>
       const all = e
         ? document.getAnimations().filter((a) => {
             const t = a.effect?.target;
-            return t && (t === e || t.contains(e) || e.contains(t)) && a.playState === "running";
+            // A button that only changes its colour under the mouse is not the movement that is looked for.
+            const part =
+              t &&
+              (t === e ||
+                t.contains(e) ||
+                t.matches("[data-slot=sidebar], .pd-sidebar") ||
+                (e.contains(t) && (a.effect.pseudoElement || !t.closest("a, button, summary"))));
+            return part && a.playState === "running";
           })
         : [];
       if (!all.length) {
@@ -95,7 +135,12 @@ const stop = await serve("react", ...kinds);
 let bad = 0;
 let seen = 0;
 async function film(kind, move, style, again = 1) {
-  const p = await go(b, kind, { style }, { motion: true, path: PATH[kind](move.path), width: 1280 });
+  const p = await go(
+    b,
+    kind,
+    { style },
+    { motion: true, path: PATH[kind](move.path), width: 1280 },
+  );
   await p.mouse.move(2, 2);
   if (move.before) {
     await move.before(p);
@@ -109,25 +154,36 @@ async function film(kind, move, style, again = 1) {
   // A busy machine can be over a short movement before the first look at it.
   return got ?? (again < 3 ? film(kind, move, style, again + 1) : null);
 }
-const jobs = styles.flatMap((s) => Object.entries(MOVES).map(([n, m]) => [s, n, m]));
+const jobs = styles.flatMap((style) =>
+  Object.entries(MOVES).map(([name, move]) => ({ style, name, move })),
+);
 await Promise.all(
   Array.from({ length: 2 }, async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
-      const [style, name, move] = job;
+      const { style, name, move } = job;
       const use = kinds.filter((k) => !move.kinds || move.kinds.includes(k));
       try {
-        const [react, ...ours] = await Promise.all(["react", ...use].map((k) => film(k, move, style)));
+        const [react, ...ours] = await Promise.all(
+          ["react", ...use].map((k) => film(k, move, style)),
+        );
         ours.forEach((o, i) => {
           seen++;
           if (!react || !o) {
             bad += react === o ? 0 : 1;
-            return console.log(`${react === o ? "    " : "FAIL"} ${style} ${name}: ${react ? "moves" : "stands still"} in React, ${o ? "moves" : "stands still"} in ${use[i]}`);
+            return console.log(
+              `${react === o ? "    " : "FAIL"} ${style} ${name}: ${react ? "moves" : "stands still"} in React, ${o ? "moves" : "stands still"} in ${use[i]}`,
+            );
           }
           // 4 pixels or a tenth of its clearness: what an eye can find in a picture of one moment.
+          // What is as good as gone has no place any more.
           const off = AT.map((t, n) => [
             t,
             react[n].map((v, k) => Math.abs(v - o[n][k])),
-          ]).filter(([, d]) => (Math.max(react[AT.indexOf(t)][4], o[AT.indexOf(t)][4]) > 5 && d.slice(0, 4).some((x) => x > 4)) || d[4] > 10);
+            n,
+          ]).filter(
+            ([, d, n]) =>
+              d[4] > 10 || (Math.max(react[n][4], o[n][4]) > 5 && d.slice(0, 4).some((x) => x > 4)),
+          );
           if (!off.length || move.only) return;
           bad++;
           console.log(

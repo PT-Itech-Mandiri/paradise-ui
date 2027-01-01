@@ -34,8 +34,7 @@ ${head}
 <style>${readFileSync(`${UI}/html/compare/parts.css`, "utf8")}</style>
 </head>
 <body>
-<h1 class="pd-sr-only">Parts</h1>
-${body}
+${body.replace(/<main[^>]*>/, '$&\n<h1 class="pd-sr-only">Parts</h1>')}
 </body>
 </html>
 `;
