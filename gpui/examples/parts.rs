@@ -8,6 +8,8 @@ mod controls;
 mod demo;
 #[path = "support/everyday.rs"]
 mod everyday;
+#[path = "support/records.rs"]
+mod records;
 #[path = "support/shots.rs"]
 mod shots;
 
@@ -624,6 +626,11 @@ fn open_for_picture(s: &mut Shots, name: &str) {
             s.keys("a");
         }
         "date-picker" => s.press(150., 100.),
+        "user-menu" => s.press(46., 46.),
+        "preview-card" => {
+            s.over(285., 38.);
+            s.settle(24);
+        }
         _ => return,
     }
     s.settle(8);

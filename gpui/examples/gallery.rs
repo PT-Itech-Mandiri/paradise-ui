@@ -10,6 +10,8 @@ mod controls;
 mod demo;
 #[path = "support/everyday.rs"]
 mod everyday;
+#[path = "support/records.rs"]
+mod records;
 
 use board::Board;
 use demo::Demo;

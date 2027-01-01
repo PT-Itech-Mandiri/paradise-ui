@@ -1,8 +1,9 @@
 import parts from "../gpui/examples/parts.rs?raw";
 import basics from "../gpui/examples/support/basics.rs?raw";
 import controls from "../gpui/examples/support/controls.rs?raw";
+import records from "../gpui/examples/support/records.rs?raw";
 
-const code = [parts, basics, controls].join("\n");
+const code = [parts, basics, controls, records].join("\n");
 
 /** The parts of paradise-gpui for the page "GPUI". The Rust of each is the one its picture was drawn from. */
 export type GpuiPart = {
@@ -389,6 +390,90 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     about: "Fields under each other, sent with Enter.",
     size: [396, 220],
     differs: ["It does not check the fields or move to the first wrong one. Your app says each `error`."],
+  },
+  "otp-field": {
+    title: "OTP field",
+    about: "The code from a message, one box for each figure or letter. It can be pasted whole.",
+    size: [420, 130],
+    differs: ["There is no blinking cursor in the box that is next."],
+  },
+  "file-item": {
+    title: "File item",
+    about: "A file with its kind, its size and how far it is on its way.",
+    size: [476, 240],
+    differs: ["The name is pressed to open it. There are no links."],
+  },
+  "file-upload": {
+    title: "File upload",
+    about: "Drop files on it, or press it to choose them. It hands you their paths.",
+    size: [476, 210],
+    differs: ["It takes files by the end of their names, not by a media type."],
+  },
+  "color-picker": {
+    title: "Color picker",
+    about: "One colour: hue and saturation, brightness, the field and swatches.",
+    size: [344, 410],
+    differs: ["The area has its own brightness slider under it, and no label above the whole picker."],
+  },
+  "preview-card": {
+    title: "Preview card",
+    about: "What is behind a link, for those who rest the pointer on it.",
+    size: [460, 180],
+    differs: ["The link takes words only."],
+  },
+  timeline: {
+    title: "Timeline",
+    about: "What happened, on one line.",
+    size: [396, 260],
+    differs: [],
+  },
+  tree: {
+    title: "Tree",
+    about: "Things in things, such as folders, with the arrow keys and jumping by letter.",
+    size: [356, 250],
+    differs: ["What is under a closed line is gone at once, without folding away.", "You keep what is open."],
+  },
+  meter: {
+    title: "Meter",
+    about: "How full something is: a rack, a tank.",
+    size: [396, 190],
+    differs: [],
+  },
+  heatmap: {
+    title: "Heatmap",
+    about: "A year of days. The more was done on a day, the larger and darker its square.",
+    size: [1016, 260],
+    differs: ["It shows as many weeks as there is room for, with buttons for the rest."],
+  },
+  "copy-button": {
+    title: "Copy button",
+    about: "Copies a text and shows a tick for a moment.",
+    size: [300, 95],
+    differs: [],
+  },
+  "theme-switcher": {
+    title: "Theme switcher",
+    about: "Light, dark, or as the computer has it.",
+    size: [360, 150],
+    differs: [],
+  },
+  "user-menu": {
+    title: "User menu",
+    about: "Who is signed in, what can be done and the way out.",
+    size: [300, 320],
+    differs: ["The name and address in the menu are one heading of two lines."],
+  },
+  "save-bar": {
+    title: "Save bar",
+    about: "Stands at the foot of the page while there is something to save, and says how saving went.",
+    size: [536, 120],
+    differs: ["Put it where the foot of your page is. It does not stick there by itself."],
+  },
+  "bottom-bar": {
+    title: "Bottom bar",
+    about: "The places of an app at the foot of a narrow window.",
+    size: [416, 130],
+    differs: ["Put it at the end of a column. It is not fixed to the window."],
   },
 };
 /** The lines between the two marks of a part. */
