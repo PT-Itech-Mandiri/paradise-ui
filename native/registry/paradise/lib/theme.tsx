@@ -129,7 +129,11 @@ type Kept = Pick<Storage, "getItem" | "setItem">;
 const kept = () => (globalThis as { localStorage?: Kept }).localStorage;
 function remembered(name: string | null): Partial<Look> {
   try {
-    return name ? (JSON.parse(kept()?.getItem(name) ?? "{}") as Partial<Look>) : {};
+    const look = (name ? JSON.parse(kept()?.getItem(name) ?? "{}") : {}) as Partial<Look>;
+    // A name from an older version may be gone.
+    if (look.style && !(look.style in SHAPES)) delete look.style;
+    if (look.accent && !(look.accent in ACCENTS)) delete look.accent;
+    return look;
   } catch {
     return {};
   }

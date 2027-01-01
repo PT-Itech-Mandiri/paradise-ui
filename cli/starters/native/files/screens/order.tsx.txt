@@ -2,7 +2,6 @@ import * as React from "react";
 import { Page } from "@/components/page";
 import { StateBadge, STATES } from "@/components/state-badge";
 import { changeOrder, day, deleteOrder, type State, useOrder } from "@/data/orders";
-import { IconSearch } from "@/registry/paradise/lib/icons";
 import { Button } from "@/registry/paradise/ui/button";
 import { Card } from "@/registry/paradise/ui/card";
 import {
@@ -42,7 +41,6 @@ export function OrderScreen({ id, onBack }: { id: string; onBack: () => void }) 
     return (
       <Page title={id} onBack={onBack}>
         <Empty
-          picture={<IconSearch />}
           title="This order is not there"
           action={
             <Button variant="outline" onPress={onBack}>

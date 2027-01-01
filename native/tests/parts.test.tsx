@@ -1,15 +1,21 @@
-import { act, fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
+import * as React from "react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { Text } from "react-native";
 import { DEMOS } from "@/demos";
 import { IconX } from "@/registry/paradise/lib/icons";
-import { type Look, useLook } from "@/registry/paradise/lib/theme";
+import { type Look, LookProvider, useLook } from "@/registry/paradise/lib/theme";
 import { COLOURS, type StyleId, STYLE_NAMES } from "@/registry/paradise/lib/themes";
 import { Button } from "@/registry/paradise/ui/button";
 import { Field, FieldError, FieldHelp, FieldItem, FieldLabel } from "@/registry/paradise/ui/field";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { Input } from "@/registry/paradise/ui/input";
 import { ListRow } from "@/registry/paradise/ui/list-row";
+import { LoaderRing } from "@/registry/paradise/ui/loader-ring";
+import { LoadingBar } from "@/registry/paradise/ui/loading-bar";
+import { LoadingSteps } from "@/registry/paradise/ui/loading-steps";
 import { Switch } from "@/registry/paradise/ui/switch";
 import { toast, Toaster } from "@/registry/paradise/ui/toast";
 import { show } from "./look";
@@ -141,4 +147,78 @@ test("the look changes while the app runs", async () => {
   await show(<Change />);
   await fireEvent.press(screen.getByText("lobby"));
   expect(screen.getByText("pop")).toBeTruthy();
+});
+test("the drawings are the ones of the web", () => {
+  const ui = join(__dirname, "../registry/paradise/ui");
+  const web = join(__dirname, "../../registry/paradise/ui");
+  const lines = (file: string) =>
+    [...readFileSync(file, "utf8").matchAll(/"((?:-?[\d.]+ ){3}-?[\d.]+|M[^"]{6,})"/g)].map(
+      (m) => m[1],
+    );
+  expect(lines(`${ui}/empty.tsx`).filter((d) => d !== undefined)).toEqual(
+    lines(`${web}/empty.tsx`),
+  );
+  const own = (name: string) => lines(`${ui}/${name}.tsx`).filter((d) => d?.startsWith("M"));
+  for (const name of ["loader-ring", "loader-flange"]) {
+    expect(own(name)).toHaveLength(1);
+    expect(lines(`${web}/${name}.tsx`)).toContain(own(name)[0]);
+  }
+});
+test("a loader says how far it is, or that it is busy", async () => {
+  const r = await show(<LoaderRing />);
+  expect(screen.getByRole("progressbar", { name: "Loading" })).toBeBusy();
+  await r.unmount();
+  await show(<LoaderRing value={120} label="Counting" />);
+  expect(screen.getByRole("progressbar", { name: "Counting" })).toHaveAccessibilityValue({
+    min: 0,
+    max: 100,
+    now: 100,
+  });
+});
+test.each([
+  ["bar", LoadingBar],
+  ["steps", LoadingSteps],
+] as const)(
+  "the loading screen with %s leaves when the app is ready, and comes back",
+  async (_, Screen) => {
+    function App() {
+      const [done, setDone] = React.useState(false);
+      return (
+        <>
+          <Button onPress={() => setDone(!done)}>Ready</Button>
+          <Screen label="Fetching" value={45} done={done} />
+        </>
+      );
+    }
+    await show(<App />);
+    expect(screen.getByText("45%")).toBeTruthy();
+    jest.useFakeTimers();
+    try {
+      await fireEvent.press(screen.getByRole("button", { name: "Ready" }));
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(screen.queryByText(/%/)).toBeNull();
+      await fireEvent.press(screen.getByRole("button", { name: "Ready" }));
+      expect(screen.getByText("45%")).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  },
+);
+test("a kept look with a name that is gone falls back to the first one", async () => {
+  const before = (globalThis as { localStorage?: unknown }).localStorage;
+  const kept = { getItem: () => `{"style":"gone","accent":"teal"}`, setItem: () => undefined };
+  Object.defineProperty(globalThis, "localStorage", { value: kept, configurable: true });
+  function Said() {
+    const { look } = useLook();
+    return <Text>{`${look.style} ${look.accent}`}</Text>;
+  }
+  await render(
+    <LookProvider first={{ mode: "light" }}>
+      <Said />
+    </LookProvider>,
+  );
+  expect(screen.getByText("lobby teal")).toBeTruthy();
+  Object.defineProperty(globalThis, "localStorage", { value: before, configurable: true });
 });

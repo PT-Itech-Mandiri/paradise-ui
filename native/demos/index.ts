@@ -15,6 +15,11 @@ import holdButtonDemo from "./hold-button";
 import iconButtonDemo from "./icon-button";
 import inputDemo from "./input";
 import listRowDemo from "./list-row";
+import loaderBarDemo from "./loader-bar";
+import loaderFlangeDemo from "./loader-flange";
+import loaderRingDemo from "./loader-ring";
+import loadingBarDemo from "./loading-bar";
+import loadingStepsDemo from "./loading-steps";
 import menuDemo from "./menu";
 import progressDemo from "./progress";
 import pushButtonDemo from "./push-button";
@@ -59,6 +64,11 @@ export const DEMOS: Record<string, ComponentType> = {
   toast: toastDemo,
   progress: progressDemo,
   spinner: spinnerDemo,
+  "loader-ring": loaderRingDemo,
+  "loader-bar": loaderBarDemo,
+  "loader-flange": loaderFlangeDemo,
+  "loading-bar": loadingBarDemo,
+  "loading-steps": loadingStepsDemo,
   skeleton: skeletonDemo,
   empty: emptyDemo,
   tabs: tabsDemo,

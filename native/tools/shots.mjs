@@ -34,7 +34,8 @@ const WHOLE = {
 };
 async function one(look, part) {
   const [n, w] = await Promise.all([page(look), page(look)]);
-  const webless = rtl || ["text", "tab-bar"].includes(part);
+  // The web shows its loading screens on a page of their own.
+  const webless = rtl || ["text", "tab-bar", "loading-bar", "loading-steps"].includes(part);
   await Promise.all([
     n.goto(native(part, look, rtl), { waitUntil: "networkidle" }),
     webless ? null : w.goto(web(part), { waitUntil: "networkidle" }),

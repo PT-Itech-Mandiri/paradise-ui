@@ -266,6 +266,84 @@ export const PARTS: Record<string, NativePart> = {
     ],
     differs: ["`size` and `color` instead of class names."],
   },
+  "loader-ring": {
+    title: "Ring loader",
+    about: "A round pipe that fills and empties, or fills up to a value.",
+    group: "message",
+    props: [
+      ["size", "sm | default | lg | xl | number", "default", "A number is its width"],
+      ["tone", "text | theme", "text", "One colour, or the two of the theme"],
+      ["color", "string", "", 'With `tone="text"`, another colour than the one of text'],
+      ["speed", "number", "1", "2 is twice as fast"],
+      ["value", "number | null", "", "0 to 100. Leave it out while nobody knows"],
+    ],
+    differs: [
+      "`color` and a number for `size` instead of class names.",
+      "With less movement it stands still and breathes.",
+    ],
+  },
+  "loader-bar": {
+    title: "Bar loader",
+    about: "A length of pipe with flow in it, or one that fills up to a value.",
+    group: "message",
+    props: [
+      ["size", "sm | default | lg | xl | number", "default", "A number is its width"],
+      ["tone", "text | theme", "text", "One colour, or the two of the theme"],
+      ["color", "string", "", 'With `tone="text"`, another colour than the one of text'],
+      ["speed", "number", "1", "2 is twice as fast"],
+      ["value", "number | null", "", "0 to 100. Leave it out while nobody knows"],
+    ],
+    differs: [
+      "`color` and a number for `size` instead of class names.",
+      "With less movement it stands still and breathes.",
+    ],
+  },
+  "loader-flange": {
+    title: "Flange loader",
+    about: "A flange turning slowly while its bolts light up one after another.",
+    group: "message",
+    props: [
+      ["size", "sm | default | lg | xl | number", "default", "A number is its width"],
+      ["tone", "text | theme", "text", "One colour, or the two of the theme"],
+      ["color", "string", "", 'With `tone="text"`, another colour than the one of text'],
+      ["speed", "number", "1", "2 is twice as fast"],
+    ],
+    differs: [
+      "`color` and a number for `size` instead of class names.",
+      "With less movement it stands still and breathes.",
+    ],
+  },
+  "loading-bar": {
+    title: "Loading screen with a bar",
+    about: "Your logo and name over one bar that runs, or fills up to a value.",
+    group: "message",
+    props: [
+      ["logo, name", "ReactNode, string", "", "Yours"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It needs the theme and the fonts, so it comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-steps": {
+    title: "Loading screen with steps",
+    about: "A line comes down past three steps of the work and into your logo.",
+    group: "message",
+    props: [
+      ["logo", "ReactNode", "", "Yours, 76 by 68 at most"],
+      ["steps", "three strings", "", "Done at 36, 58 and 80 of 100"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It needs the theme and the fonts, so it comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
   skeleton: {
     title: "Skeleton",
     about: "Holds the place of what is loading, in its size.",
@@ -277,11 +355,13 @@ export const PARTS: Record<string, NativePart> = {
     about: "Nothing here yet: why, and the one thing to do about it.",
     group: "message",
     props: [
-      ["picture", "ReactNode", "", "An icon is drawn large and quiet"],
+      ["picture", "ReactNode", "<Drawing />", "An icon is drawn large and quiet. null for none"],
+      ["Drawing: of", "crate | rack | joint | packed | wheel | line", "crate", ""],
+      ["Drawing: size", "number", "120", "Its height"],
       ["title", "string", "", ""],
       ["action", "ReactNode", "", ""],
     ],
-    differs: [],
+    differs: ["The height of a drawing is `size`."],
   },
   tabs: {
     title: "Tabs",

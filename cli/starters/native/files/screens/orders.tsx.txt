@@ -3,10 +3,10 @@ import { FlatList, View } from "react-native";
 import { StateBadge, STATES } from "@/components/state-badge";
 import { WIDE } from "@/components/page";
 import { day, type State, useOrders } from "@/data/orders";
-import { IconPlus, IconSearch } from "@/registry/paradise/lib/icons";
+import { IconPlus } from "@/registry/paradise/lib/icons";
 import { useTheme } from "@/registry/paradise/lib/theme";
 import { Button } from "@/registry/paradise/ui/button";
-import { Empty } from "@/registry/paradise/ui/empty";
+import { Drawing, Empty } from "@/registry/paradise/ui/empty";
 import { Input } from "@/registry/paradise/ui/input";
 import { ListRow } from "@/registry/paradise/ui/list-row";
 import { SelectField } from "@/registry/paradise/ui/select";
@@ -71,7 +71,7 @@ export function OrdersScreen({
         ItemSeparatorComponent={Line}
         ListEmptyComponent={
           <Empty
-            picture={<IconSearch />}
+            picture={<Drawing of="rack" />}
             title="No order fits"
             action={
               <Button
