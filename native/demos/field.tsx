@@ -20,7 +20,7 @@ export default function Demo() {
         <Input readOnly value="Only the warehouse can write here" />
       </Field>
       <Field disabled>
-        <FieldLabel>Price</FieldLabel>
+        <FieldLabel>Shelf</FieldLabel>
         <Input placeholder="After the count" />
       </Field>
     </View>

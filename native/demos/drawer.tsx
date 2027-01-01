@@ -21,7 +21,7 @@ export default function Demo() {
         <DrawerContent>
           <DrawerHeader>
             <DrawerTitle>SO-1042</DrawerTitle>
-            <DrawerDescription>Acme Refinery</DrawerDescription>
+            <DrawerDescription>North depot</DrawerDescription>
           </DrawerHeader>
           <DrawerBody style={{ paddingHorizontal: 0 }}>
             <List>

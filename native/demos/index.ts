@@ -55,8 +55,15 @@ import lightboxDemo from "./lightbox";
 import linkDemo from "./link";
 import listRowDemo from "./list-row";
 import loaderBarDemo from "./loader-bar";
+import loaderDotsDemo from "./loader-dots";
+import loaderFittingDemo from "./loader-fitting";
 import loaderFlangeDemo from "./loader-flange";
+import loaderGaugeDemo from "./loader-gauge";
+import loaderKawungDemo from "./loader-kawung";
+import loaderLoopDemo from "./loader-loop";
+import loaderNutDemo from "./loader-nut";
 import loaderRingDemo from "./loader-ring";
+import loaderWheelDemo from "./loader-wheel";
 import loadingBarDemo from "./loading-bar";
 import loadingStepsDemo from "./loading-steps";
 import menuDemo from "./menu";
@@ -226,4 +233,11 @@ export const DEMOS: Record<string, ComponentType> = {
   "save-bar": saveBarDemo,
   "bottom-bar": bottomBarDemo,
   resizable: resizableDemo,
+  "loader-dots": loaderDotsDemo,
+  "loader-fitting": loaderFittingDemo,
+  "loader-gauge": loaderGaugeDemo,
+  "loader-kawung": loaderKawungDemo,
+  "loader-loop": loaderLoopDemo,
+  "loader-nut": loaderNutDemo,
+  "loader-wheel": loaderWheelDemo,
 };

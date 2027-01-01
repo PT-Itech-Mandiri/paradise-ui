@@ -135,7 +135,7 @@ test("a message comes, and goes by itself", async () => {
 });
 test("a row leads somewhere as one button", async () => {
   const go = jest.fn();
-  await show(<ListRow title="SO-1042" text="Acme" trailing="3 days" onPress={go} />);
+  await show(<ListRow title="SO-1042" text="North depot" trailing="3 days" onPress={go} />);
   await fireEvent.press(screen.getByRole("button", { name: /SO-1042/ }));
   expect(go).toHaveBeenCalled();
 });

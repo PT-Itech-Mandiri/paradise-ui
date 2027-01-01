@@ -15,7 +15,7 @@ export default function Demo() {
     <Card>
       <CardHeader>
         <CardTitle>SO-1042</CardTitle>
-        <CardText>Acme Refinery</CardText>
+        <CardText>North depot</CardText>
         <CardAction>
           <Badge dot variant="info">
             On the road

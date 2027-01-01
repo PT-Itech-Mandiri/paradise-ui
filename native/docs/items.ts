@@ -1463,4 +1463,103 @@ export const PARTS: Record<string, NativePart> = {
       "A screen reader moves a handle in steps of 5 parts of a hundred.",
     ],
   },
+  "loader-dots": {
+    title: "Pipe ends loader",
+    about: "Three pipe ends that hop in turn.",
+    group: "message",
+    props: [
+      ["size", "sm | default | lg | xl | number", "default", "A number is its width"],
+      ["tone", "text | theme", "text", "One colour, or those of the theme"],
+      ["speed", "number", "1", "2 is twice as fast"],
+    ],
+    differs: [
+      "`color` and a number for `size` instead of class names.",
+      "With less movement it stands still and breathes.",
+    ],
+  },
+  "loader-fitting": {
+    title: "Fittings loader",
+    about: "A straight pipe that becomes an elbow, a tee and a valve.",
+    group: "message",
+    props: [
+      ["size", "sm | default | lg | xl | number", "default", "A number is its width"],
+      ["tone", "text | theme", "text", "One colour, or those of the theme"],
+      ["speed", "number", "1", "2 is twice as fast"],
+    ],
+    differs: [
+      "`color` and a number for `size` instead of class names.",
+      "With less movement it stands still and breathes.",
+    ],
+  },
+  "loader-gauge": {
+    title: "Gauge loader",
+    about: "A needle coming up to its mark, or pointing at a value.",
+    group: "message",
+    props: [
+      ["size", "sm | default | lg | xl | number", "default", "A number is its width"],
+      ["tone", "text | theme", "text", "One colour, or those of the theme"],
+      ["speed", "number", "1", "2 is twice as fast"],
+      ["value", "number | null", "", "0 to 100. Leave it out while nobody knows"],
+    ],
+    differs: [
+      "`color` and a number for `size` instead of class names.",
+      "With less movement it stands still and breathes.",
+    ],
+  },
+  "loader-kawung": {
+    title: "Kawung loader",
+    about: "The four petals of the kawung batik, turning and opening by twos.",
+    group: "message",
+    props: [
+      ["size", "sm | default | lg | xl | number", "default", "A number is its width"],
+      ["tone", "text | theme", "text", "One colour, or those of the theme"],
+      ["speed", "number", "1", "2 is twice as fast"],
+    ],
+    differs: [
+      "`color` and a number for `size` instead of class names.",
+      "With less movement it stands still and breathes.",
+    ],
+  },
+  "loader-loop": {
+    title: "Pipe loop loader",
+    about: "Flow going round a loop of pipe with four joints.",
+    group: "message",
+    props: [
+      ["size", "sm | default | lg | xl | number", "default", "A number is its width"],
+      ["tone", "text | theme", "text", "One colour, or those of the theme"],
+      ["speed", "number", "1", "2 is twice as fast"],
+    ],
+    differs: [
+      "`color` and a number for `size` instead of class names.",
+      "With less movement it stands still and breathes.",
+    ],
+  },
+  "loader-nut": {
+    title: "Nut loader",
+    about: "A nut running along a thread.",
+    group: "message",
+    props: [
+      ["size", "sm | default | lg | xl | number", "default", "A number is its width"],
+      ["tone", "text | theme", "text", "One colour, or those of the theme"],
+      ["speed", "number", "1", "2 is twice as fast"],
+    ],
+    differs: [
+      "`color` and a number for `size` instead of class names.",
+      "With less movement it stands still and breathes.",
+    ],
+  },
+  "loader-wheel": {
+    title: "Handwheel loader",
+    about: "A handwheel given two good turns.",
+    group: "message",
+    props: [
+      ["size", "sm | default | lg | xl | number", "default", "A number is its width"],
+      ["tone", "text | theme", "text", "One colour, or those of the theme"],
+      ["speed", "number", "1", "2 is twice as fast"],
+    ],
+    differs: [
+      "`color` and a number for `size` instead of class names.",
+      "With less movement it stands still and breathes.",
+    ],
+  },
 };
