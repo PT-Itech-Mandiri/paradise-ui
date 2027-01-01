@@ -13,7 +13,6 @@ import {
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { Presence, Turn } from "@/registry/paradise/lib/motion";
-import { cheer } from "@/registry/paradise/lib/pipo-poses";
 import {
   Autocomplete,
   AutocompleteContent,
@@ -41,7 +40,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/registry/paradise/ui/dialog";
-import { Empty } from "@/registry/paradise/ui/empty";
+import { Drawing, Empty } from "@/registry/paradise/ui/empty";
 import {
   Field,
   FieldError,
@@ -58,7 +57,6 @@ import { Input } from "@/registry/paradise/ui/input";
 import { MenuContent, MenuItem, MenuSeparator } from "@/registry/paradise/ui/menu";
 import { Menubar, MenubarMenu, MenubarTrigger } from "@/registry/paradise/ui/menubar";
 import { NumberField } from "@/registry/paradise/ui/number-field";
-import { Pipo } from "@/registry/paradise/ui/pipo";
 import { RadioGroup, RadioItem } from "@/registry/paradise/ui/radio-group";
 import { SelectField } from "@/registry/paradise/ui/select";
 import { Slider } from "@/registry/paradise/ui/slider";
@@ -517,7 +515,7 @@ export function Quotation() {
         <DialogContent size="sm">
           <DialogTitle className="sr-only">Sent</DialogTitle>
           <Empty
-            picture={<Pipo pose={cheer} className="h-36" />}
+            picture={<Drawing of="packed" className="h-36" />}
             title="The quotation is on its way"
             action={<DialogClose render={<Button />}>Done</DialogClose>}
           >

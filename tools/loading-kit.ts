@@ -17,7 +17,8 @@ const [INK, SOFT, MAIN, GROUND] = [
   "var(--p-primary)",
   "var(--p-background)",
 ] as const;
-const YELLOW = "var(--chart-4,#f5c400)";
+// Paint on a handwheel, the same in light and dark. The yellow of a theme is for letters and charts, and too dark for this.
+const YELLOW = "var(--pd-yellow,#f5c400)";
 /** What the colours of our two apps are in a theme. */
 const COLOURS: Record<string, string> = {
   ground: GROUND,

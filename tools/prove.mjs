@@ -14,7 +14,7 @@ const LOOKS = [
   ["lobby", "red", "regular", "light"],
   ["steel", "navy", "compact", "dark"],
   ["pop", "teal", "roomy", "light"],
-  ["space", "orange", "regular", "dark"],
+  ["linen", "orange", "regular", "dark"],
   ["foundry", "navy", "compact", "light"],
   ["outline", "teal", "regular", "light"],
   ["brand", "red", "roomy", "light"],
@@ -179,6 +179,8 @@ for (const [n, id] of ids.entries()) {
       const now = await p.evaluate(() =>
         document.documentElement.classList.contains("dark") ? "dark" : "light",
       );
+      // A new app may begin with a loading screen: the page is looked at when that has gone.
+      await p.locator("#pd-loading").waitFor({ state: "detached", timeout: 10000 });
       await p.screenshot({ path: join(OUT, `${id}-${what}-${w}-${now}.png`) });
       const wide = await p.evaluate(() => document.documentElement.scrollWidth);
       await p.evaluate(axe);

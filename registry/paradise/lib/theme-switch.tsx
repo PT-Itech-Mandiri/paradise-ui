@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import "./paradise-themes.css";
 
 export type Look = {
-  style: "lobby" | "steel" | "outline" | "pop" | "console" | "space" | "foundry" | "brand";
+  style: "lobby" | "steel" | "outline" | "pop" | "console" | "linen" | "foundry" | "brand";
   accent: "red" | "navy" | "teal" | "orange";
   density: "compact" | "regular" | "roomy" | null;
   mode: "light" | "dark";

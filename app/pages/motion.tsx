@@ -29,8 +29,8 @@ import { Page, Part } from "../parts/page";
 
 const TIMES = [
   ["t-press", "Under a finger", "Going down. It has to feel like the finger did it"],
-  ["t-fast", "Small changes", "A colour under the pointer, coming back up"],
   ["t-out", "Closing", "Always shorter than opening: the eye is already elsewhere"],
+  ["t-fast", "Small changes", "A colour under the pointer, coming back up"],
   ["t-pop", "Opening beside something", "Menus, lists, tips"],
   ["t-glide", "Moving on the page", "A mark going to the chosen tab, a row to its new place"],
   ["t-box", "Opening over the page", "Dialogs, drawers, notices"],
@@ -130,7 +130,8 @@ function Curves({ vars }: { vars: Record<string, string> }) {
       {CURVES.map(([k, what, why]) => (
         <figure key={k} className="m-0 flex flex-col gap-3">
           <svg
-            viewBox="-4 -14 108 122"
+            viewBox="-2 -14 106 118"
+            preserveAspectRatio="xMinYMid"
             aria-hidden
             className="h-36 w-full max-w-48 overflow-visible"
             fill="none"

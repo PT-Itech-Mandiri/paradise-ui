@@ -2591,7 +2591,7 @@
         }
       }
     },
-    "space": {
+    "linen": {
       "$description": "Warm tinted neutrals, crisp 6px controls and tight rows.",
       "$extensions": {
         "com.paradiseperkasa.ui": {
@@ -2922,16 +2922,16 @@
         },
         "paint": {
           "fill-line": {"$type":"color","$value":{"colorSpace":"srgb","components":[0,0,0],"alpha":0,"hex":"#000000"}},
-          "raise": {"$type":"color","$value":"{style.space.light.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
-          "pick": {"$type":"color","$value":"{style.space.light.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
-          "knob": {"$type":"color","$value":"{style.space.light.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
+          "raise": {"$type":"color","$value":"{style.linen.light.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
+          "pick": {"$type":"color","$value":"{style.linen.light.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
+          "knob": {"$type":"color","$value":"{style.linen.light.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
           "knob-on": {"$type":"color","$value":"{accent.red.light.primary-foreground}","$extensions":{"com.paradiseperkasa.ui":{"from":["primary-foreground"]}}},
           "knob-edge": {"$type":"color","$value":"{accent.red.light.primary}","$extensions":{"com.paradiseperkasa.ui":{"from":["primary"]}}},
-          "tab-list": {"$type":"color","$value":"{style.space.light.color.muted}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted"]}}},
-          "tab-mark": {"$type":"color","$value":"{style.space.light.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
-          "tab-on": {"$type":"color","$value":"{style.space.light.color.foreground}","$extensions":{"com.paradiseperkasa.ui":{"from":["foreground"]}}},
-          "th-bg": {"$type":"color","$value":"{style.space.light.color.muted}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted"]}}},
-          "th-ink": {"$type":"color","$value":"{style.space.light.color.muted-foreground}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted-foreground"]}}},
+          "tab-list": {"$type":"color","$value":"{style.linen.light.color.muted}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted"]}}},
+          "tab-mark": {"$type":"color","$value":"{style.linen.light.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
+          "tab-on": {"$type":"color","$value":"{style.linen.light.color.foreground}","$extensions":{"com.paradiseperkasa.ui":{"from":["foreground"]}}},
+          "th-bg": {"$type":"color","$value":"{style.linen.light.color.muted}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted"]}}},
+          "th-ink": {"$type":"color","$value":"{style.linen.light.color.muted-foreground}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted-foreground"]}}},
           "row-alt": {"$type":"color","$value":{"colorSpace":"srgb","components":[0.9529,0.9255,0.9059],"alpha":0.55,"hex":"#f3ece7"},"$extensions":{"com.paradiseperkasa.ui":{"from":["muted"]}}},
           "box-head": {"$type":"color","$value":{"colorSpace":"srgb","components":[0,0,0],"alpha":0,"hex":"#000000"}}
         },
@@ -2992,16 +2992,16 @@
         },
         "paint": {
           "fill-line": {"$type":"color","$value":{"colorSpace":"srgb","components":[0,0,0],"alpha":0,"hex":"#000000"}},
-          "raise": {"$type":"color","$value":"{style.space.dark.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
-          "pick": {"$type":"color","$value":"{style.space.dark.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
-          "knob": {"$type":"color","$value":"{style.space.dark.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
+          "raise": {"$type":"color","$value":"{style.linen.dark.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
+          "pick": {"$type":"color","$value":"{style.linen.dark.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
+          "knob": {"$type":"color","$value":"{style.linen.dark.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
           "knob-on": {"$type":"color","$value":"{accent.red.dark.primary-foreground}","$extensions":{"com.paradiseperkasa.ui":{"from":["primary-foreground"]}}},
           "knob-edge": {"$type":"color","$value":"{accent.red.dark.primary}","$extensions":{"com.paradiseperkasa.ui":{"from":["primary"]}}},
-          "tab-list": {"$type":"color","$value":"{style.space.dark.color.muted}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted"]}}},
-          "tab-mark": {"$type":"color","$value":"{style.space.dark.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
-          "tab-on": {"$type":"color","$value":"{style.space.dark.color.foreground}","$extensions":{"com.paradiseperkasa.ui":{"from":["foreground"]}}},
-          "th-bg": {"$type":"color","$value":"{style.space.dark.color.muted}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted"]}}},
-          "th-ink": {"$type":"color","$value":"{style.space.dark.color.muted-foreground}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted-foreground"]}}},
+          "tab-list": {"$type":"color","$value":"{style.linen.dark.color.muted}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted"]}}},
+          "tab-mark": {"$type":"color","$value":"{style.linen.dark.color.card}","$extensions":{"com.paradiseperkasa.ui":{"from":["card"]}}},
+          "tab-on": {"$type":"color","$value":"{style.linen.dark.color.foreground}","$extensions":{"com.paradiseperkasa.ui":{"from":["foreground"]}}},
+          "th-bg": {"$type":"color","$value":"{style.linen.dark.color.muted}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted"]}}},
+          "th-ink": {"$type":"color","$value":"{style.linen.dark.color.muted-foreground}","$extensions":{"com.paradiseperkasa.ui":{"from":["muted-foreground"]}}},
           "row-alt": {"$type":"color","$value":{"colorSpace":"srgb","components":[0.1569,0.1333,0.1255],"alpha":0.55,"hex":"#282220"},"$extensions":{"com.paradiseperkasa.ui":{"from":["muted"]}}},
           "box-head": {"$type":"color","$value":{"colorSpace":"srgb","components":[0,0,0],"alpha":0,"hex":"#000000"}}
         },

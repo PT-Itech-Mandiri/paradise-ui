@@ -25,6 +25,11 @@ it("finds what may not go out to everybody", () => {
     "Rp 12.500.000",
     "PT Maju Jaya",
     `sk-${"a".repeat(24)}`,
+    "add @paradise/pipo",
+    'data-slot="mascot"',
+    "Flo waves",
+    "export const flavo =",
+    "a Pipe-Bot on a plinth",
   ])
     expect(found("a.md", s), s).toHaveLength(1);
   for (const s of [
@@ -36,12 +41,32 @@ it("finds what may not go out to everybody", () => {
     "disk-abcdefghijklmnopqrstuvwxyz",
     "a list with space for more",
     "between Enter and Space or a click",
-    "--style space",
+    "the name, the logo and the characters",
+    "flow, float, floor and flavour",
     "for space between two rows",
   ])
     expect(found("a.md", s), s).toEqual([]);
   expect(found("a.md", "Order by Ana Example.", ["Ana Example"])).toHaveLength(1);
   expect(found("a.md", "Banana Examples", ["Ana Example"])).toEqual([]);
+});
+it("knows a character by its drawing, also without a name and inside an address", () => {
+  const helmet = "M4.3 -8.6A4.3 3.6 0 0 1 -2.1 -5.4A4.3 3.6 0 0 1 -2.1 -11.7";
+  const face = "M47 33.1L47 33.1A3.6 3.6 0 0 1 43.3 36.7L43.3 36.7";
+  for (const s of [
+    `<path d="${helmet}"/>`,
+    `outline:"${face}"`,
+    `url("data:image/svg+xml,${encodeURIComponent(`<path d="${helmet}"/>`)}")`,
+    JSON.stringify({ content: `const a = '<path d="${helmet}"/>'` }),
+  ])
+    expect(found("a.js", s), s).toEqual(["a.js: the drawing of one of our characters"]);
+  expect(found("a.js", '<path d="M4 44h40v32H4z"/>')).toEqual([]);
+});
+it("stops the build for one character in one file", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cloud-ui-"));
+  mkdirSync(join(dir, "r"));
+  writeFileSync(join(dir, "r/helper.json"), '{"name":"helper","title":"Pipo"}');
+  expect(check(dir, []).bad).toContain("r/helper.json: one of our characters: Pipo");
+  rmSync(dir, { recursive: true });
 });
 it("looks into the command's package as well", () => {
   const head = Buffer.alloc(512);

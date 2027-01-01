@@ -560,7 +560,7 @@ test("a theme file has every movement of the registry, and less of them for who 
 });
 test("every prompt offers all styles, by the name people read", () => {
   for (const id of PROMPTS) {
-    const text = promptFor(id, wordsFor(DATA), { ...FIRST, style: "space" });
+    const text = promptFor(id, wordsFor(DATA), { ...FIRST, style: "linen" });
     for (const s of DATA.styles)
       expect(text, `${id} ${s.id}`).toContain(`\`${s.name.toLowerCase()}\`: ${s.about}`);
     expect(text).toContain("--style linen");

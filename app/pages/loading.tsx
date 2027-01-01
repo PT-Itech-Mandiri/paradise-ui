@@ -107,8 +107,8 @@ function Loaders() {
           </div>
           <div className="flex flex-col gap-3 border-t border-border p-4">
             {(Object.keys(MOODS) as Mood[]).map((mood) => (
-              <div key={mood} className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <p className="m-0 w-full text-sm sm:w-56">
+              <div key={mood} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="m-0 w-full text-sm">
                   <span className="font-semibold capitalize">{mood}.</span>{" "}
                   <span className="text-muted-foreground">{MOODS[mood]}</span>
                 </p>
@@ -256,7 +256,7 @@ function Screens() {
       <div className="flex flex-col gap-1">
         {(Object.keys(MOODS) as Mood[]).map((mood) => (
           <div key={mood} className="flex flex-wrap items-center gap-x-1 gap-y-1">
-            <p className="m-0 w-full text-sm sm:w-64">
+            <p className="m-0 w-full text-sm">
               <span className="font-semibold capitalize">{mood}.</span>{" "}
               <span className="text-muted-foreground">{MOODS[mood]}</span>
             </p>
@@ -305,13 +305,13 @@ function Screens() {
       <p className="m-0 min-h-12 max-w-[68ch] text-muted-foreground sm:min-h-6">{doc.about}</p>
       <div
         style={{ width: phone === "phone" ? 390 : "100%" }}
-        className="mx-auto h-[640px] max-w-full overflow-hidden rounded-[min(var(--r-box),16px)] border border-edge bg-background"
+        className="mx-auto h-[640px] max-w-full rounded-[min(var(--r-box),16px)] border border-edge bg-background"
       >
         <iframe
           key={`${id}-${shows}-${round}`}
           title={`${doc.title}, then the app`}
           src={`#/starts/${id}${shows ? "-steps" : ""}`}
-          className="block size-full"
+          className="block size-full rounded-[calc(min(var(--r-box),16px)-1px)] bg-background"
         />
       </div>
       <Command run={`add ${NAMESPACE}/${id}`} />
