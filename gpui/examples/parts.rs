@@ -4,6 +4,8 @@
 mod basics;
 #[path = "support/boards.rs"]
 mod boards;
+#[path = "support/texts.rs"]
+mod texts;
 #[path = "support/controls.rs"]
 mod controls;
 #[path = "support/demo.rs"]

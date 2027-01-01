@@ -1,4 +1,4 @@
-use crate::{Button, ButtonVariant, Icon, IconButton};
+use crate::{Button, ButtonSize, ButtonVariant, Icon, IconButton};
 use gpui::prelude::*;
 use gpui::{App, ClipboardItem, ElementId, SharedString, Task, Window};
 use std::time::Duration;
@@ -15,15 +15,20 @@ pub struct CopyButton {
     text: SharedString,
     label: SharedString,
     words: Option<SharedString>,
+    small: bool,
 }
 impl CopyButton {
     /// `text` goes to the clipboard.
     pub fn new(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Self {
-        Self { id: id.into(), text: text.into(), label: "Copy".into(), words: None }
+        Self { id: id.into(), text: text.into(), label: "Copy".into(), words: None, small: false }
     }
     /// The name of the button when it is only a picture.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = label.into();
+        self
+    }
+    pub fn small(mut self) -> Self {
+        self.small = true;
         self
     }
     /// Words on the button.
@@ -60,6 +65,7 @@ impl RenderOnce for CopyButton {
                 .on_click(copy)
                 .into_any_element(),
             None => IconButton::new(self.id, icon, if now { "Copied".into() } else { self.label })
+                .when(self.small, |b| b.size(ButtonSize::Small))
                 .on_click(copy)
                 .into_any_element(),
         }

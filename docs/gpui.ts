@@ -2,9 +2,10 @@ import parts from "../gpui/examples/parts.rs?raw";
 import basics from "../gpui/examples/support/basics.rs?raw";
 import controls from "../gpui/examples/support/controls.rs?raw";
 import records from "../gpui/examples/support/records.rs?raw";
+import texts from "../gpui/examples/support/texts.rs?raw";
 import boards from "../gpui/examples/support/boards.rs?raw";
 
-const code = [parts, basics, controls, records, boards].join("\n");
+const code = [parts, basics, controls, records, boards, texts].join("\n");
 
 /** The parts of paradise-gpui for the page "GPUI". The Rust of each is the one its picture was drawn from. */
 export type GpuiPart = {
@@ -505,6 +506,36 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     about: "Panels whose borders can be pulled, with the mouse or the arrow keys.",
     size: [536, 256],
     differs: ["The panels of one group are given as a list, each with its size in per cent."],
+  },
+  "filter-bar": {
+    title: "Filter bar",
+    about: "What narrows a list, in one line: the filters that are on, what can still be added and a way to take all away.",
+    size: [536, 110],
+    differs: ["The chips go at once, and the others do not glide into their places."],
+  },
+  "code-block": {
+    title: "Code block",
+    about: "Code or a log, line by line, with wrap and copy.",
+    size: [616, 220],
+    differs: ["The line numbers scroll along with long lines.", "The text cannot be selected. The copy button takes all of it."],
+  },
+  "diff-view": {
+    title: "Diff view",
+    about: "How one text became another, in one column or side by side, with the unchanged lines folded away.",
+    size: [696, 340],
+    differs: ["The text cannot be selected."],
+  },
+  "image-compare": {
+    title: "Image compare",
+    about: "Two pictures of the same size, one over the other, and a line between them that is moved.",
+    size: [536, 326],
+    differs: ["The pictures do not follow the round corners where the line cuts them."],
+  },
+  "chat-bubble": {
+    title: "Chat bubble",
+    about: "One message, and the dots while someone is writing.",
+    size: [476, 356],
+    differs: [],
   },
 };
 /** The lines between the two marks of a part. */

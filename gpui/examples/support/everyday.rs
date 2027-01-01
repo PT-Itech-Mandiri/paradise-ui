@@ -6,6 +6,7 @@ pub fn demos() -> Vec<Demo> {
     all.extend(super::basics::demos());
     all.extend(super::controls::demos());
     all.extend(super::records::demos());
+    all.extend(super::texts::demos());
     all.extend(super::boards::demos());
     all
 }
