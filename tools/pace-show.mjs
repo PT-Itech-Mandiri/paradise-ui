@@ -111,7 +111,14 @@ for (const id of only) {
       .context()
       .browser()
       .startTracing(p, {
-        categories: ["devtools.timeline", "disabled-by-default-devtools.timeline"],
+        categories: [
+          "devtools.timeline",
+          "disabled-by-default-devtools.timeline",
+          "v8",
+          "cc",
+          "blink",
+          "toplevel.flow",
+        ],
       });
   const before = await cost();
   try {

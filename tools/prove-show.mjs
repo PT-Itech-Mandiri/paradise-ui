@@ -72,14 +72,28 @@ const MAKE = {
     return run(["pnpm", "dlx", TGZ, "init", "--style", "steel"], dir);
   },
 };
+// The parts and what their examples stand on: a button, a switch, the sample cards.
+const ADD = [
+  ...new Set([
+    ...PARTS,
+    ...PARTS.flatMap((p) =>
+      Array.from(
+        readFileSync(join(UI, `docs/demos/${p}.tsx`), "utf8").matchAll(
+          /"@\/registry\/paradise\/\w+\/([\w-]+)"/g,
+        ),
+        (m) => m[1],
+      ),
+    ),
+  ]),
+];
 for (const [n, [id, make]] of Object.entries(MAKE).entries()) {
   const app = `show-${id}`;
   const dir = join(WORK, app);
   rmSync(dir, { recursive: true, force: true });
   const made = make(app, dir);
   if (!said(id, "the app is made", made.ok, made.text)) continue;
-  const added = run(["pnpm", "dlx", TGZ, "add", ...PARTS, "sample-cards"], dir);
-  if (!said(id, `add ${PARTS.join(" ")}`, added.ok, added.text)) continue;
+  const added = run(["pnpm", "dlx", TGZ, "add", ...ADD], dir);
+  if (!said(id, `add ${ADD.join(" ")}`, added.ok, added.text)) continue;
   run(["pnpm", "install", "--no-frozen-lockfile"], dir);
   // The examples as the site shows them for copying.
   mkdirSync(join(dir, "src/show"), { recursive: true });
@@ -144,7 +158,8 @@ export default App;
     const empty = [];
     for (const part of PARTS) {
       const box = await p.locator(`[data-part="${part}"] > *`).first().boundingBox();
-      if (!box || box.height < 60) empty.push(part);
+      // A button that opens the part counts too; an empty box does not.
+      if (!box || box.height < 30) empty.push(part);
     }
     said(id, `all ${PARTS.length} are on the page, ${w}`, !empty.length, empty.join(", "));
     const wide = await p.evaluate(() => document.documentElement.scrollWidth);

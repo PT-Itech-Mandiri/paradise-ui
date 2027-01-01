@@ -176,6 +176,144 @@ export const PLAYS = {
       await run(1200);
     },
   },
+  "deck-throw": {
+    path: "components/swipe-deck",
+    async play({ p, run, click, to, down, up, mark }) {
+      const b = await p.locator('[data-slot="swipe-deck"] [data-deep="0"]').boundingBox();
+      const [cx, cy] = [b.x + b.width / 2, b.y + b.height / 2];
+      await to(cx + 20, cy + 50, 300);
+      await down();
+      mark("thrown to the right", 6, 12);
+      await to(cx + 20 + b.width * 0.5, cy + 30, 360);
+      await up();
+      await run(700);
+      await to(cx - 10, cy - 60, 200);
+      await down();
+      mark("taken at its head, and laid back", 4, 10);
+      await to(cx - 70, cy - 50, 260);
+      await up();
+      await run(500);
+      await click(button(p, "Pass"), 380);
+      await run(60, "passed twice by the button, then both taken back", 7, 12);
+      await click(button(p, "Pass"), 30);
+      await run(500);
+      const back = button(p, "Take the last one back");
+      await click(back, 250);
+      await run(140);
+      await click(back, 30);
+      await run(1000);
+    },
+  },
+  "medal-drop": {
+    path: "components/medal-reveal",
+    full: true,
+    async play({ p, run, click, to, down, up, mark }) {
+      await run(2200);
+      await click(button(p, "Give the next medal"), 300);
+      await run(1900, "it drops, swings and hangs", 12, 9);
+      const b = await p.locator('[data-slot="medal-reveal"] .cursor-grab').boundingBox();
+      await to(b.x + b.width / 2, b.y + b.height * 0.7, 300);
+      await down();
+      mark("pushed by hand", 6, 14);
+      await to(b.x + b.width * 1.2, b.y + b.height * 0.6, 420);
+      await up();
+      await run(1500);
+    },
+  },
+  "count-roll": {
+    path: "components/count-up",
+    async play({ p, run, click }) {
+      await run(1700, "from nought", 6, 10);
+      await click(button(p, "Another day"), 300);
+      await run(700, "down", 5, 8);
+      await click(button(p, "Another day"), 30);
+      await run(1700, "and up again on the way", 5, 9);
+    },
+  },
+  "celebrate-fly": {
+    path: "components/use-celebrate",
+    full: true,
+    async play({ p, run, click }) {
+      await run(200);
+      await click(button(p, "Finish the list"), 300);
+      await run(2600, "fittings", 12, 11);
+      await click(button(p, "Finish it with paper"), 200);
+      await run(2800, "paper", 8, 16);
+    },
+  },
+  "story-play": {
+    path: "components/story-player",
+    full: true,
+    async play({ p, run, click, to, down, up, mark }) {
+      await click(button(p, "Look back at the year"));
+      await run(1700, "it opens, and the number rolls", 5, 14);
+      const b = await p.locator('[data-slot="story-pages"]').boundingBox();
+      await to(b.x + b.width * 0.7, b.y + b.height * 0.5, 300);
+      await down();
+      await run(50, "pressed on the right: the next page", 6, 6);
+      await up();
+      await run(900);
+      await to(b.x + b.width * 0.1, b.y + b.height * 0.5, 300);
+      await down();
+      await run(50, "and on the left: the one before", 5, 6);
+      await up();
+      await run(900);
+      await to(b.x + b.width * 0.5, b.y + b.height * 0.3, 300);
+      await down();
+      mark("pulled down to close", 6, 10);
+      await to(b.x + b.width * 0.5, b.y + b.height * 0.3 + 240, 500);
+      await up();
+      await run(700);
+    },
+  },
+  "heat-walk": {
+    path: "components/heatmap",
+    async play({ p, run, to }) {
+      await run(1500, "it fills", 6, 12);
+      const b = await p.getByRole("grid").boundingBox();
+      await to(b.x + b.width * 0.4, b.y + 30, 300);
+      await to(b.x + b.width * 0.8, b.y + 80, 700);
+      await run(300, "a day under the mouse", 2, 8);
+    },
+  },
+  "bin-throw": {
+    path: "components/drag-to-bin",
+    async play({ p, run, click, to, down, up, mark }) {
+      const list = p.locator('[data-slot="drag-to-bin"]');
+      const a = await list.locator("li").nth(1).boundingBox();
+      const box = await list.locator("svg").first().boundingBox();
+      const rim = [box.x + box.width / 2, box.y + 42];
+      await to(a.x + a.width / 2, a.y + a.height / 2, 300);
+      await down();
+      mark("the lid opens, it falls in, the others close up", 12, 9);
+      await to(rim[0] + 40, rim[1] - 90, 620);
+      await up();
+      await run(1300);
+      await click(button(p, "Take it back"), 300);
+      await run(1300, "and out again", 8, 9);
+      const c = await list.locator("li").nth(4).boundingBox();
+      await to(c.x + c.width / 2, c.y + c.height / 2, 300);
+      await down();
+      mark("let go too far away: it goes home", 4, 12);
+      await to(c.x + 20, c.y + c.height + 20, 260);
+      await up();
+      await run(700);
+    },
+  },
+  "dock-along": {
+    path: "components/dock",
+    async play({ p, run, to }) {
+      const b = await p.locator('[data-slot="dock"]').boundingBox();
+      const y = b.y + b.height / 2;
+      await to(b.x + b.width * 0.2, y - 120, 200);
+      await to(b.x + b.width * 0.2, y, 260);
+      await run(300, "along the bar", 8, 12);
+      await to(b.x + b.width * 0.85, y, 900);
+      await to(b.x + b.width * 0.5, y, 400);
+      await to(b.x + b.width * 0.5, y - 130, 200);
+      await run(500, "and away", 3, 8);
+    },
+  },
   "pack-pull": {
     path: "components/pack-opening",
     async play({ p, run, click, to, down, up, mark }) {
