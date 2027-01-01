@@ -367,23 +367,43 @@ impl Render for Sides {
 }
 // end
 // part: list
+const CUSTOMERS: usize = 100_000;
 struct Customers {
     list: Entity<ListState>,
+    page: usize,
+    size: usize,
 }
 impl Customers {
     fn new(cx: &mut Context<Self>) -> Self {
-        // A hundred thousand lines, of which only the ones in sight are made.
-        Self { list: cx.new(|cx| ListState::new(100_000, cx)) }
+        Self { list: cx.new(|cx| ListState::new(10, cx)), page: 1, size: 10 }
+    }
+    /// The list holds the lines of one page and no more.
+    fn turn(&mut self, page: usize, cx: &mut Context<Self>) {
+        self.page = page;
+        let lines = page_rows(page, CUSTOMERS, self.size).len();
+        self.list.update(cx, |list, cx| list.start(lines, cx));
+        cx.notify();
     }
 }
 impl Render for Customers {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        div().w(px(380.)).h(px(190.)).child(
-            List::new(&self.list, "Customers", |i, _, _| {
-                ListLine::new(format!("Customer {}", i + 1)).icon(Icon::Users).note("Open orders").end(Badge::new((i % 7).to_string()))
-            })
-            .on_choose(|i, _, _| println!("customer {}", i + 1)),
-        )
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let first = page_rows(self.page, CUSTOMERS, self.size).start;
+        let list = List::new(&self.list, "Customers", move |line, _, _| {
+            let number = first + line + 1;
+            let open = Badge::new((number % 7).to_string());
+            ListLine::new(format!("Customer {number}")).icon(Icon::Users).note("Open orders").end(open)
+        })
+        .on_choose(move |line, _, _| println!("customer {}", first + line + 1));
+        let pages = Pagination::new("pages", self.page, CUSTOMERS, self.size)
+            .noun("customers")
+            .on_page(cx.processor(|this, page, _, cx| this.turn(page, cx)))
+            .on_size(cx.processor(|this, size, _, cx| {
+                this.size = size;
+                this.turn(1, cx);
+            }));
+        // A list fills what it stands in, so it needs a height: here ten lines. More of them on a page scroll.
+        let high = Theme::of(cx).metrics.h_item * 10.;
+        div().flex().flex_col().gap(px(12.)).w(px(700.)).child(div().h(high).child(list)).child(pages)
     }
 }
 // end
@@ -711,11 +731,18 @@ fn main() {
         s.over(114., 48.);
         s.settle(14);
     });
-    let list = m.part("list", (436., 246.), |_, cx| cx.new(Customers::new), |s| {
+    let list = m.part("list", (756., 460.), |_, cx| cx.new(Customers::new), |s| {
         s.press(150., 82.);
         s.over(5., 5.);
     });
     is("a press chooses the line", m.cx.update(|cx| list.read(cx).list.read(cx).chosen()), Some(1));
+    let list = m.part("work-list-keys", (756., 460.), |_, cx| cx.new(Customers::new), |s| s.keys("tab end enter"));
+    is("end and Enter take the last line of the page", m.cx.update(|cx| list.read(cx).list.read(cx).chosen()), Some(9));
+    let list = m.part("work-list-page", (756., 460.), |_, cx| cx.new(Customers::new), |s| {
+        s.press(150., 82.);
+        s.press(712., 418.);
+    });
+    is("the arrow under the list goes on, and nothing is chosen there", m.cx.update(|cx| (list.read(cx).page, list.read(cx).list.read(cx).chosen())), (2, None));
     // Tab comes to the field for the size, then to the arrow back; the arrow keys go along the numbers.
     let pages = m.part("pagination", (728., 92.), |_, cx| cx.new(|_| Pages { page: 4, size: 25 }), NOTHING);
     is("nothing turns by itself", m.cx.update(|cx| pages.read(cx).page), 4);

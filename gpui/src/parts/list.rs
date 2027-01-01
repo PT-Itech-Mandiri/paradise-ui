@@ -158,7 +158,8 @@ pub(super) fn go_with_keys(
     (keys, choose)
 }
 /// Lines to go through with the keys: up, down, page up and down, home and end. Enter, space or the mouse chooses.
-/// Only the lines in sight are made, so a hundred thousand are as quick as ten. Give it a height, or room to grow in.
+/// Give it a height, or room to grow in. More lines than fit come in numbered pages: put a [`crate::Pagination`] under it and
+/// give the [`ListState`] only the lines of one page, with [`ListState::start`] when the page turns.
 #[derive(IntoElement)]
 pub struct List {
     state: Entity<ListState>,

@@ -114,9 +114,13 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   list: {
     title: "List",
-    about: "Lines to choose from, also a hundred thousand of them: only those in sight are made.",
-    size: [436, 246],
-    differs: ["All lines are of the same height.", "Several at once cannot be chosen."],
+    about: "Lines to choose from, in numbered pages. Here they are 100,000 customers.",
+    size: [756, 460],
+    differs: [
+      "The page is yours, as with a table: put a `Pagination` under the list and give it the lines of one page.",
+      "All lines are of the same height.",
+      "Several at once cannot be chosen.",
+    ],
   },
   table: {
     title: "Table",

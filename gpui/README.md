@@ -40,7 +40,7 @@ fn main() {
 Button, icon button, text input, checkbox, switch, radio group, select, card, badge, alert, dialog, popover, menu, tooltip, tabs, list, table, pagination, progress, spinner, toast, sidebar and title bar. Each has a picture and its Rust at https://ui.paradiseperkasa.com/#/gpui.
 
 - `theme::change(cx, |look| look.style = StyleId::Pop)` changes every window at once. `theme::adjust` puts values of your own on top, such as the colour of your company. `theme::calm` takes the movement away.
-- A long list comes in numbered pages: give the table `.pages(Pagination::new("pages", page, total, 10))` and its `ListState` the rows of one page, which `page_rows` counts.
+- A long list comes in numbered pages: give the table `.pages(Pagination::new("pages", page, total, 10))` and its `ListState` the rows of one page, which `page_rows` counts. Under a `List` put the `Pagination` yourself.
 - The fonts (Archivo, Plus Jakarta Sans, Geist Mono) and the icons are in the crate. Nothing has to be installed.
 - Rust 1.100 or newer. On Linux also a C compiler, pkg-config and the development files of fontconfig, xkbcommon, xcb and Wayland.
 
