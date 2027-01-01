@@ -1,5 +1,6 @@
 import * as React from "react";
 import { GPUI_PARTS, gpuiCode, gpuiPicture, type GpuiPart } from "@/docs/gpui";
+import { GPUI_LOADING, GPUI_SCREENS, GPUI_SHELL, gpuiScreenPicture } from "@/docs/gpui-screens";
 import { ITEMS } from "@/docs/items";
 import { ADDRESS } from "@/address";
 import { useLook } from "@/registry/paradise/lib/theme-switch";
@@ -34,6 +35,70 @@ function Picture({ id, part }: { id: string; part: GpuiPart }) {
       decoding="async"
       className="block h-auto max-w-full rounded-[min(var(--r-box),14px)] border border-border"
     />
+  );
+}
+function ScreenPicture({
+  id,
+  title,
+  size,
+}: {
+  id: string;
+  title: string;
+  size: readonly [number, number];
+}) {
+  const { look } = useLook();
+  return (
+    <img
+      src={`${import.meta.env.BASE_URL}${gpuiScreenPicture(id, look.style, look.mode)}`}
+      alt={`${title} drawn by GPUI`}
+      width={size[0]}
+      height={size[1]}
+      loading="lazy"
+      decoding="async"
+      className="block h-auto max-w-full rounded-[min(var(--r-box),14px)] border border-border"
+    />
+  );
+}
+function Screens() {
+  return (
+    <>
+      <section id="gpui-screens" className="flex flex-col gap-3">
+        <Heading>Screens</Heading>
+        <Text>
+          Whole pages made from the parts. They are examples and not part of the crate, so the crate
+          stays small and a screen is yours to change: copy its file, and the app shell below if it
+          uses one. In a clone of the repository, <code>cargo run --example screens</code> in{" "}
+          <code>gpui/</code> shows them in a window.
+        </Text>
+        <Code title="gpui/examples/screens/app_shell.rs" code={GPUI_SHELL} />
+      </section>
+      {GPUI_SCREENS.map((one) => (
+        <section key={one.id} id={`gpui-screen-${one.id}`} className="flex flex-col gap-3">
+          <Heading>{one.title} screen</Heading>
+          <Text className="m-0 max-w-[64ch] text-muted-foreground">{one.about}</Text>
+          <ScreenPicture id={one.id} title={one.title} size={one.size} />
+          <Code title={one.file} code={one.code} />
+          {one.differs.length > 0 && <Lines>{[...one.differs]}</Lines>}
+        </section>
+      ))}
+      <section id="gpui-screen-loading" className="flex flex-col gap-3">
+        <Heading>Loading screens</Heading>
+        <Text>
+          Twelve of them in one file. Give it a value when you know how far the start is, and call
+          done when the app is ready. With less movement asked for, they stand still. They are
+          simpler drawings than on the web.
+        </Text>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {GPUI_LOADING.kinds.map((one) => (
+            <figure key={one.id} className="m-0 flex flex-col gap-1">
+              <ScreenPicture id={one.id} title={`Loading ${one.title}`} size={GPUI_LOADING.size} />
+              <figcaption className="text-sm text-muted-foreground">{one.title}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <Code title="gpui/examples/screens/loading.rs" code={GPUI_LOADING.code} />
+      </section>
+    </>
   );
 }
 const HELLO = `use gpui::prelude::*;
@@ -137,6 +202,7 @@ export default function Gpui() {
           {part.differs.length > 0 && <Lines>{part.differs}</Lines>}
         </section>
       ))}
+      <Screens />
     </article>
   );
 }

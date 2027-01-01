@@ -44,6 +44,19 @@ Button, icon button, text input, checkbox, switch, radio group, select, card, ba
 - The fonts (Archivo, Plus Jakarta Sans, Geist Mono) and the icons are in the crate. Nothing has to be installed.
 - Rust 1.100 or newer. On Linux also a C compiler, pkg-config and the development files of fontconfig, xkbcommon, xcb and Wayland.
 
+## Screens
+
+The web's screens are here too: dashboard, orders, inbox, library, product, quotation, workspace, settings, sign-in, the pipe spec, wallpaper and work item cards, and twelve loading screens. They are examples, so the crate you install stays the parts alone. In a clone of the repository:
+
+```sh
+cd gpui
+cargo run --example screens                     # the dashboard; its sidebar goes to the others
+cargo run --example screens -- quotation        # one screen
+cargo run --example screens -- ../shots all     # pictures of all of them, no display needed
+```
+
+To use one, copy its file from `examples/screens/` into your app, and `app_shell.rs` if it imports it. The data in them is invented and sits at the top of each file. The links between screens do nothing until your app sets the `Navigator` global of `app_shell.rs`.
+
 ## What it does not do
 
 There is no reader of PDF and no video or sound player in GPUI, so `FilePreview` offers those as files, and `Gallery` and `Lightbox` take pictures only. It makes no sounds, so `SoundKey` only holds the choice for your app to use. Elements and pictures cannot be turned, tilted or scaled there, so cards, pages and wrappers that turn or bend on the web move flat. The page of the parts says under each one what else differs from the web.

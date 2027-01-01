@@ -46,7 +46,7 @@ fn view<V: Render>(window: &mut Window, cx: &mut App, make: fn(&mut Window, &mut
     cx.new(|cx| make(window, cx)).into()
 }
 const SCREENS: &[Screen] = &[
-    ("dashboard", (1280., 1900.), |w, cx| view(w, cx, dashboard::Dashboard::new)),
+    ("dashboard", (1280., 2150.), |w, cx| view(w, cx, dashboard::Dashboard::new)),
     ("orders", (1280., 800.), |w, cx| view(w, cx, orders::Orders::new)),
     ("product", (1280., 1300.), |w, cx| view(w, cx, product::Product::new)),
     ("inbox", (1280., 800.), |w, cx| view(w, cx, inbox::Inbox::new)),
@@ -176,5 +176,15 @@ fn draw(to: &str, styles: &str, only: Option<&str>) {
             }
         }
         s.cx.update(|cx| ui::theme::change(cx, |look| *look = Look { mode: Mode::Light, ..Look::default() }));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn every_page_of_the_sidebar_has_a_screen() {
+        for (id, ..) in super::app_shell::PAGES {
+            assert!(super::SCREENS.iter().any(|s| s.0 == id), "no screen for {id}");
+        }
     }
 }

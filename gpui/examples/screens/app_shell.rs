@@ -20,7 +20,7 @@ pub fn go(page: &str, window: &mut Window, cx: &mut App) {
 
 /// The pages of the app: their name in [`go`], their words, their picture and how much waits there.
 /// Replace these with yours.
-const PAGES: [(&str, &str, Icon, Option<&str>); 8] = [
+pub(crate) const PAGES: [(&str, &str, Icon, Option<&str>); 8] = [
     ("dashboard", "Home", Icon::Home, None),
     ("orders", "Orders", Icon::Truck, Some("12")),
     ("product", "Products", Icon::Box, None),
