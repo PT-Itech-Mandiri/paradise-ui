@@ -991,6 +991,24 @@ function code_points(string $text): array
 }
 
 /**
+ * A whole loading screen: app, bar, bolts, circle, count, fill, gauge, logo, loop, outline, steps or welcome. Put it first in
+ * <body>. When the page has drawn, take it away: document.getElementById("pd-loading").dataset.done = "". $label says what is
+ * being done, $name stands where the screen names the app.
+ */
+function loading_screen(string $screen = 'app', ?string $label = null, ?string $name = null, string $from = __DIR__ . '/paradise/loading'): Html
+{
+    $file = "$from/$screen.html";
+    if (!preg_match('/^[a-z]+$/D', $screen) || !is_file($file)) {
+        throw new InvalidArgumentException("There is no loading screen \"$screen\" in $from.");
+    }
+    $page = (string) file_get_contents($file);
+    if ($label !== null) {
+        $page = (string) preg_replace_callback('~(class="pd-says">)[^<]*~', static fn($m) => $m[1] . text($label), $page);
+    }
+    return new Html($name === null ? $page : str_replace('>Your app<', '>' . text($name) . '<', $page));
+}
+
+/**
  * A loader of ours, read from the folder that came with the stylesheet: ring, flange, dots, bar, loop, nut, wheel, gauge, fitting, kawung.
  * $value from 0 to 100 shows how far it is, in ring, bar, gauge and a few others. $theme gives it the colours of the theme.
  */

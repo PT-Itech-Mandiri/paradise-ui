@@ -35,6 +35,8 @@ final class Dom
     }
 }
 const LOADERS = __DIR__ . '/../../docs/loaders';
+/** Made by html/build.ts. */
+const LOADING = __DIR__ . '/../../dist/html/loading';
 $ATTACKS = [
     '<script>alert(1)</script>',
     '"><img src=x onerror=alert(1)>',
@@ -115,6 +117,7 @@ $parts = [
     'avatar' => static fn(string $x) => pd\avatar($x, $x, $x, $x),
     'avatars' => static fn(string $x) => pd\avatars([$x, $x, $x], 2, $x),
     'loader' => static fn(string $x) => pd\loader('ring', $x, 40, $x, true, LOADERS),
+    'loading_screen' => static fn(string $x) => pd\loading_screen('bar', $x, $x, LOADING),
     'input_group' => static fn(string $x) => pd\input_group($x, $x, $x, $x, $x, pd\button($x), $x, $x, placeholder: $x),
     'number_field' => static fn(string $x) => pd\number_field($x, $x, $x, 1, 9, 1, $x, $x, $x, decrease: $x, increase: $x, title: $x, class: $x),
     'otp_field' => static fn(string $x) => pd\otp_field($x, $x, $x, 6, 3, $x, $x, $x, title: $x, class: $x),
@@ -204,7 +207,7 @@ $ok(!str_contains((string) pd\input('a', 'A', wrong: 'No'), 'aria-'), 'words for
 $ok((string) pd\select('n', ['0' => 'None', '1' => 'One'], value: null) === '<select class="pd-select" id="n" name="n"><option value="0">None</option><option value="1">One</option></select>', '0 is not chosen when nothing is', (string) pd\select('n', ['0' => 'None', '1' => 'One'], value: null));
 $ok(str_contains((string) pd\select('n', ['0' => 'None'], value: 0), 'value="0" selected'), '0 can be chosen');
 foreach (['../../cli/package', 'ring/../ring', "ring\n", 'RING', ''] as $x) {
-    foreach (['loader' => static fn() => pd\loader($x, from: LOADERS), 'drawing' => static fn() => pd\drawing($x, LOADERS)] as $name => $make) {
+    foreach (['loading screen' => static fn() => pd\loading_screen($x, from: LOADING), 'loader' => static fn() => pd\loader($x, from: LOADERS), 'drawing' => static fn() => pd\drawing($x, LOADERS)] as $name => $make) {
         try {
             $made = (string) $make();
             $ok(false, "$name takes only a name: " . json_encode($x), $made);
