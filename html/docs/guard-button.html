@@ -1,0 +1,49 @@
+<div
+  class="pd-guard pd-housing"
+  data-wait="5000"
+  data-done="Done"
+  data-cover-open="The cover is open."
+>
+  <div class="pd-guard-plate pd-plate">
+    <div class="pd-guard-well pd-slot">
+      <button class="pd-push pd-paint pd-ring pd-hand pd-finger" type="button" data-tone="red">
+        <span class="pd-push-ground pd-ground" aria-hidden="true"></span>
+        <span class="pd-push-wall" aria-hidden="true"></span>
+        <span class="pd-push-cap">
+          <span class="pd-push-face" aria-hidden="true"></span>
+          <span class="pd-push-shade" aria-hidden="true"></span>
+          <span class="pd-push-words">
+            <span class="pd-push-idle">Cancel order SO-1042</span>
+          </span>
+        </span>
+      </button>
+    </div>
+    <span class="pd-guard-shadow" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="pd-guard-lid pd-paint pd-ring pd-hand"
+      data-tone="ink"
+      aria-expanded="false"
+    >
+      <span class="pd-guard-face">
+        <span class="pd-guard-hatch" aria-hidden="true"></span>
+        <span class="pd-guard-title">Cancel order SO-1042</span>
+        <span class="pd-guard-cover"
+          ><span class="pd-icon" data-icon="chevron-up" aria-hidden="true"></span>Lift to
+          unlock</span
+        >
+      </span>
+      <span class="pd-guard-inside" aria-hidden="true"
+        ><span></span><span></span><span></span
+      ></span>
+    </button>
+    <span class="pd-guard-hinge" aria-hidden="true"><span></span><span></span></span>
+  </div>
+  <span class="pd-guard-said pd-sr-only" role="status"></span>
+</div>
+<script>
+  document.addEventListener("pd:confirm", (event) => {
+    if (event.target.matches(".pd-guard"))
+      event.detail.wait(new Promise((done) => setTimeout(done, 900)));
+  });
+</script>

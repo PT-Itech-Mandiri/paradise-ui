@@ -1,0 +1,42 @@
+<div style="max-width: 24rem; text-align: center">
+  <div class="pd-slide pd-housing pd-slot pd-hand" data-state="locked" data-reset="2200">
+    <input
+      type="range"
+      name="release"
+      min="0"
+      max="100"
+      step="25"
+      value="0"
+      aria-label="Slide to release order"
+      aria-valuetext="Not yet"
+    />
+    <span class="pd-slide-floor" data-tone="red" aria-hidden="true"
+      ><span class="pd-slide-fill"></span
+    ></span>
+    <span class="pd-slide-teeth" aria-hidden="true"
+      ><span></span><span></span><span></span><span></span><span></span><span></span><span></span
+      ><span></span><span></span><span></span
+    ></span>
+    <span class="pd-slide-words" aria-hidden="true"
+      >Slide to release order<span
+        class="pd-icon"
+        data-icon="chevrons-right"
+        aria-hidden="true"
+      ></span
+    ></span>
+    <span class="pd-slide-done" aria-hidden="true"
+      ><span class="pd-sw-tick"><span></span></span>Released</span
+    >
+    <span class="pd-slide-handle pd-paint pd-cap" data-tone="red" aria-hidden="true"
+      ><span class="pd-icon" data-icon="lock" aria-hidden="true"></span
+    ></span>
+    <span class="pd-slide-said pd-sr-only" role="status"></span>
+  </div>
+  <small data-released>0 released</small>
+</div>
+<script>
+  let released = 0;
+  document.addEventListener("pd:unlock", () => {
+    document.querySelector("[data-released]").textContent = `${++released} released`;
+  });
+</script>
