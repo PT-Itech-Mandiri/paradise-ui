@@ -140,7 +140,7 @@ impl RenderOnce for CardFan {
             .iter()
             .enumerate()
             .map(|(i, one)| {
-                let waiting = (dealt.as_millis() as u64) < 26 * i as u64;
+                let waiting = !cx.reduce_motion() && (dealt.as_millis() as u64) < 26 * i as u64;
                 let spread = self.open != waiting;
                 let (x, y, scale) = if spread {
                     places[i]

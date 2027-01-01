@@ -71,12 +71,13 @@ impl RenderOnce for BoltRing {
             *before
         });
         let passed = since((self.id.clone(), "since"), value, Duration::from_millis(16 * 110), window, cx);
+        let calm = cx.reduce_motion();
         let cap = paint(self.tone, &t).cap;
         let bolts: Vec<_> = crosswise(max)
             .into_iter()
             .enumerate()
             .map(|(step, place)| {
-                let wait = Duration::from_millis(step.saturating_sub(from) as u64 * 110);
+                let wait = Duration::from_millis(if calm { 0 } else { step.saturating_sub(from) as u64 * 110 });
                 let tight = if passed >= wait { step < value } else { step < from };
                 let at = spring(
                     (self.id.clone(), format!("bolt-{place}")),
