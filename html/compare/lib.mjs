@@ -11,6 +11,8 @@ import { chromium, firefox } from "playwright-core";
 export const UI = resolve(import.meta.dirname, "../..");
 export const TOOLS = process.env.PD_TOOLS ?? `${homedir()}/code/pb-ui-html-tools`;
 export const OUT = resolve(UI, "out/html");
+/** Where the pages to look at are made. PD_TRY and PD_TOOLS give a run a place of its own beside another. */
+export const TRY = resolve(process.env.PD_TRY ?? join(UI, "dist/html-try"));
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -69,9 +71,9 @@ async function php(dir, port, args = [], version = "php85") {
 export async function serve(...kinds) {
   const stop = [];
   if (kinds.includes("react")) stop.push(await still(`${UI}/dist/compare`, PORT.react));
-  if (kinds.includes("html")) stop.push(await still(`${UI}/dist/html-try/html`, PORT.html));
+  if (kinds.includes("html")) stop.push(await still(`${TRY}/html`, PORT.html));
   if (kinds.includes("php"))
-    stop.push(await php(`${UI}/dist/html-try/php`, PORT.php, [], process.env.PD_PHP ?? "php85"));
+    stop.push(await php(`${TRY}/php`, PORT.php, [], process.env.PD_PHP ?? "php85"));
   if (kinds.includes("blade"))
     stop.push(
       await php(`${TOOLS}/laravel/public`, PORT.blade, [

@@ -135,6 +135,16 @@ async function drawings() {
     );
   return names;
 }
+/** The screens, ready to open. As written they lie one folder beside paradise/, here they lie inside it. */
+function screens() {
+  const from = join(HERE, "screens");
+  mkdirSync(join(OUT, "screens"), { recursive: true });
+  for (const f of readdirSync(from).filter((f) => /\.(html|css|js)$/.test(f)))
+    writeFileSync(
+      join(OUT, "screens", f),
+      readFileSync(join(from, f), "utf8").replaceAll('="../paradise/', '="../'),
+    );
+}
 /** What comes ready as plain HTML in docs/, for PHP and Blade and for who wants a file. */
 function loaders() {
   cpSync(join(HERE, "../docs/loaders"), join(OUT, "loaders"), { recursive: true });
@@ -149,6 +159,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 await drawings();
 loaders();
+screens();
 const head = `/*! Paradise UI ${pkg.version} without React: https://ui.paradiseperkasa.com. Icons: Tabler, MIT. Letters: Archivo, Plus Jakarta Sans, Geist Mono and Newsreader, SIL OFL 1.1. */`;
 const css = [
   head,

@@ -223,6 +223,8 @@ on("change", (e) => {
   tell(box, "pd:change", { chosen: chosenIn(box) });
 });
 SET.push([".pd-data-table", setTable]);
+// Rows that a script takes away change the body only, so it counts as part of the table.
+SET.push([".pd-data-table .pd-table > tbody", (b) => setTable(b.closest(".pd-data-table"))]);
 
 // ---- Tags: they come, and those that are taken away close their room
 const tagLists = new WeakSet();
