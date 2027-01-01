@@ -10,7 +10,11 @@ index = "sparse+https://ui.paradiseperkasa.com/cargo/"
 # Cargo.toml
 [dependencies]
 gpui = { version = "=0.3.0", default-features = false }
-gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11"] }
+gpui_platform = { version = "=0.3.0", default-features = false, features = [
+  "font-kit",
+  "wayland",
+  "x11",
+] }
 paradise-gpui = { version = "0.1.0", registry = "paradise" }
 ```
 

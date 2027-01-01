@@ -94,7 +94,10 @@ function installed(root: string, name: string) {
   }
 }
 /** With `changes` it is the project as it will be once they are written. */
-export function project(folder: string, changes?: ReadonlyMap<string, string | Uint8Array | null>): Project {
+export function project(
+  folder: string,
+  changes?: ReadonlyMap<string, string | Uint8Array | null>,
+): Project {
   const root = resolve(folder);
   const has = (f: string) =>
     changes?.has(f) ? changes.get(f) !== null : existsSync(join(root, f));

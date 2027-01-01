@@ -19,7 +19,12 @@ gpui-base = "=1.2.0"
 
 [dev-dependencies]
 gpui = { version = "=0.3.0", default-features = false, features = ["test-support"] }
-gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11", "test-support"] }
+gpui_platform = { version = "=0.3.0", default-features = false, features = [
+  "font-kit",
+  "wayland",
+  "x11",
+  "test-support",
+] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 
 [profile.dev]
