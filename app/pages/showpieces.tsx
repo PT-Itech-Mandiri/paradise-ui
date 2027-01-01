@@ -13,6 +13,7 @@ const HIGH: Record<string, number> = {
   "card-inspector": 330,
   "card-fan": 480,
   "card-stack": 560,
+  "swipe-deck": 600,
   "medal-reveal": 560,
   "count-up": 300,
   "use-celebrate": 220,

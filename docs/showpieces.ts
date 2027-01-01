@@ -123,6 +123,19 @@ export const SHOWPIECES: Record<string, ItemDoc> = {
       ["onMoment", "(lift | under | land) => void", "", "For sounds of your own"],
     ],
   ),
+  "swipe-deck": piece(
+    "Swipe deck",
+    "A deck to decide on, card by card. Throw it right to keep it or left to let it go, and take the last choice back.",
+    [
+      ["label", "string", "", "What the deck is, read aloud"],
+      ["cards", "DeckCard[]", "", "id, name and face"],
+      ["left, right", "string", "Pass, Keep", "What it means to throw it to either side"],
+      ["onDecide, onUndo", "({ id, side }) => void", "", ""],
+      ["done", "ReactNode | (choices) => ReactNode", "", "What is there when all are decided"],
+      ["ratio", "number", "5 / 7", "Width of a card for a height of 1"],
+      ["size", "number", "248", "Widest card in pixels"],
+    ],
+  ),
   "medal-reveal": piece(
     "Medal reveal",
     "A medal that drops on its ribbon, swings and comes to rest. Push it and it swings again.",
