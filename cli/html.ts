@@ -21,6 +21,11 @@ export type HtmlData = {
       blade: string[];
     }
   >;
+  /** The screens by name, with their files in `screens/` and the Blade components they write. */
+  screens: Record<
+    string,
+    { title: string; about: string; notes: string[]; files: string[]; blade: string[] }
+  >;
   /** Every Blade component by name, `menu/item`, with the others it writes. */
   blade: Record<string, { file: string; uses: string[] }>;
 };
@@ -55,7 +60,7 @@ function same(c: Context, file: string, next: string | Uint8Array) {
 export function putParadise(c: Context, to: string, pictures = to) {
   for (const [f, data] of all("paradise")) {
     if (f.endsWith(".d.ts")) continue;
-    const at = /^(drawings|loaders)\//.test(f) ? pictures : to;
+    const at = /^(drawings|loaders|loading)\//.test(f) ? pictures : to;
     if (!same(c, at + f, data)) c.put(at + f, data);
   }
 }
@@ -83,8 +88,64 @@ function known(name: string) {
   );
 }
 const COMPONENTS = "resources/views/components/pd/";
+const screenFile = (f: string) => readFileSync(join(ROOT(), "screens", f), "utf8");
+/** A file of a screen. What somebody changed stays, and they hear of it. */
+function putOwn(c: Context, to: string, text: string, kept: string[]) {
+  if (same(c, to, text)) return;
+  if (c.has(to)) kept.push(to);
+  else c.put(to, text);
+}
+function tellKept(c: Context, kept: string[]) {
+  if (!kept.length) return;
+  c.say(
+    `NOT replaced, because they were changed here or come from an older version: ${kept.join(", ")}`,
+  );
+  c.say("To take ours of one of them, delete it and run this again");
+  process.exitCode = 2;
+}
+/** Screens as pages of their own, in screens/ beside the paradise folder that `setup` has put in. */
+export function putScreens(c: Context, names: string[], kind: "html" | "php") {
+  const base =
+    ["public/", "src/", ""].find((d) => c.has(`${d}paradise/paradise.css`)) ?? ("" as string);
+  const kept: string[] = [];
+  const wrote = new Set<string>();
+  for (const id of names) {
+    const all = loadHtml().screens[id]?.files ?? [];
+    for (const f of all) {
+      if (f.endsWith(".blade.php")) continue;
+      // The PHP page makes its own HTML, and the HTML page needs no PHP.
+      if (f.endsWith(kind === "php" ? ".html" : ".php")) continue;
+      putOwn(c, `${base}screens/${f}`, screenFile(f), kept);
+      wrote.add(`${base}screens/${f}`);
+    }
+  }
+  c.say(`put in: ${[...wrote].sort().join(", ")}`);
+  tellKept(c, kept);
+}
+/** Screens in a Laravel app: the view, the frame, their style and script, and a line to route each. */
+export function putBladeScreens(c: Context, names: string[]) {
+  const kept: string[] = [];
+  for (const id of names) {
+    for (const f of loadHtml().screens[id]?.files ?? []) {
+      const to =
+        f === "_frame.blade.php"
+          ? "resources/views/components/screen/frame.blade.php"
+          : f.endsWith(".blade.php")
+            ? `resources/views/screens/${f}`
+            : /\.(css|js)$/.test(f)
+              ? `public/paradise/screens/${f}`
+              : null;
+      if (to) putOwn(c, to, screenFile(f), kept);
+    }
+  }
+  c.say(
+    `Route ${names.length > 1 ? "them" : "it"} in routes/web.php:\n${names.map((id) => `  Route::view('/screens/${id}', 'screens.${id}');`).join("\n")}`,
+  );
+  tellKept(c, kept);
+}
+export const isScreen = (name: string) => Object.hasOwn(loadHtml().screens, name);
 /** Blade components by part, with what they write themselves. Without names all of them. One that was changed stays. */
-export function putBlade(c: Context, names?: string[]) {
+export function putBlade(c: Context, names?: string[], also: string[] = []) {
   const d = loadHtml();
   const want = new Set<string>(["head"]);
   const add = (n: string) => {
@@ -94,6 +155,7 @@ export function putBlade(c: Context, names?: string[]) {
   };
   if (!names) Object.keys(d.blade).forEach(add);
   else for (const n of names) known(n).blade.forEach(add);
+  also.forEach(add);
   const files = all("blade");
   const wrote: string[] = [];
   const kept: string[] = [];
@@ -204,18 +266,44 @@ export function wordsHtml(
 /** What `list` and `show` say where the parts are classes, functions or Blade components. */
 export function listHtml() {
   const d = loadHtml();
-  return Object.entries(d.groups)
-    .map(([g, label]) =>
+  const line = ([n, p]: [string, { about: string }]) => `  ${n.padEnd(22)} ${p.about}`;
+  return [
+    ...Object.entries(d.groups).map(([g, label]) =>
       [
         `\n${label}`,
         ...Object.entries(d.parts)
           .filter(([, p]) => p.group === g)
-          .map(([n, p]) => `  ${n.padEnd(22)} ${p.about}`),
+          .map(line),
       ].join("\n"),
-    )
-    .join("\n");
+    ),
+    ["\nScreens", ...Object.entries(d.screens).map(line)].join("\n"),
+  ].join("\n");
 }
 export function showHtml(name: string, kind: Kind) {
+  const screen = loadHtml().screens[name];
+  if (screen) {
+    const end = { html: ".html", php: ".php", blade: ".blade.php" }[kind];
+    const own = screen.files.filter(
+      (f) => f === name + end || f === `${name}.css` || f === `${name}.js`,
+    );
+    return [
+      `### ${screen.title}`,
+      "",
+      screen.about,
+      "",
+      ...screen.notes.map((n) => `- ${n}`),
+      "",
+      `It needs more files than these: "paradise-ui add ${name}" puts them all in.`,
+      "",
+      ...own.flatMap((f) => [
+        `${f}:`,
+        `\`\`\`${f.split(".").at(-1)}`,
+        screenFile(f).trimEnd(),
+        "```",
+        "",
+      ]),
+    ].join("\n");
+  }
   const p = known(name);
   const code = { html: p.html, php: p.php, blade: p.bladeCode }[kind];
   return [
@@ -235,10 +323,19 @@ export function showHtml(name: string, kind: Kind) {
 export const kindOf = (id: string): Kind =>
   id === "php" ? "php" : id === "laravel-blade" || id === "livewire" ? "blade" : "html";
 /** For `add` where everything is in the stylesheet already. */
-export function addHtml(c: Context, names: string[], setup: (c: Context) => void) {
-  names.forEach(known);
+export function addHtml(
+  c: Context,
+  names: string[],
+  setup: (c: Context) => void,
+  kind: "html" | "php" = "html",
+) {
+  const screens = names.filter(isScreen);
+  const parts = names.filter((n) => !isScreen(n));
+  parts.forEach(known);
   setup(c);
-  c.say(
-    `${names.join(", ")}: in paradise.css and paradise.js already. "paradise-ui show ${names.join(" ")}" has the lines to copy.`,
-  );
+  if (screens.length) putScreens(c, screens, kind);
+  if (parts.length)
+    c.say(
+      `${parts.join(", ")}: in paradise.css and paradise.js already. "paradise-ui show ${parts.join(" ")}" has the lines to copy.`,
+    );
 }

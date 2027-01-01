@@ -4,7 +4,13 @@ import { ADDRESS } from "@/address";
 import { FRAMEWORKS } from "@/cli/frameworks";
 import { GROUPS, ITEMS } from "@/docs/items";
 import { ICONS } from "@/html/icons";
-import { HTML_GROUPS, HTML_PARTS, type HtmlPart } from "@/html/items";
+import {
+  HTML_GROUPS,
+  HTML_PARTS,
+  HTML_SCREENS,
+  type HtmlPart,
+  type HtmlScreen,
+} from "@/html/items";
 import { useLook } from "@/registry/paradise/lib/theme-switch";
 import { Button } from "@/registry/paradise/ui/button";
 import { Card, CardBody, CardHeader, CardText, CardTitle } from "@/registry/paradise/ui/card";
@@ -25,6 +31,10 @@ import { Code, Copy, CopyButton, Ours, ToolPicker } from "../code";
 import { PICTURES } from "./html-icons";
 
 const CODE = import.meta.glob<string>("../../html/docs/*.{html,php}", {
+  query: "?raw",
+  import: "default",
+});
+const SCREEN_CODE = import.meta.glob<string>("../../html/screens/*.{html,php}", {
   query: "?raw",
   import: "default",
 });
@@ -150,13 +160,22 @@ const ROOM: Record<string, number> = {
   "description-list": 240,
 };
 /** The part itself, without React, in a page of its own. It wears the look at the top of this page. */
-function Preview({ id, title }: { id: string; title: string }) {
+function Preview({
+  id,
+  title,
+  screen = false,
+}: {
+  id: string;
+  title: string;
+  /** A whole screen, as high as a window: it scrolls in itself. */
+  screen?: boolean;
+}) {
   const { look } = useLook();
   const ref = React.useRef<HTMLIFrameElement>(null);
   const [there, setThere] = React.useState<boolean | null>(null);
   const [ready, setReady] = React.useState(false);
-  const [height, setHeight] = React.useState(ROOM[id] ?? 200);
-  const page = `${HOME}parts/${id}.html`;
+  const [height, setHeight] = React.useState(screen ? 640 : (ROOM[id] ?? 200));
+  const page = `${HOME}${screen ? "screens" : "parts"}/${id}.html`;
   React.useEffect(() => {
     let here = true;
     void fetch(page, { method: "HEAD" }).then(
@@ -178,11 +197,11 @@ function Preview({ id, title }: { id: string; title: string }) {
   }, [look, ready]);
   React.useEffect(() => {
     const body = ref.current?.contentDocument?.body;
-    if (!ready || !body) return;
+    if (screen || !ready || !body) return;
     const size = new ResizeObserver(() => setHeight(Math.max(ROOM[id] ?? 0, body.offsetHeight)));
     size.observe(body);
     return () => size.disconnect();
-  }, [ready, id]);
+  }, [ready, id, screen]);
   return (
     <div className="relative overflow-hidden rounded-[min(var(--r-box),18px)] border border-edge bg-background">
       {there === false ? (
@@ -202,7 +221,7 @@ function Preview({ id, title }: { id: string; title: string }) {
               onLoad={(e) => {
                 // As high as the part is before anybody sees it, so nothing under it jumps.
                 const body = e.currentTarget.contentDocument?.body;
-                setHeight(Math.max(ROOM[id] ?? 0, body?.offsetHeight ?? 200));
+                if (!screen) setHeight(Math.max(ROOM[id] ?? 0, body?.offsetHeight ?? 200));
                 setReady(true);
               }}
               style={{ height }}
@@ -288,6 +307,60 @@ function Part({ id, part }: { id: string; part: HtmlPart }) {
         <>
           <Heading>Good to know</Heading>
           <Lines of={part.notes} />
+        </>
+      )}
+    </article>
+  );
+}
+
+function Screen({ id, screen }: { id: string; screen: HtmlScreen }) {
+  const [kind, setKind] = useKind();
+  const [code, setCode] = React.useState<Partial<Record<Kind, string>>>({});
+  React.useEffect(() => {
+    let here = true;
+    for (const k of KINDS)
+      void SCREEN_CODE[`../../html/screens/${id}.${k.end}`]?.().then(
+        (text) => here && setCode((c) => ({ ...c, [k.value]: text })),
+      );
+    return () => {
+      here = false;
+    };
+  }, [id]);
+  return (
+    <article className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+      <header>
+        <h1 className="m-0 font-heading text-3xl font-(weight:--w-title) tracking-(--track-title)">
+          {screen.title}
+        </h1>
+        <P className="mt-1 mb-0 max-w-[64ch] text-lg text-muted-foreground">{screen.about}</P>
+        <p className="mt-2 mb-0 flex flex-wrap gap-x-4 gap-y-1">
+          <Link href="#/html">All parts without React</Link>
+          <Link href={`${HOME}screens/${id}.html`}>This one alone on a page</Link>
+        </p>
+      </header>
+      <Preview id={id} title={screen.title} screen />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="m-0 font-heading text-lg font-(weight:--w-title) tracking-(--track-title)">
+          Copy it
+        </h2>
+        <SegmentedControl
+          size="sm"
+          label="Written in"
+          value={kind}
+          onValueChange={setKind}
+          options={KINDS}
+        />
+      </div>
+      <P className="m-0 text-sm text-muted-foreground">
+        A screen has a style and a script of its own, and shares a frame with the others. The
+        command puts in everything it needs:
+      </P>
+      <Ours run={`add ${id}`} />
+      <Code code={code[kind] ?? ""} />
+      {screen.notes.length > 0 && (
+        <>
+          <Heading>Good to know</Heading>
+          <Lines of={screen.notes} />
         </>
       )}
     </article>
@@ -472,6 +545,22 @@ function All() {
       <Code code={VUE} />
       <Heading>Svelte</Heading>
       <Code code={SVELTE} />
+      <section className="flex flex-col gap-3">
+        <Heading>Screens</Heading>
+        <Card>
+          <List>
+            {Object.entries(HTML_SCREENS).map(([id, s]) => (
+              <ListRow
+                key={id}
+                title={s.title}
+                text={s.about}
+                render={<a href={`#/html/${id}`} />}
+                chevron
+              />
+            ))}
+          </List>
+        </Card>
+      </section>
       {HTML_GROUPS.map((group) => (
         <section key={group} className="flex flex-col gap-3">
           <Heading>{GROUPS[group]}</Heading>
@@ -495,7 +584,9 @@ function All() {
       <Heading>A page that loads</Heading>
       <P>
         Loaders and whole loading screens are plain files with no script:{" "}
-        <Link href="#/loading">choose one</Link>.
+        <Link href="#/loading">choose one</Link>. In PHP that is{" "}
+        <code className="font-mono text-[0.9em]">{"pd\\loading_screen('bar')"}</code>, in Blade{" "}
+        <code className="font-mono text-[0.9em]">{'<x-pd.loading-screen screen="bar" />'}</code>.
       </P>
       <Heading>The script</Heading>
       <P>Buttons open dialogs and menus by themselves. This is for your own script.</P>
@@ -538,6 +629,8 @@ function All() {
 export default function Html({ id }: { id: string }) {
   const part = HTML_PARTS[id];
   if (part) return <Part key={id} id={id} part={part} />;
+  const screen = HTML_SCREENS[id];
+  if (screen) return <Screen key={id} id={id} screen={screen} />;
   if (id)
     return (
       <Empty
