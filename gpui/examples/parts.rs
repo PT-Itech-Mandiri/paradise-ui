@@ -688,7 +688,16 @@ fn main() {
     is("a second press turns the order round", m.cx.update(|cx| table.read(cx).way), Some(Sort::Down));
     is("end and Enter take the last row", m.cx.update(|cx| table.read(cx).list.read(cx).chosen()), Some(99_999));
 
-    m.part("toast", (460., 200.), |_, cx| cx.new(|_| SendOrder), |s| s.press(80., 48.));
+    // It goes after five seconds, so each look gets its own.
+    let looks = m.looks.clone();
+    for look in &looks {
+        m.looks = vec![*look];
+        m.part("toast", (460., 200.), |_, cx| cx.new(|_| SendOrder), |s| {
+            s.press(80., 48.);
+            s.over(5., 5.);
+        });
+    }
+    m.looks = looks;
     m.part("work-toast-over", (460., 230.), |_, cx| cx.new(|_| SendOrder), |s| {
         s.press(80., 48.);
         s.over(250., 180.);
