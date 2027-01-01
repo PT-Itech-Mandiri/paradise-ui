@@ -13,8 +13,8 @@ export type SpringTabOption = {
   badge?: string | number;
 };
 /** The end of the cap in front of the move is on a stiff spring, the one behind on a soft one: it stretches and catches up. */
-const FRONT = { stiffness: 900, damping: 42 };
-const BACK = { stiffness: 340, damping: 27 };
+const FRONT = { stiffness: 900, damping: 56 };
+const BACK = { stiffness: 420, damping: 40 };
 const END = 14;
 
 /**
@@ -46,7 +46,11 @@ export function SpringTabs({
   const at = React.useRef({ l: 0, r: 0 });
   const play = useFeel();
   const draw = () => {
-    const { l, r } = at.current;
+    // Held inside the tray, also when it is sent back half way with all its speed.
+    const pad = 4;
+    const wide = list.current?.clientWidth || Number.POSITIVE_INFINITY;
+    const l = Math.max(pad, Math.min(at.current.l, wide - pad - END * 2));
+    const r = Math.max(l + END * 2, Math.min(at.current.r, wide - pad));
     if (left.current) left.current.style.transform = `translate3d(${l.toFixed(2)}px, 0, 0)`;
     if (right.current)
       right.current.style.transform = `translate3d(${(r - END).toFixed(2)}px, 0, 0)`;
@@ -68,6 +72,8 @@ export function SpringTabs({
       if (!tab) return;
       const [l, r] = [tab.offsetLeft, tab.offsetLeft + tab.offsetWidth];
       const onward = l > sl.target;
+      // A list that has wrapped: to another row it goes at once, not across the words.
+      now ||= left.current?.style.top !== `${tab.offsetTop}px`;
       sl.to(l, { now, set: onward ? BACK : FRONT });
       sr.to(r, { now, set: onward ? FRONT : BACK });
       for (const end of [left, middle, right])

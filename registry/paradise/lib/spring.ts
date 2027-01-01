@@ -2,12 +2,15 @@
 import * as React from "react";
 
 export type SpringSet = { stiffness?: number; damping?: number; mass?: number };
-/** Ready ones. `press` answers at once, `pop` goes a little too far, `roll` turns heavy things. */
+/**
+ * Ready ones. `press` answers at once, `pop` settles with a hint of life, `roll` turns heavy things. None goes more than a few
+ * hundredths past its goal, or a cap flies out of its slot: keep `damping / (2 * sqrt(stiffness * mass))` at 0.75 or more.
+ */
 export const SPRINGS = {
-  press: { stiffness: 1400, damping: 62 },
-  pop: { stiffness: 620, damping: 20 },
-  roll: { stiffness: 260, damping: 25 },
-  follow: { stiffness: 520, damping: 34 },
+  press: { stiffness: 1400, damping: 70 },
+  pop: { stiffness: 620, damping: 39 },
+  roll: { stiffness: 260, damping: 29 },
+  follow: { stiffness: 520, damping: 42 },
 } as const satisfies Record<string, SpringSet>;
 /** One step of a spring. Short steps keep a stiff one from blowing up when a frame is late. */
 export function step(
@@ -81,8 +84,8 @@ export class Spring {
     this.#frame = 0;
   }
   readonly #tick = (now: number) => {
-    // A tab that was away does not leap.
-    const dt = (Math.min((now - this.#last) / 1000, 0.05) || 1 / 120) / this.#tempo;
+    // A tab that was away does not leap, and a frame that began before we asked does not run the spring backwards.
+    const dt = (Math.max(0, Math.min((now - this.#last) / 1000, 0.05)) || 1 / 120) / this.#tempo;
     this.#last = now;
     [this.at, this.speed] = step(this.at, this.speed, this.target, dt, this.set);
     const still = Math.abs(this.at - this.target) < 0.0008 && Math.abs(this.speed) < 0.004;

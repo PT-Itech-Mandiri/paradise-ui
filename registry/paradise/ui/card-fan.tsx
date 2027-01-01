@@ -60,7 +60,7 @@ export function fanAt(n: number, room: number, card: Size, x: number): number | 
   if (!n || x < first - 14 || x > -first + 14) return null;
   return Math.max(0, Math.min(n - 1, Math.floor((x - first) / Math.max(1, step))));
 }
-const GO = { stiffness: 340, damping: 27 };
+const GO = { stiffness: 340, damping: 31 };
 
 /**
  * A hand of cards. It spreads out when it comes into sight; the one you point at rises and the others make room. Slide a finger
@@ -253,7 +253,7 @@ function Dealt({
   React.useLayoutEffect(() => {
     const fresh = dealt.current !== deal;
     dealt.current = deal;
-    const go = () => m.to(place, { set: fresh ? { stiffness: 170, damping: 19 } : GO });
+    const go = () => m.to(place, { set: fresh ? { stiffness: 170, damping: 22 } : GO });
     // One after the other when the hand is dealt or gathered, all at once in between.
     if (!fresh || !wait || calm()) return go();
     const t = setTimeout(go, wait);

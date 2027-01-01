@@ -197,7 +197,7 @@ export function StampPad<Value extends string>({
   const field = React.useRef<HTMLDivElement>(null);
   const paper = React.useRef<HTMLDivElement>(null);
   const play = useFeel();
-  const jolt = useSpring(0, { stiffness: 900, damping: 22 }, (at) => {
+  const jolt = useSpring(0, { stiffness: 900, damping: 36 }, (at) => {
     if (paper.current)
       paper.current.style.transform = `translate3d(0, ${(at * 3).toFixed(2)}px, 0) rotate(${(at * -0.25).toFixed(3)}deg)`;
   });

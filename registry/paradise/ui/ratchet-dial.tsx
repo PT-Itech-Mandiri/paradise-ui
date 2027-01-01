@@ -67,7 +67,7 @@ export function RatchetDial({
   const knob = React.useRef<SVGGElement>(null);
   const side = React.useRef<SVGGElement>(null);
   const play = useFeel();
-  const spring = useSpring(angle(value), { stiffness: 900, damping: 30 }, (at) => {
+  const spring = useSpring(angle(value), { stiffness: 900, damping: 48 }, (at) => {
     for (const el of [knob.current, side.current])
       if (el) el.style.transform = `rotate(${at.toFixed(2)}deg)`;
   });

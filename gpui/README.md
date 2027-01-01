@@ -15,7 +15,7 @@ gpui_platform = { version = "=0.3.0", default-features = false, features = [
   "wayland",
   "x11",
 ] }
-paradise-gpui = { version = "0.1.0", registry = "paradise" }
+paradise-gpui = { version = "0.1.1", registry = "paradise" }
 ```
 
 ```rust

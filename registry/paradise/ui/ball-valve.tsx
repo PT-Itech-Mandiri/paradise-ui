@@ -10,7 +10,7 @@ import { calm, useSpring } from "@/registry/paradise/lib/spring";
 /** Both words lie on each other, so the longer one keeps the room. */
 const HINT = "col-start-1 row-start-1 text-center transition-opacity duration-(--m-fast)";
 
-const TURN = { stiffness: 300, damping: 21 };
+const TURN = { stiffness: 300, damping: 31 };
 const HELD = { stiffness: 1500, damping: 70 };
 const round = (a: number, b: number) => ((b - a + 540) % 360) - 180;
 

@@ -56,7 +56,7 @@ export function TearTicket({
   const later = React.useRef(0);
   const play = useFeel();
   // 0 whole, 1 hanging by the last hole, and from 1 to 2 it falls.
-  const rip = useSpring(defaultTorn ? 2 : 0, { stiffness: 300, damping: 24 }, (at) => {
+  const rip = useSpring(defaultTorn ? 2 : 0, { stiffness: 300, damping: 30 }, (at) => {
     const s = stub.current;
     if (!s) return;
     const [r, f] = [Math.max(-0.03, Math.min(1, at)), Math.max(0, at - 1)];
@@ -98,7 +98,7 @@ export function TearTicket({
     end: ({ moved, vy }) => {
       if (!moved) return;
       if (rip.target + vy * 0.00035 > 0.62) tear();
-      else rip.to(0, { set: { stiffness: 260, damping: 15 } });
+      else rip.to(0, { set: { stiffness: 260, damping: 27 } });
     },
   });
   return (
@@ -116,7 +116,7 @@ export function TearTicket({
         <span
           aria-hidden
           className={cn(
-            "absolute right-4 bottom-4 flex -rotate-8 items-center gap-1 rounded-[5px] border-[2.5px] border-success px-2 py-0.5 text-sm font-extrabold text-success transition-[opacity,scale] duration-(--m-fast) ease-[cubic-bezier(0.2,1.3,0.4,1)] motion-reduce:transition-none",
+            "absolute right-4 bottom-4 flex -rotate-8 items-center gap-1 rounded-[5px] border-[2.5px] border-success px-2 py-0.5 text-sm font-extrabold text-success transition-[opacity,scale] duration-(--m-fast) ease-[cubic-bezier(0.2,1,0.4,1)] motion-reduce:transition-none",
             !torn && "scale-150 opacity-0",
           )}
         >

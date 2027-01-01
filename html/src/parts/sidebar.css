@@ -10,27 +10,10 @@
   width: 100%;
   min-height: 100dvh;
   overflow-x: clip;
-  /* What the page glides away from. */
-  &::before {
-    content: none;
-    position: absolute;
-    z-index: -1;
-    inset: 0 auto 0 0;
-    width: var(--pd-floor);
-    background: var(--sidebar);
-  }
-  &[data-moving]::before {
-    content: "";
-  }
 }
 .pd-shell-page {
   flex: 1;
   min-width: 0;
-  [data-moving] > & {
-    position: relative;
-    outline: 1px solid var(--sidebar-border);
-    background: var(--background);
-  }
 }
 .pd-sidebar {
   --ring: var(--sidebar-ring);
@@ -56,6 +39,9 @@
   outline: none;
 }
 .pd-sidebar-header {
+  flex-shrink: 0;
+  overflow: hidden;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -81,12 +67,18 @@
   font-size: var(--fs-small);
   font-weight: 600;
   opacity: 0.75;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity var(--m-glide);
 }
 .pd-sidebar-item {
   position: relative;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.625rem;
+  overflow: hidden;
+  white-space: nowrap;
   min-height: var(--h-item);
   padding-inline: 0.625rem;
   border-radius: min(var(--r-control), 12px);
@@ -149,22 +141,21 @@
     min-height: 2.75rem;
   }
 }
+/* Folding, the width glides and the words are cut by the edge while they fade. The pictures stay where they are. */
 @media (width >= 48rem) {
+  .pd-sidebar {
+    overflow-x: hidden;
+    transition: width var(--m-glide) var(--ease-glide);
+  }
+  .pd-sidebar-item > :is(span:not(.pd-icon), .pd-badge) {
+    transition: opacity var(--m-glide);
+  }
   [data-sidebar="narrow"] .pd-sidebar {
     width: calc(var(--h-md) + 1.5rem);
-    & .pd-sidebar-header {
-      justify-content: center;
-      padding-inline: 0;
+    & .pd-sidebar-item > :is(span:not(.pd-icon), .pd-badge),
+    & .pd-sidebar-label {
+      opacity: 0;
     }
-    & .pd-sidebar-item {
-      justify-content: center;
-      padding-inline: 0;
-      & > .pd-badge {
-        display: none;
-      }
-    }
-    & .pd-sidebar-item > span:not(.pd-icon, .pd-badge),
-    & .pd-sidebar-label,
     & .pd-sidebar-wide {
       position: absolute;
       width: 1px;

@@ -341,3 +341,17 @@ test("a look that somebody chose fades, the system going dark does not", () => {
   agent.mockRestore();
   Reflect.deleteProperty(document, "startViewTransition");
 });
+
+test("no ready spring goes far past its goal, and a frame older than the request runs nothing backwards", () => {
+  for (const s of Object.values(SPRINGS))
+    expect(s.damping / (2 * Math.sqrt(s.stiffness))).toBeGreaterThanOrEqual(0.75);
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => frames.push(f));
+  const at: number[] = [];
+  const spring = new Spring(0, SPRINGS.press, (x) => at.push(x));
+  spring.to(1, { kick: 5 });
+  frames.shift()?.(performance.now() - 50);
+  expect(at.at(-1)).toBeGreaterThanOrEqual(0);
+  spring.stop();
+  vi.unstubAllGlobals();
+});

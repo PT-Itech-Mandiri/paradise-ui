@@ -94,8 +94,8 @@ export class Springs<K extends string> {
     rest?.();
   }
   readonly #tick = (now: number) => {
-    // A tab that was away does not leap.
-    const dt = Math.min((now - this.#last) / 1000, 0.05) || 1 / 120;
+    // A tab that was away does not leap, and a frame that began before we asked does not run backwards.
+    const dt = Math.max(0, Math.min((now - this.#last) / 1000, 0.05)) || 1 / 120;
     this.#last = now;
     let still = true;
     for (const k of this.#keys) {

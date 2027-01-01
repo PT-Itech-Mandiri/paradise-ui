@@ -6,7 +6,7 @@ import { Turn } from "@/registry/paradise/lib/motion";
 import { housing, paint, TONE, type Tone } from "@/registry/paradise/lib/paint";
 import { useSpring } from "@/registry/paradise/lib/spring";
 
-const DRIVE = { stiffness: 150, damping: 17 };
+const DRIVE = { stiffness: 150, damping: 21 };
 /** The order a fitter takes: the next bolt is the one furthest from all that are tight, so the flange closes evenly. */
 export function crosswise(n: number): number[] {
   const apart = (a: number, b: number) => Math.min(Math.abs(a - b), n - Math.abs(a - b));

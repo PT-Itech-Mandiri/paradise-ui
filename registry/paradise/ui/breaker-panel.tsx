@@ -18,7 +18,7 @@ export type Breaker = {
   tripped?: string;
   disabled?: boolean;
 };
-const THROW = { stiffness: 900, damping: 30 };
+const THROW = { stiffness: 900, damping: 48 };
 const HELD = { stiffness: 1600, damping: 70 };
 const WAY = 30;
 
@@ -58,7 +58,7 @@ function Handle({
   }, [rest, tripped, go, play]);
   const flip = (to: boolean) => {
     // A tripped one has to go back to 0 first. One hand does both, and it is heard twice.
-    if (tripped) go.to(1, { set: THROW, kick: -46 });
+    if (tripped) go.to(1, { set: THROW, kick: -20 });
     else go.to(to ? 1 : 0, { set: THROW });
     play(to ? (big ? "lever" : "latch") : big ? "trip" : "release", { at: big ? 0.25 : 0.4 });
     onThrow(to);

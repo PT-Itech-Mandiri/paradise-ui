@@ -18,7 +18,7 @@ import { calm, useSpring } from "@/registry/paradise/lib/spring";
 /** The cord hangs this long, and trips the switch when it is pulled this much further. */
 const LONG = 62;
 const TRIP = 34;
-const SNAP = { stiffness: 420, damping: 14 };
+const SNAP = { stiffness: 420, damping: 32 };
 const HELD = { stiffness: 1500, damping: 70 };
 
 /**

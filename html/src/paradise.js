@@ -585,11 +585,8 @@
     for (const s of document.querySelectorAll(".pd-sidebar:popover-open")) s.hidePopover();
     sides();
   });
-  // The page is laid out once, for the new width, and then glides there over the sidebar.
-  function turnSide(shell) {
-    const page = shell?.querySelector(":scope > .pd-shell-page");
-    const from = page ? page.getBoundingClientRect().left : 0;
-    for (const a of page?.getAnimations() ?? []) a.cancel();
+  // The stylesheet glides the width.
+  function turnSide() {
     fold(!root.dataset.sidebar);
     try {
       localStorage.setItem(SIDE, root.dataset.sidebar ?? "wide");
@@ -597,13 +594,6 @@
       // It still folds.
     }
     sides();
-    if (!page) return;
-    const to = page.getBoundingClientRect().left;
-    const run = play(page, { transform: [`translateX(${from - to}px)`, "none"] });
-    if (!run) return;
-    shell.style.setProperty("--pd-floor", `${Math.max(from, to)}px`);
-    shell.dataset.moving = "";
-    run.onfinish = () => delete shell.dataset.moving;
   }
   on(
     "click",
@@ -611,7 +601,7 @@
       const b = up(e, "[data-pd-sidebar]");
       if (b && wide.matches) {
         e.preventDefault();
-        turnSide(document.querySelector(".pd-shell"));
+        turnSide();
       }
       if (up(e, ".pd-sidebar a[href]")) close(up(e, ".pd-sidebar"));
     },

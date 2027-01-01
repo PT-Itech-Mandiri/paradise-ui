@@ -18,7 +18,7 @@ import { useSpring } from "@/registry/paradise/lib/spring";
 
 const RIB = "h-[2.5px] w-7 rounded-full bg-(--wall) shadow-[0_1px_0_var(--rim)]";
 
-const FALL = { stiffness: 520, damping: 25 };
+const FALL = { stiffness: 520, damping: 40 };
 /** Half the way of the grip, and of the arm where it comes out of the slot: it turns on an axle below the plate. */
 const REACH = 66;
 const ROOT = 40;
@@ -102,7 +102,7 @@ export function ThrottleLever<Value extends string>({
       const n = Math.round(raw * last);
       go(n);
       // The notch holds it: it follows the finger only a third of the way until it jumps to the next.
-      lever.to(n / last + (raw - n / last) * 0.45, { set: { stiffness: 1300, damping: 50 } });
+      lever.to(n / last + (raw - n / last) * 0.45, { set: { stiffness: 1300, damping: 62 } });
     },
     end: ({ vy, moved }) => {
       if (moved && Math.abs(vy) > 900) go(vy < 0 ? last : 0);

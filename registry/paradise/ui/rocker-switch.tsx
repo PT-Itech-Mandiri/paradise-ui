@@ -16,8 +16,8 @@ import {
 } from "@/registry/paradise/lib/paint";
 import { useSpring } from "@/registry/paradise/lib/spring";
 
-/** It goes over its middle and falls to the other side: quick, with one small bounce. */
-const TIP = { stiffness: 780, damping: 27 };
+/** It goes over its middle and falls to the other side: quick, and it stops with a small give. */
+const TIP = { stiffness: 780, damping: 44 };
 /** How far it tips to each side, and how much its two faces are bent towards each other, in degrees. */
 const TILT = 15;
 const BEND = 8;

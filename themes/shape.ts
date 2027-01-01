@@ -1,23 +1,5 @@
 import type { Mode, StyleId } from "./colours.ts";
 /**
- * A spring as a curve of CSS, so a style can say how stiff and how loose it is and the browser still draws it on its own.
- * `bounce` 0 stops dead, 0.3 goes a little too far. The time it takes stays the business of the duration beside it.
- */
-export function spring(bounce: number, points = 24): string {
-  const zeta = 1 - bounce;
-  // How long, in turns of its own, until less than half a percent is left.
-  const end = -Math.log(0.005) / zeta;
-  const wave = Math.sqrt(1 - zeta * zeta);
-  const at = (t: number) =>
-    zeta >= 1
-      ? 1 - (1 + t) * Math.exp(-t)
-      : 1 - Math.exp(-zeta * t) * (Math.cos(wave * t) + (zeta / wave) * Math.sin(wave * t));
-  const list = Array.from({ length: points }, (_, i) =>
-    i === points - 1 ? 1 : at((end * i) / (points - 1)),
-  );
-  return `linear(${list.map((v) => Number(v.toFixed(3))).join(", ")})`;
-}
-/**
  * What makes the styles different besides colour: corners, lines, shadows, weight, how a press moves, what a tab and a
  * table look like. Every component reads these, so a style is a list of values and never a second set of components.
  */
@@ -180,7 +162,6 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "t-box": "260ms",
     "t-glide": "240ms",
     beat: "40ms",
-    "ease-mark": spring(0.22),
     "press-tone": "0.96",
     "box-scale": "0.96",
     "box-shift": "10px",
@@ -306,12 +287,12 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "track-title": "-0.02em",
     "press-scale": "1",
     "press-shift": "3px",
-    "lift-shift": "-2px",
-    "pop-scale": "0.9",
-    "pop-shift": "10px",
+    "lift-shift": "-1px",
+    "pop-scale": "0.95",
+    "pop-shift": "6px",
     "t-fast": "110ms",
     "t-pop": "190ms",
-    ease: "cubic-bezier(0.3, 1.4, 0.5, 1)",
+    ease: "cubic-bezier(0.22, 1, 0.36, 1)",
     "tab-list": "var(--card)",
     "tab-pad": "3px",
     "tab-line": "2px",
@@ -323,16 +304,15 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "th-ink": "var(--background)",
     "row-line": "2px",
     "box-head-line": "2px",
-    // Motion: it bounces, once.
+    // Motion: snappy and bold. Nothing goes past its place.
     "t-press": "40ms",
     "t-out": "100ms",
     "t-box": "280ms",
     "t-glide": "260ms",
     beat: "30ms",
-    "ease-mark": spring(0.42),
     "press-tone": "1",
-    "box-scale": "0.9",
-    "box-shift": "14px",
+    "box-scale": "0.96",
+    "box-shift": "10px",
     slide: "22px",
     shake: "7px",
   },
@@ -381,7 +361,7 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "pop-shift": "5px",
     "t-fast": "90ms",
     "t-pop": "190ms",
-    ease: "cubic-bezier(0.25, 1.15, 0.4, 1)",
+    ease: "cubic-bezier(0.25, 1, 0.4, 1)",
     "tab-pad": "4px",
     "tab-list-r": "10px",
     "tab-mark": "var(--raise)",
@@ -393,7 +373,6 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "t-box": "210ms",
     "t-glide": "190ms",
     beat: "20ms",
-    "ease-mark": spring(0.12),
     "press-tone": "0.97",
     "box-scale": "0.98",
     "box-shift": "10px",
@@ -519,7 +498,6 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "t-box": "240ms",
     "t-glide": "220ms",
     beat: "40ms",
-    "ease-mark": spring(0.15),
     "press-tone": "0.96",
     "box-scale": "0.97",
     "box-shift": "10px",

@@ -23,7 +23,7 @@ const AIR = 84;
 const GAP = 14;
 const LIE = { stiffness: 260, damping: 25 };
 const HAND = { stiffness: 900, damping: 56 };
-const LID = { stiffness: 230, damping: 17 };
+const LID = { stiffness: 230, damping: 24 };
 /** How far the lid stands open for something this many pixels from the rim, 0 to 1. */
 export const lidAt = (far: number) => Math.max(0, Math.min(1, 1 - (far - 90) / 130));
 /** Where each of `n` things lies when `w` pixels are there: in rows, each row in the middle. */
@@ -343,7 +343,7 @@ function Thing({
       if (way.current === "rise" && m.at.there < 1) m.at.there = m.goal.there = 1;
       onNear(1);
       if (!up) layer(6);
-      m.to({ x: over.x, y: over.y - 8, turn: -8 }, { set: { stiffness: 170, damping: 17 } });
+      m.to({ x: over.x, y: over.y - 8, turn: -8 }, { set: { stiffness: 170, damping: 21 } });
       return;
     }
     if (way.current === "lies") m.to({ ...at, scale: 1, turn: 0 }, { set: LIE, now: fresh });
