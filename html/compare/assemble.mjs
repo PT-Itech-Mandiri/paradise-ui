@@ -22,6 +22,8 @@ for (const k of ["html", "php"]) {
   });
 }
 cpSync(`${UI}/html/php/paradise.php`, `${TRY}/php/paradise.php`);
+cpSync(`${UI}/html/php/paradise-play.php`, `${TRY}/php/paradise-play.php`);
+cpSync(`${UI}/html/php/play`, `${TRY}/php/play`, { recursive: true });
 // Every part of docs/ on a page, as somebody would paste it. These two take the whole screen or leave by themselves.
 const ALONE = ["sidebar", "toast"];
 const page = (head, body) => `<!doctype html>
@@ -39,7 +41,9 @@ ${body.replace(/<main[^>]*>/, '$&\n<h1 class="pd-sr-only">Parts</h1>')}
 </html>
 `;
 const OWN = `<link rel="stylesheet" href="paradise/paradise.css">
-<script src="paradise/paradise.js"></script>`;
+<script src="paradise/paradise.js"></script>
+<link rel="stylesheet" href="paradise/paradise-play.css">
+<script src="paradise/paradise-play.js"></script>`;
 const box = (id, inside) => `<section data-part="${id}">\n${inside}\n</section>`;
 const many = (one) =>
   `<main class="parts" data-ready>\n${PARTS.filter((p) => !ALONE.includes(p))
@@ -50,7 +54,7 @@ const alone = (p, one) =>
 writeFileSync(`${TRY}/html/parts.html`, page(OWN, many(whole)));
 writeFileSync(
   `${TRY}/php/parts.php`,
-  `<?php declare(strict_types=1); require __DIR__ . '/paradise.php'; ?>\n${page(
+  `<?php declare(strict_types=1); require __DIR__ . '/paradise-play.php'; ?>\n${page(
     OWN,
     many((p) => snippet(p, "php")),
   )}`,
@@ -59,7 +63,7 @@ for (const p of ALONE) {
   writeFileSync(`${TRY}/html/${p}.html`, page(OWN, alone(p, whole)));
   writeFileSync(
     `${TRY}/php/${p}.php`,
-    `<?php declare(strict_types=1); require __DIR__ . '/paradise.php'; ?>\n${page(
+    `<?php declare(strict_types=1); require __DIR__ . '/paradise-play.php'; ?>\n${page(
       OWN,
       alone(p, (x) => snippet(x, "php")),
     )}`,
@@ -82,7 +86,7 @@ if (existsSync(app)) {
   writeFileSync(
     `${views}/parts-page.blade.php`,
     page(
-      "<x-pd.head />",
+      "<x-pd.head play />",
       `@if (count($parts) > 1)<main class="parts" data-ready>@foreach ($parts as $part => $inside)<section data-part="{{ $part }}">{!! $inside !!}</section>@endforeach</main>@else
 @php
 $own = str_contains(current($parts), '<main');

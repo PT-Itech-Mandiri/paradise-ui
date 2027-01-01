@@ -185,9 +185,11 @@ writeFileSync(join(OUT, "paradise.js"), js);
 copyFileSync(join(HERE, "src/paradise.d.ts"), join(OUT, "paradise.d.ts"));
 // ---- The showpieces and the moving controls, in files of their own: a page without them pays nothing
 const PLAY = join(HERE, "src/play");
+const ONLY = process.env.PLAY_ONLY;
 const playFiles = (end: string) =>
   readdirSync(PLAY)
-    .filter((f) => f.endsWith(end))
+    // PLAY_ONLY=switches builds one file of them, for work on it.
+    .filter((f) => f.endsWith(end) && (!ONLY || f === `00-base${end}` || f === `${ONLY}${end}`))
     .sort();
 /**
  * A file of the React parts' library as plain script, so springs, sounds and drawings are written once. Its hooks are for
