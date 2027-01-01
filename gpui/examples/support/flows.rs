@@ -268,6 +268,6 @@ pub fn demos() -> Vec<Demo> {
         Demo::new("carousel", (576., 270.), |_, _| Slides { pictures: (0..6).map(drawing).collect() }),
         Demo::new("gallery", (656., 420.), |_, _| Drawings { items: media() }),
         Demo::new("lightbox", (760., 520.), |_, cx| Viewer { open: cx.new(LightboxState::new), items: media() }),
-        Demo::still("file-preview", (496., 340.), preview),
+        Demo::still("file-preview", (496., 356.), preview),
     ]
 }

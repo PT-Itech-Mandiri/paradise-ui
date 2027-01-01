@@ -1,14 +1,15 @@
 use crate::float::sheet;
+use crate::skin::Skin as _;
 use crate::{ButtonSize, Icon, IconButton, Theme};
 use gpui::prelude::*;
-use gpui::{AnyElement, App, Context, ElementId, Entity, EntityId, FocusHandle, Focusable, Global, Pixels, SharedString, Window, div, px, rgba};
+use gpui::{AnyElement, App, Context, Edges, ElementId, Entity, EntityId, FocusHandle, Focusable, Global, Pixels, SharedString, Window, WindowId, div, px, rgba};
 use gpui_base::motion::PresencePhase;
 use gpui_base::{ElementExt as _, Presence, transition};
 use std::rc::Rc;
 
-/// The dialogs that are open, the last one on top.
+/// The dialogs that are open, each with its window, the last one on top.
 #[derive(Default)]
-struct Stack(Vec<EntityId>);
+struct Stack(Vec<(EntityId, WindowId)>);
 impl Global for Stack {}
 
 /// Whether a [`Dialog`] is open. Keep it in your view: `cx.new(DialogState::new)`.
@@ -37,7 +38,7 @@ impl DialogState {
         self.back = window.focused(cx);
         self.focus.focus(window, cx);
         let id = cx.entity_id();
-        cx.default_global::<Stack>().0.push(id);
+        cx.default_global::<Stack>().0.push((id, window.window_handle().window_id()));
         cx.notify();
         window.refresh();
     }
@@ -56,7 +57,7 @@ impl DialogState {
     }
 }
 fn leave(id: EntityId, cx: &mut App) {
-    cx.default_global::<Stack>().0.retain(|one| *one != id);
+    cx.default_global::<Stack>().0.retain(|(one, _)| *one != id);
 }
 impl Focusable for DialogState {
     fn focus_handle(&self, _: &App) -> FocusHandle {
@@ -191,7 +192,10 @@ impl RenderOnce for Dialog {
         // What is inside comes a beat after its box.
         let late = if self.bare { come.clone() } else if open { t.boxed().delay(s.beat) } else { t.out() };
         let inner = Presence::new((key.clone(), "inside"), open).transition(late).sample(window, cx);
-        let stack = cx.try_global::<Stack>().map(|s| s.0.clone()).unwrap_or_default();
+        // A dialog in another window is neither above nor below this one.
+        let here = window.window_handle().window_id();
+        let stack: Vec<EntityId> =
+            cx.try_global::<Stack>().map(|s| s.0.iter().filter(|(_, w)| *w == here).map(|(one, _)| *one).collect()).unwrap_or_default();
         let index = stack.iter().position(|one| *one == id).unwrap_or(stack.len());
         let behind = open && index + 1 < stack.len();
         let dim = transition((key, "dim"), if behind { 1_f32 } else { 0. }, t.fast(), window, cx);
@@ -285,7 +289,16 @@ impl RenderOnce for Dialog {
                         })),
                 )
             });
-        let popup = sheet(&t)
+        // A drawer has a line only on the side it turns to the page, and what fills the window has none.
+        let popup = if side.is_none() && !full {
+            sheet(&t)
+        } else {
+            let line = |own| if side == Some(own) { s.bw_pop } else { px(0.) };
+            let edges = Edges { top: line(DrawerSide::Bottom), right: line(DrawerSide::Left), bottom: px(0.), left: line(DrawerSide::Right) };
+            let d = div().relative().lines(&edges, c.edge).bg(c.popover).shadow(s.sh_pop.clone());
+            d.text_color(c.popover_foreground).text_size(t.metrics.fs_control)
+        };
+        let popup = popup
             .rounded(s.r_box)
             .occlude()
             .flex()

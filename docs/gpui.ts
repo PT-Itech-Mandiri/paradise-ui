@@ -707,7 +707,7 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   "file-preview": {
     title: "File preview",
     about: "Shows a file where it is, and offers it when it cannot be shown.",
-    size: [496, 340],
+    size: [496, 356],
     differs: [
       "A picture or a text is shown. GPUI has no reader of PDF and no video or sound player, so those are offered as files.",
     ],
