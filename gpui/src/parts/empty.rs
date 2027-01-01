@@ -131,3 +131,19 @@ impl RenderOnce for Empty {
             })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::DrawingName::*;
+
+    /// A tag or a value that runs into the next word makes a drawing that does not show at all.
+    #[test]
+    fn the_drawings_are_whole() {
+        for of in [Crate, Rack, Joint, Packed, Wheel, Line] {
+            let svg = of.svg().0;
+            let name = |tag: &str| tag.split([' ', '>']).next().unwrap_or_default().contains('=');
+            assert!(!svg.split('<').any(name), "{of:?}: a tag runs into its first value");
+            assert!(!svg.split('"').skip(2).step_by(2).any(|after| after.starts_with(char::is_alphabetic)), "{of:?}");
+        }
+    }
+}
