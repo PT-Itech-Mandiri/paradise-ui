@@ -1,9 +1,13 @@
-use crate::float::{LINES, Open, Place, float, sheet};
+use crate::float::{KEYS, LINES, Open, Place, float, sheet};
 use crate::parts::button::Opens;
 use crate::{Icon, Theme};
 use gpui::prelude::*;
-use gpui::{AnyElement, App, Div, ElementId, Entity, FontWeight, Hsla, Role, SharedString, Stateful, Toggled, Window, div, px};
-use gpui_base::actions::{Confirm, SelectDown, SelectUp};
+use gpui::{
+    AnyElement, App, Div, ElementId, Entity, FontWeight, Hsla, MouseButton, Point, Role, SharedString, Stateful, Toggled, Window,
+    anchored, deferred, div, px,
+};
+use gpui_base::ElementExt as _;
+use gpui_base::actions::{Cancel, Confirm, SelectDown, SelectUp};
 use std::rc::Rc;
 
 type Then = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -101,15 +105,7 @@ impl<T: Opens + 'static> RenderOnce for Menu<T> {
         let t = Theme::of(cx);
         let state = Open::of(&self.id, window, cx);
         let open = state.read(cx).open;
-        let items: Rc<Vec<(SharedString, bool)>> = Rc::new(
-            self.parts
-                .iter()
-                .filter_map(|p| match p {
-                    Part::Item(i) => Some((i.label.clone(), !i.disabled)),
-                    _ => None,
-                })
-                .collect(),
-        );
+        let items = names(&self.parts);
         let trigger = {
             let (state, items) = (state.clone(), items.clone());
             self.trigger.open(open).then(move |window, cx| {
@@ -125,54 +121,166 @@ impl<T: Opens + 'static> RenderOnce for Menu<T> {
         let parts = self.parts;
         let (look, here) = (t.clone(), state.clone());
         float(self.id, &state, trigger, self.place, px(6.), &t, window, cx, move |window, cx| {
-            let (t, state) = (look, here);
-            let at = state.read(cx).at;
-            let run: Rc<Vec<Option<Then>>> = Rc::new(
-                parts
-                    .iter()
-                    .filter_map(|p| match p {
-                        Part::Item(i) => Some(i.then.clone().filter(|_| !i.disabled)),
-                        _ => None,
-                    })
-                    .collect(),
-            );
-            let choose = {
-                let state = state.clone();
-                let items = items.clone();
-                Rc::new(move |i: usize, window: &mut Window, cx: &mut App| {
-                    if !items.get(i).is_some_and(|one| one.1) {
-                        return;
-                    }
-                    state.update(cx, |s, cx| s.hide(window, cx));
-                    if let Some(then) = &run[i] {
-                        then(window, cx)
-                    }
-                })
-            };
-            let mut i = 0;
-            let rows: Vec<AnyElement> = parts
-                .into_iter()
-                .map(|part| match part {
-                    Part::Line => line(&t).into_any_element(),
-                    Part::Label(words) => label(words, &t).into_any_element(),
-                    Part::Item(item) => {
-                        let one = draw(item, i, at == Some(i), &state, choose.clone(), &t);
-                        i += 1;
-                        one.into_any_element()
-                    }
-                })
-                .collect();
-            let menu = sheet(&t)
-                .id("menu")
-                .role(Role::Menu)
-                .min_w(px(176.))
-                .max_w(px(320.))
-                .max_h(window.viewport_size().height - px(24.))
-                .overflow_y_scroll()
-                .p(px(4.))
-                .children(rows);
-            keys(menu, &state, items, choose)
+            list(parts, items, &here, window.viewport_size().height, &look, cx)
         })
+    }
+}
+/// The sheet with the lines of a menu, and its keys.
+fn list(
+    parts: Vec<Part>,
+    items: Rc<Vec<(SharedString, bool)>>,
+    state: &Entity<Open>,
+    height: gpui::Pixels,
+    t: &Theme,
+    cx: &App,
+) -> Stateful<Div> {
+    let at = state.read(cx).at;
+    let run: Rc<Vec<Option<Then>>> = Rc::new(
+        parts
+            .iter()
+            .filter_map(|p| match p {
+                Part::Item(i) => Some(i.then.clone().filter(|_| !i.disabled)),
+                _ => None,
+            })
+            .collect(),
+    );
+    let choose = {
+        let state = state.clone();
+        let items = items.clone();
+        Rc::new(move |i: usize, window: &mut Window, cx: &mut App| {
+            if !items.get(i).is_some_and(|one| one.1) {
+                return;
+            }
+            state.update(cx, |s, cx| s.hide(window, cx));
+            if let Some(then) = &run[i] {
+                then(window, cx)
+            }
+        })
+    };
+    let mut i = 0;
+    let rows: Vec<AnyElement> = parts
+        .into_iter()
+        .map(|part| match part {
+            Part::Line => line(t).into_any_element(),
+            Part::Label(words) => label(words, t).into_any_element(),
+            Part::Item(item) => {
+                let one = draw(item, i, at == Some(i), state, choose.clone(), t);
+                i += 1;
+                one.into_any_element()
+            }
+        })
+        .collect();
+    let menu = sheet(t)
+        .id("menu")
+        .role(Role::Menu)
+        .min_w(px(176.))
+        .max_w(px(320.))
+        .max_h(height - px(24.))
+        .overflow_y_scroll()
+        .p(px(4.))
+        .children(rows);
+    keys(menu, state, items, choose)
+}
+fn names(parts: &[Part]) -> Rc<Vec<(SharedString, bool)>> {
+    Rc::new(
+        parts
+            .iter()
+            .filter_map(|p| match p {
+                Part::Item(i) => Some((i.label.clone(), !i.disabled)),
+                _ => None,
+            })
+            .collect(),
+    )
+}
+/// The menu of the right mouse button, over what you put in it. Shift+F10 opens it from the keys.
+#[derive(IntoElement)]
+pub struct ContextMenu {
+    id: ElementId,
+    parts: Vec<Part>,
+    area: Vec<AnyElement>,
+}
+impl ContextMenu {
+    pub fn new(id: impl Into<ElementId>) -> Self {
+        Self { id: id.into(), parts: vec![], area: vec![] }
+    }
+    pub fn item(mut self, item: MenuItem) -> Self {
+        self.parts.push(Part::Item(item));
+        self
+    }
+    /// The name of the items under it.
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.parts.push(Part::Label(label.into()));
+        self
+    }
+    /// A line between two groups.
+    pub fn line(mut self) -> Self {
+        self.parts.push(Part::Line);
+        self
+    }
+}
+impl ParentElement for ContextMenu {
+    fn extend(&mut self, more: impl IntoIterator<Item = AnyElement>) {
+        self.area.extend(more);
+    }
+}
+impl RenderOnce for ContextMenu {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let t = Theme::of(cx);
+        let state = Open::of(&self.id, window, cx);
+        let spot = window.use_keyed_state((self.id.clone(), "spot"), cx, |_, _| Point::<gpui::Pixels>::default());
+        let area = window.use_keyed_state((self.id.clone(), "area"), cx, |_, cx| cx.focus_handle()).read(cx).clone();
+        let open = state.read(cx).open;
+        let items = names(&self.parts);
+        let show = {
+            let (state, spot, items) = (state.clone(), spot.clone(), items.clone());
+            Rc::new(move |at: Point<gpui::Pixels>, window: &mut Window, cx: &mut App| {
+                spot.update(cx, |s, _| *s = at);
+                state.update(cx, |s, cx| {
+                    s.show(window, cx);
+                    if s.by_keys() {
+                        s.at = step(&items, None, 1);
+                    }
+                })
+            })
+        };
+        let (press, keyed) = (show.clone(), show);
+        let shut = state.clone();
+        let leave = state.clone();
+        let menu = open.then(|| {
+            let menu = list(self.parts, items, &state, window.viewport_size().height, &t, cx)
+                .track_focus(&state.read(cx).focus);
+            deferred(
+                anchored().position(*spot.read(cx)).snap_to_window_with_margin(px(8.)).child(
+                    div()
+                        .id("context")
+                        .key_context(KEYS)
+                        .occlude()
+                        .on_action(move |_: &Cancel, window, cx| leave.update(cx, |s, cx| s.hide(window, cx)))
+                        .on_mouse_down_out(move |_, window, cx| shut.update(cx, |s, cx| s.hide(window, cx)))
+                        .child(menu),
+                ),
+            )
+            .with_priority(1)
+        });
+        let corner = window.use_keyed_state((self.id.clone(), "corner"), cx, |_, _| Point::<gpui::Pixels>::default());
+        let from = corner.clone();
+        div()
+            .id(self.id)
+            .track_focus(&area.tab_stop(true))
+            .on_mouse_down(MouseButton::Right, move |e, window, cx| {
+                cx.stop_propagation();
+                window.prevent_default();
+                press(e.position, window, cx)
+            })
+            .on_key_down(move |e, window, cx| {
+                let key = &e.keystroke;
+                if key.key == "menu" || (key.key == "f10" && key.modifiers.shift) {
+                    keyed(*from.read(cx), window, cx)
+                }
+            })
+            .on_prepaint(move |b, _, cx| corner.update(cx, |c, _| *c = b.center()))
+            .children(self.area)
+            .children(menu)
     }
 }
 /// The next line that can be chosen, round and round.

@@ -2,6 +2,8 @@
 //! there has been compiled and drawn: `cargo run --example parts -- <folder> <style,style>`.
 #[path = "support/basics.rs"]
 mod basics;
+#[path = "support/controls.rs"]
+mod controls;
 #[path = "support/demo.rs"]
 mod demo;
 #[path = "support/everyday.rs"]
@@ -606,6 +608,26 @@ impl Render for BarInWindow {
             .child(div().p(px(24.)).child("The page"))
     }
 }
+/// What some parts need before there is something to see.
+fn open_for_picture(s: &mut Shots, name: &str) {
+    match name {
+        "alert-dialog" | "drawer" | "command" => s.press(80., 48.),
+        "menubar" => s.press(56., 48.),
+        "navigation-menu" => s.press(70., 48.),
+        "context-menu" => {
+            s.right(120., 70.);
+            s.settle(12);
+        }
+        "combobox" => s.press(200., 48.),
+        "autocomplete" => {
+            s.press(150., 48.);
+            s.keys("a");
+        }
+        "date-picker" => s.press(150., 100.),
+        _ => return,
+    }
+    s.settle(8);
+}
 struct Held(gpui::AnyView);
 impl Render for Held {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
@@ -674,7 +696,7 @@ fn main() {
             m.part(one.name, one.size, |window, cx| {
                 let view = (one.make)(window, cx);
                 cx.new(|_| Held(view))
-            }, NOTHING);
+            }, |s| open_for_picture(s, one.name));
         }
     }
     if only.is_some() {

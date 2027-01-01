@@ -1,7 +1,8 @@
 import parts from "../gpui/examples/parts.rs?raw";
 import basics from "../gpui/examples/support/basics.rs?raw";
+import controls from "../gpui/examples/support/controls.rs?raw";
 
-const code = [parts, basics].join("\n");
+const code = [parts, basics, controls].join("\n");
 
 /** The parts of paradise-gpui for the page "GPUI". The Rust of each is the one its picture was drawn from. */
 export type GpuiPart = {
@@ -292,6 +293,102 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     about: "A number with steps.",
     size: [276, 95],
     differs: ["What stands in it is text in an `InputState`. Read the number with `NumberField::read`.", "It cannot be dragged to change the number, and it writes no thousands separators."],
+  },
+  slider: {
+    title: "Slider",
+    about: "A value picked along a track, or two for a range.",
+    size: [376, 190],
+    differs: ["The thumbs do not grow under the hand.", "It goes across only, not from bottom to top."],
+  },
+  textarea: {
+    title: "Textarea",
+    about: "Several lines to type in. It grows with what is typed.",
+    size: [416, 150],
+    differs: ["It cannot be dragged larger. `auto_grow` says how far it grows by itself."],
+  },
+  "alert-dialog": {
+    title: "Alert dialog",
+    about: "Asks before something that cannot be undone.",
+    size: [640, 320],
+    differs: ["A press beside it does nothing at all. On the web the box moves a little."],
+  },
+  drawer: {
+    title: "Drawer",
+    about: "A panel from the side or from below.",
+    size: [760, 360],
+    differs: ["It cannot be swiped away.", "It is one part with `.text()` and `.footer()`, not a part for each place in it."],
+  },
+  "context-menu": {
+    title: "Context menu",
+    about: "The menu of the right mouse button.",
+    size: [420, 260],
+    differs: ["No menus inside menus, and no long press on a touch screen. Shift+F10 opens it from the keys."],
+  },
+  toolbar: {
+    title: "Toolbar",
+    about: "Tools in a row.",
+    size: [400, 100],
+    differs: ["Tab stops at each tool, and the arrow keys go along them too. On the web the row is one stop."],
+  },
+  "scroll-area": {
+    title: "Scroll area",
+    about: "A thin bar for what is higher than its room.",
+    size: [316, 256],
+    differs: ["It scrolls up and down only."],
+  },
+  menubar: {
+    title: "Menubar",
+    about: "File, Edit, View.",
+    size: [360, 190],
+    differs: ["The pointer going to the next word does not open its menu. Press it."],
+  },
+  "navigation-menu": {
+    title: "Navigation menu",
+    about: "The first row of an app, with panels of links.",
+    size: [620, 210],
+    differs: ["Panels open on a press, not under the pointer, and do not slide from one to the next."],
+  },
+  command: {
+    title: "Command",
+    about: "Every page and action from the keyboard.",
+    size: [700, 440],
+    differs: ["Ctrl K is yours to bind: call `Command::open` there."],
+  },
+  combobox: {
+    title: "Combobox",
+    about: "A list you can type in, with one choice or several.",
+    size: [416, 300],
+    differs: ["Choices have no groups.", "Search on a server by watching the InputState and giving new choices, with `loading` meanwhile."],
+  },
+  autocomplete: {
+    title: "Autocomplete",
+    about: "Free text with help from a list.",
+    size: [376, 250],
+    differs: [],
+  },
+  calendar: {
+    title: "Calendar",
+    about: "Days as a grid.",
+    size: [340, 390],
+    differs: ["One month at a time, and it does not slide in.", "`Date` is a plain day without a time zone. Today is the day in UTC unless you say `today`."],
+  },
+  "date-picker": {
+    title: "Date picker",
+    about: "A day or a range from a calendar under the field.",
+    size: [620, 420],
+    differs: ["The dates are written in English, as 4 Jan 2027."],
+  },
+  "time-field": {
+    title: "Time field",
+    about: "Hours and minutes.",
+    size: [220, 95],
+    differs: ["It is typed text, checked when read. The web uses the field of the browser with its wheel."],
+  },
+  form: {
+    title: "Form",
+    about: "Fields under each other, sent with Enter.",
+    size: [396, 220],
+    differs: ["It does not check the fields or move to the first wrong one. Your app says each `error`."],
   },
 };
 /** The lines between the two marks of a part. */
