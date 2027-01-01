@@ -45,7 +45,7 @@ The command of the framework makes the app, then our theme, parts and pages go o
 | `vue`, `svelte` | `create-vite`                                       | The same, and components made for Vue or Svelte: the parts are classes       |
 | `tauri`         | `create-tauri-app`, React                           | Installers for another system than your own                                  |
 | `tauri-html`    | `create-tauri-app`, plain HTML                      | The same. The window waits while a dialog is open                            |
-| `gpui`          | `cargo new`, all in Rust                            | Sounds, and turning or tilting in 3D                                            |
+| `gpui`          | `cargo new`, all in Rust                            | Sounds, and turning or tilting in 3D                                         |
 
 For agents there are also `/r/llms.txt`, `/r/llms-full.txt` and `/r/prompts/*.md`.
 
@@ -143,11 +143,13 @@ Tauri takes the parts of the web: `cli/starters/tauri.ts` for React, `tauri-html
 
 ```bash
 cd gpui                                      # Rust 1.100 or newer; tools/cargo.sh finds or fetches one
-tools/cargo.sh test --lib
+tools/cargo.sh test --lib --examples
 tools/cargo.sh run --example gallery         # a window with everything
 tools/cargo.sh run --example shots -- <folder> all              # every state in every style, without a screen, and it checks them
 tools/cargo.sh run --example parts -- <folder> lobby,pop        # the pictures of the docs, each part also with the keys
 tools/pictures.sh <folder>                   # puts those into public/gpui
+tools/cargo.sh run --example screens -- <folder> all  # every screen in every style; with a name, a window
+tools/pictures.sh <folder> screens           # puts those into public/gpui/screens
 node tools/crate.ts                          # dist/cargo: the crate as Cargo fetches it
 cd ..                                        # back to the root
 node tools/prove-window.mjs <app> <folder>   # the page of a built Tauri app, as its window has it on each system

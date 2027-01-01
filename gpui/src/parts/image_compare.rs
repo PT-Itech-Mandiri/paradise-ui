@@ -143,7 +143,8 @@ impl RenderOnce for ImageCompare {
             .border_color(c.edge)
             .bg(c.muted)
             .cursor_col_resize()
-            .child(picture(self.after).size_full())
+            // Out of the flow, or a picture of another shape would make itself room below.
+            .child(picture(self.after).absolute().top_0().left_0().size_full())
             .child(first)
             .children(left.map(|w| corner(w).left(px(8.))))
             .children(right.map(|w| corner(w).right(px(8.))))
