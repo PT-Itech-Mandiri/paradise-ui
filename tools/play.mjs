@@ -22,7 +22,12 @@ const sheets = await launch();
 const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 for (const id of which ? which.split(",") : Object.keys(PLAYS)) {
   const scene = PLAYS[id];
-  const size = phone ? { width: 390, height: 780 } : { width: 1180, height: 900 };
+  // What happens over the whole page is filmed there.
+  const size = phone
+    ? { width: 390, height: 780 }
+    : scene.full
+      ? { width: 900, height: 760 }
+      : { width: 1180, height: 900 };
   const p = await go(scene.path, { style, mode }, size, {
     motion: true,
     wait: 700,
@@ -38,11 +43,15 @@ for (const id of which ? which.split(",") : Object.keys(PLAYS)) {
   const cdp = await p.context().newCDPSession(p);
   await cdp.send("Animation.enable");
   await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
-  await p.evaluate(() => {
-    const s = document.querySelector("[data-stage]");
-    s.style.scrollMarginTop = "68px";
-    s.scrollIntoView({ block: "start" });
-  });
+  await p.evaluate(
+    (bar) => {
+      const s = document.querySelector("[data-stage]");
+      s.style.scrollMarginTop = bar;
+      s.scrollIntoView({ block: "start" });
+      // The bar of a phone has two rows.
+    },
+    phone ? "116px" : "68px",
+  );
   await p.evaluate(() => {
     const hand = document.createElement("div");
     hand.style.cssText =
@@ -56,7 +65,9 @@ for (const id of which ? which.split(",") : Object.keys(PLAYS)) {
         true,
       );
   });
-  const stage = await p.locator("[data-stage]").boundingBox();
+  const stage = scene.full
+    ? { x: 0, y: 0, ...size }
+    : await p.locator("[data-stage]").boundingBox();
   const clip = {
     x: Math.max(0, stage.x),
     y: Math.max(0, stage.y),

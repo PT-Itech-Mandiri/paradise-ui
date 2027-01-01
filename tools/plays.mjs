@@ -96,6 +96,86 @@ export const PLAYS = {
       await run(900, "let go: it swings and lies still", 4, 8);
     },
   },
+  "look-turn": {
+    path: "components/card-inspector",
+    full: true,
+    async play({ p, run, click, to, down, up, mark }) {
+      const place = p.locator('[data-slot="card-inspector"]').nth(1);
+      await run(200);
+      await click(place, 300);
+      await run(900, "picked up from its place", 6, 12);
+      const size = p.viewportSize();
+      const [cx, cy] = [size.width / 2, size.height / 2 - 60];
+      const r = Math.min(170, size.width * 0.36);
+      await to(cx + r * 0.8, cy, 300);
+      await down();
+      mark("turned by hand to its back", 7, 14);
+      await to(cx - r, cy + 20, 900);
+      await up();
+      await run(800);
+      await to(cx - r * 0.6, cy, 200);
+      await down();
+      mark("thrown round", 5, 14);
+      await to(cx + r * 0.7, cy - 10, 130);
+      await up();
+      await run(1300);
+      await click(button(p, "Put it back"), 380);
+      await run(1000, "back to its place", 5, 10);
+    },
+  },
+  "fan-move": {
+    path: "components/card-fan",
+    async play({ p, run, click, to }) {
+      const b = await p.locator('[data-slot="card-fan"]').boundingBox();
+      const y = b.y + b.height * 0.6;
+      await run(300);
+      await click(button(p, "Gather them"), 300);
+      await run(900, "gathered", 4, 9);
+      await click(button(p, "Spread them out"), 30);
+      await run(1000, "spread out", 6, 10);
+      const [l, w] = [b.x + b.width / 2 - Math.min(b.width / 2, 330), Math.min(b.width, 660)];
+      await to(l + w * 0.2, y, 380);
+      await run(300, "along the hand", 6, 16);
+      await to(l + w * 0.8, y, 1000);
+      await to(l + w * 0.45, y - 30, 420);
+      await run(260);
+      await p.mouse.down();
+      await run(60, "chosen, and the hand closes round it", 5, 12);
+      await p.mouse.up();
+      await run(200);
+      await to(b.x + b.width / 2, b.y - 40, 400);
+      await run(700);
+    },
+  },
+  "stack-leaf": {
+    path: "components/card-stack",
+    async play({ p, run, click, to, down, up, mark }) {
+      const b = await p.locator('[data-slot="card-stack"] [data-deep="0"]').boundingBox();
+      const [cx, cy] = [b.x + b.width / 2, b.y + b.height / 2];
+      await to(cx + 30, cy + 40, 300);
+      await down();
+      mark("pulled aside: round and under the pile", 7, 12);
+      await to(cx + 30 + b.width * 0.62, cy + 20, 420);
+      await up();
+      await run(900);
+      await to(cx, cy, 200);
+      await down();
+      mark("let go too early: it lies down again", 3, 10);
+      await to(cx - 50, cy + 10, 220);
+      await up();
+      await run(500);
+      await click(button(p, "Card before"), 380);
+      await run(900, "back: the last one comes out on top", 6, 9);
+      const on = button(p, "Next card");
+      await click(on, 200);
+      await run(40, "four times next, quickly", 6, 14);
+      for (let i = 0; i < 3; i++) {
+        await click(on, 30);
+        await run(60);
+      }
+      await run(1200);
+    },
+  },
   "pack-pull": {
     path: "components/pack-opening",
     async play({ p, run, click, to, down, up, mark }) {

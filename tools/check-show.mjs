@@ -15,10 +15,11 @@ const check = (ok, what) => {
   console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
   if (!ok) bad++;
 };
-const look = async (p, what) => {
+const look = async (p, what, where = "main") => {
   await p.evaluate(axe);
-  const r = await p.evaluate(() =>
-    axe.run(document.querySelector("main"), { resultTypes: ["violations"] }),
+  const r = await p.evaluate(
+    (at) => axe.run(document.querySelector(at), { resultTypes: ["violations"] }),
+    where,
   );
   // Which heading a page of the book has is the choice of the page round it (`level`).
   const v = r.violations.filter(
@@ -127,13 +128,79 @@ for (const motion of [false, true]) {
     `tilt ${how}: ${motion ? "leans" : "stays flat"}`,
   );
   await tilt.context().close();
+
+  const ins = await go("components/card-inspector", {}, { width: 1180, height: 900 }, { motion });
+  const place = ins.getByRole("button", { name: "Look at Comet" });
+  await place.focus();
+  const rect = await place.boundingBox();
+  await press(ins, "Enter", motion ? 1500 : 250);
+  const inHand = ins.locator('[data-slot="card-inspector-stage"]');
+  const side = () => inHand.locator("[aria-live]").innerText();
+  const turned = [await side()];
+  for (const k of ["Enter", "ArrowRight"]) {
+    await press(ins, k, wait);
+    turned.push(await side());
+  }
+  check(
+    turned.join(" > ") === "Its front > Its back > Its front",
+    `inspector ${how}: picked up and turned with the keys (${turned.join(" > ")})`,
+  );
+  await look(ins, `inspector ${how}`, "[data-slot=card-inspector-stage]");
+  await press(ins, "Escape", motion ? 1600 : 300);
+  check(
+    (await inHand.count()) === 0 &&
+      (await ins.evaluate(() => document.activeElement?.getAttribute("aria-label"))) ===
+        "Look at Comet" &&
+      (await place.boundingBox()).y === rect.y,
+    `inspector ${how}: Escape puts it back, and the focus is on its place`,
+  );
+  await ins.context().close();
+
+  const hand = await go("components/card-fan", {}, { width: 1180, height: 900 }, { motion });
+  const list = hand.locator("[data-stage]").getByRole("listbox");
+  await hand.locator("[data-stage]").evaluate((e) => {
+    e.tabIndex = -1;
+    e.focus();
+  });
+  await press(hand, "Tab", wait);
+  for (const k of ["ArrowRight", "ArrowRight", "Enter"]) await press(hand, k, motion ? 500 : 60);
+  check(
+    (await list.locator('[aria-selected="true"]').getAttribute("aria-label")) === "Moon",
+    `fan ${how}: Tab, arrows and Enter choose the third card`,
+  );
+  await hand.context().close();
+
+  const pile = await go("components/card-stack", {}, { width: 1180, height: 900 }, { motion });
+  const stack = pile.locator("[data-stage] [role=group][tabindex='0']").first();
+  await stack.focus();
+  const names = [];
+  for (const k of ["ArrowRight", "ArrowRight", "ArrowLeft", "ArrowLeft", "ArrowLeft"]) {
+    await press(pile, k, motion ? 250 : 60);
+    names.push((await stack.getAttribute("aria-label")).split(", ")[1]);
+  }
+  check(
+    names.join(" ") === "card 2 of 8 card 3 of 8 card 2 of 8 card 1 of 8 card 8 of 8",
+    `stack ${how}: the arrows go through it (${names.join(", ")})`,
+  );
+  await pile.waitForTimeout(motion ? 1500 : 100);
+  // Of the cards in the pile each lies lower than the one before it.
+  const lies = await stack.evaluate((e) =>
+    [...e.querySelectorAll("[data-deep]")]
+      .toSorted((a, b) => a.dataset.deep - b.dataset.deep)
+      .map((x) => Number(x.style.zIndex)),
+  );
+  check(
+    lies.every((z, i) => !i || z < lies[i - 1]),
+    `stack ${how}: the pile is in order`,
+  );
+  await pile.context().close();
 }
 for (const style of styles)
   for (const mode of ["light", "dark"]) {
     const page = await go(
       "showpieces",
       { style, mode },
-      { width: 1180, height: 3600 },
+      { width: 1180, height: 5200 },
       { wait: 900 },
     );
     await look(page, `${style} ${mode} showpieces`);
@@ -158,6 +225,9 @@ for (const style of styles)
     "components/flip-book",
     "components/pack-opening",
     "components/tilt-card",
+    "components/card-inspector",
+    "components/card-fan",
+    "components/card-stack",
   ]) {
     const p = await go(path, { style }, { width: 360, height: 740 }, { touch: true, wait: 600 });
     const wide = await p.evaluate(() => document.documentElement.scrollWidth);
