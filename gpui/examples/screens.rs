@@ -10,6 +10,8 @@ mod inbox;
 mod library;
 #[path = "screens/orders.rs"]
 mod orders;
+#[path = "screens/pipe_spec_card.rs"]
+mod pipe_spec_card;
 #[path = "screens/product.rs"]
 mod product;
 #[path = "screens/quotation.rs"]
@@ -21,6 +23,10 @@ mod settings;
 mod shots;
 #[path = "screens/sign_in.rs"]
 mod sign_in;
+#[path = "screens/wallpaper_card.rs"]
+mod wallpaper_card;
+#[path = "screens/work_item_row.rs"]
+mod work_item_row;
 #[path = "screens/workspace.rs"]
 mod workspace;
 
@@ -45,6 +51,9 @@ const SCREENS: &[Screen] = &[
     ("settings", (1280., 900.), |w, cx| view(w, cx, settings::Settings::new)),
     ("sign-in", (1280., 800.), |w, cx| view(w, cx, sign_in::SignIn::new)),
     ("workspace", (1280., 1500.), |w, cx| view(w, cx, workspace::Workspace::new)),
+    ("pipe-spec-card", (512., 900.), |w, cx| view(w, cx, pipe_spec_card::PipeSpecCard::new)),
+    ("wallpaper-card", (512., 700.), |w, cx| view(w, cx, wallpaper_card::WallpaperCard::new)),
+    ("work-item-row", (1280., 420.), |w, cx| view(w, cx, work_item_row::WorkItemList::new)),
     ("library", (1280., 1900.), |w, cx| view(w, cx, library::Library::new)),
 ];
 
