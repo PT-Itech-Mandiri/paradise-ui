@@ -163,8 +163,8 @@ impl RenderOnce for DrumPicker {
             let keys = pick.clone();
             let options = column.options.clone();
             let drum = drum
-                .child(div().absolute().left_0().right_0().top_0().h(px(56.)).bg(dark(180., 0.75)))
-                .child(div().absolute().left_0().right_0().bottom_0().h(px(53.)).bg(dark(0., 0.68)))
+                .child(div().absolute().left_0().right_0().top_0().h(px(56.)).rounded_t(corner).bg(dark(180., 0.75)))
+                .child(div().absolute().left_0().right_0().bottom_0().h(px(53.)).rounded_b(corner).bg(dark(0., 0.68)))
                 .when(ringed, |d| d.child(ring(&t, corner, px(0.))))
                 .when(!self.disabled, |d| {
                     d.cursor_pointer().track_focus(&focus.tab_stop(true)).on_key_down(move |e, window, cx| {

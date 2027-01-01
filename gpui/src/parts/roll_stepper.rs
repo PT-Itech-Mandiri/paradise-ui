@@ -86,13 +86,14 @@ impl RenderOnce for RollStepper {
         });
         let places = max.to_string().len();
         let digits = format!("{value:0places$}");
+        let round = moulded(&t, 0.7, 3., 8.);
         let mut wheels = figures(
             div()
                 .relative()
                 .flex()
                 .h(px(40.))
                 .overflow_hidden()
-                .rounded(moulded(&t, 0.7, 3., 8.))
+                .rounded(round)
                 .bg(hex(0x1B1A1C))
                 .text_color(hex(0xF3EEE4))
                 .text_size(px(24.))
@@ -141,8 +142,8 @@ impl RenderOnce for RollStepper {
             linear_gradient(angle, linear_color_stop(black().opacity(from), 0.), linear_color_stop(black().opacity(0.), 1.))
         };
         let wheels = wheels
-            .child(div().absolute().left_0().right_0().top_0().h(px(13.)).bg(shading(180., 0.62)))
-            .child(div().absolute().left_0().right_0().bottom_0().h(px(11.)).bg(shading(0., 0.5)));
+            .child(div().absolute().left_0().right_0().top_0().h(px(13.)).rounded_t(round).bg(shading(180., 0.62)))
+            .child(div().absolute().left_0().right_0().bottom_0().h(px(11.)).rounded_b(round).bg(shading(0., 0.5)));
         let (focus, ringed) = focus_of(&self.id, window, cx);
         let corner = moulded(&t, 1.1, 5., 13.);
         let keys = step.clone();

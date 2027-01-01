@@ -228,8 +228,8 @@ impl RenderOnce for CodeLock {
             .text_size(px(24.))
             .font_weight(FontWeight::EXTRA_BOLD)
             .child(wheels)
-            .child(div().absolute().left_0().right_0().top_0().h(px(18.)).bg(shading(0.6, 1., 180.)))
-            .child(div().absolute().left_0().right_0().bottom_0().h(px(16.)).bg(shading(0.5, 1., 0.)))
+            .child(div().absolute().left_0().right_0().top_0().h(px(18.)).rounded_t(corner).bg(shading(0.6, 1., 180.)))
+            .child(div().absolute().left_0().right_0().bottom_0().h(px(16.)).rounded_b(corner).bg(shading(0.5, 1., 0.)))
             .when(ringed, |d| d.child(ring(&t, corner, px(3.))))
             .when(!self.disabled, |d| {
                 d.cursor_pointer().track_focus(&focus.clone().tab_stop(true)).on_key_down(move |e, window, cx| {
@@ -333,7 +333,8 @@ impl RenderOnce for CodeLock {
                             .text_size(px(13.))
                             .line_height(px(16.))
                             .font_weight(FontWeight::BOLD)
-                            .child(words),
+                            // Wraps on a narrow lock.
+                            .child(div().w_full().child(words)),
                     ),
             )
     }

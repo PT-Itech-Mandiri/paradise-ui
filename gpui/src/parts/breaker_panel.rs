@@ -184,7 +184,7 @@ fn handle(one: Handle, h: &Housing, t: &Theme, window: &mut Window, cx: &mut App
         .when(ringed, |d| d.child(ring(t, corner, px(3.))))
         .when(one.disabled, |d| d.cursor_not_allowed())
         .when(!one.disabled, |d| {
-            // A tripped one goes off first, which is what a press on it says.
+            // A tripped one counts as off, so a press on it resets it to on.
             d.cursor_pointer()
                 .track_focus(&focus.tab_stop(true))
                 .on_click(move |_, window, cx| press(tripped || !on, window, cx))

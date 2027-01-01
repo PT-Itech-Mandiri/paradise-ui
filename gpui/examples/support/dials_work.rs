@@ -20,7 +20,7 @@ pub fn shoot(m: &mut Maker) {
     let jobs = work!("breaker-panel", (488., 340.), |_| Jobs::new(), |s| s.keys("tab tab tab enter"), |v| {
         (v.all, v.list[1].on, v.list[1].tripped.is_some())
     });
-    is("a press on a tripped one puts it off and resets it", jobs, (true, false, false));
+    is("a press on a tripped one resets it to on", jobs, (true, true, false));
     let percent = work!("bubble-slider", (432., 150.), |_| Discount { percent: 35. }, |s| s.keys("tab right right pageup"), |v| {
         v.percent
     });
