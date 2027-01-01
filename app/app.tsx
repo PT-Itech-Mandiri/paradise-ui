@@ -22,7 +22,7 @@ import {
 } from "@tabler/icons-react";
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
-import { HTML_PARTS } from "@/html/items";
+import { HTML_PARTS, HTML_SCREENS } from "@/html/items";
 import { PARTS as NATIVE } from "@/native/docs/items";
 import { Turn } from "@/registry/paradise/lib/motion";
 import { FeelProvider } from "@/registry/paradise/lib/click-sound";
@@ -180,7 +180,7 @@ function Shell({ area, id }: { area: string; id: string }) {
       })),
       {
         label: "Without React",
-        items: Object.entries(HTML_PARTS).map(([c, i]) => ({
+        items: Object.entries({ ...HTML_SCREENS, ...HTML_PARTS }).map(([c, i]) => ({
           id: `h-${c}`,
           label: i.title,
           words: `${c} html css php blade laravel`,
@@ -207,8 +207,8 @@ function Shell({ area, id }: { area: string; id: string }) {
           ? SCREENS[id]?.label
           : area === "native" && NATIVE[id]
             ? `${NATIVE[id].title} for React Native`
-            : area === "html" && HTML_PARTS[id]
-              ? `${HTML_PARTS[id].title} without React`
+            : area === "html" && (HTML_PARTS[id] ?? HTML_SCREENS[id])
+              ? `${(HTML_PARTS[id] ?? HTML_SCREENS[id])?.title} without React`
               : [...PAGES, ...FOUNDATIONS].find((p) => p.path === area)?.label;
     document.title = title ? `${title} · Paradise UI` : "Paradise UI";
   }, [area, id]);

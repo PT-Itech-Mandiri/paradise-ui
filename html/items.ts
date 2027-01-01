@@ -1001,3 +1001,71 @@ export const HTML_COVERED: Record<string, string> = {
   field: "input",
   "top-bar": "sidebar",
 };
+
+export type HtmlScreen = {
+  title: string;
+  about: string;
+  /** What is different from the React screen, or what somebody has to know. Names stand in `ticks`. */
+  notes: string[];
+};
+/**
+ * The screens and larger blocks without React, in `html/screens/<id>.php`, `.blade.php` and the `.html` made from the PHP.
+ * Their React ones are in registry/paradise/blocks. The loading screens are not here: `loading_screen()` in PHP and
+ * `<x-pd.loading-screen>` in Blade take them from their plain files.
+ */
+export const HTML_SCREENS: Record<string, HtmlScreen> = {
+  dashboard: {
+    title: "Dashboard",
+    about: "The first screen of a trading office: orders, stock, late deliveries.",
+    notes: ["Without scripts the chart and date range stay as first drawn."],
+  },
+  orders: {
+    title: "Orders",
+    about: "A table with filters, choices and the order beside it.",
+    notes: [
+      "The table shows at once. The React screen shows skeleton rows for half a second first.",
+    ],
+  },
+  product: {
+    title: "Product",
+    about: "A flange with its measures, stock and papers.",
+    notes: ["The flange changes view at once. The React screen turns it."],
+  },
+  quotation: {
+    title: "Quotation",
+    about: "A long form in steps, with a server that answers.",
+    notes: ["Added and removed lines appear at once. The React screen animates them."],
+  },
+  settings: { title: "Settings", about: "Profile, notices, looks and who may do what.", notes: [] },
+  inbox: {
+    title: "Inbox",
+    about: "Conversations and the one that is open.",
+    notes: ["New messages appear at once. The React screen slides them in."],
+  },
+  library: {
+    title: "Library",
+    about: "Pictures and files of a team: gallery, filters and uploads.",
+    notes: ["The pictures need scripts to open large."],
+  },
+  workspace: {
+    title: "Workspace",
+    about: "A team's schedule, notices, chat and reviews.",
+    notes: ["The signed in person is set by script. Without it the first person shows."],
+  },
+  "sign-in": { title: "Sign in", about: "Mail and password, then a code.", notes: [] },
+  "pipe-spec-card": {
+    title: "Pipe spec card",
+    about: "A pipe's measures on a drawing, with a calculator for its weight.",
+    notes: ["The page follows the style you choose. It does not set a style of its own."],
+  },
+  "wallpaper-card": {
+    title: "Wallpaper card",
+    about: "Colour pairs to choose a wallpaper from, with its sizes and a live preview.",
+    notes: ["The page follows the style you choose. It does not set a style of its own."],
+  },
+  "work-item-row": {
+    title: "Work item row",
+    about: "A list of work with states that turn on a press, priorities and tags.",
+    notes: ["The page follows the style you choose. It does not set a style of its own."],
+  },
+};

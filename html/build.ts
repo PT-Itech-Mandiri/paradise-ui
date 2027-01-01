@@ -75,15 +75,18 @@ async function drawing(name: string): Promise<string> {
     })
     .join("");
 }
-const picture = (inside: string, stroke = 2, colour = "#000") =>
-  `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${colour}' stroke-width='${stroke}' stroke-linecap='round' stroke-linejoin='round'>${inside}</svg>`
+const picture = (inside: string, stroke = 2, colour = "#000", fill = "none") =>
+  `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='${fill}' stroke='${colour}' stroke-width='${stroke}' stroke-linecap='round' stroke-linejoin='round'>${inside}</svg>`
     .replaceAll("#", "%23")
     .replaceAll("<", "%3C")
     .replaceAll(">", "%3E")}")`;
 
 async function icons() {
   const vars: Record<string, string> = {};
-  for (const n of ICONS) vars[`pd-i-${n}`] = picture(await drawing(n));
+  for (const n of ICONS)
+    vars[`pd-i-${n}`] = n.endsWith("-filled")
+      ? picture(await drawing(n), 0, "#000", "#000")
+      : picture(await drawing(n));
   vars["pd-i-tick"] = picture(await drawing("check"), 2.6);
   vars["pd-i-tick-small"] = picture(await drawing("check"), 3.2);
   vars["pd-i-minus-small"] = picture(await drawing("minus"), 3.2);
@@ -135,9 +138,24 @@ async function drawings() {
     );
   return names;
 }
+/** The screens, ready to open. As written they lie one folder beside paradise/, here they lie inside it. */
+function screens() {
+  const from = join(HERE, "screens");
+  mkdirSync(join(OUT, "screens"), { recursive: true });
+  for (const f of readdirSync(from).filter((f) => /\.(html|css|js)$/.test(f)))
+    writeFileSync(
+      join(OUT, "screens", f),
+      readFileSync(join(from, f), "utf8").replaceAll('="../paradise/', '="../'),
+    );
+}
 /** What comes ready as plain HTML in docs/, for PHP and Blade and for who wants a file. */
 function loaders() {
   cpSync(join(HERE, "../docs/loaders"), join(OUT, "loaders"), { recursive: true });
+  // The whole loading screens, which tools/loading.ts writes beside the React ones.
+  mkdirSync(join(OUT, "loading"), { recursive: true });
+  const blocks = join(HERE, "../registry/paradise/blocks");
+  for (const id of readdirSync(blocks).filter((d) => d.startsWith("loading-")))
+    copyFileSync(join(blocks, id, `${id}.html`), join(OUT, `loading/${id.slice(8)}.html`));
 }
 const part = (f: string) => readFileSync(join(HERE, "src", f), "utf8").trim();
 const ORDER = ["popup.css"];
@@ -149,6 +167,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 await drawings();
 loaders();
+screens();
 const head = `/*! Paradise UI ${pkg.version} without React: https://ui.paradiseperkasa.com. Icons: Tabler, MIT. Letters: Archivo, Plus Jakarta Sans, Geist Mono and Newsreader, SIL OFL 1.1. */`;
 const css = [
   head,

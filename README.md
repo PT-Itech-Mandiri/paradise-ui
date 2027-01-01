@@ -104,6 +104,10 @@ A theme can turn a light sidebar dark. Where a project uses `bg-sidebar` for a p
 
 The showpieces and moving controls (switches, dials, cards, the flip book and the rest of `html/src/play/`) lie in `paradise-play.css` and `paradise-play.js`, which a page loads after the two other files only when it has one of them; PHP takes `paradise-play.php` and Blade `<x-pd.head play />`. Springs and sounds are built from `registry/paradise/lib`, and every file also comes as `.min`. Loaders, `field` and `top-bar` are there under other names (`HTML_COVERED` in `html/items.ts`). `PLAY_ONLY=cards node html/build.ts` builds one group, `html/compare/play.mjs` takes pictures of each part, and `html/compare/play-kinds.mjs` holds HTML, PHP and Blade against each other and runs axe in every style.
 
+The screens of `registry/paradise/blocks` are there too, in `html/screens/`: each is written once in `<id>.php`, `<id>.html` is that page as PHP prints it (`node html/screens.ts`, and `--check` says when one is old), and `<id>.blade.php` is the Laravel one. Each has its own `<id>.css` and `<id>.js`; the frame of the app is `_app.php` and `_frame.blade.php`. `paradise-ui add orders` puts one into a project. The loading screens are `pd\loading_screen('bar')` and `<x-pd.loading-screen screen="bar" />`.
+
+After `node html/compare/assemble.mjs`, `node html/compare/screens.mjs <styles>` takes pictures of every screen beside React's at 360 and 1280, light and dark, and `node html/compare/screens-act.mjs` clicks through them.
+
 | Change                       | File                                                                                |
 | ---------------------------- | ----------------------------------------------------------------------------------- |
 | How a part looks and moves   | `html/src/parts/`                                                                   |

@@ -48,3 +48,6 @@ Route::get('/links', function () {
         'livewire simple' => view('livewire::simple-tailwind', ['paginator' => $simple])->render(),
     ]);
 });
+
+/** The screens, as a person would route them. */
+Route::get('/screens/{page}', fn (string $page) => view("screens.$page"))->where('page', '[a-z-]+');

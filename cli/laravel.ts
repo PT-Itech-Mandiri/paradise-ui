@@ -1,10 +1,27 @@
-import { dressPages, news, pagesIn, putBlade, putParadise, wordsHtml } from "./html.ts";
+import {
+  dressPages,
+  isScreen,
+  loadHtml,
+  news,
+  pagesIn,
+  putBlade,
+  putBladeScreens,
+  putParadise,
+  wordsHtml,
+} from "./html.ts";
 import type { Context } from "./starter.ts";
 
 /** The theme, and the parts somebody named. A new app gets all of them, one that is there only what it asks for. */
 export function setupLaravel(c: Context, names: string[]) {
   putParadise(c, "public/paradise/", "resources/paradise/");
-  const wrote = putBlade(c, news.has(c) ? undefined : names);
+  const screens = names.filter(isScreen);
+  const parts = names.filter((n) => !isScreen(n));
+  const wrote = putBlade(
+    c,
+    news.has(c) ? undefined : parts,
+    screens.flatMap((n) => loadHtml().screens[n]?.blade ?? []),
+  );
+  if (screens.length) putBladeScreens(c, screens);
   if (names.length && wrote.length) c.say(`put in: ${wrote.join(", ")}`);
   // Mails and documents for a printer have a <head> as well, and are not pages.
   const layouts = pagesIn(c, "resources/views", /\.blade\.php$/).filter(

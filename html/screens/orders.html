@@ -1,0 +1,2615 @@
+<!doctype html>
+<html lang="en" data-style="lobby" data-accent="red">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orders</title>
+    <link rel="stylesheet" href="../paradise/paradise.css" />
+    <script src="../paradise/paradise.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="orders.css" />
+    <script src="orders.js" defer></script>
+  </head>
+  <body>
+    <div class="pd-shell sc-shell-fill">
+      <nav class="pd-sidebar" id="side" popover aria-label="Main">
+        <div class="pd-sidebar-header">
+          <svg
+            class="sc-logo"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="7" r="4" />
+            <circle cx="7" cy="16.5" r="4" />
+            <circle cx="17" cy="16.5" r="4" /></svg
+          ><b class="sc-name">Example Pipe Co.</b>
+        </div>
+        <div class="pd-sidebar-group">
+          <a class="pd-sidebar-item" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span><span>Home</span></a
+          ><a class="pd-sidebar-item" href="orders.html" aria-current="page"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span>Orders</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >12<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span>Products</span></a
+          ><a class="pd-sidebar-item" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span>Quotations</span></a
+          ><a class="pd-sidebar-item" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span><span>Inbox</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >3<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span>Library</span></a
+          ><a class="pd-sidebar-item" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span>Workspace</span></a
+          >
+        </div>
+        <div class="pd-sidebar-footer">
+          <a class="pd-sidebar-item" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span>Settings</span></a
+          >
+        </div>
+      </nav>
+      <div class="pd-shell-page">
+        <header class="pd-top-bar">
+          <button
+            class="pd-button"
+            type="button"
+            data-variant="ghost"
+            data-size="icon"
+            data-pd-sidebar
+            popovertarget="side"
+            aria-label="Menu"
+          >
+            <span class="pd-icon" aria-hidden="true"></span>
+          </button>
+          <nav class="pd-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li data-short><a class="pd-link" href="dashboard.html" data-quiet>Home</a></li>
+              <li data-short><span aria-current="page">Orders</span></li>
+            </ol>
+          </nav>
+          <span class="pd-space"></span
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find"
+            data-variant="outline"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span>Search<span
+              class="pd-kbd-group"
+              ><kbd class="pd-kbd">Ctrl</kbd><kbd class="pd-kbd">K</kbd></span
+            ></button
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find-small"
+            aria-label="Search"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span></button
+          ><button
+            class="pd-button sc-news"
+            data-size="icon"
+            aria-label="News, 3 unread"
+            popovertarget="news"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            data-variant="ghost"
+            type="button"
+          >
+            <span data-icon="bell" aria-hidden="true" class="pd-icon"></span
+            ><span class="sc-dot" aria-hidden="true"></span>
+          </button>
+          <div
+            class="pd-popover"
+            id="news"
+            popover
+            role="dialog"
+            tabindex="-1"
+            aria-labelledby="news-title"
+          >
+            <h3 class="pd-popover-title" id="news-title">News</h3>
+            <ol class="pd-timeline">
+              <li class="pd-timeline-item" data-tone="success">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">SO-1042 left the warehouse</p>
+                  <p class="pd-timeline-time">8 minutes ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="primary">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Acme Refinery asked for a new price</p>
+                  <p class="pd-timeline-time">1 hour ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="warning">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Gasket 6 inch is below its least stock</p>
+                  <p class="pd-timeline-time">Yesterday, 16:20</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <button
+            class="pd-button pd-user-menu"
+            id="account-button"
+            popovertarget="account"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Account of Mira Gasket"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span class="pd-avatar" role="img" aria-label="Mira Gasket" data-tone="1" data-size="sm"
+              ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+            >
+          </button>
+          <div
+            class="pd-menu pd-user-popup"
+            id="account"
+            popover
+            role="menu"
+            tabindex="-1"
+            aria-labelledby="account-button"
+          >
+            <div role="group" aria-labelledby="account-who">
+              <div class="pd-menu-label pd-user" id="account-who">
+                <span class="pd-user-name">Mira Gasket</span
+                ><span class="pd-user-email">mira@example.com</span>
+              </div>
+            </div>
+            <hr class="pd-menu-line" role="separator" />
+            <a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="user" aria-hidden="true" class="pd-icon"></span>Profile</a
+            ><a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span>Settings</a
+            >
+            <hr class="pd-menu-line" role="separator" />
+            <a href="sign-in.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="logout" aria-hidden="true" class="pd-icon"></span>Sign out</a
+            >
+          </div>
+        </header>
+        <main class="sc-fill">
+          <div class="or-head">
+            <div class="pd-page-header">
+              <div><h1 class="pd-page-title">Orders</h1></div>
+              <div class="pd-actions">
+                <button class="pd-button or-export" data-variant="outline" type="button">
+                  <span data-icon="download" aria-hidden="true" class="pd-icon"></span
+                  >Export</button
+                ><button class="pd-button" type="button">
+                  <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>New order
+                </button>
+              </div>
+            </div>
+            <div class="sc-row">
+              <div class="pd-input-group">
+                <span class="pd-input-group-addon"
+                  ><span data-icon="search" aria-hidden="true" class="pd-icon"></span></span
+                ><input
+                  placeholder="Number, customer or goods"
+                  aria-label="Search orders"
+                  class="pd-input"
+                  id="order-search"
+                  name="q"
+                  type="search"
+                /><button
+                  id="search-clear"
+                  hidden
+                  aria-label="Clear the search"
+                  class="pd-button"
+                  data-variant="ghost"
+                  data-size="icon-sm"
+                  type="button"
+                >
+                  <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+                </button>
+              </div>
+              <span class="or-state"
+                ><span data-icon="filter" aria-hidden="true" class="pd-icon"></span
+                ><select aria-label="State" class="pd-select" id="order-state" name="state">
+                  <option value="any" selected>Any state</option>
+                  <option value="New">New</option>
+                  <option value="Packing">Packing</option>
+                  <option value="On the road">On the road</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Late">Late</option>
+                </select></span
+              ><select aria-label="Handled by" class="pd-select" id="order-by" name="by">
+                <option value="any" selected>Anyone</option>
+                <option value="Mira Gasket">Mira Gasket</option>
+                <option value="Rudi Elbow">Rudi Elbow</option>
+                <option value="Tom Valve">Tom Valve</option>
+                <option value="Ada Flange">Ada Flange</option>
+              </select>
+              <div id="order-tags" class="pd-tag-list"></div>
+              <div class="or-chosen" id="chosen" hidden>
+                <span class="sc-num" id="chosen-count"></span
+                ><button
+                  id="book-chosen"
+                  class="pd-button"
+                  data-variant="secondary"
+                  data-size="sm"
+                  type="button"
+                >
+                  <span data-icon="truck" aria-hidden="true" class="pd-icon"></span>Book trucks
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="pd-resizable or-split" data-orientation="horizontal">
+            <div class="pd-resizable-panel or-list" style="--pd-size: 69" data-min="45">
+              <div
+                class="pd-context-menu-trigger or-context"
+                data-context-menu="row-menu"
+                tabindex="0"
+              >
+                <div class="pd-data-table or-table" data-rows data-size="25" data-noun="orders">
+                  <div class="pd-table-frame">
+                    <div class="pd-table-box" role="region" aria-label="Orders" tabindex="0">
+                      <table class="pd-table" aria-label="Orders" aria-rowcount="88">
+                        <thead>
+                          <tr>
+                            <th scope="col" class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox pd-row-all"
+                                aria-label="Choose all rows on this page"
+                              />
+                            </th>
+                            <th scope="col" aria-sort="none">
+                              <button type="button" class="pd-sort">
+                                Order<span
+                                  data-icon="arrows-sort"
+                                  aria-hidden="true"
+                                  class="pd-icon"
+                                ></span>
+                              </button>
+                            </th>
+                            <th scope="col" aria-sort="none">
+                              <button type="button" class="pd-sort">
+                                Customer<span
+                                  data-icon="arrows-sort"
+                                  aria-hidden="true"
+                                  class="pd-icon"
+                                ></span>
+                              </button>
+                            </th>
+                            <th scope="col" aria-sort="none">
+                              <button type="button" class="pd-sort">
+                                Goods<span
+                                  data-icon="arrows-sort"
+                                  aria-hidden="true"
+                                  class="pd-icon"
+                                ></span>
+                              </button>
+                            </th>
+                            <th scope="col" aria-sort="none">
+                              <button type="button" class="pd-sort">
+                                Ordered<span
+                                  data-icon="arrows-sort"
+                                  aria-hidden="true"
+                                  class="pd-icon"
+                                ></span>
+                              </button>
+                            </th>
+                            <th scope="col" data-align="end" aria-sort="none">
+                              <button type="button" class="pd-sort">
+                                Tons<span
+                                  data-icon="arrows-sort"
+                                  aria-hidden="true"
+                                  class="pd-icon"
+                                ></span>
+                              </button>
+                            </th>
+                            <th scope="col" data-align="end" aria-sort="none">
+                              <button type="button" class="pd-sort">
+                                Value<span
+                                  data-icon="arrows-sort"
+                                  aria-hidden="true"
+                                  class="pd-icon"
+                                ></span>
+                              </button>
+                            </th>
+                            <th scope="col" aria-sort="none">
+                              <button type="button" class="pd-sort">
+                                State<span
+                                  data-icon="arrows-sort"
+                                  aria-hidden="true"
+                                  class="pd-icon"
+                                ></span>
+                              </button>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1060"
+                                aria-label="Choose SO-1060"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1060</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1798588800" data-nowrap>30 Dec</td>
+                            <td data-align="end" data-nowrap>6.3</td>
+                            <td data-align="end" data-sort="69100" data-nowrap>$69,100</td>
+                            <td data-sort="0"><span class="pd-badge" data-dot>New</span></td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1059"
+                                aria-label="Choose SO-1059"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1059</b></td>
+                            <td>Litware Chemical</td>
+                            <td><span class="sc-muted">Stainless pipe 2 in, 304L</span></td>
+                            <td data-sort="1798588800" data-nowrap>30 Dec</td>
+                            <td data-align="end" data-nowrap>9.9</td>
+                            <td data-align="end" data-sort="37700" data-nowrap>$37,700</td>
+                            <td data-sort="0"><span class="pd-badge" data-dot>New</span></td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1058"
+                                aria-label="Choose SO-1058"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1058</b></td>
+                            <td>Contoso Water</td>
+                            <td data-nowrap><span class="sc-muted">Equal tee 3 in</span></td>
+                            <td data-sort="1798502400" data-nowrap>29 Dec</td>
+                            <td data-align="end" data-nowrap>13.5</td>
+                            <td data-align="end" data-sort="6300" data-nowrap>$6,300</td>
+                            <td data-sort="0"><span class="pd-badge" data-dot>New</span></td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1057"
+                                aria-label="Choose SO-1057"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1057</b></td>
+                            <td>Tailspin Foods</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1798416000" data-nowrap>28 Dec</td>
+                            <td data-align="end" data-nowrap>7.4</td>
+                            <td data-align="end" data-sort="15200" data-nowrap>$15,200</td>
+                            <td data-sort="0"><span class="pd-badge" data-dot>New</span></td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1056"
+                                aria-label="Choose SO-1056"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1056</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1798329600" data-nowrap>27 Dec</td>
+                            <td data-align="end" data-nowrap>11.0</td>
+                            <td data-align="end" data-sort="70800" data-nowrap>$70,800</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1055"
+                                aria-label="Choose SO-1055"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1055</b></td>
+                            <td>Litware Chemical</td>
+                            <td data-nowrap><span class="sc-muted">Equal tee 3 in</span></td>
+                            <td data-sort="1798243200" data-nowrap>26 Dec</td>
+                            <td data-align="end" data-nowrap>14.6</td>
+                            <td data-align="end" data-sort="39400" data-nowrap>$39,400</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1054"
+                                aria-label="Choose SO-1054"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1054</b></td>
+                            <td>Contoso Water</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1798156800" data-nowrap>25 Dec</td>
+                            <td data-align="end" data-nowrap>18.2</td>
+                            <td data-align="end" data-sort="8000" data-nowrap>$8,000</td>
+                            <td data-sort="0"><span class="pd-badge" data-dot>New</span></td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1053"
+                                aria-label="Choose SO-1053"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1053</b></td>
+                            <td>Proseware Mills</td>
+                            <td><span class="sc-muted">Stainless pipe 2 in, 304L</span></td>
+                            <td data-sort="1798070400" data-nowrap>24 Dec</td>
+                            <td data-align="end" data-nowrap>2.8</td>
+                            <td data-align="end" data-sort="63600" data-nowrap>$63,600</td>
+                            <td data-sort="1">
+                              <span class="pd-badge" data-variant="warning" data-dot>Packing</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1052"
+                                aria-label="Choose SO-1052"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1052</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1797984000" data-nowrap>23 Dec</td>
+                            <td data-align="end" data-nowrap>15.7</td>
+                            <td data-align="end" data-sort="72500" data-nowrap>$72,500</td>
+                            <td data-sort="0"><span class="pd-badge" data-dot>New</span></td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1051"
+                                aria-label="Choose SO-1051"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1051</b></td>
+                            <td>Litware Chemical</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1797897600" data-nowrap>22 Dec</td>
+                            <td data-align="end" data-nowrap>19.3</td>
+                            <td data-align="end" data-sort="41100" data-nowrap>$41,100</td>
+                            <td data-sort="1">
+                              <span class="pd-badge" data-variant="warning" data-dot>Packing</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1050"
+                                aria-label="Choose SO-1050"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1050</b></td>
+                            <td>Contoso Water</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1797811200" data-nowrap>21 Dec</td>
+                            <td data-align="end" data-nowrap>3.9</td>
+                            <td data-align="end" data-sort="9700" data-nowrap>$9,700</td>
+                            <td data-sort="1">
+                              <span class="pd-badge" data-variant="warning" data-dot>Packing</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1049"
+                                aria-label="Choose SO-1049"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1049</b></td>
+                            <td>Proseware Mills</td>
+                            <td data-nowrap><span class="sc-muted">Equal tee 3 in</span></td>
+                            <td data-sort="1797811200" data-nowrap>21 Dec</td>
+                            <td data-align="end" data-nowrap>7.5</td>
+                            <td data-align="end" data-sort="65300" data-nowrap>$65,300</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1048"
+                                aria-label="Choose SO-1048"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1048</b></td>
+                            <td>Fabrikam Power</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1797724800" data-nowrap>20 Dec</td>
+                            <td data-align="end" data-nowrap>11.1</td>
+                            <td data-align="end" data-sort="33900" data-nowrap>$33,900</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1047"
+                                aria-label="Choose SO-1047"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1047</b></td>
+                            <td>Litware Chemical</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1797638400" data-nowrap>19 Dec</td>
+                            <td data-align="end" data-nowrap>5.0</td>
+                            <td data-align="end" data-sort="42800" data-nowrap>$42,800</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1046"
+                                aria-label="Choose SO-1046"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1046</b></td>
+                            <td>Contoso Water</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1797552000" data-nowrap>18 Dec</td>
+                            <td data-align="end" data-nowrap>8.6</td>
+                            <td data-align="end" data-sort="11400" data-nowrap>$11,400</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1045"
+                                aria-label="Choose SO-1045"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1045</b></td>
+                            <td>Proseware Mills</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1797465600" data-nowrap>17 Dec</td>
+                            <td data-align="end" data-nowrap>12.2</td>
+                            <td data-align="end" data-sort="67000" data-nowrap>$67,000</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1044"
+                                aria-label="Choose SO-1044"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1044</b></td>
+                            <td>Fabrikam Power</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1797379200" data-nowrap>16 Dec</td>
+                            <td data-align="end" data-nowrap>15.8</td>
+                            <td data-align="end" data-sort="35600" data-nowrap>$35,600</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1043"
+                                aria-label="Choose SO-1043"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1043</b></td>
+                            <td>Acme Refinery</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1797292800" data-nowrap>15 Dec</td>
+                            <td data-align="end" data-nowrap>0.4</td>
+                            <td data-align="end" data-sort="4200" data-nowrap>$4,200</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1042"
+                                aria-label="Choose SO-1042"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1042</b></td>
+                            <td>Contoso Water</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1797206400" data-nowrap>14 Dec</td>
+                            <td data-align="end" data-nowrap>13.3</td>
+                            <td data-align="end" data-sort="13100" data-nowrap>$13,100</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1041"
+                                aria-label="Choose SO-1041"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1041</b></td>
+                            <td>Proseware Mills</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1797120000" data-nowrap>13 Dec</td>
+                            <td data-align="end" data-nowrap>16.9</td>
+                            <td data-align="end" data-sort="68700" data-nowrap>$68,700</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1040"
+                                aria-label="Choose SO-1040"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1040</b></td>
+                            <td>Fabrikam Power</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1797033600" data-nowrap>12 Dec</td>
+                            <td data-align="end" data-nowrap>1.5</td>
+                            <td data-align="end" data-sort="37300" data-nowrap>$37,300</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1039"
+                                aria-label="Choose SO-1039"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1039</b></td>
+                            <td>Acme Refinery</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1797033600" data-nowrap>12 Dec</td>
+                            <td data-align="end" data-nowrap>5.1</td>
+                            <td data-align="end" data-sort="5900" data-nowrap>$5,900</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1038"
+                                aria-label="Choose SO-1038"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1038</b></td>
+                            <td>Contoso Water</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1796947200" data-nowrap>11 Dec</td>
+                            <td data-align="end" data-nowrap>18.0</td>
+                            <td data-align="end" data-sort="14800" data-nowrap>$14,800</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1037"
+                                aria-label="Choose SO-1037"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1037</b></td>
+                            <td>Proseware Mills</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1796860800" data-nowrap>10 Dec</td>
+                            <td data-align="end" data-nowrap>2.6</td>
+                            <td data-align="end" data-sort="70400" data-nowrap>$70,400</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1036"
+                                aria-label="Choose SO-1036"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1036</b></td>
+                            <td>Fabrikam Power</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1796774400" data-nowrap>9 Dec</td>
+                            <td data-align="end" data-nowrap>6.2</td>
+                            <td data-align="end" data-sort="39000" data-nowrap>$39,000</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1035"
+                                aria-label="Choose SO-1035"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1035</b></td>
+                            <td>Acme Refinery</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1796688000" data-nowrap>8 Dec</td>
+                            <td data-align="end" data-nowrap>9.8</td>
+                            <td data-align="end" data-sort="7600" data-nowrap>$7,600</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1034"
+                                aria-label="Choose SO-1034"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1034</b></td>
+                            <td>Tailspin Foods</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1796601600" data-nowrap>7 Dec</td>
+                            <td data-align="end" data-nowrap>13.4</td>
+                            <td data-align="end" data-sort="63200" data-nowrap>$63,200</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1033"
+                                aria-label="Choose SO-1033"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1033</b></td>
+                            <td>Proseware Mills</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1796515200" data-nowrap>6 Dec</td>
+                            <td data-align="end" data-nowrap>7.3</td>
+                            <td data-align="end" data-sort="72100" data-nowrap>$72,100</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1032"
+                                aria-label="Choose SO-1032"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1032</b></td>
+                            <td>Fabrikam Power</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1796428800" data-nowrap>5 Dec</td>
+                            <td data-align="end" data-nowrap>10.9</td>
+                            <td data-align="end" data-sort="40700" data-nowrap>$40,700</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1031"
+                                aria-label="Choose SO-1031"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1031</b></td>
+                            <td>Acme Refinery</td>
+                            <td><span class="sc-muted">Weld neck flange 4 in, 150#</span></td>
+                            <td data-sort="1796342400" data-nowrap>4 Dec</td>
+                            <td data-align="end" data-nowrap>14.5</td>
+                            <td data-align="end" data-sort="9300" data-nowrap>$9,300</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1030"
+                                aria-label="Choose SO-1030"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1030</b></td>
+                            <td>Tailspin Foods</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1796256000" data-nowrap>3 Dec</td>
+                            <td data-align="end" data-nowrap>18.1</td>
+                            <td data-align="end" data-sort="64900" data-nowrap>$64,900</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1029"
+                                aria-label="Choose SO-1029"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1029</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1796256000" data-nowrap>3 Dec</td>
+                            <td data-align="end" data-nowrap>2.7</td>
+                            <td data-align="end" data-sort="33500" data-nowrap>$33,500</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1028"
+                                aria-label="Choose SO-1028"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1028</b></td>
+                            <td>Fabrikam Power</td>
+                            <td><span class="sc-muted">Weld neck flange 4 in, 150#</span></td>
+                            <td data-sort="1796169600" data-nowrap>2 Dec</td>
+                            <td data-align="end" data-nowrap>15.6</td>
+                            <td data-align="end" data-sort="42400" data-nowrap>$42,400</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1027"
+                                aria-label="Choose SO-1027"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1027</b></td>
+                            <td>Acme Refinery</td>
+                            <td><span class="sc-muted">Stainless pipe 2 in, 304L</span></td>
+                            <td data-sort="1796083200" data-nowrap>1 Dec</td>
+                            <td data-align="end" data-nowrap>19.2</td>
+                            <td data-align="end" data-sort="11000" data-nowrap>$11,000</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1026"
+                                aria-label="Choose SO-1026"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1026</b></td>
+                            <td>Tailspin Foods</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1795996800" data-nowrap>30 Nov</td>
+                            <td data-align="end" data-nowrap>3.8</td>
+                            <td data-align="end" data-sort="66600" data-nowrap>$66,600</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1025"
+                                aria-label="Choose SO-1025"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1025</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Weld neck flange 4 in, 150#</span></td>
+                            <td data-sort="1795910400" data-nowrap>29 Nov</td>
+                            <td data-align="end" data-nowrap>7.4</td>
+                            <td data-align="end" data-sort="35200" data-nowrap>$35,200</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1024"
+                                aria-label="Choose SO-1024"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1024</b></td>
+                            <td>Litware Chemical</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1795824000" data-nowrap>28 Nov</td>
+                            <td data-align="end" data-nowrap>11.0</td>
+                            <td data-align="end" data-sort="90800" data-nowrap>$90,800</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1023"
+                                aria-label="Choose SO-1023"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1023</b></td>
+                            <td>Acme Refinery</td>
+                            <td data-nowrap><span class="sc-muted">Equal tee 3 in</span></td>
+                            <td data-sort="1795737600" data-nowrap>27 Nov</td>
+                            <td data-align="end" data-nowrap>4.9</td>
+                            <td data-align="end" data-sort="12700" data-nowrap>$12,700</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1022"
+                                aria-label="Choose SO-1022"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1022</b></td>
+                            <td>Tailspin Foods</td>
+                            <td><span class="sc-muted">Weld neck flange 4 in, 150#</span></td>
+                            <td data-sort="1795651200" data-nowrap>26 Nov</td>
+                            <td data-align="end" data-nowrap>8.5</td>
+                            <td data-align="end" data-sort="68300" data-nowrap>$68,300</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1021"
+                                aria-label="Choose SO-1021"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1021</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Stainless pipe 2 in, 304L</span></td>
+                            <td data-sort="1795564800" data-nowrap>25 Nov</td>
+                            <td data-align="end" data-nowrap>12.1</td>
+                            <td data-align="end" data-sort="36900" data-nowrap>$36,900</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1020"
+                                aria-label="Choose SO-1020"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1020</b></td>
+                            <td>Litware Chemical</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1795478400" data-nowrap>24 Nov</td>
+                            <td data-align="end" data-nowrap>15.7</td>
+                            <td data-align="end" data-sort="5500" data-nowrap>$5,500</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1019"
+                                aria-label="Choose SO-1019"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1019</b></td>
+                            <td>Contoso Water</td>
+                            <td><span class="sc-muted">Weld neck flange 4 in, 150#</span></td>
+                            <td data-sort="1795478400" data-nowrap>24 Nov</td>
+                            <td data-align="end" data-nowrap>19.3</td>
+                            <td data-align="end" data-sort="61100" data-nowrap>$61,100</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1018"
+                                aria-label="Choose SO-1018"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1018</b></td>
+                            <td>Tailspin Foods</td>
+                            <td><span class="sc-muted">Stainless pipe 2 in, 304L</span></td>
+                            <td data-sort="1795392000" data-nowrap>23 Nov</td>
+                            <td data-align="end" data-nowrap>13.2</td>
+                            <td data-align="end" data-sort="70000" data-nowrap>$70,000</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1017"
+                                aria-label="Choose SO-1017"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1017</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td data-nowrap><span class="sc-muted">Equal tee 3 in</span></td>
+                            <td data-sort="1795305600" data-nowrap>22 Nov</td>
+                            <td data-align="end" data-nowrap>16.8</td>
+                            <td data-align="end" data-sort="38600" data-nowrap>$38,600</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1016"
+                                aria-label="Choose SO-1016"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1016</b></td>
+                            <td>Litware Chemical</td>
+                            <td><span class="sc-muted">Weld neck flange 4 in, 150#</span></td>
+                            <td data-sort="1795219200" data-nowrap>21 Nov</td>
+                            <td data-align="end" data-nowrap>1.4</td>
+                            <td data-align="end" data-sort="7200" data-nowrap>$7,200</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1015"
+                                aria-label="Choose SO-1015"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1015</b></td>
+                            <td>Contoso Water</td>
+                            <td><span class="sc-muted">Stainless pipe 2 in, 304L</span></td>
+                            <td data-sort="1795132800" data-nowrap>20 Nov</td>
+                            <td data-align="end" data-nowrap>5.0</td>
+                            <td data-align="end" data-sort="62800" data-nowrap>$62,800</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1014"
+                                aria-label="Choose SO-1014"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1014</b></td>
+                            <td>Proseware Mills</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1795046400" data-nowrap>19 Nov</td>
+                            <td data-align="end" data-nowrap>8.6</td>
+                            <td data-align="end" data-sort="31400" data-nowrap>$31,400</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1013"
+                                aria-label="Choose SO-1013"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1013</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1794960000" data-nowrap>18 Nov</td>
+                            <td data-align="end" data-nowrap>2.5</td>
+                            <td data-align="end" data-sort="40300" data-nowrap>$40,300</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1012"
+                                aria-label="Choose SO-1012"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1012</b></td>
+                            <td>Litware Chemical</td>
+                            <td><span class="sc-muted">Stainless pipe 2 in, 304L</span></td>
+                            <td data-sort="1794873600" data-nowrap>17 Nov</td>
+                            <td data-align="end" data-nowrap>6.1</td>
+                            <td data-align="end" data-sort="8900" data-nowrap>$8,900</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1011"
+                                aria-label="Choose SO-1011"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1011</b></td>
+                            <td>Contoso Water</td>
+                            <td data-nowrap><span class="sc-muted">Equal tee 3 in</span></td>
+                            <td data-sort="1794787200" data-nowrap>16 Nov</td>
+                            <td data-align="end" data-nowrap>9.7</td>
+                            <td data-align="end" data-sort="64500" data-nowrap>$64,500</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1010"
+                                aria-label="Choose SO-1010"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1010</b></td>
+                            <td>Proseware Mills</td>
+                            <td><span class="sc-muted">Weld neck flange 4 in, 150#</span></td>
+                            <td data-sort="1794700800" data-nowrap>15 Nov</td>
+                            <td data-align="end" data-nowrap>13.3</td>
+                            <td data-align="end" data-sort="33100" data-nowrap>$33,100</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1009"
+                                aria-label="Choose SO-1009"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1009</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1794700800" data-nowrap>15 Nov</td>
+                            <td data-align="end" data-nowrap>7.2</td>
+                            <td data-align="end" data-sort="42000" data-nowrap>$42,000</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1008"
+                                aria-label="Choose SO-1008"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1008</b></td>
+                            <td>Litware Chemical</td>
+                            <td data-nowrap><span class="sc-muted">Equal tee 3 in</span></td>
+                            <td data-sort="1794614400" data-nowrap>14 Nov</td>
+                            <td data-align="end" data-nowrap>10.8</td>
+                            <td data-align="end" data-sort="10600" data-nowrap>$10,600</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1007"
+                                aria-label="Choose SO-1007"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1007</b></td>
+                            <td>Contoso Water</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1794528000" data-nowrap>13 Nov</td>
+                            <td data-align="end" data-nowrap>14.4</td>
+                            <td data-align="end" data-sort="66200" data-nowrap>$66,200</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1006"
+                                aria-label="Choose SO-1006"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1006</b></td>
+                            <td>Proseware Mills</td>
+                            <td><span class="sc-muted">Stainless pipe 2 in, 304L</span></td>
+                            <td data-sort="1794441600" data-nowrap>12 Nov</td>
+                            <td data-align="end" data-nowrap>18.0</td>
+                            <td data-align="end" data-sort="34800" data-nowrap>$34,800</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1005"
+                                aria-label="Choose SO-1005"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1005</b></td>
+                            <td>Fabrikam Power</td>
+                            <td data-nowrap><span class="sc-muted">Equal tee 3 in</span></td>
+                            <td data-sort="1794355200" data-nowrap>11 Nov</td>
+                            <td data-align="end" data-nowrap>2.6</td>
+                            <td data-align="end" data-sort="90400" data-nowrap>$90,400</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1004"
+                                aria-label="Choose SO-1004"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1004</b></td>
+                            <td>Litware Chemical</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1794268800" data-nowrap>10 Nov</td>
+                            <td data-align="end" data-nowrap>15.5</td>
+                            <td data-align="end" data-sort="12300" data-nowrap>$12,300</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1003"
+                                aria-label="Choose SO-1003"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-1003</b></td>
+                            <td>Contoso Water</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1794182400" data-nowrap>9 Nov</td>
+                            <td data-align="end" data-nowrap>19.1</td>
+                            <td data-align="end" data-sort="67900" data-nowrap>$67,900</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1002"
+                                aria-label="Choose SO-1002"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-1002</b></td>
+                            <td>Proseware Mills</td>
+                            <td data-nowrap><span class="sc-muted">Equal tee 3 in</span></td>
+                            <td data-sort="1794096000" data-nowrap>8 Nov</td>
+                            <td data-align="end" data-nowrap>3.7</td>
+                            <td data-align="end" data-sort="36500" data-nowrap>$36,500</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1001"
+                                aria-label="Choose SO-1001"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-1001</b></td>
+                            <td>Fabrikam Power</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1794009600" data-nowrap>7 Nov</td>
+                            <td data-align="end" data-nowrap>7.3</td>
+                            <td data-align="end" data-sort="5100" data-nowrap>$5,100</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-1000"
+                                aria-label="Choose SO-1000"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-1000</b></td>
+                            <td>Acme Refinery</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1793923200" data-nowrap>6 Nov</td>
+                            <td data-align="end" data-nowrap>10.9</td>
+                            <td data-align="end" data-sort="60700" data-nowrap>$60,700</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-999"
+                                aria-label="Choose SO-999"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-999</b></td>
+                            <td>Contoso Water</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1793923200" data-nowrap>6 Nov</td>
+                            <td data-align="end" data-nowrap>4.8</td>
+                            <td data-align="end" data-sort="69600" data-nowrap>$69,600</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-998"
+                                aria-label="Choose SO-998"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-998</b></td>
+                            <td>Proseware Mills</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1793836800" data-nowrap>5 Nov</td>
+                            <td data-align="end" data-nowrap>8.4</td>
+                            <td data-align="end" data-sort="38200" data-nowrap>$38,200</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-997"
+                                aria-label="Choose SO-997"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-997</b></td>
+                            <td>Fabrikam Power</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1793750400" data-nowrap>4 Nov</td>
+                            <td data-align="end" data-nowrap>12.0</td>
+                            <td data-align="end" data-sort="6800" data-nowrap>$6,800</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-996"
+                                aria-label="Choose SO-996"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-996</b></td>
+                            <td>Acme Refinery</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1793664000" data-nowrap>3 Nov</td>
+                            <td data-align="end" data-nowrap>15.6</td>
+                            <td data-align="end" data-sort="62400" data-nowrap>$62,400</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-995"
+                                aria-label="Choose SO-995"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-995</b></td>
+                            <td>Tailspin Foods</td>
+                            <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                            <td data-sort="1793577600" data-nowrap>2 Nov</td>
+                            <td data-align="end" data-nowrap>19.2</td>
+                            <td data-align="end" data-sort="31000" data-nowrap>$31,000</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-994"
+                                aria-label="Choose SO-994"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-994</b></td>
+                            <td>Proseware Mills</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1793491200" data-nowrap>1 Nov</td>
+                            <td data-align="end" data-nowrap>13.1</td>
+                            <td data-align="end" data-sort="39900" data-nowrap>$39,900</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-993"
+                                aria-label="Choose SO-993"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-993</b></td>
+                            <td>Fabrikam Power</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1793404800" data-nowrap>31 Oct</td>
+                            <td data-align="end" data-nowrap>16.7</td>
+                            <td data-align="end" data-sort="8500" data-nowrap>$8,500</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-992"
+                                aria-label="Choose SO-992"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-992</b></td>
+                            <td>Acme Refinery</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1793318400" data-nowrap>30 Oct</td>
+                            <td data-align="end" data-nowrap>1.3</td>
+                            <td data-align="end" data-sort="64100" data-nowrap>$64,100</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-991"
+                                aria-label="Choose SO-991"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-991</b></td>
+                            <td>Tailspin Foods</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1793232000" data-nowrap>29 Oct</td>
+                            <td data-align="end" data-nowrap>4.9</td>
+                            <td data-align="end" data-sort="32700" data-nowrap>$32,700</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-990"
+                                aria-label="Choose SO-990"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-990</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1793145600" data-nowrap>28 Oct</td>
+                            <td data-align="end" data-nowrap>8.5</td>
+                            <td data-align="end" data-sort="88300" data-nowrap>$88,300</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-989"
+                                aria-label="Choose SO-989"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-989</b></td>
+                            <td>Fabrikam Power</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1793145600" data-nowrap>28 Oct</td>
+                            <td data-align="end" data-nowrap>2.4</td>
+                            <td data-align="end" data-sort="10200" data-nowrap>$10,200</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-988"
+                                aria-label="Choose SO-988"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-988</b></td>
+                            <td>Acme Refinery</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1793059200" data-nowrap>27 Oct</td>
+                            <td data-align="end" data-nowrap>6.0</td>
+                            <td data-align="end" data-sort="65800" data-nowrap>$65,800</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-987"
+                                aria-label="Choose SO-987"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-987</b></td>
+                            <td>Tailspin Foods</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1792972800" data-nowrap>26 Oct</td>
+                            <td data-align="end" data-nowrap>9.6</td>
+                            <td data-align="end" data-sort="34400" data-nowrap>$34,400</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-986"
+                                aria-label="Choose SO-986"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-986</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1792886400" data-nowrap>25 Oct</td>
+                            <td data-align="end" data-nowrap>13.2</td>
+                            <td data-align="end" data-sort="90000" data-nowrap>$90,000</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-985"
+                                aria-label="Choose SO-985"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-985</b></td>
+                            <td>Litware Chemical</td>
+                            <td><span class="sc-muted">Spiral gasket 6 in</span></td>
+                            <td data-sort="1792800000" data-nowrap>24 Oct</td>
+                            <td data-align="end" data-nowrap>16.8</td>
+                            <td data-align="end" data-sort="58600" data-nowrap>$58,600</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-984"
+                                aria-label="Choose SO-984"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-984</b></td>
+                            <td>Acme Refinery</td>
+                            <td><span class="sc-muted">Weld neck flange 4 in, 150#</span></td>
+                            <td data-sort="1792713600" data-nowrap>23 Oct</td>
+                            <td data-align="end" data-nowrap>10.7</td>
+                            <td data-align="end" data-sort="67500" data-nowrap>$67,500</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-983"
+                                aria-label="Choose SO-983"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-983</b></td>
+                            <td>Tailspin Foods</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1792627200" data-nowrap>22 Oct</td>
+                            <td data-align="end" data-nowrap>14.3</td>
+                            <td data-align="end" data-sort="36100" data-nowrap>$36,100</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-982"
+                                aria-label="Choose SO-982"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-982</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1792540800" data-nowrap>21 Oct</td>
+                            <td data-align="end" data-nowrap>17.9</td>
+                            <td data-align="end" data-sort="4700" data-nowrap>$4,700</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-981"
+                                aria-label="Choose SO-981"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-981</b></td>
+                            <td>Litware Chemical</td>
+                            <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                            <td data-sort="1792454400" data-nowrap>20 Oct</td>
+                            <td data-align="end" data-nowrap>2.5</td>
+                            <td data-align="end" data-sort="60300" data-nowrap>$60,300</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-980"
+                                aria-label="Choose SO-980"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-980</b></td>
+                            <td>Contoso Water</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1792368000" data-nowrap>19 Oct</td>
+                            <td data-align="end" data-nowrap>6.1</td>
+                            <td data-align="end" data-sort="28900" data-nowrap>$28,900</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-979"
+                                aria-label="Choose SO-979"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-979</b></td>
+                            <td>Tailspin Foods</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1792368000" data-nowrap>19 Oct</td>
+                            <td data-align="end" data-nowrap>19.0</td>
+                            <td data-align="end" data-sort="37800" data-nowrap>$37,800</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-978"
+                                aria-label="Choose SO-978"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Tom Valve">SO-978</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Weld neck flange 4 in, 150#</span></td>
+                            <td data-sort="1792281600" data-nowrap>18 Oct</td>
+                            <td data-align="end" data-nowrap>3.6</td>
+                            <td data-align="end" data-sort="6400" data-nowrap>$6,400</td>
+                            <td data-sort="2">
+                              <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-977"
+                                aria-label="Choose SO-977"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Rudi Elbow">SO-977</b></td>
+                            <td>Litware Chemical</td>
+                            <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                            <td data-sort="1792195200" data-nowrap>17 Oct</td>
+                            <td data-align="end" data-nowrap>7.2</td>
+                            <td data-align="end" data-sort="62000" data-nowrap>$62,000</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-976"
+                                aria-label="Choose SO-976"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-976</b></td>
+                            <td>Contoso Water</td>
+                            <td data-nowrap><span class="sc-muted">Stud bolt M20</span></td>
+                            <td data-sort="1792108800" data-nowrap>16 Oct</td>
+                            <td data-align="end" data-nowrap>10.8</td>
+                            <td data-align="end" data-sort="30600" data-nowrap>$30,600</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-975"
+                                aria-label="Choose SO-975"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Mira Gasket">SO-975</b></td>
+                            <td>Tailspin Foods</td>
+                            <td><span class="sc-muted">Weld neck flange 4 in, 150#</span></td>
+                            <td data-sort="1792022400" data-nowrap>15 Oct</td>
+                            <td data-align="end" data-nowrap>4.7</td>
+                            <td data-align="end" data-sort="39500" data-nowrap>$39,500</td>
+                            <td data-sort="3">
+                              <span class="pd-badge" data-variant="success" data-dot
+                                >Delivered</span
+                              >
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="pd-data-table-pick">
+                              <input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                name="orders[]"
+                                value="SO-974"
+                                aria-label="Choose SO-974"
+                              />
+                            </td>
+                            <td data-nowrap><b data-by="Ada Flange">SO-974</b></td>
+                            <td>Northwind Shipyard</td>
+                            <td><span class="sc-muted">Stainless pipe 2 in, 304L</span></td>
+                            <td data-sort="1791936000" data-nowrap>14 Oct</td>
+                            <td data-align="end" data-nowrap>8.3</td>
+                            <td data-align="end" data-sort="8100" data-nowrap>$8,100</td>
+                            <td data-sort="4">
+                              <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="pd-data-table-empty" hidden>
+                    <div class="pd-empty">
+                      <svg
+                        viewBox="0 0 160 120"
+                        aria-hidden="true"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="pd-drawing"
+                      >
+                        <path d="M10 112H150" fill="none" />
+                        <path d="M22 112V74h8v38zM130 112V74h8v38z" fill="var(--card)" />
+                        <path d="M26 104h108v8H26z" fill="var(--muted)" />
+                        <g fill="var(--muted)">
+                          <circle cx="48" cy="88" r="16" />
+                          <circle cx="48" cy="88" r="11" fill="var(--card)" />
+                        </g>
+                        <g fill="var(--muted)">
+                          <circle cx="80" cy="88" r="16" />
+                          <circle cx="80" cy="88" r="11" fill="var(--card)" />
+                        </g>
+                        <g fill="var(--muted)">
+                          <circle cx="112" cy="88" r="16" />
+                          <circle cx="112" cy="88" r="11" fill="var(--card)" />
+                        </g>
+                        <g fill="var(--muted)">
+                          <circle cx="64" cy="60.3" r="16" />
+                          <circle cx="64" cy="60.3" r="11" fill="var(--card)" />
+                        </g>
+                        <circle
+                          cx="96"
+                          cy="60.3"
+                          r="16"
+                          fill="none"
+                          stroke-dasharray="4 5"
+                          opacity="0.75"
+                        />
+                        <circle
+                          cx="80"
+                          cy="32.6"
+                          r="16"
+                          fill="none"
+                          stroke-dasharray="4 5"
+                          opacity="0.75"
+                        />
+                        <path d="M70 105h20v6H70z" fill="var(--primary)" />
+                      </svg>
+                      <p class="pd-empty-title">No order fits</p>
+                      <p class="pd-empty-text">Try another word, or fewer filters.</p>
+                      <div class="pd-empty-action">
+                        <button
+                          id="clear-all"
+                          class="pd-button"
+                          data-variant="outline"
+                          type="button"
+                        >
+                          Clear the filters
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pd-pagination"></div>
+                </div>
+              </div>
+              <div
+                class="pd-menu"
+                id="row-menu"
+                popover="manual"
+                data-context
+                data-align="start"
+                role="menu"
+                tabindex="-1"
+                aria-label="Order"
+              >
+                <button
+                  id="ctx-open"
+                  class="pd-menu-item"
+                  role="menuitem"
+                  tabindex="-1"
+                  type="button"
+                >
+                  <span data-icon="eye" aria-hidden="true" class="pd-icon"></span>Open</button
+                ><button
+                  id="ctx-copy"
+                  class="pd-menu-item"
+                  role="menuitem"
+                  tabindex="-1"
+                  type="button"
+                >
+                  <span data-icon="copy" aria-hidden="true" class="pd-icon"></span>Copy the
+                  number<kbd class="pd-menu-keys">Ctrl C</kbd>
+                </button>
+                <hr class="pd-menu-line" role="separator" />
+                <button class="pd-menu-item" role="menuitem" tabindex="-1" type="button">
+                  <span data-icon="download" aria-hidden="true" class="pd-icon"></span>Export this
+                  list
+                </button>
+              </div>
+            </div>
+            <div
+              class="pd-resizable-handle"
+              role="separator"
+              tabindex="0"
+              aria-label="Width of the order"
+              aria-orientation="vertical"
+            ></div>
+            <div class="pd-resizable-panel or-side" style="--pd-size: 31" data-min="25">
+              <div class="or-panel" id="order-panel">
+                <div class="or-panel-head">
+                  <div class="or-panel-name">
+                    <h2 class="or-panel-title" id="p-id">Order</h2>
+                    <p class="sc-muted sc-small" id="p-customer"></p>
+                  </div>
+                  <span class="pd-badge" id="p-state" data-dot></span
+                  ><button
+                    id="order-close"
+                    aria-label="Close the order"
+                    class="pd-button"
+                    data-variant="ghost"
+                    data-size="icon-sm"
+                    type="button"
+                  >
+                    <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+                  </button>
+                </div>
+                <div class="or-panel-actions">
+                  <button id="book" class="pd-button or-book" type="button">
+                    <span class="or-sign"
+                      ><span class="pd-icon" data-icon="truck" aria-hidden="true"></span></span
+                    >Book a truck
+                  </button>
+                  <div class="pd-button-group" role="group" aria-label="Order">
+                    <button
+                      aria-label="Print the delivery note"
+                      class="pd-button"
+                      data-variant="outline"
+                      data-size="icon"
+                      type="button"
+                    >
+                      <span data-icon="printer" aria-hidden="true" class="pd-icon"></span></button
+                    ><button
+                      data-size="icon"
+                      aria-label="More actions"
+                      id="order-more-button"
+                      popovertarget="order-more"
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                      class="pd-button"
+                      data-variant="outline"
+                      type="button"
+                    >
+                      <span data-icon="dots" aria-hidden="true" class="pd-icon"></span>
+                    </button>
+                    <div
+                      class="pd-menu"
+                      id="order-more"
+                      popover
+                      role="menu"
+                      tabindex="-1"
+                      aria-labelledby="order-more-button"
+                    >
+                      <button class="pd-menu-item" role="menuitem" tabindex="-1" type="button">
+                        <span data-icon="copy" aria-hidden="true" class="pd-icon"></span>Order the
+                        same again
+                      </button>
+                      <hr class="pd-menu-line" role="separator" />
+                      <button
+                        commandfor="order-delete"
+                        command="show-modal"
+                        class="pd-menu-item"
+                        role="menuitem"
+                        tabindex="-1"
+                        data-variant="destructive"
+                        type="button"
+                      >
+                        <span data-icon="trash" aria-hidden="true" class="pd-icon"></span>Delete
+                        order
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="pd-tabs">
+                  <div class="pd-tabs-bar">
+                    <div class="pd-tabs-list" role="tablist" aria-label="Parts of the order">
+                      <button
+                        class="pd-tab"
+                        type="button"
+                        role="tab"
+                        id="order-facts-tab"
+                        aria-controls="order-facts"
+                        aria-selected="true"
+                        tabindex="0"
+                      >
+                        Facts</button
+                      ><button
+                        class="pd-tab"
+                        type="button"
+                        role="tab"
+                        id="order-way-tab"
+                        aria-controls="order-way"
+                        aria-selected="false"
+                        tabindex="-1"
+                      >
+                        On its way</button
+                      ><button
+                        class="pd-tab"
+                        type="button"
+                        role="tab"
+                        id="order-talk-tab"
+                        aria-controls="order-talk"
+                        aria-selected="false"
+                        tabindex="-1"
+                      >
+                        Remarks
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    class="pd-tab-panel"
+                    role="tabpanel"
+                    id="order-facts"
+                    aria-labelledby="order-facts-tab"
+                    tabindex="0"
+                  >
+                    <dl class="pd-description-list">
+                      <div>
+                        <dt>Goods</dt>
+                        <dd><span id="p-goods"></span></dd>
+                      </div>
+                      <div>
+                        <dt>Ordered</dt>
+                        <dd><span id="p-day"></span></dd>
+                      </div>
+                      <div>
+                        <dt>Weight</dt>
+                        <dd><span id="p-tons"></span></dd>
+                      </div>
+                      <div>
+                        <dt>Value</dt>
+                        <dd><span id="p-value"></span></dd>
+                      </div>
+                      <div>
+                        <dt>Handled by</dt>
+                        <dd><span class="or-by" id="p-by"></span></dd>
+                      </div>
+                    </dl>
+                    <div class="pd-separator-label">
+                      <hr class="pd-separator" />
+                      <span>Papers</span><span class="pd-separator" aria-hidden="true"></span>
+                    </div>
+                    <div class="sc-col or-papers">
+                      <div id="p-list" class="pd-file-item" data-kind="pdf">
+                        <span data-icon="file-type-pdf" aria-hidden="true" class="pd-icon"></span>
+                        <div class="pd-file-item-body">
+                          <a class="pd-file-item-name" href="orders.html" download
+                            >SO-0000-packing-list.pdf</a
+                          >
+                          <p class="pd-file-item-under">184 KB</p>
+                        </div>
+                      </div>
+                      <div class="pd-file-item" data-kind="pdf">
+                        <span data-icon="file-type-pdf" aria-hidden="true" class="pd-icon"></span>
+                        <div class="pd-file-item-body">
+                          <a class="pd-file-item-name" href="orders.html" download
+                            >mill-certificate.pdf</a
+                          >
+                          <p class="pd-file-item-under">2.4 MB · Heat 77A120</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    class="pd-tab-panel"
+                    role="tabpanel"
+                    id="order-way"
+                    aria-labelledby="order-way-tab"
+                    tabindex="0"
+                    hidden
+                  >
+                    <ol class="pd-timeline">
+                      <li id="w-confirmed" class="pd-timeline-item">
+                        <span class="pd-timeline-mark"></span>
+                        <div class="pd-timeline-content">
+                          <p class="pd-timeline-title">Order confirmed</p>
+                          <p class="pd-timeline-time"></p>
+                        </div>
+                      </li>
+                      <li id="w-packed" class="pd-timeline-item">
+                        <span class="pd-timeline-mark"></span>
+                        <div class="pd-timeline-content">
+                          <p class="pd-timeline-title">Packed</p>
+                          <p class="pd-timeline-time">Warehouse 2</p>
+                        </div>
+                      </li>
+                      <li id="w-road" class="pd-timeline-item">
+                        <span class="pd-timeline-mark"></span>
+                        <div class="pd-timeline-content">
+                          <p class="pd-timeline-title">On the road</p>
+                        </div>
+                      </li>
+                      <li id="w-signed" class="pd-timeline-item">
+                        <span class="pd-timeline-mark"></span>
+                        <div class="pd-timeline-content">
+                          <p class="pd-timeline-title">Signed for</p>
+                        </div>
+                      </li>
+                    </ol>
+                  </div>
+                  <div
+                    class="pd-tab-panel"
+                    role="tabpanel"
+                    id="order-talk"
+                    aria-labelledby="order-talk-tab"
+                    tabindex="0"
+                    hidden
+                  >
+                    <article class="pd-comment" aria-label="Comment by Rudi Elbow">
+                      <span class="pd-avatar" role="img" aria-label="Rudi Elbow" data-tone="2"
+                        ><span class="pd-avatar-letters" aria-hidden="true">RE</span></span
+                      >
+                      <div class="pd-comment-body">
+                        <p class="pd-comment-head">
+                          <span class="pd-comment-name">Rudi Elbow</span
+                          ><span class="pd-comment-meta">Warehouse · 2 hours ago</span>
+                        </p>
+                        <div class="pd-comment-text">
+                          The end caps are on. Two pipes have a scratch, photos are with the papers.
+                        </div>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <dialog
+            class="pd-drawer"
+            id="order-drawer"
+            data-side="bottom"
+            closedby="any"
+            aria-label="Order"
+          >
+            <div class="pd-drawer-body" id="order-drawer-body"></div></dialog
+          ><dialog
+            class="pd-dialog pd-alert-dialog"
+            id="order-delete"
+            role="alertdialog"
+            closedby="closerequest"
+            aria-labelledby="order-delete-title"
+            aria-describedby="order-delete-text"
+            data-danger
+          >
+            <div class="pd-alert-dialog-head">
+              <span class="pd-alert-dialog-icon" aria-hidden="true"
+                ><span data-icon="trash" aria-hidden="true" class="pd-icon"></span
+              ></span>
+              <div class="pd-alert-dialog-words">
+                <h2 class="pd-dialog-title" id="order-delete-title">Delete this order?</h2>
+                <div class="pd-dialog-text" id="order-delete-text">
+                  Its papers and remarks go with it. This cannot be undone.
+                </div>
+              </div>
+            </div>
+            <form method="dialog">
+              <div class="pd-dialog-footer">
+                <button
+                  commandfor="order-delete"
+                  command="close"
+                  class="pd-button"
+                  data-variant="outline"
+                  type="button"
+                >
+                  Cancel</button
+                ><button type="submit" value="ok" class="pd-button" data-variant="destructive">
+                  Delete order
+                </button>
+              </div>
+            </form>
+          </dialog>
+        </main>
+      </div>
+    </div>
+    <dialog class="pd-dialog pd-command" id="palette" closedby="any" aria-label="Commands">
+      <div class="pd-command-head">
+        <span data-icon="search" aria-hidden="true" class="pd-icon"></span
+        ><input
+          class="pd-command-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-label="Search pages and actions"
+          placeholder="Search pages and actions"
+          autocomplete="off"
+          spellcheck="false"
+        /><kbd class="pd-kbd">Esc</kbd>
+      </div>
+      <p class="pd-command-empty" role="status" hidden>No page or action with that name</p>
+      <div class="pd-command-list" id="palette-list" role="listbox" aria-label="Commands">
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-0">
+          <div class="pd-menu-label" id="palette-group-0">Pages</div>
+          <a class="pd-command-item" role="option" tabindex="-1" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Home</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Orders</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Products</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Quotations</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Inbox</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Library</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Workspace</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Settings</span></a
+          >
+        </div>
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-1">
+          <div class="pd-menu-label" id="palette-group-1">Actions</div>
+          <a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="offer price"
+            href="quotation.html"
+            ><span data-icon="plus" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">New quotation</span><kbd class="pd-kbd">N</kbd></a
+          ><a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="report chart"
+            href="dashboard.html"
+            ><span data-icon="chart-bar" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Sales of this month</span></a
+          >
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

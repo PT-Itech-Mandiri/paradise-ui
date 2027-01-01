@@ -1,10 +1,19 @@
 // assemble.mjs: the starters as a person gets them, in dist/html-try, and the Laravel one in the app on this machine
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { filesOf } from "../../cli/starter.ts";
 import { PARTS, snippet, whole } from "../docs.ts";
 import { SAMPLE } from "../pack.ts";
-import { TOOLS, UI } from "./lib.mjs";
+import { lay, print, SCREENS } from "../screens.ts";
+import { TOOLS, TRY, UI } from "./lib.mjs";
 
 const fill = (id, to) => {
   for (const [f, text] of filesOf(`${id}/files`, SAMPLE)) {
@@ -12,7 +21,6 @@ const fill = (id, to) => {
     writeFileSync(join(to, f), text);
   }
 };
-const TRY = `${UI}/dist/html-try`;
 rmSync(TRY, { recursive: true, force: true });
 for (const k of ["html", "php"]) {
   fill(k, `${TRY}/${k}`);
@@ -24,6 +32,14 @@ for (const k of ["html", "php"]) {
 cpSync(`${UI}/html/php/paradise.php`, `${TRY}/php/paradise.php`);
 cpSync(`${UI}/html/php/paradise-play.php`, `${TRY}/php/paradise-play.php`);
 cpSync(`${UI}/html/php/play`, `${TRY}/php/play`, { recursive: true });
+// The screens: the PHP ones beside paradise.php, the HTML ones beside paradise/.
+lay(`${TRY}/php`);
+cpSync(`${UI}/html/screens`, `${TRY}/html/screens`, {
+  recursive: true,
+  filter: (f) => !f.endsWith(".php"),
+});
+for (const id of SCREENS) writeFileSync(`${TRY}/html/screens/${id}.html`, print(id));
+
 // Every part of docs/ on a page, as somebody would paste it. These two take the whole screen or leave by themselves.
 const ALONE = ["sidebar", "toast"];
 const page = (head, body) => `<!doctype html>
@@ -77,7 +93,7 @@ if (existsSync(app)) {
   cpSync(`${UI}/html/blade/pd`, `${app}/resources/views/components/pd`, { recursive: true });
   cpSync(`${UI}/html/blade/vendor`, `${app}/resources/views/vendor`, { recursive: true });
   cpSync(`${UI}/dist/html`, `${app}/public/paradise`, { recursive: true });
-  for (const d of ["drawings", "loaders"])
+  for (const d of ["drawings", "loaders", "loading"])
     cpSync(`${UI}/dist/html/${d}`, `${app}/resources/paradise/${d}`, { recursive: true });
   const views = `${app}/resources/views`;
   rmSync(`${views}/parts`, { recursive: true, force: true });
@@ -99,6 +115,18 @@ $title = '<h1 class="pd-sr-only">Parts</h1>';
 @endif`,
     ),
   );
+  // The screens, as the command puts them into an app.
+  const shots = `${UI}/html/screens`;
+  rmSync(`${views}/screens`, { recursive: true, force: true });
+  rmSync(`${views}/components/screen`, { recursive: true, force: true });
+  mkdirSync(`${views}/screens`, { recursive: true });
+  mkdirSync(`${views}/components/screen`, { recursive: true });
+  mkdirSync(`${app}/public/paradise/screens`, { recursive: true });
+  for (const f of readdirSync(shots))
+    if (f === "_frame.blade.php")
+      cpSync(`${shots}/${f}`, `${views}/components/screen/frame.blade.php`);
+    else if (f.endsWith(".blade.php")) cpSync(`${shots}/${f}`, `${views}/screens/${f}`);
+    else if (/\.(css|js)$/.test(f)) cpSync(`${shots}/${f}`, `${app}/public/paradise/screens/${f}`);
   const live = `${UI}/html/tests/laravel`;
   if (existsSync(live)) {
     cpSync(live, app, { recursive: true });

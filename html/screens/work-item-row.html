@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" data-style="lobby" data-accent="red">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Work items</title>
+    <link rel="stylesheet" href="../paradise/paradise.css" />
+    <script src="../paradise/paradise.js"></script>
+    <link rel="stylesheet" href="../paradise/paradise-play.css" />
+    <script src="../paradise/paradise-play.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="work-item-row.css" />
+    <script src="work-item-row.js" defer></script>
+  </head>
+  <body>
+    <main class="wi-page" data-c="screen">
+      <h1 class="pd-sr-only">Work items</h1>
+      <section class="pd-card wi-card">
+        <header class="wi-head">
+          <div>
+            <h2 class="pd-card-title">Sprint 14 · Yard operations</h2>
+            <p class="pd-card-text" aria-live="polite" id="wi-count">4 items shown, 1 selected</p>
+          </div>
+          <div class="sc-row">
+            <div
+              class="pd-segmented"
+              role="radiogroup"
+              aria-label="Filter work items"
+              data-size="sm"
+            >
+              <label class="pd-segment"
+                ><input type="radio" name="filter" value="all" checked /><span>All</span></label
+              ><label class="pd-segment"
+                ><input type="radio" name="filter" value="open" /><span>Open</span></label
+              ><label class="pd-segment"
+                ><input type="radio" name="filter" value="done" /><span>Done</span></label
+              >
+            </div>
+            <button id="wi-new" class="pd-button" data-size="sm" type="button">
+              <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>New item
+            </button>
+          </div>
+        </header>
+        <ul class="wi-list" aria-label="Work items">
+          <li class="wi-row" data-id="SP-412" data-state="progress" data-selected>
+            <input
+              type="checkbox"
+              class="pd-checkbox wi-pick"
+              aria-label="Select SP-412"
+              checked
+            /><button
+              type="button"
+              class="wi-state"
+              aria-label="SP-412 status: In progress. Activate to advance"
+            >
+              <span data-icon="circle-dot" aria-hidden="true" class="pd-icon"></span></button
+            ><span class="wi-id">SP-412</span
+            ><span class="wi-title"
+              >Verify mill test certificate batch 26B before loading bay 3</span
+            >
+            <div class="wi-meta">
+              <span class="pd-tag"><span>Quality</span></span
+              ><span class="pd-tag"><span>Yard</span></span
+              ><span class="pd-badge wi-priority" data-variant="destructive"
+                ><span data-icon="alert-triangle" aria-hidden="true" class="pd-icon"></span
+                >Urgent</span
+              ><span class="wi-note sc-num"
+                ><span data-icon="message-circle" aria-hidden="true" class="pd-icon"></span>4</span
+              ><span class="wi-note wi-due"
+                ><span data-icon="calendar" aria-hidden="true" class="pd-icon"></span>Today</span
+              ><span
+                class="pd-avatar"
+                role="img"
+                aria-label="Sari Weldneck"
+                data-tone="1"
+                data-size="sm"
+                ><span class="pd-avatar-letters" aria-hidden="true">SW</span></span
+              >
+            </div>
+          </li>
+          <li class="wi-row" data-id="SP-415" data-state="review">
+            <input type="checkbox" class="pd-checkbox wi-pick" aria-label="Select SP-415" /><button
+              type="button"
+              class="wi-state"
+              aria-label="SP-415 status: In review. Activate to advance"
+            >
+              <span data-icon="clock" aria-hidden="true" class="pd-icon"></span></button
+            ><span class="wi-id">SP-415</span
+            ><span class="wi-title"
+              >Update 12 in S80 seamless pipe weight table on quotation form</span
+            >
+            <div class="wi-meta">
+              <span class="pd-tag"><span>Catalogue</span></span
+              ><span class="pd-tag"><span>Pricing</span></span
+              ><span class="pd-badge wi-priority" data-variant="warning"
+                ><span data-icon="flag-filled" aria-hidden="true" class="pd-icon"></span>High</span
+              ><span class="wi-note sc-num"
+                ><span data-icon="message-circle" aria-hidden="true" class="pd-icon"></span>2</span
+              ><span class="wi-note wi-due"
+                ><span data-icon="calendar" aria-hidden="true" class="pd-icon"></span>Tomorrow</span
+              ><span
+                class="pd-avatar"
+                role="img"
+                aria-label="Budi Reducer"
+                data-tone="3"
+                data-size="sm"
+                ><span class="pd-avatar-letters" aria-hidden="true">BR</span></span
+              >
+            </div>
+          </li>
+          <li class="wi-row" data-id="SP-419" data-state="backlog">
+            <input type="checkbox" class="pd-checkbox wi-pick" aria-label="Select SP-419" /><button
+              type="button"
+              class="wi-state"
+              aria-label="SP-419 status: Backlog. Activate to advance"
+            >
+              <span data-icon="circle-dashed" aria-hidden="true" class="pd-icon"></span></button
+            ><span class="wi-id">SP-419</span
+            ><span class="wi-title">Schedule crane inspection for rack row B and west gate</span>
+            <div class="wi-meta">
+              <span class="pd-tag"><span>Safety</span></span
+              ><span class="pd-badge wi-priority" data-variant="info"
+                ><span data-icon="flag-filled" aria-hidden="true" class="pd-icon"></span
+                >Medium</span
+              ><span class="wi-note sc-num"
+                ><span data-icon="message-circle" aria-hidden="true" class="pd-icon"></span>1</span
+              ><span class="wi-note wi-due"
+                ><span data-icon="calendar" aria-hidden="true" class="pd-icon"></span>18 Jan</span
+              ><span
+                class="pd-avatar"
+                role="img"
+                aria-label="Mira Gasket"
+                data-tone="1"
+                data-size="sm"
+                ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+              >
+            </div>
+          </li>
+          <li class="wi-row" data-id="SP-407" data-state="done">
+            <input type="checkbox" class="pd-checkbox wi-pick" aria-label="Select SP-407" /><button
+              type="button"
+              class="wi-state"
+              aria-label="SP-407 status: Done. Activate to advance"
+            >
+              <span
+                data-icon="circle-check-filled"
+                aria-hidden="true"
+                class="pd-icon"
+              ></span></button
+            ><span class="wi-id">SP-407</span
+            ><span class="wi-title">Confirm flange gasket kit count for Port Example delivery</span>
+            <div class="wi-meta">
+              <span class="pd-tag"><span>Dispatch</span></span
+              ><span class="pd-badge wi-priority"
+                ><span data-icon="flag-filled" aria-hidden="true" class="pd-icon"></span>Low</span
+              ><span class="wi-note sc-num"
+                ><span data-icon="message-circle" aria-hidden="true" class="pd-icon"></span>3</span
+              ><span class="wi-note wi-due"
+                ><span data-icon="calendar" aria-hidden="true" class="pd-icon"></span>14 Jan</span
+              ><span
+                class="pd-avatar"
+                role="img"
+                aria-label="Rudi Elbow"
+                data-tone="2"
+                data-size="sm"
+                ><span class="pd-avatar-letters" aria-hidden="true">RE</span></span
+              >
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

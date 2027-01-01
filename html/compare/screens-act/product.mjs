@@ -1,0 +1,41 @@
+export default async ({ p, ok, width }) => {
+  const drawing = p.locator(".pr-flange:visible");
+  ok((await drawing.count()) === 1, "one drawing");
+  ok(/4 in, 229/.test(await drawing.getAttribute("aria-label")), "4 inch at the start");
+  const cut = p.getByRole("button", { name: "Cut" });
+  await cut.click();
+  await cut.click();
+  ok((await cut.getAttribute("aria-pressed")) === "true", "one side stays pressed");
+  ok((await drawing.getAttribute("data-view")) === "side", "cut drawing");
+  await p.getByRole("combobox", { name: "Size" }).selectOption("10 in");
+  ok(/10 in, 406/.test(await drawing.getAttribute("aria-label")), "drawing follows the size");
+  ok((await p.locator("#pr-stock").getAttribute("data-tone")) === "destructive", "no stock");
+  ok(/0 pieces/.test(await p.locator("#pr-stock").innerText()), "0 pieces");
+  ok(/10 in/.test(await p.locator("tr[data-selected]").innerText()), "row chosen");
+  await p.getByRole("radio", { name: /Stainless/ }).check();
+  const count = p.getByRole("spinbutton", { name: "Pieces" });
+  await count.fill("");
+  ok(await p.getByRole("button", { name: "Add to quotation" }).isDisabled(), "no pieces, no add");
+  await count.fill("2");
+  await p.getByRole("button", { name: "Add to quotation" }).click();
+  await p.getByText("2 flanges in the quotation").waitFor();
+  ok(await p.getByText("10 in, 53 kg").isVisible(), "weight");
+  const keep = p.getByRole("button", { name: "Keep in my list" });
+  await keep.click();
+  ok((await keep.getAttribute("aria-pressed")) === "true", "kept");
+  if (width === 1280) {
+    await p.getByRole("link", { name: "spiral gasket" }).hover();
+    await p.getByText("Graphite, 304 ring").waitFor();
+    await p.mouse.move(0, 0);
+  }
+  await p.getByRole("tab", { name: "Facts" }).click();
+  await p.getByText("How hot, how much pressure").click();
+  ok(await p.getByText("19.6 bar").isVisible(), "pressure");
+  await p.getByText("Which bolts do I need?").click();
+  ok(await p.getByText("12 stud bolts M24").isVisible(), "bolts of this size");
+  ok(!(await p.getByText("It takes two more days").isVisible()), "one answer at a time");
+  await p.getByRole("tab", { name: "Papers" }).click();
+  ok(await p.getByRole("link", { name: "drawings.zip" }).isVisible(), "papers");
+  await p.getByRole("tab", { name: "Remarks" }).click();
+  ok(await p.getByText("I tell Contoso Water").isVisible(), "the reply");
+};

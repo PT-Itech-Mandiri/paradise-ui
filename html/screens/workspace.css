@@ -1,0 +1,59 @@
+#ws-views {
+  align-self: flex-start;
+}
+.ws-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-box);
+  min-width: 0;
+}
+.ws-panel[hidden] {
+  display: none;
+}
+.ws-narrow {
+  width: 100%;
+  max-width: 48rem;
+}
+.ws-talk > .pd-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+#ws-talk {
+  display: flex;
+  flex-direction: column;
+}
+.ws-react {
+  width: fit-content;
+  margin-top: 0.375rem;
+  padding: 0.125rem;
+  border-radius: var(--r-control);
+  background: var(--card);
+  color: var(--foreground);
+}
+.ws-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (width >= 80rem) {
+  .ws-review {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ws-log {
+  max-height: 24rem;
+}
+@media (width < 48rem) {
+  #ws-views {
+    display: none;
+  }
+  .ws-save {
+    bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}
+@media (width >= 48rem) {
+  .ws-phone {
+    display: none;
+  }
+}
