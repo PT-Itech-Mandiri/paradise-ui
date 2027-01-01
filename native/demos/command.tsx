@@ -29,7 +29,7 @@ const GROUPS = [
         id: "quote",
         label: "New quotation",
         icon: <IconFileInvoice />,
-        words: "price offer",
+        words: "offer",
         run: say("New quotation"),
       },
     ],

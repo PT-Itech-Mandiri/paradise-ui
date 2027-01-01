@@ -202,11 +202,11 @@ export function Price({ children }: { children: string }) {
 const DIFFERS = [
   "Styles are plain objects from useTheme(), and no class names. A part takes style, not className.",
   "It is onPress, not onClick.",
-  "What opens over the page is a sheet or a page of the phone. There is no hover, so there are no tooltips and no preview cards.",
+  "What opens over the page is mostly a sheet or a window of the phone. There is no hover: a tooltip and a preview card open on a long press.",
   "A phone has no tie between a label and a field. The field reads its label, help and error aloud by itself.",
   "Where the web makes a sound, the phone answers in the hand. People who switch haptics off feel nothing.",
   "Letters grow with the setting of the phone, and boxes grow with them.",
-  "Charts, data tables, the calendar and the command palette are not made for the phone yet.",
+  "A few things need a browser, such as dropping files from a desktop or playing a video in place. Each part says what differs.",
 ];
 function All() {
   const tool = useTool();

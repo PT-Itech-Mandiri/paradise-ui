@@ -239,7 +239,7 @@ Our own icons are in `registry/paradise/lib/glyphs.ts`. They are drawn in the br
 
 ## For Expo and React Native
 
-`native/` holds the same parts made anew for a phone, 43 of them with the names and props of the web. The command starts an app with them, or puts them into one that is there. Which kind a project is it reads from `package.json`.
+`native/` holds the same parts made anew for a phone, 112 of them with the names and props of the web. The command starts an app with them, or puts them into one that is there. Which kind a project is it reads from `package.json`.
 
 ```bash
 paradise-ui new my-app --framework expo           # Android, iOS and a browser, with Expo Router
@@ -250,6 +250,8 @@ paradise-ui show drawer                           # in such an app it shows the 
 ```
 
 There are three loaders (`loader-ring`, `loader-bar`, `loader-flange`) and two loading screens (`loading-bar`, `loading-steps`). Like on the web they only move forward. A loading screen needs the theme and the fonts, so the splash screen of the phone comes first and this one takes over while the first data loads.
+
+Where the web has a popover, a phone gets a sheet or a window; where it has hover, a long press. Dropping files from a desktop, playing video, sound or a PDF in place and hovering work in the browser only, and each part says so in what differs. `copy-button` takes `expo-clipboard` and `file-upload` takes `expo-document-picker`; `add` puts them into the app.
 
 Nobody has tried them on a real phone or in a simulator yet. What was checked is the types, the tests, the bundles for Android and iOS, and the browser at the size of a phone. Haptics, the keyboard, VoiceOver and TalkBack are untested.
 
