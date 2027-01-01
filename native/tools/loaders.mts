@@ -101,7 +101,8 @@ export function Loader${pascal(id)}(props: ${value ? "LoaderProps" : 'Omit<Loade
 `;
 }
 const files = MADE.map(
-  (id) => [resolve(import.meta.dirname, `../registry/paradise/ui/loader-${id}.tsx`), part(id)] as const,
+  (id) =>
+    [resolve(import.meta.dirname, `../registry/paradise/ui/loader-${id}.tsx`), part(id)] as const,
 );
 if (process.argv[2] === "check") {
   const old = files.filter(([f, text]) => {
