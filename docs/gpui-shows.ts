@@ -80,8 +80,42 @@ export const SHOWS: Record<string, GpuiPart> = {
   },
   "drag-to-bin": {
     title: "Drag to bin",
-    about: "Throw things away by hand. The lid opens as you come near, and the last can be taken back.",
+    about:
+      "Throw things away by hand. The lid opens as you come near, and the last can be taken back.",
     size: [740, 420],
     differs: ["Things do not turn as they are carried or fall. No sounds."],
+  },
+  "card-inspector": {
+    title: "Card inspector",
+    about: "Pick a card up, turn it in the hand to see its back, and put it where it was.",
+    size: [560, 620],
+    differs: [
+      "Turning is flat: the card narrows and its other side widens. It does not lean towards the pointer.",
+      "The dark behind it is there at once. No sounds.",
+    ],
+  },
+  "story-player": {
+    title: "Story player",
+    about: "Full pages that follow each other, each with a bar that fills.",
+    size: [700, 720],
+    differs: ["The page does not scale down as it is pulled away. No sounds."],
+  },
+  "flip-book": {
+    title: "Flip book",
+    about: "A book with a cover, turned by hand, by its halves or with the arrow keys.",
+    size: [720, 490],
+    differs: [
+      "A turning page does not bend: its edge travels over the book with a shadow beside it.",
+      "The names on the section tabs stand one letter under the other. No sounds.",
+    ],
+  },
+  "pack-opening": {
+    title: "Pack opening",
+    about: "Tear a pack open, turn its cards over one by one, then see them all side by side.",
+    size: [560, 620],
+    differs: [
+      "Nothing turns: cards flip flat, the packs behind do not lean, and the torn wrapper drops straight down.",
+      "All cards are laid out at once at the end, without pages. No sounds.",
+    ],
   },
 };

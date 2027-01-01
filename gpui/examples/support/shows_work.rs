@@ -112,6 +112,67 @@ fn sorting(gone: &Vec<SharedString>, cx: &mut Context<Kept<Vec<SharedString>>>) 
         .into_any_element()
 }
 
+fn albums(value: &Vec<bool>, cx: &mut Context<Kept<Vec<bool>>>) -> AnyElement {
+    let (me, now) = (cx.entity(), value.clone());
+    CardInspector::new("inspector", "Moon", |s, r| prints::label("moon", s, r), prints::back)
+        .width(120.)
+        .on_open_change(move |open, _, cx| {
+            let mut next = now.clone();
+            next.push(open);
+            me.update(cx, |this, cx| {
+                this.value = next;
+                cx.notify();
+            })
+        })
+        .into_any_element()
+}
+type Told = (gpui::Entity<DialogState>, usize);
+fn year(value: &Told, cx: &mut Context<Kept<Told>>) -> AnyElement {
+    let (me, dialog) = (cx.entity(), value.0.clone());
+    let opens = dialog.clone();
+    let page = |title: &'static str| {
+        Story::new(title, |size, _| gpui::div().w(size.width).h(size.height).bg(gpui::black()))
+    };
+    gpui::div()
+        .child(Button::new("year", "Open").on_click(move |_, window, cx| opens.update(cx, |d, cx| d.open(window, cx))))
+        .child(StoryPlayer::new(&dialog, "Year", vec![page("a"), page("b"), page("c")]).on_change(move |i, _, cx| {
+            me.update(cx, |this, cx| {
+                this.value.1 = *i;
+                cx.notify();
+            })
+        }))
+        .into_any_element()
+}
+fn album(_: &usize, cx: &mut Context<Kept<usize>>) -> AnyElement {
+    let me = cx.entity();
+    (0..4)
+        .fold(FlipBook::new("book", "Album"), |book, i| book.page(move |_| gpui::div().child(format!("{i}"))))
+        .cover(gpui::black(), |_| gpui::div())
+        .max_page(180.)
+        .on_change(move |page, cx| {
+            me.update(cx, |this, cx| {
+                this.value = page;
+                cx.notify();
+            })
+        })
+        .into_any_element()
+}
+fn packs(value: &Vec<SharedString>, cx: &mut Context<Kept<Vec<SharedString>>>) -> AnyElement {
+    let me = cx.entity();
+    let tell = move |word: SharedString, cx: &mut gpui::App| {
+        me.update(cx, |this, cx| {
+            this.value.push(word);
+            cx.notify();
+        })
+    };
+    let _ = value;
+    let cards = prints::cards(&["kite", "moon", "owl"]).into_iter().map(PackCard::new).collect();
+    let ended = tell.clone();
+    PackOpening::new("packs", vec![Pack::new("Night", gpui::black(), |_| gpui::div(), cards)], prints::back)
+        .on_reveal(move |id, _, cx| tell(id.clone(), cx))
+        .on_end(move |_, _, cx| ended("end".into(), cx))
+        .into_any_element()
+}
 pub fn shoot(m: &mut Maker) {
     macro_rules! kept {
         ($name:expr, $value:expr, $draw:path, $keys:expr) => {{
@@ -162,4 +223,41 @@ pub fn shoot(m: &mut Maker) {
                 .into_any_element()
         }))
     }, |s| s.settle(90));
-    is("a medal lands once", m.cx.update(|cx| medal.read(cx).value), 1);}
+    is("a medal lands once", m.cx.update(|cx| medal.read(cx).value), 1);
+    // A showpiece that takes a while gets it.
+    let inspector = m.part("work-card-inspector", (476., 420.), |_, cx| cx.new(|_| Kept::new(Vec::new(), albums)), |s| {
+        s.keys("tab enter");
+        s.settle(60);
+        s.keys("right");
+        s.settle(30);
+        s.keys("escape");
+        s.settle(60);
+    });
+    is("Enter picks a card up and Escape puts it back", m.cx.update(|cx| inspector.read(cx).value.clone()), vec![true, false]);
+    let story = m.part("work-story-player", (476., 520.), |_, cx| {
+        let dialog = cx.new(DialogState::new);
+        cx.new(|_| Kept::new((dialog, 0), year))
+    }, |s| {
+        s.keys("tab enter");
+        s.settle(12);
+        s.keys("right right");
+        s.settle(12);
+    });
+    is("arrows and space go on through the story", m.cx.update(|cx| story.read(cx).value.1), 2);
+    is("the arrows turn the pages", kept!("flip-book", 0, album, "tab right right"), 2);
+    is("End shuts the book on its back", kept!("flip-book-end", 0, album, "tab end"), 5);
+    let pack = m.part("work-pack-opening", (520., 600.), |_, cx| cx.new(|_| Kept::new(Vec::new(), packs)), |s| {
+        s.keys("tab enter");
+        s.settle(120);
+        s.keys("enter");
+        s.settle(40);
+        s.keys("enter");
+        s.settle(20);
+        s.keys("enter");
+        s.settle(40);
+        s.keys("tab enter");
+        s.settle(40);
+    });
+    let words: Vec<SharedString> = vec!["kite".into(), "moon".into(), "end".into()];
+    is("a pack is torn, turned over and skipped to the end", m.cx.update(|cx| pack.read(cx).value.clone()), words);
+}

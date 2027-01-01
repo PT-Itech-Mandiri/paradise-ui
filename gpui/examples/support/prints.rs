@@ -66,6 +66,34 @@ pub fn label(id: &str, size: Size<Pixels>, corner: Pixels) -> gpui::Div {
                 .child(name(id)),
         )
 }
+/// The back all twelve share: rings of paper round a red dot.
+pub fn back(size: Size<Pixels>, corner: Pixels) -> gpui::Div {
+    let wide = f32::from(size.width);
+    let ring = |of: f32, colour: u32| {
+        div().absolute().size(px(wide * of)).rounded_full().bg(gpui::rgb(colour))
+    };
+    div()
+        .w(size.width)
+        .h(size.height)
+        .rounded(corner)
+        .bg(gpui::rgb(0xF7ECD8))
+        .p(px(wide * 0.05))
+        .child(
+            div()
+                .relative()
+                .size_full()
+                .overflow_hidden()
+                .rounded(corner / 2.)
+                .bg(gpui::rgb(0x25395F))
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(ring(0.74, 0x7FA6C9))
+                .child(ring(0.56, 0x25395F))
+                .child(ring(0.38, 0xF7ECD8))
+                .child(ring(0.2, 0xC8402F)),
+        )
+}
 pub fn cards(ids: &[&str]) -> Vec<ShowCard> {
     ids.iter()
         .map(|&id| {

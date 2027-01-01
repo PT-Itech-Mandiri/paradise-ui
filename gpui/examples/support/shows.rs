@@ -276,6 +276,173 @@ impl Render for Sorting {
 }
 // end
 
+// part: card-inspector
+struct Album;
+impl Render for Album {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let card = |id: &'static str, note: &'static str| {
+            CardInspector::new(id, prints::name(id), move |size, corner| prints::label(id, size, corner), prints::back)
+                .width(150.)
+                .note(note)
+        };
+        div()
+            .flex()
+            .gap(px(20.))
+            .child(card("whale", "Four colours on cream paper. Turn it to see the pattern all twelve share."))
+            .child(card("comet", "The rarest of the set. Its film of colour only shows while you turn it.").foil(true))
+            .child(card("owl", "Printed at night, says the owl."))
+    }
+}
+// end
+// part: story-player
+struct Year {
+    dialog: gpui::Entity<DialogState>,
+}
+impl Render for Year {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let dialog = self.dialog.clone();
+        let page = |id: &'static str, ground: u32, when: &'static str, count: &'static str, of: &'static str| {
+            Story::new(when, move |size, _| {
+                div()
+                    .w(size.width)
+                    .h(size.height)
+                    .bg(gpui::rgb(ground))
+                    .text_color(gpui::rgb(0xF7ECD8))
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .justify_center()
+                    .gap(px(12.))
+                    .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).child(when))
+                    .child(prints::art(id, false).w(size.width * 0.62).h(size.width * 0.62))
+                    .child(div().text_size(px(72.)).line_height(px(80.)).font_weight(FontWeight::EXTRA_BOLD).child(count))
+                    .child(div().text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).child(of))
+            })
+        };
+        let stories = vec![
+            page("whale", 0x1D5653, "January to March", "31", "books begun"),
+            page("moon", 0x182643, "April to June", "118", "evenings with a page"),
+            page("tulip", 0xA52C22, "July to September", "9", "read in the garden"),
+            page("comet", 0x25395F, "October to December", "27", "books finished"),
+        ];
+        div()
+            .child(Button::new("year", "Look back at the year").on_click(move |_, window, cx| {
+                dialog.update(cx, |d, cx| d.open(window, cx))
+            }))
+            .child(StoryPlayer::new(&self.dialog, "Your year in books", stories))
+    }
+}
+// end
+// part: flip-book
+struct Labels;
+/// A page of the album: the places for four labels, some of them still empty.
+fn slots(title: &'static str, ids: [&'static str; 4], from: usize) -> impl Fn(gpui::Size<gpui::Pixels>) -> BookPage {
+    const HAVE: [&str; 9] = ["lighthouse", "whale", "crab", "lemon", "tulip", "snail", "moon", "kite", "comet"];
+    move |size| {
+        let wide = (f32::from(size.width) - 44.) / 2.;
+        let high = (wide * 7. / 5.).min((f32::from(size.height) - 88.) / 2.);
+        let wide = (high * 5. / 7.).floor();
+        let have = ids.iter().filter(|id| HAVE.contains(id)).count();
+        BookPage::new().title(title).note(format!("{have} of 4")).child(
+            div().flex().flex_wrap().justify_center().gap(px(10.)).children(ids.iter().enumerate().map(|(i, &id)| {
+                let size = gpui::size(px(wide), px(high.floor()));
+                if HAVE.contains(&id) {
+                    prints::label(id, size, px(6.)).into_any_element()
+                } else {
+                    div()
+                        .w(size.width)
+                        .h(size.height)
+                        .rounded(px(6.))
+                        .border_2()
+                        .border_dashed()
+                        .border_color(gpui::rgb(0x9A93A0))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .text_size(px(16.))
+                        .font_weight(FontWeight::BOLD)
+                        .child(format!("{}", from + i))
+                        .into_any_element()
+                }
+            })),
+        )
+    }
+}
+fn plate(id: &'static str) -> impl Fn(gpui::Size<gpui::Pixels>) -> gpui::Div {
+    move |size| div().w(size.width).h(size.height).child(prints::art(id, true).size_full())
+}
+impl Render for Labels {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let book = FlipBook::new("album", "Matchbox labels")
+            .max_page(260.)
+            .cover(gpui::rgb(0xA52C22).into(), |_| {
+                BookCover::new("Matchbox labels")
+                    .note("Twelve to find")
+                    .child(prints::label("whale", gpui::size(px(150.), px(210.)), px(8.)))
+            })
+            .page(slots("Sea", ["lighthouse", "whale", "boat", "crab"], 1))
+            .page(plate("whale"))
+            .page(slots("Garden", ["lemon", "tulip", "mushroom", "snail"], 5))
+            .page(plate("tulip"))
+            .page(slots("Sky", ["moon", "kite", "owl", "comet"], 9))
+            .page(plate("comet"))
+            .section("Sea", 1, gpui::rgb(0x2B7672).into())
+            .section("Garden", 3, gpui::rgb(0x54774A).into())
+            .section("Sky", 5, gpui::rgb(0x25395F).into());
+        div().w(px(680.)).child(book)
+    }
+}
+// end
+// part: pack-opening
+struct Packs;
+fn pack(label: &'static str, colour: u32, picture: &'static str, ids: &[&'static str], new: &[&str]) -> Pack {
+    let count = ids.len();
+    let front = move |size: gpui::Size<gpui::Pixels>| {
+        let wide = f32::from(size.width);
+        div()
+            .w(size.width)
+            .h(size.height)
+            .flex()
+            .flex_col()
+            .items_center()
+            .pt(size.height * 0.16)
+            .pb(size.height * 0.11)
+            .text_color(gpui::rgb(0xF7ECD8))
+            .child(div().text_size(px(wide * 0.11)).line_height(px(wide * 0.14)).font_weight(FontWeight::EXTRA_BOLD).child(label))
+            .child(div().text_size(px(12.)).font_weight(FontWeight::BOLD).child(format!("{count} matchbox labels")))
+            .child(div().flex_1())
+            .child(
+                div().size(px(wide * 0.76)).rounded_full().border_5().border_color(gpui::rgb(0xF7ECD8)).child(
+                    prints::art(picture, true).size(px(wide * 0.76 - 10.)).rounded_full(),
+                ),
+            )
+    };
+    let cards = ids
+        .iter()
+        .map(|&id| {
+            let rarity = match id {
+                "comet" => Rarity::Legendary,
+                "whale" | "owl" => Rarity::Rare,
+                "lighthouse" | "tulip" | "snail" | "moon" => Rarity::Uncommon,
+                _ => Rarity::Common,
+            };
+            let card = PackCard::new(prints::cards(&[id]).remove(0)).rarity(rarity);
+            if new.contains(&id) { card.mark("New") } else { card }
+        })
+        .collect();
+    Pack::new(label, gpui::rgb(colour).into(), front, cards)
+}
+impl Render for Packs {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let packs = vec![
+            pack("Night sky", 0x25395F, "moon", &["kite", "moon", "crab", "owl", "comet"], &["owl", "comet"]),
+            pack("Low tide", 0x2B7672, "crab", &["crab", "boat", "lighthouse", "whale"], &["whale"]),
+            pack("Orchard", 0xA52C22, "lemon", &["lemon", "mushroom", "tulip", "snail", "kite"], &["tulip"]),
+        ];
+        div().w(px(520.)).child(PackOpening::new("packs", packs, prints::back).finish("Start again", |_, _| {}))
+    }
+}
+// end
 pub fn demos() -> Vec<Demo> {
     vec![
         Demo::new("card-fan", (760., 420.), |_, _| Fan { open: true, chosen: Some("moon".into()) }),
@@ -291,5 +458,9 @@ pub fn demos() -> Vec<Demo> {
             files: vec![TrayFile::new("invoice-1042.pdf", 182_000), TrayFile::new("packing-list.xlsx", 64_000)],
         }),
         Demo::new("drag-to-bin", (740., 420.), |_, _| Sorting),
+        Demo::new("card-inspector", (560., 620.), |_, _| Album),
+        Demo::new("story-player", (700., 720.), |_, cx| Year { dialog: cx.new(DialogState::new) }),
+        Demo::new("flip-book", (720., 490.), |_, _| Labels),
+        Demo::new("pack-opening", (560., 620.), |_, _| Packs),
     ]
 }

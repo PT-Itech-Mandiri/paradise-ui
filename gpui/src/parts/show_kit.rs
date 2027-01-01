@@ -121,6 +121,7 @@ pub(super) struct Grip {
     pub speed: (f32, f32),
     /// It went more than a few pixels, so it is not a press.
     pub moved: bool,
+    pub since: Instant,
     last: Instant,
 }
 impl Grip {
@@ -146,7 +147,7 @@ pub(super) fn take<E: InteractiveElement>(el: E, hand: &Entity<Hand>, what: usiz
         let at = e.position;
         hand.update(cx, |h, cx| {
             h.what = what;
-            h.grip = Some(Grip { from: at, at, speed: (0., 0.), moved: false, last: now });
+            h.grip = Some(Grip { from: at, at, speed: (0., 0.), moved: false, since: now, last: now });
             cx.notify();
         })
     })

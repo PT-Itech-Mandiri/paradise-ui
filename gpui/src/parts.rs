@@ -205,6 +205,14 @@ pub use lightbox::{Lightbox, LightboxState, Media};
 // (kept apart)
 
 // ---- shows: its modules and what they give away, in this block only ----
+mod flip_book;
+mod pack_opening;
+pub use pack_opening::{Pack, PackCard, PackOpening, Rarity};
+pub use flip_book::{BookCover, BookPage, FlipBook};
+mod card_inspector;
+mod story_player;
+pub use card_inspector::CardInspector;
+pub use story_player::{Story, StoryPlayer};
 mod drag_to_bin;
 mod paper_tray;
 pub use drag_to_bin::DragToBin;
