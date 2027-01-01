@@ -1,6 +1,6 @@
 // native.ts: what the command and the docs know about the parts for React Native, read from ui/native.
 import { readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, posix, resolve } from "node:path";
 import type { NativeData } from "../cli/native.ts";
 import { scan, shape } from "../cli/scan.ts";
 import { NATIVE_GROUPS, PARTS } from "../native/docs/items.ts";
@@ -26,14 +26,18 @@ export function nativeData(): NativeData {
   };
   const files: NativeData["files"] = {};
   const exported: Record<string, string[]> = {};
-  for (const dir of ["ui", "lib"])
+  const screens = readdirSync(join(ROOT, "registry/paradise/blocks")).sort();
+  for (const dir of ["ui", "lib", "components", ...screens.map((n) => `blocks/${n}`)])
     for (const name of readdirSync(join(ROOT, "registry/paradise", dir)).sort()) {
       const f = `${dir}/${name}`;
       const text = read(`registry/paradise/${f}`);
       const uses = new Set<string>();
       const npm = new Set<string>();
       for (const [, from = ""] of text.matchAll(/^(?:import|export)\b[^;]*?from "([^"]+)";/gms)) {
-        const own = /^@\/registry\/paradise\/((?:ui|lib)\/[\w-]+)$/.exec(from)?.[1];
+        // The files of a screen name each other by their place beside them.
+        const own = from.startsWith(".")
+          ? posix.join(dir, from)
+          : /^@\/registry\/paradise\/((?:ui|lib|components)\/[\w-]+)$/.exec(from)?.[1];
         if (own) {
           uses.add(own);
           continue;
@@ -67,7 +71,10 @@ export function nativeData(): NativeData {
     sdk: Number(/\d+/.exec(versions.expo ?? "")?.[0]),
     groups: NATIVE_GROUPS,
     parts: Object.fromEntries(
-      Object.entries(PARTS).map(([n, p]) => [n, { ...p, exports: exported[`ui/${n}.tsx`] ?? [] }]),
+      Object.entries(PARTS).map(([n, p]) => [
+        n,
+        { ...p, exports: exported[`ui/${n}.tsx`] ?? exported[`blocks/${n}/${n}.tsx`] ?? [] },
+      ]),
     ),
     files,
     examples: Object.fromEntries(Object.keys(PARTS).map((n) => [n, read(`demos/${n}.tsx`)])),

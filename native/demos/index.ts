@@ -35,6 +35,7 @@ import commentDemo from "./comment";
 import contextMenuDemo from "./context-menu";
 import copyButtonDemo from "./copy-button";
 import countUpDemo from "./count-up";
+import dashboardDemo from "./dashboard";
 import dataTableDemo from "./data-table";
 import datePickerDemo from "./date-picker";
 import descriptionListDemo from "./description-list";
@@ -64,11 +65,13 @@ import heatmapDemo from "./heatmap";
 import holdButtonDemo from "./hold-button";
 import iconButtonDemo from "./icon-button";
 import imageCompareDemo from "./image-compare";
+import inboxDemo from "./inbox";
 import inputDemo from "./input";
 import inputGroupDemo from "./input-group";
 import kanbanDemo from "./kanban";
 import kbdDemo from "./kbd";
 import keyBankDemo from "./key-bank";
+import libraryDemo from "./library";
 import lightboxDemo from "./lightbox";
 import linkDemo from "./link";
 import listRowDemo from "./list-row";
@@ -82,8 +85,18 @@ import loaderLoopDemo from "./loader-loop";
 import loaderNutDemo from "./loader-nut";
 import loaderRingDemo from "./loader-ring";
 import loaderWheelDemo from "./loader-wheel";
+import loadingAppDemo from "./loading-app";
 import loadingBarDemo from "./loading-bar";
+import loadingBoltsDemo from "./loading-bolts";
+import loadingCircleDemo from "./loading-circle";
+import loadingCountDemo from "./loading-count";
+import loadingFillDemo from "./loading-fill";
+import loadingGaugeDemo from "./loading-gauge";
+import loadingLogoDemo from "./loading-logo";
+import loadingLoopDemo from "./loading-loop";
+import loadingOutlineDemo from "./loading-outline";
 import loadingStepsDemo from "./loading-steps";
+import loadingWelcomeDemo from "./loading-welcome";
 import magneticPillDemo from "./magnetic-pill";
 import medalRevealDemo from "./medal-reveal";
 import menuDemo from "./menu";
@@ -93,19 +106,23 @@ import monthCalendarDemo from "./month-calendar";
 import navigationMenuDemo from "./navigation-menu";
 import notificationListDemo from "./notification-list";
 import numberFieldDemo from "./number-field";
+import ordersDemo from "./orders";
 import otpFieldDemo from "./otp-field";
 import packOpeningDemo from "./pack-opening";
 import paginationDemo from "./pagination";
 import paperTrayDemo from "./paper-tray";
 import pipeFrameDemo from "./pipe-frame";
 import pipeProgressDemo from "./pipe-progress";
+import pipeSpecCardDemo from "./pipe-spec-card";
 import popoverDemo from "./popover";
 import pressCheckboxDemo from "./press-checkbox";
 import pressureGaugeDemo from "./pressure-gauge";
 import previewCardDemo from "./preview-card";
+import productDemo from "./product";
 import progressDemo from "./progress";
 import pullCordDemo from "./pull-cord";
 import pushButtonDemo from "./push-button";
+import quotationDemo from "./quotation";
 import radioGroupDemo from "./radio-group";
 import rangeFadersDemo from "./range-faders";
 import ratchetDialDemo from "./ratchet-dial";
@@ -119,8 +136,10 @@ import scrollAreaDemo from "./scroll-area";
 import segmentedControlDemo from "./segmented-control";
 import selectDemo from "./select";
 import separatorDemo from "./separator";
+import settingsDemo from "./settings";
 import shutterDialogDemo from "./shutter-dialog";
 import sidebarDemo from "./sidebar";
+import signInDemo from "./sign-in";
 import skeletonDemo from "./skeleton";
 import slideUnlockDemo from "./slide-unlock";
 import sliderDemo from "./slider";
@@ -157,6 +176,9 @@ import topBarDemo from "./top-bar";
 import treeDemo from "./tree";
 import uploadDockDemo from "./upload-dock";
 import userMenuDemo from "./user-menu";
+import wallpaperCardDemo from "./wallpaper-card";
+import workItemRowDemo from "./work-item-row";
+import workspaceDemo from "./workspace";
 
 /** The example of each part, by the name of its file. Written by tools/demos.mts. */
 export const DEMOS: Record<string, ComponentType> = {
@@ -185,6 +207,16 @@ export const DEMOS: Record<string, ComponentType> = {
   "loader-flange": loaderFlangeDemo,
   "loading-bar": loadingBarDemo,
   "loading-steps": loadingStepsDemo,
+  "loading-app": loadingAppDemo,
+  "loading-logo": loadingLogoDemo,
+  "loading-welcome": loadingWelcomeDemo,
+  "loading-circle": loadingCircleDemo,
+  "loading-count": loadingCountDemo,
+  "loading-outline": loadingOutlineDemo,
+  "loading-gauge": loadingGaugeDemo,
+  "loading-bolts": loadingBoltsDemo,
+  "loading-fill": loadingFillDemo,
+  "loading-loop": loadingLoopDemo,
   skeleton: skeletonDemo,
   empty: emptyDemo,
   tabs: tabsDemo,
@@ -318,4 +350,16 @@ export const DEMOS: Record<string, ComponentType> = {
   "shutter-dialog": shutterDialogDemo,
   "story-player": storyPlayerDemo,
   "tear-ticket": tearTicketDemo,
+  dashboard: dashboardDemo,
+  orders: ordersDemo,
+  inbox: inboxDemo,
+  settings: settingsDemo,
+  product: productDemo,
+  quotation: quotationDemo,
+  library: libraryDemo,
+  workspace: workspaceDemo,
+  "sign-in": signInDemo,
+  "pipe-spec-card": pipeSpecCardDemo,
+  "wallpaper-card": wallpaperCardDemo,
+  "work-item-row": workItemRowDemo,
 };

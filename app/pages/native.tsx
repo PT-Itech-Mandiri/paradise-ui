@@ -30,10 +30,16 @@ const SOURCE = import.meta.glob<string>("../../native/registry/paradise/ui/*.tsx
   query: "?raw",
   import: "default",
 });
+const SCREENS = import.meta.glob<string>("../../native/registry/paradise/blocks/*/*.{ts,tsx}", {
+  query: "?raw",
+  import: "default",
+});
 const mine = (code: string) =>
   code
     .replaceAll("@/registry/paradise/ui/", "@/components/ui/")
-    .replaceAll("@/registry/paradise/lib/", "@/lib/");
+    .replaceAll("@/registry/paradise/lib/", "@/lib/")
+    .replaceAll("@/registry/paradise/components/", "@/components/")
+    .replaceAll("@/registry/paradise/blocks/", "@/components/");
 function Heading({ children }: { children: React.ReactNode }) {
   return (
     <h2 className="mt-4 font-heading text-lg font-(weight:--w-title) tracking-(--track-title)">
@@ -93,7 +99,10 @@ function Part({ id, part }: { id: string; part: NativePart }) {
   const [source, setSource] = React.useState("");
   React.useEffect(() => {
     void CODE[`../../native/demos/${id}.tsx`]?.().then(setCode);
-    void SOURCE[`../../native/registry/paradise/ui/${id}.tsx`]?.().then(setSource);
+    void (
+      SOURCE[`../../native/registry/paradise/ui/${id}.tsx`] ??
+      SCREENS[`../../native/registry/paradise/blocks/${id}/${id}.tsx`]
+    )?.().then(setSource);
   }, [id]);
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-col gap-4">
@@ -166,7 +175,10 @@ function Part({ id, part }: { id: string; part: NativePart }) {
       )}
       <Untried />
       <Heading>The file you get</Heading>
-      <Code title={`src/components/ui/${id}.tsx`} code={mine(source)} />
+      <Code
+        title={`src/components/${part.group === "screens" ? `${id}/${id}` : `ui/${id}`}.tsx`}
+        code={mine(source)}
+      />
     </article>
   );
 }

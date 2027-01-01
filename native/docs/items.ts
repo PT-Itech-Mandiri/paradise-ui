@@ -16,8 +16,11 @@ export type NativePart = {
     | "overlay"
     | "data"
     | "time"
-    | "feel";
+    | "feel"
+    | "screens";
   props?: readonly Prop[];
+  /** A screen that takes the whole window. */
+  full?: boolean;
   /** What is not as on the web. */
   differs: readonly string[];
 };
@@ -32,6 +35,7 @@ export const NATIVE_GROUPS: Record<NativePart["group"], string> = {
   data: "Data",
   time: "Dates and files",
   feel: "Controls you feel",
+  screens: "Screens",
 };
 const LABEL =
   "A label gives its words to the control by itself. Outside a field the control needs `accessibilityLabel`, where the web takes `aria-label`.";
@@ -357,6 +361,156 @@ export const PARTS: Record<string, NativePart> = {
     ],
     differs: [
       "It needs the theme and the fonts, so it comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-app": {
+    title: "Loading screen of the frame",
+    about: "The frame of the app in grey. When the app is ready it fades into it.",
+    group: "message",
+    props: [
+      ["label", "string", "Loading", "What is being done"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-logo": {
+    title: "Loading screen with your logo",
+    about: "Your logo over a short bar. When the app is ready it comes towards you and dissolves.",
+    group: "message",
+    props: [
+      ["logo", "ReactNode", "", "Yours, about 48 points high"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-welcome": {
+    title: "Loading screen with a picture",
+    about: "A picture of yours over the logo, a bar, the name and what is being done.",
+    group: "message",
+    props: [
+      ["logo, picture", "ReactNode", "", "Yours; the picture 160 points at most"],
+      ["name", "string", "", "What the app is called"],
+      ["label", "string", "Signing you in", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-circle": {
+    title: "Loading screen with a circle",
+    about: "A wide circle round your logo. With a value, the number travels along with its end.",
+    group: "message",
+    props: [
+      ["logo", "ReactNode", "", "Yours, about 76 points high"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-count": {
+    title: "Loading screen with a count",
+    about: "A large number that walks across the screen on the line it fills.",
+    group: "message",
+    props: [
+      ["logo", "ReactNode", "", "Yours, about 40 points high"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-outline": {
+    title: "Loading screen with an outline",
+    about: "A line runs round the outline of your logo and draws it.",
+    group: "message",
+    props: [
+      ["outline", "string", "a nut", "SVG path data, in a square of 160 about 0, 0"],
+      ["name", "string", "", "What the app is called"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-gauge": {
+    title: "Loading screen with a gauge",
+    about: "A gauge as wide as the screen that points at the value.",
+    group: "message",
+    props: [
+      ["logo, name", "ReactNode, string", "", "Yours"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-bolts": {
+    title: "Loading screen with bolts",
+    about: "A flange whose eight nuts are run on crosswise.",
+    group: "message",
+    props: [
+      ["logo, name", "ReactNode, string", "", "Yours"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-fill": {
+    title: "Loading screen that fills",
+    about: "A valve is turned open and the page fills up.",
+    group: "message",
+    props: [
+      ["name", "string", "", "What the app is called"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-loop": {
+    title: "Loading screen with a loop",
+    about: "Balls roll through a pipe with a loop in it.",
+    group: "message",
+    props: [
+      ["logo, name", "ReactNode, string", "", "Yours"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
       "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
     ],
   },
@@ -2149,5 +2303,143 @@ export const PARTS: Record<string, NativePart> = {
       "The holes are half holes cut out of the top of the stub.",
       "A press, with a finger or a screen reader, tears it too. Ticks in the hand while it gives way.",
     ],
+  },
+  dashboard: {
+    title: "Dashboard",
+    about: "The first screen of a trading office: orders, stock, late deliveries.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "`onNavigate` takes the place of the links.",
+      "One column on a phone; two and four where there is room.",
+    ],
+  },
+  orders: {
+    title: "Orders",
+    about: "A table with filters, choices and the order beside it.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "The order opens in a drawer on a phone and beside the table on a wide tablet.",
+      "A narrow screen leaves out goods, day and weight.",
+      "`onNavigate` takes the place of the links.",
+    ],
+  },
+  inbox: {
+    title: "Inbox",
+    about: "Conversations and the one that is open.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "A phone shows the list or one conversation, a tablet both.",
+      "Faces are only there where both show.",
+      "In a browser Enter sends. On a phone Return starts a line.",
+    ],
+  },
+  settings: {
+    title: "Settings",
+    about: "Profile, notices, looks and who may do what.",
+    group: "screens",
+    full: true,
+    props: [
+      ["onNavigate", "(page: string) => void", "", "Give it your router"],
+      ["onMode", "(mode) => void", "", "Hears the choice of light or dark"],
+    ],
+    differs: [
+      "Light or dark changes the look of the app by itself.",
+      "Change picture is a button only: hand it your picture picker.",
+    ],
+  },
+  product: {
+    title: "Product",
+    about: "A flange with its measures, stock and papers.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "The gasket card opens at a long press on a phone.",
+      "The table of sizes scrolls sideways and keeps the size in sight.",
+    ],
+  },
+  quotation: {
+    title: "Quotation",
+    about: "A long form in steps, with a server that answers.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "The menu bar is only there from tablet width.",
+      "Files come from the picker of the phone, through expo-document-picker.",
+      "The price stands under the form on a phone and beside it where there is room.",
+    ],
+  },
+  library: {
+    title: "Library",
+    about: "Pictures and files, with uploads, filters and a colour.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "The carousel, the comparison and the gallery are swiped and pinched.",
+      "The two columns stand under each other until there is room.",
+    ],
+  },
+  workspace: {
+    title: "Workspace",
+    about: "A schedule, notices, a chat and a review, with a bar at the foot of a phone.",
+    group: "screens",
+    full: true,
+    props: [
+      ["onNavigate", "(page: string) => void", "", "Give it your router"],
+      ["onMode", '(mode: "light" | "dark") => void', "", "Where your app changes its look"],
+    ],
+    differs: [
+      "The sections are in a bar at the foot of a phone and in a segmented control from tablet width.",
+    ],
+  },
+  "sign-in": {
+    title: "Sign in",
+    about: "Mail and password, then a code of six numbers.",
+    group: "screens",
+    full: true,
+    props: [
+      [
+        "onSignIn",
+        "(step, values) => Promise<string | undefined>",
+        "",
+        "Your server; give back a text when something is wrong",
+      ],
+      ["onNavigate", "(page: string) => void", "", "Give it your router"],
+      ["logo", "ReactNode", "", "28 points high"],
+      ["name", "string", '"Pipe trade"', "The name beside the logo"],
+    ],
+    differs: [
+      "The picture beside the form is only there from 1024 points wide.",
+      "Give `onNavigate` your router; the web one changes the address.",
+    ],
+  },
+  "pipe-spec-card": {
+    title: "Pipe spec card",
+    about: "A pipe with its section, sizes, weight and stock.",
+    group: "screens",
+    props: [],
+    differs: ["The section is drawn with react-native-svg."],
+  },
+  "wallpaper-card": {
+    title: "Wallpaper card",
+    about: "A wallpaper picker with colour pairs and a preview.",
+    group: "screens",
+    props: [],
+    differs: ["The recipe is copied with expo-clipboard."],
+  },
+  "work-item-row": {
+    title: "Work item list",
+    about: "Work items with filters, selection and a state that moves on with a press.",
+    group: "screens",
+    props: [["items", "WorkItem[]", "sample items", "What the list starts with"]],
+    differs: ["`WorkItemRow` is exported too, for your own list."],
   },
 };

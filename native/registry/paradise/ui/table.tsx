@@ -41,7 +41,7 @@ export function onePiece(node: React.ReactNode): boolean {
   return /\d/.test(text) && text.length <= (/\s/.test(text) ? 16 : 32);
 }
 /** About how wide words are, so every row gives a column the same room. */
-export const wordsWidth = (text: string, size: number) => Math.ceil(text.length * size * 0.6);
+export const wordsWidth = (text: string, size: number) => Math.ceil(text.length * size * 0.66);
 
 /**
  * The box scrolls, not the page. Give it a height and the head stays. `label` names it for a screen reader. Columns take the
