@@ -71,7 +71,7 @@ test("add puts the theme and the parts in, and twice it changes nothing", async 
   expect(stamp).toContain('from "@/lib/theme"');
   expect(stamp).not.toContain("registry");
   expect(c.changes.get("src/lib/look.ts")).toContain('style: "pop"');
-  expect(JSON.parse(String(c.changes.get("package.json") ?? "{}")).dependencies).toMatchObject({
+  expect(JSON.parse(c.read("package.json")).dependencies).toMatchObject({
     "react-native-svg": expect.any(String),
     "react-native-worklets": expect.any(String),
     expo: "~58.1.5",
@@ -98,12 +98,10 @@ test("an app without TypeScript or a path gets both, and one without Expo hears 
   const s = await starterOf("react-native");
   const c = app({ "package.json": EXPO["package.json"] });
   await s.setup?.(c);
-  expect(JSON.parse(String(c.changes.get("tsconfig.json") ?? "{}")).compilerOptions.paths).toEqual({
+  expect(JSON.parse(c.read("tsconfig.json")).compilerOptions.paths).toEqual({
     "@/*": ["./src/*"],
   });
-  expect(JSON.parse(String(c.changes.get("package.json") ?? "{}")).devDependencies).toHaveProperty(
-    "typescript",
-  );
+  expect(JSON.parse(c.read("package.json")).devDependencies).toHaveProperty("typescript");
   const none = app({ "package.json": `{"dependencies":{"react-native":"0.88.2"}}` });
   expect(() => s.setup?.(none)).toThrow(/install-expo-modules/);
 });

@@ -101,7 +101,8 @@ html:has(.pd-dialog:modal) {
 }
 /* The part that scrolls when the screen is short. */
 :is(.pd-dialog-body, .pd-drawer-body) {
-  flex: 1;
+  /* Not `flex: 1`: its base of 0% counts as no height at all in WebKit, and the fields would be squeezed away. */
+  flex: 1 1 auto;
   min-height: 0;
   padding: 0.5rem 1.5rem;
   overflow-y: auto;

@@ -15,6 +15,17 @@
     "types": ["vite/client", "node"],
     "paths": { "@/*": ["./*"] }
   },
-  "include": ["registry", "themes", "docs", "app", "tests", "tools", "cli", "html", "address.ts"],
+  "include": [
+    "registry",
+    "themes",
+    "docs",
+    "app",
+    "tests",
+    "tools",
+    "cli",
+    "html",
+    "gpui/tools",
+    "address.ts"
+  ],
   "exclude": ["cli/starters/*/files", "html/node_modules"]
 }

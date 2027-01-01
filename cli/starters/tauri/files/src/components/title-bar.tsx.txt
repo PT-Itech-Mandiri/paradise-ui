@@ -1,0 +1,108 @@
+import { IconCopy, IconMinus, IconSquare, IconX } from "@tabler/icons-react";
+import { isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import * as React from "react";
+
+type System = "mac" | "windows" | "linux";
+const SYSTEM: System = /Mac/.test(navigator.userAgent)
+  ? "mac"
+  : /Windows/.test(navigator.userAgent)
+    ? "windows"
+    : "linux";
+/** As high as people know it there. index.css reads it too. */
+const HEIGHT: Record<System, string> = { mac: "28px", windows: "32px", linux: "36px" };
+const BUTTON: Record<System, string> = {
+  mac: "",
+  windows: "h-full w-[46px]",
+  linux: "size-6 rounded-full bg-muted",
+};
+
+/** The bar of the window: move it, double-click it, close it. In a browser it is not there. */
+export function TitleBar({ title }: { title: string }) {
+  return isTauri() ? <Bar title={title} /> : null;
+}
+function Bar({ title }: { title: string }) {
+  const { max, full, active } = useWindowState();
+  const shown = !full;
+  React.useLayoutEffect(() => {
+    document.documentElement.style.setProperty("--title-bar", shown ? HEIGHT[SYSTEM] : "0px");
+  }, [shown]);
+  if (!shown) return null;
+  return (
+    <section
+      aria-label="Window"
+      data-slot="title-bar"
+      data-tauri-drag-region
+      className="z-100 flex h-(--title-bar) shrink-0 items-center border-b border-border bg-background text-(length:--fs-small) text-foreground select-none data-idle:text-muted-foreground"
+      data-idle={!active || undefined}
+    >
+      {/* On a Mac the system draws its own three buttons over this space. */}
+      {SYSTEM === "mac" && <span className="pointer-events-none w-20 shrink-0" />}
+      <span
+        className={`pointer-events-none min-w-0 flex-1 truncate font-medium ${SYSTEM === "windows" ? "pl-3" : "text-center"} ${SYSTEM === "linux" ? "pl-26" : ""}`}
+      >
+        {title}
+      </span>
+      {SYSTEM === "mac" ? (
+        <span className="pointer-events-none w-20 shrink-0" />
+      ) : (
+        <div className={SYSTEM === "linux" ? "flex gap-2 px-2.5" : "flex h-full"}>
+          <WindowButton label="Minimise" onClick={() => getCurrentWindow().minimize()}>
+            <IconMinus />
+          </WindowButton>
+          <WindowButton
+            label={max ? "Restore" : "Maximise"}
+            onClick={() => getCurrentWindow().toggleMaximize()}
+          >
+            {max ? <IconCopy className="-scale-x-100" /> : <IconSquare />}
+          </WindowButton>
+          <WindowButton label="Close" close onClick={() => getCurrentWindow().close()}>
+            <IconX />
+          </WindowButton>
+        </div>
+      )}
+    </section>
+  );
+}
+function WindowButton({
+  label,
+  close,
+  onClick,
+  children,
+}: {
+  label: string;
+  close?: boolean;
+  onClick: () => Promise<void>;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={() => void onClick()}
+      className={`grid place-items-center transition-colors duration-(--t-fast) outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&_svg]:size-3.5 [&_svg]:stroke-[1.5] ${BUTTON[SYSTEM]} ${close ? "hover:bg-destructive hover:text-background" : "hover:bg-accent hover:text-accent-foreground"}`}
+    >
+      {children}
+    </button>
+  );
+}
+/** Read again when the window changes its size or the person goes to another one. */
+function useWindowState() {
+  const [now, set] = React.useState({ max: false, full: false, active: true });
+  React.useEffect(() => {
+    let on = true;
+    const read = async () => {
+      const w = getCurrentWindow();
+      const [max, full] = await Promise.all([w.isMaximized(), w.isFullscreen()]);
+      if (on) set({ max, full, active: document.hasFocus() });
+    };
+    const go = () => void read();
+    go();
+    for (const e of ["resize", "focus", "blur"]) addEventListener(e, go);
+    return () => {
+      on = false;
+      for (const e of ["resize", "focus", "blur"]) removeEventListener(e, go);
+    };
+  }, []);
+  return now;
+}

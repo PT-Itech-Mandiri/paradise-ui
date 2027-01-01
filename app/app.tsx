@@ -1,5 +1,6 @@
 import {
   IconBrandCss3,
+  IconBrandRust,
   IconBriefcase,
   IconColorSwatch,
   IconComponents,
@@ -56,6 +57,7 @@ const Sizes = React.lazy(() => import("./pages/sizes"));
 const System = React.lazy(() => import("./pages/system"));
 const LoadingDemo = React.lazy(() => import("./pages/loading-demo"));
 const Licence = React.lazy(() => import("./pages/licence"));
+const Gpui = React.lazy(() => import("./pages/gpui"));
 const Themes = React.lazy(() => import("./pages/themes"));
 const Native = React.lazy(() => import("./pages/native"));
 const Board = React.lazy(() => import("./pages/board"));
@@ -92,6 +94,7 @@ const PAGES = [
   { path: "products", label: "Product presets", icon: <IconBriefcase /> },
   { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
   { path: "html", label: "HTML, PHP and Laravel", icon: <IconHtml /> },
+  { path: "gpui", label: "GPUI", icon: <IconBrandRust /> },
   { path: "native", label: "Expo and React Native", icon: <IconDeviceMobile /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
   { path: "licence", label: "Licence", icon: <IconLicense /> },
@@ -231,6 +234,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Themes />
     ) : area === "products" ? (
       <Products />
+    ) : area === "gpui" ? (
+      <Gpui />
     ) : area === "native" ? (
       <Native id={id} />
     ) : area === "html" ? (

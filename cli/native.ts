@@ -95,6 +95,9 @@ const fit = (text: string) =>
   text
     .replaceAll("@/registry/paradise/ui/", "@/components/ui/")
     .replaceAll("@/registry/paradise/lib/", "@/lib/");
+/** A font or a picture goes in as it is. */
+const putFitted = (c: Context, f: string, text: string | Uint8Array) =>
+  c.put(f, typeof text === "string" ? fit(text) : text);
 const bare = (s: string) => s.replaceAll(/\s+|[;()]|,(?=\s*[)}\]>])/g, "").replaceAll("'", '"');
 
 /** Writes the files that are not there. One that somebody changed stays as it is. */
@@ -143,7 +146,7 @@ export function setupNative(c: Context): string {
   put(c, root, filesFrom(d, ["lib/fonts.ts", "lib/theme.tsx"]));
   const look = `${root}lib/look.ts`;
   if (!c.has(look)) {
-    c.put(look, fit(textOf("native/look", "look.ts", wordsOf(c))));
+    putFitted(c, look, filesOf("native/look", wordsOf(c)).get("look.ts") ?? "");
     if (!news.has(c))
       c.say(
         `Put LookProvider from ${root}lib/theme.tsx round your app, with first={LOOK} from ${root}lib/look.ts and SafeAreaProvider round it, and wait for useParadiseFonts() from ${root}lib/fonts.ts`,
@@ -172,9 +175,8 @@ export function exampleNative(
   words: { made: string; start: string; open: string; routes: string; check: string },
 ) {
   const root = rootOf(c) ?? "src/";
-  const fitted = (text: string | Uint8Array) => (typeof text === "string" ? fit(text) : text);
-  for (const [f, text] of filesOf("native/files", wordsOf(c))) c.put(root + f, fitted(text));
-  for (const [f, text] of filesOf(own, wordsOf(c))) c.put(f, fitted(text));
+  for (const [f, text] of filesOf("native/files", wordsOf(c))) putFitted(c, root + f, text);
+  for (const [f, text] of filesOf(own, wordsOf(c))) putFitted(c, f, text);
   const used = [...c.changes.values()]
     .flatMap((t) =>
       [...(typeof t === "string" ? t : "").matchAll(/"@\/components\/ui\/([\w-]+)"/g)].map(
@@ -196,7 +198,8 @@ export function exampleNative(
     docs: c.fw.docs,
   });
   c.put("README.md", text.get("README.md") ?? "");
-  const agents = text.get("AGENTS.md") ?? "";
+  const found = text.get("AGENTS.md");
+  const agents = typeof found === "string" ? found : "";
   c.put("AGENTS.md", c.has("AGENTS.md") ? `${c.read("AGENTS.md").trimEnd()}\n\n${agents}` : agents);
 }
 /** What `list` and `show` say in an app of React Native. */

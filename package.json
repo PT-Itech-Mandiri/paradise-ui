@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/made.ts && node tools/registry.ts && vp dev",
-    "build": "node tools/made.ts check && node tools/registry.ts && node tools/cli.ts && tsc && vp build && node html/build.ts && node html/pack.ts && cp LICENSE dist/LICENSE.txt && cp THIRD-PARTY.txt dist/ && node tools/registry.ts check",
+    "build": "node tools/made.ts check && node tools/registry.ts && node tools/cli.ts && node gpui/tools/crate.ts && tsc && vp build && node html/build.ts && node html/pack.ts && cp LICENSE dist/LICENSE.txt && cp THIRD-PARTY.txt dist/ && node tools/registry.ts check",
     "made": "node tools/made.ts",
     "native": "cd native && pnpm install --frozen-lockfile && NATIVE_BASE=${PARADISE_BASE:-/ui/}native pnpm exec expo export --platform web --output-dir ../dist/native",
     "registry": "node tools/registry.ts",

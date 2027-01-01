@@ -2,11 +2,12 @@
  * Every framework Paradise UI starts from, one entry each, for the command, the docs and the prompts. No Node in here: the
  * site reads it too. What an entry does beyond its official command is in `starters/<id>.ts`, its files in `starters/<id>/files/`.
  */
-export type Group = "react" | "html" | "native";
+export type Group = "react" | "html" | "native" | "desktop";
 export const FRAMEWORK_GROUPS: Record<Group, string> = {
   react: "React",
   html: "HTML and CSS",
   native: "Phone apps",
+  desktop: "Desktop apps",
 };
 export type Framework = {
   /** As in `paradise-ui new my-app --framework <id>`. */
@@ -25,7 +26,7 @@ export type Framework = {
    * that there is no such command and all files come from `starters/<id>/files/`. {name} is the folder, {pm} the package manager.
    */
   made: {
-    by: "npm" | "composer" | "own";
+    by: "npm" | "composer" | "cargo" | "own";
     args: string[];
     env?: Record<string, string>;
     /** Commands that run in the new folder after it. */
@@ -39,10 +40,13 @@ export type Framework = {
   opens: string | null;
   /** False when no page needs what stands in its package.json. Then nothing is installed from npm. */
   npm?: false;
-  /** Which parts `add` puts in: the React ones, plain CSS classes, or the ones for React Native. */
-  parts: "react" | "css" | "native";
-  /** How `init`, `add` and `audit` know it: the first entry with one of these packages or files. */
-  find: { deps?: string[]; files?: string[] };
+  /** Which parts `add` puts in: the React ones, plain CSS classes, or the ones for React Native. Those of GPUI are one crate. */
+  parts: "react" | "css" | "native" | "gpui";
+  /**
+   * How `init`, `add` and `audit` know it: the first entry with one of these packages or files, with every package of `also`, and
+   * with no file of `without`.
+   */
+  find: { deps?: string[]; files?: string[]; also?: string[]; without?: string[] };
   /** Plain sentences for the docs. `not` says honestly what is missing. */
   works: string[];
   not: string[];
@@ -494,20 +498,130 @@ const NATIVE: Framework[] = [
   },
 ];
 
-export const ALL_FRAMEWORKS: Framework[] = [...REACT, ...HTML, ...NATIVE];
+/* Desktop apps: branch wip/ui-desktop. */
+const WINDOW = ["A title bar of its own on each system", "Light and dark together with the system"];
+const NO_WINDOW = [
+  "Tried on Linux only, as the built program. Nobody has looked at its window on Windows or a Mac yet.",
+  "The tray and the window that opens where it was closed are in the code as options, and were never tried. Neither was `tauri dev`.",
+  "The snap menu of Windows 11 over our maximise button. Dragging to an edge and the keys work.",
+  "Installers for another system than the one you build on.",
+];
+const DESKTOP: Framework[] = [
+  {
+    id: "tauri",
+    name: "Tauri",
+    group: "desktop",
+    about: "A small desktop app for Windows, macOS and Linux, with React inside.",
+    language: "TypeScript and Rust",
+    ready: true,
+    needs: ["Rust", "the system packages of tauri.app/start/prerequisites"],
+    made: {
+      by: "npm",
+      args: [
+        "create-tauri-app@latest",
+        "{name}",
+        "--manager",
+        "{pm}",
+        "--template",
+        "react-ts",
+        "--identifier",
+        "com.example.app",
+        "--tauri-version",
+        "2",
+        "--yes",
+      ],
+    },
+    added: REACT_ADDED,
+    run: "{run} tauri dev",
+    opens: null,
+    parts: "react",
+    find: { files: ["src-tauri/tauri.conf.json"], also: ["react"] },
+    works: ["Every part", ...WINDOW],
+    not: NO_WINDOW,
+    docs: "https://tauri.app/start/",
+  },
+  {
+    id: "tauri-html",
+    name: "Tauri with plain HTML",
+    group: "desktop",
+    about:
+      "The same small desktop app with HTML, CSS and a little JavaScript, and nothing to build in front.",
+    language: "HTML, JavaScript and Rust",
+    ready: true,
+    needs: ["Rust", "the system packages of tauri.app/start/prerequisites"],
+    made: {
+      by: "npm",
+      args: [
+        "create-tauri-app@latest",
+        "{name}",
+        "--manager",
+        "{pm}",
+        "--template",
+        "vanilla",
+        "--identifier",
+        "com.example.app",
+        "--tauri-version",
+        "2",
+        "--yes",
+      ],
+    },
+    added:
+      "Puts paradise.css, paradise.js and the fonts into the folder with your page. Every part is in them: take its HTML from the site.",
+    run: "{run} tauri dev",
+    opens: null,
+    parts: "css",
+    find: { files: ["src-tauri/tauri.conf.json"] },
+    works: ["Every part there is for plain HTML", ...WINDOW],
+    not: NO_WINDOW,
+    docs: "https://tauri.app/start/",
+  },
+  {
+    id: "gpui",
+    name: "GPUI",
+    group: "desktop",
+    about: "A desktop app all in Rust, drawn by the graphics card, without a browser inside.",
+    language: "Rust",
+    ready: true,
+    needs: ["Rust 1.100 or newer", "on Linux a C compiler and a few development packages"],
+    made: { by: "cargo", args: ["new", "{name}"] },
+    added:
+      "Adds GPUI, the crate paradise-gpui and its address to the Cargo project. All parts are in the crate, so there is nothing to add after that.",
+    run: "cargo run",
+    opens: null,
+    parts: "gpui",
+    // A page with a Cargo.toml beside it is something else with Rust in it.
+    find: { files: ["Cargo.toml"], without: ["package.json", "composer.json"] },
+    works: [
+      "23 parts in all styles, light and dark, changed while the app runs",
+      "Lists in numbered pages, and a table that draws only the rows on the screen",
+      "A title bar of its own on each system",
+      "Everything from the keyboard",
+    ],
+    not: [
+      "Charts, calendars, sliders and the other parts of the web that are not among the 23.",
+      "GPUI is before its version 1.0: names in it still change.",
+      "Tried on Linux only. It is made for Windows and macOS too, and nobody has looked at it there yet.",
+    ],
+    docs: "https://gpui.rs",
+  },
+];
+
+export const ALL_FRAMEWORKS: Framework[] = [...REACT, ...HTML, ...NATIVE, ...DESKTOP];
 export const FRAMEWORKS: Framework[] = ALL_FRAMEWORKS.filter((f) => f.ready);
 /** How an app is started, in the words of the package manager. */
 export const startWords = (f: Framework, pm: string) =>
   f.run.replace("{run}", pm === "npm" || pm === "bun" ? `${pm} run` : pm);
-/** Special ones first: a project with Next.js, Astro or Vite+ in it may have `vite` as well. */
+/** Special ones first: a project with Next.js, Astro, Vite+ or Tauri in it may have `vite` as well. */
 export function frameworkOf(
   deps: Record<string, string>,
   has: (file: string) => boolean,
 ): Framework | null {
   // React beside a page of Laravel or plain HTML: then the parts for React are the ones that fit.
-  const fits = (f: Framework) =>
-    !(f.parts === "css" && "react" in deps) &&
-    (f.find.deps?.some((d) => d in deps) || f.find.files?.some((n) => has(n)));
+  const fits = ({ parts, find }: Framework) =>
+    !(parts === "css" && "react" in deps) &&
+    (find.deps?.some((d) => d in deps) || find.files?.some((n) => has(n))) &&
+    (find.also ?? []).every((d) => d in deps) &&
+    !find.without?.some((n) => has(n));
   // Laravel brings Vite with it, and a page of Laravel may have Vue in it. A plain page is what is left.
   const last = ["laravel-blade", "vue", "svelte", "vite", "php", "html"];
   const first = ALL_FRAMEWORKS.find((f) => !last.includes(f.id) && fits(f));

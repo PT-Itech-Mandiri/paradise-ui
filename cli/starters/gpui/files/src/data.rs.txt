@@ -1,0 +1,57 @@
+use paradise_gpui::BadgeVariant;
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum State {
+    Open,
+    Packed,
+    Sent,
+    Late,
+}
+impl State {
+    pub const ALL: [Self; 4] = [Self::Open, Self::Packed, Self::Sent, Self::Late];
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Open => "Open",
+            Self::Packed => "Packed",
+            Self::Sent => "Sent",
+            Self::Late => "Late",
+        }
+    }
+    pub const fn colour(self) -> BadgeVariant {
+        match self {
+            Self::Open => BadgeVariant::Info,
+            Self::Packed => BadgeVariant::Warning,
+            Self::Sent => BadgeVariant::Success,
+            Self::Late => BadgeVariant::Destructive,
+        }
+    }
+}
+#[derive(Clone)]
+pub struct Order {
+    pub id: String,
+    pub customer: String,
+    pub tons: f32,
+    /// Days from the first of January 2027.
+    pub due: usize,
+    pub state: State,
+}
+impl Order {
+    pub fn due(&self) -> String {
+        if self.due < 31 { format!("{} Jan 2027", self.due + 1) } else { format!("{} Feb 2027", self.due - 30) }
+    }
+}
+const CUSTOMERS: [&str; 5] = ["Acme Refinery", "Contoso Water", "Fabrikam Power", "Northwind Foods", "Tailspin Yard"];
+const STATES: [State; 6] = [State::Open, State::Packed, State::Sent, State::Late, State::Open, State::Sent];
+
+/// Invented. Ask your server for the real ones and keep the shape.
+pub fn orders() -> Vec<Order> {
+    (0..47)
+        .map(|i| Order {
+            id: format!("SO-{}", 1042 - i),
+            customer: CUSTOMERS[(i * 3) % CUSTOMERS.len()].into(),
+            tons: ((i * 37) % 190) as f32 / 10. + 0.4,
+            due: 3 + (i * 5) % 40,
+            state: STATES[(i * 5) % STATES.len()],
+        })
+        .collect()
+}

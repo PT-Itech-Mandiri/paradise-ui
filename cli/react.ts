@@ -79,7 +79,9 @@ export function tailwindVite(c: Context, config = "vite.config.ts") {
   if (!/tailwindcss\(\)/.test(c.read(config)))
     throw new Stop(`There is no place for Tailwind in ${config} of ${c.fw.name}.`);
   // Vite reads the paths of tsconfig by itself, so "@/" stands in one place only.
-  c.edit(config, (t) => t.replace(/defineConfig\(\{\n/, "$&  resolve: { tsconfigPaths: true },\n"));
+  c.edit(config, (t) =>
+    t.replace(/defineConfig\((\(\) => \()?\{\n/, "$&  resolve: { tsconfigPaths: true },\n"),
+  );
 }
 /** Puts `@/` into a tsconfig and keeps its comments. */
 export function paths(c: Context, file: string, to: string) {

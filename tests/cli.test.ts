@@ -13,7 +13,7 @@ import { llms, llmsFull } from "../cli/llms";
 import { diff, init, migrate, plan, write } from "../cli/migrate";
 import { add, type Changes } from "../cli/parts";
 import { setupReact } from "../cli/react";
-import { context } from "../cli/starter";
+import { context, filesOf, starterOf } from "../cli/starter";
 import { project } from "../cli/project";
 import { PROMPTS, promptFor, promptForPart, wordsFor } from "../cli/prompts";
 import { ITEMS } from "../docs/items";
@@ -494,12 +494,126 @@ test("knows what a project is made with", () => {
   expect(made({ vite: "8", "@tanstack/react-start": "1" })).toBe("tanstack");
   expect(made({ vite: "8", "@inertiajs/react": "2" })).toBe("laravel-react");
   expect(made({ express: "5" })).toBeUndefined();
+  // A desktop app has Vite in it as well, and Next.js may stand inside one: then its own way of adding parts counts.
+  const window = { "src-tauri/tauri.conf.json": "{}" };
+  expect(made({ vite: "8", react: "19", "@tauri-apps/api": "2" }, window)).toBe("tauri");
+  expect(made({ vite: "8", next: "16", react: "19" }, window)).toBe("next");
+  expect(made({ vite: "8", react: "19" })).toBe("vite");
+  expect(made({ "@tauri-apps/cli": "2" }, window)).toBe("tauri-html");
+  // A Cargo project by itself. With a page beside it Rust is not what the app is made of.
+  expect(frameworkAt(folder({ "Cargo.toml": CARGO }))?.id).toBe("gpui");
+  expect(made({ vite: "8" }, { "Cargo.toml": CARGO })).toBe("vite");
+});
+const CARGO = `[package]
+name = "my-app"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+`;
+const cargo = async (toml: string, more: Record<string, string> = {}, look: Look = LOOK) => {
+  const root = folder({ "Cargo.toml": toml, "src/main.rs": "fn main() {}\n", ...more });
+  const fw = ALL_FRAMEWORKS.find((f) => f.id === "gpui");
+  if (!fw) throw new Error("no gpui");
+  const c = context({
+    data: DATA,
+    fw,
+    look,
+    asked: look,
+    pm: "pnpm",
+    root,
+    name: "my-app",
+    run: "paradise-ui",
+  });
+  const starter = await starterOf("gpui");
+  return { c, root, starter };
+};
+test("GPUI comes into a Cargo project with its address, and a second time nothing changes", async () => {
+  const { c, root, starter } = await cargo(
+    `${CARGO}serde = "1"\n\n[profile.release]\nlto = true\n`,
+    {
+      ".cargo/config.toml": "[net]\nretry = 3\n",
+    },
+  );
+  await starter.setup?.(c);
+  const toml = c.read("Cargo.toml");
+  expect(toml).toMatch(
+    /\[dependencies\]\ngpui = .*"=0\.3\.0".*\ngpui_platform = .*\nparadise-gpui = .*registry = "paradise" \}\nserde = "1"\n/,
+  );
+  expect(c.read(".cargo/config.toml")).toBe(
+    `[net]\nretry = 3\n\n# Where Cargo finds paradise-gpui. The other crates come from crates.io as always.\n[registries.paradise]\nindex = "sparse+${DATA.address}/cargo/"\n`,
+  );
+  expect(c.lines.join()).toContain("paradise_gpui::open");
+  write({ root }, c.changes);
+  const again = context({ ...c });
+  await starter.setup?.(again);
+  expect([...again.changes.keys()]).toEqual([]);
+});
+test("GPUI does not come into a project with another GPUI, or into one that only binds crates", async () => {
+  for (const [toml, why] of [
+    [`${CARGO}gpui = { git = "https://github.com/zed-industries/zed" }\n`, /cannot hold two GPUIs/],
+    [`${CARGO}\n[dependencies.gpui]\nversion = "0.2"\n`, /cannot hold two GPUIs/],
+    ['[workspace]\nmembers = ["app"]\n', /only binds other crates/],
+  ] as const) {
+    const { c, starter } = await cargo(toml);
+    expect(() => starter.setup?.(c)).toThrow(why);
+    expect(c.changes.size).toBe(0);
+  }
+});
+test("the first look of a GPUI app is the one that was asked for", async () => {
+  const { c, starter } = await cargo(
+    CARGO,
+    {},
+    { style: "console", accent: "teal", density: "roomy", mode: "dark" },
+  );
+  await starter.setup?.(c);
+  await starter.example?.(c);
+  expect(c.read("src/first.rs")).toContain(
+    "    style: StyleId::Console,\n    accent: AccentId::Teal,\n    density: Some(DensityId::Roomy),\n    mode: Mode::Dark,",
+  );
+  expect([...c.changes].filter(([, t]) => typeof t === "string" && t.includes("{{"))).toEqual([]);
+  expect(c.read("Cargo.toml")).toContain('edition = "2024"\n# GPUI 0.3.0 does');
+});
+test("a Tauri app without React has its bar and no script or style inside the page", async () => {
+  const conf = { identifier: "x", productName: "x", build: { frontendDist: "../src" }, app: {} };
+  const root = folder({
+    "package.json": '{ "scripts": { "tauri": "tauri" }, "devDependencies": {} }',
+    "src-tauri/tauri.conf.json": JSON.stringify(conf),
+    "src-tauri/Cargo.toml": '[dependencies]\ntauri = "2"\ntauri-plugin-opener = "2"\n',
+    "src/main.js": "",
+    "src/styles.css": "",
+  });
+  const fw = ALL_FRAMEWORKS.find((f) => f.id === "tauri-html");
+  if (!fw) throw new Error("no tauri-html");
+  const c = context({
+    data: DATA,
+    fw,
+    look: LOOK,
+    asked: LOOK,
+    pm: "pnpm",
+    root,
+    name: "my-app",
+    run: "paradise-ui",
+  });
+  await (await starterOf("tauri-html")).example?.(c);
+  const page = c.read("src/index.html");
+  expect(page.match(/data-window="\w+"/g)).toHaveLength(3);
+  expect(page).toContain("data-tauri-drag-region hidden");
+  expect(page).not.toMatch(/<style|\sstyle=|<script>|\son\w+=/);
+  expect(page + c.read("src/app.js")).not.toMatch(/print|download/i);
+  // Both scripts of the head run before the page shows, in this order.
+  expect(page).toMatch(
+    /paradise\.js"><\/script>[\s\S]*window\.js"><\/script>[\s\S]*app\.js" defer/,
+  );
+  expect(page.indexOf('class="window-body"')).toBeLessThan(page.indexOf('class="pd-top-bar"'));
+  expect(c.read("src-tauri/Cargo.toml")).not.toContain("opener");
+  expect([...c.changes].filter(([, t]) => typeof t === "string" && t.includes("{{"))).toEqual([]);
 });
 test("the theme gives every value the style has, once", () => {
   const root = shop();
   const r = init(project(root), DATA, LOOK);
-  const css = r.changes.get("src/paradise.css");
-  const names = new Set(valuesOf(typeof css === "string" ? css : "").map((v) => v.name));
+  const css = String(r.changes.get("src/paradise.css") ?? "");
+  const names = new Set(valuesOf(css).map((v) => v.name));
   const steel = DATA.styles.find((s) => s.id === "steel");
   expect(
     Object.keys(steel?.light ?? {}).filter((n) => !names.has(n) && !names.has(`--${n}`)),
@@ -565,4 +679,7 @@ test("every prompt offers all styles, by the name people read", () => {
       expect(text, `${id} ${s.id}`).toContain(`\`${s.name.toLowerCase()}\`: ${s.about}`);
     expect(text).toContain("--style linen");
   }
+});
+test("TanStack Router finds its root, which begins with two lines", () => {
+  expect([...filesOf("tanstack/files", {}).keys()]).toContain("routes/__root.tsx");
 });

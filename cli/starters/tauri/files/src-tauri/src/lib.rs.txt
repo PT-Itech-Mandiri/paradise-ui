@@ -1,0 +1,27 @@
+//! The window of the app. Two options stand in Cargo.toml under [features]: `window-state` opens the window where it was
+//! closed, `tray` puts the app in the tray and leaves it there when the window is closed.
+
+#[cfg(all(desktop, feature = "tray"))]
+mod tray;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let app = tauri::Builder::default();
+    #[cfg(all(desktop, feature = "window-state"))]
+    let app = {
+        use tauri_plugin_window_state::{Builder, StateFlags};
+        let what = StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED;
+        app.plugin(Builder::default().with_state_flags(what).build())
+    };
+    #[cfg(all(desktop, feature = "tray"))]
+    let app = app.setup(tray::set_up).on_window_event(tray::keep);
+
+    // The window opens when its page is there, so nobody sees an empty white one first.
+    app.on_page_load(|page, now| {
+        if now.event() == tauri::webview::PageLoadEvent::Finished {
+            let _ = page.window().show();
+        }
+    })
+    .run(tauri::generate_context!())
+    .expect("the app could not start");
+}

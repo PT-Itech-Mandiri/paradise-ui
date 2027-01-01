@@ -1,0 +1,32 @@
+import { CSPProvider } from "@base-ui/react/csp-provider";
+import * as React from "react";
+import { Frame } from "@/registry/paradise/components/frame";
+import { LookPage } from "@/registry/paradise/components/look-page";
+import { OrdersPage } from "@/registry/paradise/components/orders-page";
+import { TitleBar } from "@/registry/paradise/components/title-bar";
+import { chosen, FollowSystem } from "@/registry/paradise/lib/system-mode";
+
+const listen = (tell: () => void) => {
+  addEventListener("hashchange", tell);
+  return () => removeEventListener("hashchange", tell);
+};
+/** The address is #/look. Put a router in its place when pages need more than a name. */
+export default function App() {
+  const path = React.useSyncExternalStore(listen, () => location.hash.slice(1) || "/");
+  return (
+    // The policy of the window lets no part write a style tag. The rules of those tags stand in index.css.
+    <CSPProvider disableStyleElements>
+      <TitleBar title="{{title}}" />
+      <div className="window-body">
+        <Frame
+          path={path}
+          link={(href) => <a href={`#${href}`} />}
+          onLook={chosen}
+          end={<FollowSystem />}
+        >
+          {path === "/look" ? <LookPage /> : <OrdersPage />}
+        </Frame>
+      </div>
+    </CSPProvider>
+  );
+}

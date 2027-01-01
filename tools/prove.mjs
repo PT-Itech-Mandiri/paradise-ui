@@ -26,6 +26,10 @@ const SERVE = {
     start: (p) => ["pnpm", "exec", "vite", "preview", "--port", p, "--strictPort"],
     look: "#/look",
   },
+  tauri: {
+    start: (p) => ["pnpm", "exec", "vite", "preview", "--port", p, "--strictPort"],
+    look: "#/look",
+  },
   viteplus: {
     start: (p) => ["pnpm", "exec", "vp", "preview", "--port", p, "--strictPort"],
     look: "#/look",
