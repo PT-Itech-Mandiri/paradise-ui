@@ -1,4 +1,5 @@
 "use client";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
@@ -70,36 +71,41 @@ export function MagneticPill({
   };
   return (
     <button
-      type="button"
+      // Merged, so that as the trigger of a popup it still goes down and sounds.
+      {...mergeProps<"button">(
+        {
+          type: "button",
+          "aria-pressed": selected,
+          disabled,
+          onPointerMove: (e) => {
+            if (disabled || calm() || e.pointerType === "touch") return;
+            const r = e.currentTarget.getBoundingClientRect();
+            sx.to(((e.clientX - r.left) / r.width - 0.5) * 6, { set: SPRINGS.follow });
+            sy.to(((e.clientY - r.top) / r.height - 0.5) * 3, { set: SPRINGS.follow });
+          },
+          onPointerDown: (e) => e.button === 0 && down(),
+          onPointerUp: up,
+          onPointerLeave: away,
+          onPointerCancel: away,
+          onKeyDown: (e) => (e.key === " " || e.key === "Enter") && !e.repeat && down(),
+          onKeyUp: up,
+          onBlur: up,
+          onClick,
+          className: cn(
+            TONE[selected ? tone : "cream"],
+            paint,
+            ring,
+            hand,
+            finger,
+            "relative inline-block cursor-pointer rounded-full border-0 bg-transparent p-0 pb-(--depth) align-middle font-bold text-(--on) [--depth:5px] disabled:cursor-not-allowed disabled:opacity-50",
+            className,
+          ),
+        },
+        props,
+      )}
       data-slot="magnetic-pill"
       data-feel=""
       data-selected={selected || undefined}
-      aria-pressed={selected}
-      disabled={disabled}
-      onPointerMove={(e) => {
-        if (disabled || calm() || e.pointerType === "touch") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        sx.to(((e.clientX - r.left) / r.width - 0.5) * 6, { set: SPRINGS.follow });
-        sy.to(((e.clientY - r.top) / r.height - 0.5) * 3, { set: SPRINGS.follow });
-      }}
-      onPointerDown={(e) => e.button === 0 && down()}
-      onPointerUp={up}
-      onPointerLeave={away}
-      onPointerCancel={away}
-      onKeyDown={(e) => (e.key === " " || e.key === "Enter") && !e.repeat && down()}
-      onKeyUp={up}
-      onBlur={up}
-      onClick={onClick}
-      className={cn(
-        TONE[selected ? tone : "cream"],
-        paint,
-        ring,
-        hand,
-        finger,
-        "relative inline-block cursor-pointer rounded-full border-0 bg-transparent p-0 pb-(--depth) align-middle font-bold text-(--on) [--depth:5px] disabled:cursor-not-allowed disabled:opacity-50",
-        className,
-      )}
-      {...props}
     >
       <span
         aria-hidden

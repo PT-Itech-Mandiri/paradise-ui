@@ -1,4 +1,5 @@
 "use client";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";
@@ -208,17 +209,23 @@ export function PushButton({
     "col-start-1 row-start-1 flex items-center justify-center gap-[inherit] transition-[translate,opacity] duration-(--m-pop) ease-(--ease) motion-reduce:transition-none";
   return (
     <button
-      type={type}
+      // Merged, not overwritten: as the trigger or the close of a popup it is given handlers of its own, and a plain spread
+      // would put them in place of the ones that make it go down and sound.
+      {...mergeProps<"button">(
+        {
+          type,
+          disabled,
+          "aria-busy": state === "busy" || undefined,
+          "aria-disabled": state === "busy" || undefined,
+          className: cn(TONE[tone], root({ size }), className),
+          onClick: click,
+          ...press.on,
+        },
+        props,
+      )}
       data-slot="push-button"
       data-state={state}
-      disabled={disabled}
-      aria-busy={state === "busy" || undefined}
-      aria-disabled={state === "busy" || undefined}
       data-feel=""
-      className={cn(TONE[tone], root({ size }), className)}
-      onClick={click}
-      {...press.on}
-      {...props}
     >
       <PushBody
         cap={cap}

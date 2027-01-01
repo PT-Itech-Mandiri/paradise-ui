@@ -1,4 +1,5 @@
 "use client";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "cn";
 import * as React from "react";
 import { useFeel } from "@/registry/paradise/lib/click-sound";
@@ -56,56 +57,60 @@ export function TactileCard({
 
   return (
     <div
+      {...mergeProps<"div">(
+        {
+          onPointerMove: (e) => {
+            if (disabled || calm() || e.pointerType === "touch") return;
+            const r = e.currentTarget.getBoundingClientRect();
+            const nx = (e.clientX - r.left) / r.width - 0.5;
+            const ny = (e.clientY - r.top) / r.height - 0.5;
+            sRx.to(-ny * 4, { set: SPRINGS.follow });
+            sRy.to(nx * 4, { set: SPRINGS.follow });
+          },
+          onPointerDown: (e) => {
+            if (disabled || !interactive || e.button !== 0) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            // The corner under the finger goes down first.
+            if (!calm()) {
+              sRx.to(-((e.clientY - r.top) / r.height - 0.5) * 9, { set: SPRINGS.press });
+              sRy.to(((e.clientX - r.left) / r.width - 0.5) * 9, { set: SPRINGS.press });
+            }
+            sPress.to(1, { set: SPRINGS.press });
+            play("down");
+          },
+          onPointerUp: () => {
+            reset();
+            if (interactive && !disabled) play("up");
+          },
+          onPointerLeave: reset,
+          onPointerCancel: reset,
+          onClick: () => !disabled && onClick?.(),
+          onKeyDown: (e) => {
+            if (!interactive || disabled) return;
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              sPress.to(1, { set: SPRINGS.press });
+              play("down");
+              onClick?.();
+              window.setTimeout(() => sPress.to(0, { set: SPRINGS.pop }), 110);
+            }
+          },
+          className: cn(
+            housing,
+            "relative rounded-[max(3px,min(var(--r-box),18px))] pb-[7px]",
+            interactive && [ring, hand],
+            interactive && !disabled && "cursor-pointer",
+            disabled && "cursor-not-allowed opacity-55",
+            className,
+          ),
+        },
+        props,
+      )}
       data-slot="tactile-card"
       data-feel=""
       role={interactive ? "button" : undefined}
       tabIndex={interactive && !disabled ? 0 : undefined}
       aria-disabled={disabled || undefined}
-      onPointerMove={(e) => {
-        if (disabled || calm() || e.pointerType === "touch") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        const nx = (e.clientX - r.left) / r.width - 0.5;
-        const ny = (e.clientY - r.top) / r.height - 0.5;
-        sRx.to(-ny * 4, { set: SPRINGS.follow });
-        sRy.to(nx * 4, { set: SPRINGS.follow });
-      }}
-      onPointerDown={(e) => {
-        if (disabled || !interactive || e.button !== 0) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        // The corner under the finger goes down first.
-        if (!calm()) {
-          sRx.to(-((e.clientY - r.top) / r.height - 0.5) * 9, { set: SPRINGS.press });
-          sRy.to(((e.clientX - r.left) / r.width - 0.5) * 9, { set: SPRINGS.press });
-        }
-        sPress.to(1, { set: SPRINGS.press });
-        play("down");
-      }}
-      onPointerUp={() => {
-        reset();
-        if (interactive && !disabled) play("up");
-      }}
-      onPointerLeave={reset}
-      onPointerCancel={reset}
-      onClick={() => !disabled && onClick?.()}
-      onKeyDown={(e) => {
-        if (!interactive || disabled) return;
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          sPress.to(1, { set: SPRINGS.press });
-          play("down");
-          onClick?.();
-          window.setTimeout(() => sPress.to(0, { set: SPRINGS.pop }), 110);
-        }
-      }}
-      className={cn(
-        housing,
-        "relative rounded-[max(3px,min(var(--r-box),18px))] pb-[7px]",
-        interactive && [ring, hand],
-        interactive && !disabled && "cursor-pointer",
-        disabled && "cursor-not-allowed opacity-55",
-        className,
-      )}
-      {...props}
     >
       <span
         aria-hidden
