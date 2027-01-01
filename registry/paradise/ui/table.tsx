@@ -22,7 +22,8 @@ export function Table({
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         data-slot="table-box"
-        className="peer min-h-0 w-full grow overflow-auto rounded-[inherit] outline-none"
+        // In a style without room at the sides the box is 4 px wider, or it cuts off the line round what stands there.
+        className="peer -mx-[max(0px,4px-var(--box-x))] min-h-0 grow overflow-auto rounded-[inherit] px-[max(0px,4px-var(--box-x))] outline-none"
       >
         <table
           data-slot="table"
