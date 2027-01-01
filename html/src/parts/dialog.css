@@ -116,6 +116,11 @@ html:has(.pd-dialog:modal) {
   [data-moving] & {
     overflow: hidden;
   }
+  /* A long text can be scrolled with the keys. */
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
 }
 .pd-dialog-footer {
   display: flex;

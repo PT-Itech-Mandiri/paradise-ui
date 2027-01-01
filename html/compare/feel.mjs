@@ -7,6 +7,7 @@ const TOKENS = Object.fromEntries(
   Object.entries(FILE.style).map(([id, s]) => [id, s.$extensions["com.paradiseperkasa.ui"].css.light]),
 );
 const b = await launch();
+const FIREFOX = process.env.ENGINE?.includes("firefox");
 const stop = await serve("html");
 let bad = 0;
 const ok = (yes, what, more = "") => {
@@ -47,7 +48,8 @@ await Promise.all(
     ok(Number(grows) === Number(t["pop-scale"] ?? 0.96), `${style}: it grows from ${t["pop-scale"]}`, menu);
     await p.waitForTimeout(ms(t["t-pop"]) + 60);
     const closing = await runs(p, "#actions", "#actions");
-    ok(time(closing, "opacity") === ms(t["t-out"]), `${style}: and closes in ${t["t-out"]}`, closing);
+    // Firefox can't hold back `display: none`, so there everything closes at once.
+    if (!FIREFOX) ok(time(closing, "opacity") === ms(t["t-out"]), `${style}: and closes in ${t["t-out"]}`, closing);
     const all = await runs(p, "#new-order, .pd-dialog-header, .pd-dialog-footer", "New order");
     const [box, head, foot] = ["new-order", "pd-dialog-header", "pd-dialog-footer"].map((n) => all.filter((a) => a.on === n));
     ok(time(box, "translate") === ms(t["t-box"]) && time(head, "opacity") === ms(t["t-box"]), `${style}: a dialog opens in ${t["t-box"]}`, { box, head });
@@ -144,16 +146,19 @@ for (const [motion, want] of [["0.5", ms(TOKENS.lobby["t-pop"]) / 2], ["0", null
   });
   await p.waitForTimeout(300);
   await p.evaluate(() => Paradise.open("sure"));
-  await p.waitForTimeout(350);
   const behind = () => p.evaluate(() => { const s = getComputedStyle(document.querySelector("#new-order")); return `${s.scale} ${s.filter}`; });
-  ok((await behind()) === "0.95 brightness(0.9)", "the dialog behind steps back", await behind());
+  const until = async (want) => {
+    for (let i = 0; i < 40 && (await behind()) !== want; i++) await p.waitForTimeout(50);
+    return (await behind()) === want;
+  };
+  ok(await until("0.95 brightness(0.9)"), "the dialog behind steps back", await behind());
+  await p.waitForTimeout(300);
   await p.evaluate(() => (document.querySelector("#more").innerHTML = "One<br>Two<br>Three<br>Four"));
   await p.waitForTimeout(40);
   ok((await runs(p, "#sure")).some((a) => a.what === "height"), "a dialog glides to its new height", await runs(p, "#sure"));
   await p.waitForTimeout(400);
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(400);
-  ok((await behind()) === "1 none", "and it comes forward again", await behind());
+  ok(await until("1 none"), "and it comes forward again", await behind());
   await p.keyboard.press("Escape");
   await p.waitForTimeout(300);
   await p.getByRole("tab", { name: "Late" }).click();

@@ -17,7 +17,7 @@ r=0
 for what in "$@"; do
   case $what in
     php) for v in php82 php85; do "$T/$v/php" html/tests/php.php > /tmp/pd-php.txt || r=1; grep -E "FAIL|holds|^PHP|rror" -A1 /tmp/pd-php.txt; rm -f /tmp/pd-php.txt; done ;;
-    measure) node html/compare/measure.mjs ${STYLES:-lobby,steel,outline,pop,console,space,foundry,brand} $K || r=1 ;;
+    measure) node html/compare/measure.mjs ${STYLES:-lobby,steel,outline,pop,console,linen,foundry,brand} $K || r=1 ;;
     shots) node html/compare/shots.mjs ${STYLES:-lobby,steel} ${SHEETS:-react,php} || r=1 ;;
     act) node html/compare/act.mjs chromium ${K//,/ } || r=1 ;;
     firefox) node html/compare/act.mjs firefox ${K//,/ } || r=1 ;;

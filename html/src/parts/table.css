@@ -34,8 +34,10 @@
 .pd-table-box {
   position: relative;
   flex-grow: 1;
-  width: 100%;
   min-height: 0;
+  /* In a style without room at the sides the box is 4 px wider, or it cuts off the line round what stands there. */
+  margin-inline: calc(-1 * max(0px, 4px - var(--box-x)));
+  padding-inline: max(0px, 4px - var(--box-x));
   overflow: auto;
   outline: none;
   &:focus-visible:not(.pd-table-frame > *) {

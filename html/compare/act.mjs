@@ -160,6 +160,15 @@ if (kinds.includes("html")) {
   await p.context().close();
 }
 {
+  // A dialog whose middle has to scroll
+  const p = await go(b, "html", {}, { width: 700, height: 280, motion: true });
+  await p.getByRole("button", { name: "New order" }).click();
+  await p.waitForTimeout(300);
+  const [scrolls, name] = await p.evaluate(() => { const e = document.querySelector("#new-order .pd-dialog-body"); return [e.scrollHeight > e.clientHeight + 20, document.activeElement.name]; });
+  ok(scrolls && name === "customer", "on a low screen the middle of a dialog scrolls and the first field has the focus", [scrolls, name]);
+  await p.context().close();
+}
+{
   // A list near the lower edge opens over its field
   const p = await go(b, "html", {}, { height: 560, motion: true });
   await p.evaluate(() => {

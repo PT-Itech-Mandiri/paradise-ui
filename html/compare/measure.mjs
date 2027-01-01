@@ -2,7 +2,7 @@
 // computed values that make the look. Prints what differs.
 import { go, launch, serve } from "./lib.mjs";
 
-const styles = (process.argv[2] ?? "lobby,steel,outline,pop,console,space,foundry,brand").split(",");
+const styles = (process.argv[2] ?? "lobby,steel,outline,pop,console,linen,foundry,brand").split(",");
 const kinds = (process.argv[3] ?? "html,php,blade").split(",");
 const PAIRS = {
   "[data-slot=top-bar]": ".pd-top-bar",
@@ -149,13 +149,14 @@ async function views(width, view) {
         const looks = [];
         for (const [style, mode] of LOOKS) {
           await wear(p, style, mode);
-          // The browser remembers on which side a list had room, so it opens again in each style.
-          if (view === "list") {
-            await p.keyboard.press("Escape");
-            await VIEWS.list(p);
-          }
+          // A list opens anew in each style: an open one stays on the side where it had room before.
+          if (view === "list") await VIEWS.list(p);
           await p.waitForTimeout(30);
           looks.push(await all(p, kind));
+          if (view === "list") {
+            await p.keyboard.press("Escape");
+            await p.waitForTimeout(50);
+          }
         }
         await p.context().close();
         return [kind, looks];

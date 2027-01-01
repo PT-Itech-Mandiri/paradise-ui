@@ -196,6 +196,9 @@
     }
     // One over the other: those behind know how many are in front of them.
     pile = pile.filter((x) => x !== d && x.matches(":modal"));
+    // Where the middle scrolls, the browser gives the focus to that box and not to the first field in it.
+    if (at < 0 && document.activeElement?.matches(".pd-dialog-body") && d.contains(document.activeElement))
+      d.querySelector(".pd-dialog-body :is(input:not([type=hidden]), select, textarea, button, a[href]):not(:disabled)")?.focus();
     if (d.matches(":modal")) pile.splice(at < 0 ? pile.length : at, 0, d);
     pile.forEach((x, i) => {
       const front = pile.length - 1 - i;
