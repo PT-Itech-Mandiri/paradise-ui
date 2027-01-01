@@ -271,10 +271,7 @@ const HTML: Framework[] = [];
 const NATIVE: Framework[] = [];
 
 /* Desktop apps: branch wip/ui-desktop. */
-const WINDOW = [
-  "A title bar of its own on each system",
-  "Light and dark together with the system",
-];
+const WINDOW = ["A title bar of its own on each system", "Light and dark together with the system"];
 const NO_WINDOW = [
   "Tried on Linux only, as the built program. Nobody has looked at its window on Windows or a Mac yet.",
   "The tray and the window that opens where it was closed are in the code as options, and were never tried. Neither was `tauri dev`.",
@@ -356,7 +353,7 @@ const DESKTOP: Framework[] = [
     group: "desktop",
     about: "A desktop app all in Rust, drawn by the graphics card, without a browser inside.",
     language: "Rust",
-    ready: false,
+    ready: true,
     needs: ["Rust 1.100 or newer", "on Linux a C compiler and a few development packages"],
     made: { by: "cargo", args: ["new", "{name}"] },
     added:
