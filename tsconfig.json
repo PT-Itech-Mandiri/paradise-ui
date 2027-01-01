@@ -17,6 +17,7 @@
   },
   "include": [
     "registry",
+    "shared",
     "themes",
     "docs",
     "app",

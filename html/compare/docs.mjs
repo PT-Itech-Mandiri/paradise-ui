@@ -2,10 +2,10 @@
 // itself in its frame, has its three ways to copy, follows the look and is clean for axe. Pictures in out/html/docs-*.png.
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { serve } from "../../../tools/cloud-ui.mjs";
+import { serve } from "../../tools/cloud-ui.mjs";
 import { launch, OUT, UI } from "./lib.mjs";
 
-const out = resolve(process.argv[2] ?? join(UI, "../out/cloud-ui"));
+const out = resolve(process.argv[2] ?? join(UI, "out/cloud-ui"));
 const PORT = 8800 + (process.pid % 200);
 const s = await serve(out, PORT);
 const b = await launch();

@@ -1,4 +1,4 @@
-/** The Paradise icons: what we sell, and what an office and a yard need. Two drawings each, on a grid of 104 from -52. Written by tools/art.mjs. */
+/** The Paradise icons: what we sell, and what an office and a yard need. Two drawings each, on a grid of 104 from -52. */
 export type GlyphPaths = { name: string; filled: string; outline: string };
 export const flange: GlyphPaths = {
   name: "Flange",

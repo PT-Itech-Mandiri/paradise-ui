@@ -1,4 +1,4 @@
-// Written by tools/loading.ts from loading/screens.ts and src/loaders.
+// Written by tools/loading.ts from loading/screens.ts and shared/loaders.
 import { cn } from "cn";
 import type * as React from "react";
 

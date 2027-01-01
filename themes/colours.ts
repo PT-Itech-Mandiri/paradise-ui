@@ -1,4 +1,4 @@
-import { contrast } from "../../src/brand.ts";
+import { contrast } from "../shared/contrast.ts";
 import { mix } from "./mix.ts";
 /**
  * Colours of the styles in light and dark, all from the brand colours. The names are shadcn's, with success, warning,

@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { site } from "./browser.mjs";
 
-const OUT = resolve(import.meta.dirname, "../../out/show");
+const OUT = resolve(import.meta.dirname, "../out/show");
 const only = process.argv.slice(2);
 const want = (what) => !only.length || only.includes(what);
 mkdirSync(OUT, { recursive: true });

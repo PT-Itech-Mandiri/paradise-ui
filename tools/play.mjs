@@ -13,7 +13,7 @@ const mode = rest.includes("dark") ? "dark" : "light";
 const phone = rest.includes("phone");
 const film = rest.includes("film");
 const style = rest.find((a) => !["light", "dark", "phone", "film"].includes(a)) ?? "lobby";
-const OUT = resolve(import.meta.dirname, "../../out/show");
+const OUT = resolve(import.meta.dirname, "../out/show");
 mkdirSync(OUT, { recursive: true });
 const TMP = mkdtempSync(join(tmpdir(), "play-"));
 const MS = 1000 / 60;

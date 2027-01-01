@@ -7,7 +7,7 @@ import { launch } from "./browser.mjs";
 
 const [one, two, style = "lobby", mode = "light", part = "0/1"] = process.argv.slice(2);
 const [at, of] = part.split("/").map(Number);
-const OUT = resolve(import.meta.dirname, "../../out/ui");
+const OUT = resolve(import.meta.dirname, "../out/ui");
 mkdirSync(OUT, { recursive: true });
 const PORT = Number(process.env.PORT ?? 4660);
 const servers = [one, two].map((dist, i) =>

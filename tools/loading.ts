@@ -1,4 +1,4 @@
-// loading.ts [check]: writes the loading screens in loading/screens.ts, and those loading-kit.ts makes of src/loaders, as HTML for the page and as React components, into
+// loading.ts [check]: writes the loading screens in loading/screens.ts, and those loading-kit.ts makes of shared/loaders, as HTML for the page and as React components, into
 // registry/paradise/blocks. `check` only compares, and fails when a file is old.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { LOADING_NAMES, type LoadingName } from "../loading/names.ts";
 import { BASE, LOADING, type LoadingScreen } from "../loading/screens.ts";
 
-// The brand site leaves `.ts` out of its imports.
+// shared/ leaves `.ts` out of its imports.
 registerHooks({
   resolve(name, context, next) {
     try {
@@ -19,7 +19,7 @@ registerHooks({
 });
 const { NEUTRAL, SHAPE } = (await import("./loading-kit.ts")) as typeof import("./loading-kit.ts");
 const { jsx } =
-  (await import("../../src/loaders/react.ts")) as typeof import("../../src/loaders/react.ts");
+  (await import("../shared/loaders/react.ts")) as typeof import("../shared/loaders/react.ts");
 type Screen = LoadingName & LoadingScreen;
 const SCREENS: readonly Screen[] = [...LOADING, ...NEUTRAL].map((s) => ({
   ...LOADING_NAMES.find((n) => n.id === s.id)!,
@@ -120,7 +120,7 @@ function react(s: Screen) {
       : []),
     ["done", "boolean", "", "The app is ready: the screen fades into it and lets clicks through."],
   ];
-  return `// Written by tools/loading.ts from loading/screens.ts and src/loaders.
+  return `// Written by tools/loading.ts from loading/screens.ts and shared/loaders.
 import { cn } from "cn";
 import type * as React from "react";
 

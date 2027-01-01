@@ -10,7 +10,7 @@ import { launch } from "./browser.mjs";
 
 const UI = resolve(import.meta.dirname, "..");
 const WORK = resolve(process.env.PROVE_WORK ?? join(UI, ".build/prove-show"));
-const OUT = join(UI, "../out/show");
+const OUT = join(UI, "out/show");
 const PORT = 5600 + (process.pid % 300);
 const address = `http://127.0.0.1:${PORT}`;
 const PARTS = Object.entries(SHOWPIECES)

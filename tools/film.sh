@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # film.sh <out.mp4> <style/scene>...: one film from the frames of motion.mjs, each scene as fast as it is and then four times slower
 set -euo pipefail
-cd "$(dirname "$0")/../../out/ui/motion"
+cd "$(dirname "$0")/../out/ui/motion"
 out=$1 tmp=$(mktemp -d) n=0
 shift
-font=$(ls ../../../fonts/*.ttf | head -n 1)
+font=$(ls ../../../gpui/assets/fonts/*.ttf | head -n 1)
 for s in "$@"; do
   for slow in 1 4; do
     n=$((n + 1))

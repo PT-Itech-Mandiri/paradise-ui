@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { SCENES } from "./scenes.mjs";
 
 const [styles = "lobby,steel", only = "", mode = "light", name = "motion"] = process.argv.slice(2);
-const OUT = resolve(import.meta.dirname, "../../out/ui", name);
+const OUT = resolve(import.meta.dirname, "../out/ui", name);
 const { site, launch } = await import("./browser.mjs");
 const { go, end } = await site(Number(process.env.PORT ?? 4481));
 const MS = 1000 / 60;

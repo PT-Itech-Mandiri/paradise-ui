@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { expect, it } from "vite-plus/test";
 import { missing } from "../tools/native.mjs";
-import { check, found, headers, serve, untar } from "../../tools/cloud-ui.mjs";
+import { check, found, headers, serve, untar } from "../tools/cloud-ui.mjs";
 
 it("finds what may not go out to everybody", () => {
   for (const s of [

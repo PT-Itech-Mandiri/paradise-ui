@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-  "$description": "The colours, sizes, fonts and styles of Paradise UI. Written by ui/tools/tokens.ts from ui/themes: change it there.",
+  "$description": "The colours, sizes, fonts and styles of Paradise UI. Written by tools/tokens.ts from themes: change it there.",
   "$extensions": {
     "com.paradiseperkasa.ui": {
       "version": "1.0.0",

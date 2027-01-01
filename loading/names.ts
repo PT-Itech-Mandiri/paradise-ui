@@ -19,7 +19,7 @@ const drawn = (
   more: Partial<LoadingName> = {},
 ): LoadingName => ({ id: `loading-${id}`, title, about, mood, value: true, logo: true, ...more });
 const READY = "Getting things ready";
-/** Drawn in src/loaders with those of our own apps; tools/loading-kit.ts makes them neutral and gives them the theme. */
+/** Drawn in shared/loaders with those of our own apps; tools/loading-kit.ts makes them neutral and gives them the theme. */
 export const DRAWN: readonly LoadingName[] = [
   drawn(
     "calm",

@@ -1,5 +1,5 @@
 # fonts.py: the font files of the crate, cut from the variable fonts of google/fonts (all SIL OFL 1.1, no reserved names).
-# uv run --with fonttools ui/gpui/tools/fonts.py
+# uv run --with fonttools gpui/tools/fonts.py
 # GPUI picks a face by its weight on Linux, so every weight is its own file. Latin and Latin Extended are in, with the
 # signs an interface needs.
 from pathlib import Path

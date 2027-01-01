@@ -10,7 +10,7 @@ import { launch } from "./browser.mjs";
 
 const UI = resolve(import.meta.dirname, "..");
 const WORK = resolve(process.env.PROVE_WORK ?? join(UI, ".build/prove-html"));
-const OUT = join(UI, "../out/starters");
+const OUT = join(UI, "out/starters");
 const PORT = 5200 + (process.pid % 300);
 const T = process.env.PD_TOOLS ?? join(homedir(), "code/pb-ui-html-tools");
 const BIN = join(WORK, "bin");

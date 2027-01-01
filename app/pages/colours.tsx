@@ -10,7 +10,7 @@ import { accentColours, type Mode, styleColours } from "@/themes/colours";
 import { DROP, STYLES } from "@/themes/shape";
 import { oklch, SCALE_IDS, scale, type ScaleId, type Swatch } from "@/themes/scale";
 import { COLOUR_USE } from "@/themes/tokens";
-import { contrast } from "../../../src/brand";
+import { contrast } from "../../shared/contrast";
 import { Command, copy } from "../code";
 import { Page, Part } from "../parts/page";
 

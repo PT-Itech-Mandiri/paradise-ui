@@ -312,7 +312,7 @@ export function tokens(version: string): Group {
   return {
     $schema: "https://www.designtokens.org/schemas/2025.10/format.json",
     $description:
-      "The colours, sizes, fonts and styles of Paradise UI. Written by ui/tools/tokens.ts from ui/themes: change it there.",
+      "The colours, sizes, fonts and styles of Paradise UI. Written by tools/tokens.ts from themes: change it there.",
     ...ext({
       version,
       first: { ...FIRST },

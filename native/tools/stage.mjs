@@ -7,7 +7,7 @@ import { launch } from "../../tools/browser.mjs";
 import { serve } from "../../tools/serve.mjs";
 
 const DIST = resolve(import.meta.dirname, "../dist");
-export const OUT = resolve(import.meta.dirname, "../../../out/native");
+export const OUT = resolve(import.meta.dirname, "../../out/native");
 mkdirSync(OUT, { recursive: true });
 const TYPES = {
   ".html": "text/html",
