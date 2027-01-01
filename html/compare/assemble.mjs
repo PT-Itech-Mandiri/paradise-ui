@@ -93,7 +93,7 @@ if (existsSync(app)) {
   cpSync(`${UI}/html/blade/pd`, `${app}/resources/views/components/pd`, { recursive: true });
   cpSync(`${UI}/html/blade/vendor`, `${app}/resources/views/vendor`, { recursive: true });
   cpSync(`${UI}/dist/html`, `${app}/public/paradise`, { recursive: true });
-  for (const d of ["drawings", "loaders"])
+  for (const d of ["drawings", "loaders", "loading"])
     cpSync(`${UI}/dist/html/${d}`, `${app}/resources/paradise/${d}`, { recursive: true });
   const views = `${app}/resources/views`;
   rmSync(`${views}/parts`, { recursive: true, force: true });

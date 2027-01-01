@@ -22,9 +22,6 @@
         @if ($range)
             @foreach (['from', 'to'] as $end)
                 <input @if ($end === 'from' && $id) id="{{ $id }}" @endif @if ($model) wire:model="{{ $model }}.{{ $end }}" @endif class="pd-input" type="date" name="{{ $name }}[{{ $end }}]" value="{{ $chosen[$end] ?? '' }}" aria-label="{{ $label ?? 'Dates' }}, {{ $end }}" @if ($min) min="{{ $min }}" @endif @if ($max) max="{{ $max }}" @endif @if ($end === 'from' && $error) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif>
-                    'id' => $end === 'from' ? $id : null,
-                    'wire:model' => $model ? "$model.$end" : null,
-                ])) }} class="pd-input" type="date" name="{{ $name }}[{{ $end }}]" value="{{ $chosen[$end] ?? '' }}" aria-label="{{ $label ?? 'Dates' }}, {{ $end }}">
             @endforeach
         @else
             <input {{ $attributes->class('pd-input')->merge($more + $tied + ['id' => $id]) }} type="date" name="{{ $name }}" value="{{ $chosen }}" @if (! $label) aria-label="{{ $placeholder ?? 'Date' }}" @endif>

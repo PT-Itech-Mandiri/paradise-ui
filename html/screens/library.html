@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="en" data-style="lobby" data-accent="red">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Library</title>
+    <link rel="stylesheet" href="../paradise/paradise.css" />
+    <script src="../paradise/paradise.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="library.css" />
+    <script src="library.js" defer></script>
+  </head>
+  <body>
+    <div class="pd-shell">
+      <nav class="pd-sidebar" id="side" popover aria-label="Main">
+        <div class="pd-sidebar-header">
+          <svg
+            class="sc-logo"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="7" r="4" />
+            <circle cx="7" cy="16.5" r="4" />
+            <circle cx="17" cy="16.5" r="4" /></svg
+          ><b class="sc-name">Example Pipe Co.</b>
+        </div>
+        <div class="pd-sidebar-group">
+          <a class="pd-sidebar-item" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span><span>Home</span></a
+          ><a class="pd-sidebar-item" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span>Orders</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >12<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span>Products</span></a
+          ><a class="pd-sidebar-item" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span>Quotations</span></a
+          ><a class="pd-sidebar-item" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span><span>Inbox</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >3<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="library.html" aria-current="page"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span>Library</span></a
+          ><a class="pd-sidebar-item" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span>Workspace</span></a
+          >
+        </div>
+        <div class="pd-sidebar-footer">
+          <a class="pd-sidebar-item" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span>Settings</span></a
+          >
+        </div>
+      </nav>
+      <div class="pd-shell-page">
+        <header class="pd-top-bar">
+          <button
+            class="pd-button"
+            type="button"
+            data-variant="ghost"
+            data-size="icon"
+            data-pd-sidebar
+            popovertarget="side"
+            aria-label="Menu"
+          >
+            <span class="pd-icon" aria-hidden="true"></span>
+          </button>
+          <nav class="pd-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li data-short><a class="pd-link" href="dashboard.html" data-quiet>Home</a></li>
+              <li data-short><span aria-current="page">Library</span></li>
+            </ol>
+          </nav>
+          <span class="pd-space"></span
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find"
+            data-variant="outline"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span>Search<span
+              class="pd-kbd-group"
+              ><kbd class="pd-kbd">Ctrl</kbd><kbd class="pd-kbd">K</kbd></span
+            ></button
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find-small"
+            aria-label="Search"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span></button
+          ><button
+            class="pd-button sc-news"
+            data-size="icon"
+            aria-label="News, 3 unread"
+            popovertarget="news"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            data-variant="ghost"
+            type="button"
+          >
+            <span data-icon="bell" aria-hidden="true" class="pd-icon"></span
+            ><span class="sc-dot" aria-hidden="true"></span>
+          </button>
+          <div
+            class="pd-popover"
+            id="news"
+            popover
+            role="dialog"
+            tabindex="-1"
+            aria-labelledby="news-title"
+          >
+            <h3 class="pd-popover-title" id="news-title">News</h3>
+            <ol class="pd-timeline">
+              <li class="pd-timeline-item" data-tone="success">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">SO-1042 left the warehouse</p>
+                  <p class="pd-timeline-time">8 minutes ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="primary">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Acme Refinery asked for a new price</p>
+                  <p class="pd-timeline-time">1 hour ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="warning">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Gasket 6 inch is below its least stock</p>
+                  <p class="pd-timeline-time">Yesterday, 16:20</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <button
+            class="pd-button pd-user-menu"
+            id="account-button"
+            popovertarget="account"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Account of Mira Gasket"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span class="pd-avatar" role="img" aria-label="Mira Gasket" data-tone="1" data-size="sm"
+              ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+            >
+          </button>
+          <div
+            class="pd-menu pd-user-popup"
+            id="account"
+            popover
+            role="menu"
+            tabindex="-1"
+            aria-labelledby="account-button"
+          >
+            <div role="group" aria-labelledby="account-who">
+              <div class="pd-menu-label pd-user" id="account-who">
+                <span class="pd-user-name">Mira Gasket</span
+                ><span class="pd-user-email">mira@example.com</span>
+              </div>
+            </div>
+            <hr class="pd-menu-line" role="separator" />
+            <a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="user" aria-hidden="true" class="pd-icon"></span>Profile</a
+            ><a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span>Settings</a
+            >
+            <hr class="pd-menu-line" role="separator" />
+            <a href="sign-in.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="logout" aria-hidden="true" class="pd-icon"></span>Sign out</a
+            >
+          </div>
+        </header>
+        <main class="sc-main">
+          <div class="pd-page-header">
+            <div>
+              <h1 class="pd-page-title">Library</h1>
+              <div class="pd-page-note">Pictures, drawings and reports of the workshop</div>
+            </div>
+            <div class="pd-actions">
+              <button id="lib-upload" class="pd-button" type="button">
+                <span data-icon="upload" aria-hidden="true" class="pd-icon"></span>Add files
+              </button>
+            </div>
+          </div>
+          <div class="lib-grid" data-ready>
+            <div class="lib-col">
+              <section class="pd-card">
+                <header class="pd-card-header">
+                  <h2 class="pd-card-title">This week</h2>
+                  <p class="pd-card-text">Press a picture to look closer</p>
+                </header>
+                <div class="pd-card-body">
+                  <section class="pd-carousel lib-week" aria-label="This week">
+                    <div class="pd-carousel-viewport" tabindex="0">
+                      <div class="pd-carousel-slide" aria-label="1 of 5">
+                        <img
+                          alt="Blind flange on the bench"
+                          src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22205%22%20fill%3D%22%2364748b%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22100%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%22553%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22453%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22147%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                        />
+                      </div>
+                      <div class="pd-carousel-slide" aria-label="2 of 5">
+                        <img
+                          alt="Pipe ends in the rack"
+                          src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23fef3c7%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3C%2Fsvg%3E"
+                        />
+                      </div>
+                      <div class="pd-carousel-slide" aria-label="3 of 5">
+                        <img
+                          alt="Marked plate before the cut"
+                          src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23dcfce7%22%2F%3E%3Cpath%20d%3D%22M110%20150h580v300H110z%22%20fill%3D%22%236b7280%22%2F%3E%3Cpath%20d%3D%22M110%20300h580%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2016%22%2F%3E%3Cpath%20d%3D%22M400%20150v300%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E"
+                        />
+                      </div>
+                      <div class="pd-carousel-slide" aria-label="4 of 5">
+                        <img
+                          alt="Finished girth weld"
+                          src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23374151%22%2F%3E%3Crect%20y%3D%22120%22%20width%3D%22800%22%20height%3D%22360%22%20fill%3D%22%239ca3af%22%2F%3E%3Crect%20y%3D%22285%22%20width%3D%22800%22%20height%3D%2230%22%20fill%3D%22%231f2937%22%2F%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2287%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22110%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22133%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22156%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22179%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22202%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22225%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22248%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22271%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22294%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22317%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22340%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22363%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22386%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22409%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22432%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22455%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22478%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22501%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22524%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22547%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22570%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22593%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22616%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22639%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22662%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22685%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22708%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22731%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22754%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22777%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E"
+                        />
+                      </div>
+                      <div class="pd-carousel-slide" aria-label="5 of 5">
+                        <img
+                          alt="Slip-on flange, fitted"
+                          src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23fee2e2%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22205%22%20fill%3D%22%23475569%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22100%22%20fill%3D%22%23fee2e2%22%2F%3E%3Ccircle%20cx%3D%22553%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22453%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22147%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                        />
+                      </div>
+                    </div>
+                    <div class="pd-carousel-controls">
+                      <button
+                        class="pd-button pd-carousel-prev"
+                        data-tip="Previous slide"
+                        aria-label="Previous slide"
+                        data-variant="outline"
+                        data-size="icon"
+                        type="button"
+                      >
+                        <span data-icon="chevron-left" aria-hidden="true" class="pd-icon"></span>
+                      </button>
+                      <nav class="pd-carousel-pages" aria-label="Slides"></nav>
+                      <button
+                        class="pd-button pd-carousel-next"
+                        data-tip="Next slide"
+                        aria-label="Next slide"
+                        data-variant="outline"
+                        data-size="icon"
+                        type="button"
+                      >
+                        <span data-icon="chevron-right" aria-hidden="true" class="pd-icon"></span>
+                      </button>
+                    </div>
+                    <div class="pd-carousel-thumbnails">
+                      <button type="button" aria-label="Show Blind flange on the bench">
+                        <img
+                          alt=""
+                          draggable="false"
+                          src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22205%22%20fill%3D%22%2364748b%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22100%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%22553%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22453%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22147%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                        /></button
+                      ><button type="button" aria-label="Show Pipe ends in the rack">
+                        <img
+                          alt=""
+                          draggable="false"
+                          src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23fef3c7%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3C%2Fsvg%3E"
+                        /></button
+                      ><button type="button" aria-label="Show Marked plate before the cut">
+                        <img
+                          alt=""
+                          draggable="false"
+                          src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23dcfce7%22%2F%3E%3Cpath%20d%3D%22M110%20150h580v300H110z%22%20fill%3D%22%236b7280%22%2F%3E%3Cpath%20d%3D%22M110%20300h580%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2016%22%2F%3E%3Cpath%20d%3D%22M400%20150v300%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E"
+                        /></button
+                      ><button type="button" aria-label="Show Finished girth weld">
+                        <img
+                          alt=""
+                          draggable="false"
+                          src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23374151%22%2F%3E%3Crect%20y%3D%22120%22%20width%3D%22800%22%20height%3D%22360%22%20fill%3D%22%239ca3af%22%2F%3E%3Crect%20y%3D%22285%22%20width%3D%22800%22%20height%3D%2230%22%20fill%3D%22%231f2937%22%2F%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2287%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22110%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22133%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22156%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22179%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22202%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22225%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22248%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22271%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22294%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22317%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22340%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22363%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22386%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22409%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22432%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22455%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22478%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22501%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22524%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22547%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22570%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22593%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22616%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22639%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22662%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22685%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22708%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22731%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22754%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22777%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E"
+                        /></button
+                      ><button type="button" aria-label="Show Slip-on flange, fitted">
+                        <img
+                          alt=""
+                          draggable="false"
+                          src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23fee2e2%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22205%22%20fill%3D%22%23475569%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22100%22%20fill%3D%22%23fee2e2%22%2F%3E%3Ccircle%20cx%3D%22553%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22453%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22147%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                        />
+                      </button>
+                    </div>
+                  </section>
+                </div>
+              </section>
+              <section class="pd-card">
+                <header class="pd-card-header"><h2 class="pd-card-title">All pictures</h2></header>
+                <div class="pd-card-body">
+                  <div class="pd-gallery" data-size="8" data-noun="pictures">
+                    <ul class="pd-gallery-grid" aria-label="All pictures">
+                      <li>
+                        <a
+                          class="pd-gallery-tile"
+                          data-pd-lightbox="gallery-All-pictures"
+                          data-index="0"
+                          data-alt="Blind flange on the bench"
+                          data-caption="Blind flange on the bench"
+                          data-name="flange-bench.svg"
+                          aria-label="Open Blind flange on the bench"
+                          href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22205%22%20fill%3D%22%2364748b%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22100%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%22553%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22453%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22147%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                          ><img
+                            alt=""
+                            loading="lazy"
+                            src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22205%22%20fill%3D%22%2364748b%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22100%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%22553%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22453%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22147%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                        /></a>
+                      </li>
+                      <li>
+                        <a
+                          class="pd-gallery-tile"
+                          data-pd-lightbox="gallery-All-pictures"
+                          data-index="1"
+                          data-alt="Pipe ends in the rack"
+                          data-caption="Pipe ends in the rack"
+                          data-name="rack-ends.svg"
+                          aria-label="Open Pipe ends in the rack"
+                          href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23fef3c7%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3C%2Fsvg%3E"
+                          ><img
+                            alt=""
+                            loading="lazy"
+                            src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23fef3c7%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2378716c%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3C%2Fsvg%3E"
+                        /></a>
+                      </li>
+                      <li>
+                        <a
+                          class="pd-gallery-tile"
+                          data-pd-lightbox="gallery-All-pictures"
+                          data-index="2"
+                          data-alt="Marked plate before the cut"
+                          data-caption="Marked plate before the cut"
+                          data-name="plate-marks.svg"
+                          aria-label="Open Marked plate before the cut"
+                          href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23dcfce7%22%2F%3E%3Cpath%20d%3D%22M110%20150h580v300H110z%22%20fill%3D%22%236b7280%22%2F%3E%3Cpath%20d%3D%22M110%20300h580%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2016%22%2F%3E%3Cpath%20d%3D%22M400%20150v300%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E"
+                          ><img
+                            alt=""
+                            loading="lazy"
+                            src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23dcfce7%22%2F%3E%3Cpath%20d%3D%22M110%20150h580v300H110z%22%20fill%3D%22%236b7280%22%2F%3E%3Cpath%20d%3D%22M110%20300h580%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2016%22%2F%3E%3Cpath%20d%3D%22M400%20150v300%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E"
+                        /></a>
+                      </li>
+                      <li>
+                        <a
+                          class="pd-gallery-tile"
+                          data-pd-lightbox="gallery-All-pictures"
+                          data-index="3"
+                          data-alt="Finished girth weld"
+                          data-caption="Finished girth weld"
+                          data-name="girth-weld.svg"
+                          aria-label="Open Finished girth weld"
+                          href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23374151%22%2F%3E%3Crect%20y%3D%22120%22%20width%3D%22800%22%20height%3D%22360%22%20fill%3D%22%239ca3af%22%2F%3E%3Crect%20y%3D%22285%22%20width%3D%22800%22%20height%3D%2230%22%20fill%3D%22%231f2937%22%2F%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2287%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22110%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22133%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22156%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22179%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22202%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22225%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22248%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22271%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22294%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22317%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22340%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22363%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22386%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22409%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22432%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22455%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22478%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22501%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22524%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22547%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22570%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22593%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22616%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22639%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22662%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22685%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22708%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22731%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22754%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22777%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E"
+                          ><img
+                            alt=""
+                            loading="lazy"
+                            src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23374151%22%2F%3E%3Crect%20y%3D%22120%22%20width%3D%22800%22%20height%3D%22360%22%20fill%3D%22%239ca3af%22%2F%3E%3Crect%20y%3D%22285%22%20width%3D%22800%22%20height%3D%2230%22%20fill%3D%22%231f2937%22%2F%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2287%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22110%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22133%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22156%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22179%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22202%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22225%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22248%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22271%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22294%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22317%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22340%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22363%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22386%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22409%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22432%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22455%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22478%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22501%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22524%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22547%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22570%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22593%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22616%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22639%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22662%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22685%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22708%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22731%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22754%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22777%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E"
+                        /></a>
+                      </li>
+                      <li>
+                        <a
+                          class="pd-gallery-tile"
+                          data-pd-lightbox="gallery-All-pictures"
+                          data-index="4"
+                          data-alt="Slip-on flange, fitted"
+                          data-caption="Slip-on flange, fitted"
+                          data-name="flange-fit.svg"
+                          aria-label="Open Slip-on flange, fitted"
+                          href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23fee2e2%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22205%22%20fill%3D%22%23475569%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22100%22%20fill%3D%22%23fee2e2%22%2F%3E%3Ccircle%20cx%3D%22553%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22453%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22147%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                          ><img
+                            alt=""
+                            loading="lazy"
+                            src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23fee2e2%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22205%22%20fill%3D%22%23475569%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22100%22%20fill%3D%22%23fee2e2%22%2F%3E%3Ccircle%20cx%3D%22553%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22453%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22147%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                        /></a>
+                      </li>
+                      <li>
+                        <a
+                          class="pd-gallery-tile"
+                          data-pd-lightbox="gallery-All-pictures"
+                          data-index="5"
+                          data-alt="Bundle ready to move"
+                          data-caption="Bundle ready to move"
+                          data-name="bundle.svg"
+                          aria-label="Open Bundle ready to move"
+                          href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23e0e7ff%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3C%2Fsvg%3E"
+                          ><img
+                            alt=""
+                            loading="lazy"
+                            src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23e0e7ff%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%2394a3b8%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3C%2Fsvg%3E"
+                        /></a>
+                      </li>
+                      <li>
+                        <a
+                          class="pd-gallery-tile"
+                          data-pd-lightbox="gallery-All-pictures"
+                          data-index="6"
+                          data-alt="Base plate layout"
+                          data-caption="Base plate layout"
+                          data-name="base-plate.svg"
+                          aria-label="Open Base plate layout"
+                          href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23f3e8ff%22%2F%3E%3Cpath%20d%3D%22M110%20150h580v300H110z%22%20fill%3D%22%2357534e%22%2F%3E%3Cpath%20d%3D%22M110%20300h580%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2016%22%2F%3E%3Cpath%20d%3D%22M400%20150v300%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E"
+                          ><img
+                            alt=""
+                            loading="lazy"
+                            src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23f3e8ff%22%2F%3E%3Cpath%20d%3D%22M110%20150h580v300H110z%22%20fill%3D%22%2357534e%22%2F%3E%3Cpath%20d%3D%22M110%20300h580%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2016%22%2F%3E%3Cpath%20d%3D%22M400%20150v300%22%20stroke%3D%22%231f2937%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E"
+                        /></a>
+                      </li>
+                      <li>
+                        <a
+                          class="pd-gallery-tile"
+                          data-pd-lightbox="gallery-All-pictures"
+                          data-index="7"
+                          data-alt="Fit-up before welding"
+                          data-caption="Fit-up before welding"
+                          data-name="fit-up.svg"
+                          aria-label="Open Fit-up before welding"
+                          href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23374151%22%2F%3E%3Crect%20y%3D%22120%22%20width%3D%22800%22%20height%3D%22360%22%20fill%3D%22%239ca3af%22%2F%3E%3Crect%20y%3D%22285%22%20width%3D%22800%22%20height%3D%2230%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                          ><img
+                            alt=""
+                            loading="lazy"
+                            src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23374151%22%2F%3E%3Crect%20y%3D%22120%22%20width%3D%22800%22%20height%3D%22360%22%20fill%3D%22%239ca3af%22%2F%3E%3Crect%20y%3D%22285%22%20width%3D%22800%22%20height%3D%2230%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                        /></a>
+                      </li>
+                      <li>
+                        <a
+                          class="pd-gallery-tile"
+                          data-pd-lightbox="gallery-All-pictures"
+                          data-index="8"
+                          data-alt="Orifice flange set"
+                          data-caption="Orifice flange set"
+                          data-name="orifice-set.svg"
+                          aria-label="Open Orifice flange set"
+                          href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23ccfbf1%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22205%22%20fill%3D%22%23525252%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22100%22%20fill%3D%22%23ccfbf1%22%2F%3E%3Ccircle%20cx%3D%22553%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22453%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22147%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                          ><img
+                            alt=""
+                            loading="lazy"
+                            src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23ccfbf1%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22205%22%20fill%3D%22%23525252%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22300%22%20r%3D%22100%22%20fill%3D%22%23ccfbf1%22%2F%3E%3Ccircle%20cx%3D%22553%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22453%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22408.19%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22300%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22291.81%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%22147%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%22508.19%22%20cy%3D%22191.81%22%20r%3D%2222%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                        /></a>
+                      </li>
+                      <li>
+                        <a
+                          class="pd-gallery-tile"
+                          data-pd-lightbox="gallery-All-pictures"
+                          data-index="9"
+                          data-alt="Returned offcuts"
+                          data-caption="Returned offcuts"
+                          data-name="offcuts.svg"
+                          aria-label="Open Returned offcuts"
+                          href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23ffedd5%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3C%2Fsvg%3E"
+                          ><img
+                            alt=""
+                            loading="lazy"
+                            src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23ffedd5%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22180%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22320%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2270%22%20fill%3D%22%23737373%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22460%22%20r%3D%2242%22%20fill%3D%22%23111827%22%2F%3E%3C%2Fsvg%3E"
+                        /></a>
+                      </li>
+                    </ul>
+                    <dialog
+                      class="pd-dialog pd-lightbox"
+                      id="gallery-All-pictures"
+                      closedby="any"
+                      aria-label="All pictures"
+                    ></dialog>
+                  </div>
+                </div>
+              </section>
+              <section class="pd-card lib-files">
+                <header class="pd-card-header">
+                  <h2 class="pd-card-title">Files</h2>
+                  <div class="pd-card-action">
+                    <button
+                      data-size="sm"
+                      popovertarget="lib-columns"
+                      aria-haspopup="dialog"
+                      aria-expanded="false"
+                      class="pd-button"
+                      data-variant="outline"
+                      type="button"
+                    >
+                      <span data-icon="columns-3" aria-hidden="true" class="pd-icon"></span>Columns
+                    </button>
+                    <div class="pd-popover" id="lib-columns" popover role="dialog" tabindex="-1">
+                      <div class="pd-column-chooser" id="lib-cols" data-for="lib-table">
+                        <ul aria-label="Columns">
+                          <li data-column="name" data-locked>
+                            <button class="pd-grip" type="button" aria-label="Move Name">
+                              <span
+                                data-icon="grip-vertical"
+                                aria-hidden="true"
+                                class="pd-icon"
+                              ></span></button
+                            ><span class="pd-column-line"
+                              ><input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                id="lib-cols-name"
+                                value="name"
+                                checked
+                                disabled
+                              /><label for="lib-cols-name">Name</label></span
+                            >
+                          </li>
+                          <li data-column="kind">
+                            <button class="pd-grip" type="button" aria-label="Move Kind">
+                              <span
+                                data-icon="grip-vertical"
+                                aria-hidden="true"
+                                class="pd-icon"
+                              ></span></button
+                            ><span class="pd-column-line"
+                              ><input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                id="lib-cols-kind"
+                                value="kind"
+                                checked
+                              /><label for="lib-cols-kind">Kind</label></span
+                            >
+                          </li>
+                          <li data-column="by">
+                            <button class="pd-grip" type="button" aria-label="Move Added by">
+                              <span
+                                data-icon="grip-vertical"
+                                aria-hidden="true"
+                                class="pd-icon"
+                              ></span></button
+                            ><span class="pd-column-line"
+                              ><input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                id="lib-cols-by"
+                                value="by"
+                                checked
+                              /><label for="lib-cols-by">Added by</label></span
+                            >
+                          </li>
+                          <li data-column="size">
+                            <button class="pd-grip" type="button" aria-label="Move Size">
+                              <span
+                                data-icon="grip-vertical"
+                                aria-hidden="true"
+                                class="pd-icon"
+                              ></span></button
+                            ><span class="pd-column-line"
+                              ><input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                id="lib-cols-size"
+                                value="size"
+                                checked
+                              /><label for="lib-cols-size">Size</label></span
+                            >
+                          </li>
+                          <li data-column="added">
+                            <button class="pd-grip" type="button" aria-label="Move Added">
+                              <span
+                                data-icon="grip-vertical"
+                                aria-hidden="true"
+                                class="pd-icon"
+                              ></span></button
+                            ><span class="pd-column-line"
+                              ><input
+                                type="checkbox"
+                                class="pd-checkbox"
+                                id="lib-cols-added"
+                                value="added"
+                                checked
+                              /><label for="lib-cols-added">Added</label></span
+                            >
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </header>
+                <div class="pd-card-body">
+                  <div class="pd-filter-bar" role="group" aria-label="Filters">
+                    <div class="pd-tag-list">
+                      <span
+                        class="pd-tag pd-filter-chip"
+                        data-filter-name="Kind"
+                        data-filter-value="Photo"
+                        ><span>Kind: Photo</span
+                        ><button
+                          class="pd-tag-remove"
+                          aria-label="Remove filter Kind: Photo"
+                          type="button"
+                        >
+                          <span data-icon="x" aria-hidden="true" class="pd-icon"></span></button
+                      ></span>
+                    </div>
+                    <button
+                      class="pd-button pd-filter-add"
+                      id="lib-add-button"
+                      popovertarget="lib-add"
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                      data-variant="outline"
+                      data-size="sm"
+                      type="button"
+                    >
+                      <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>Add filter
+                    </button>
+                    <div
+                      class="pd-menu"
+                      id="lib-add"
+                      popover
+                      role="menu"
+                      tabindex="-1"
+                      aria-labelledby="lib-add-button"
+                      data-align="start"
+                    >
+                      <button
+                        data-filter-name="Kind"
+                        data-filter-value="Drawing"
+                        class="pd-menu-item"
+                        role="menuitem"
+                        tabindex="-1"
+                        type="button"
+                      >
+                        Kind: Drawing</button
+                      ><button
+                        data-filter-name="Kind"
+                        data-filter-value="Photo"
+                        hidden
+                        disabled
+                        class="pd-menu-item"
+                        role="menuitem"
+                        tabindex="-1"
+                        type="button"
+                      >
+                        Kind: Photo</button
+                      ><button
+                        data-filter-name="Kind"
+                        data-filter-value="Report"
+                        class="pd-menu-item"
+                        role="menuitem"
+                        tabindex="-1"
+                        type="button"
+                      >
+                        Kind: Report</button
+                      ><button
+                        data-filter-name="By"
+                        data-filter-value="Welder"
+                        class="pd-menu-item"
+                        role="menuitem"
+                        tabindex="-1"
+                        type="button"
+                      >
+                        By: Welder</button
+                      ><button
+                        data-filter-name="By"
+                        data-filter-value="Fitter"
+                        class="pd-menu-item"
+                        role="menuitem"
+                        tabindex="-1"
+                        type="button"
+                      >
+                        By: Fitter</button
+                      ><button
+                        data-filter-name="By"
+                        data-filter-value="Inspector"
+                        class="pd-menu-item"
+                        role="menuitem"
+                        tabindex="-1"
+                        type="button"
+                      >
+                        By: Inspector
+                      </button>
+                    </div>
+                    <button
+                      class="pd-button pd-filter-clear"
+                      data-variant="ghost"
+                      data-size="sm"
+                      type="button"
+                    >
+                      Clear all
+                    </button>
+                  </div>
+                  <div id="lib-table" class="pd-table-frame">
+                    <div class="pd-table-box" role="region" aria-label="Files" tabindex="0">
+                      <table class="pd-table" aria-label="Files">
+                        <thead>
+                          <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Kind</th>
+                            <th scope="col">Added by</th>
+                            <th scope="col">Size</th>
+                            <th scope="col">Added</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>
+                              <span data-kind="Drawing" data-by="Fitter">Isometric line 12</span>
+                            </td>
+                            <td>Drawing</td>
+                            <td>Fitter</td>
+                            <td data-nowrap>482 KB</td>
+                            <td data-nowrap>12 Jan</td>
+                          </tr>
+                          <tr>
+                            <td data-nowrap>
+                              <span data-kind="Photo" data-by="Welder">Girth weld J-14</span>
+                            </td>
+                            <td>Photo</td>
+                            <td>Welder</td>
+                            <td data-nowrap>2.1 MB</td>
+                            <td data-nowrap>11 Jan</td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <span data-kind="Report" data-by="Inspector"
+                                >Pressure test sheet</span
+                              >
+                            </td>
+                            <td>Report</td>
+                            <td>Inspector</td>
+                            <td data-nowrap>96 KB</td>
+                            <td data-nowrap>9 Jan</td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <span data-kind="Drawing" data-by="Draughter">Base plate layout</span>
+                            </td>
+                            <td>Drawing</td>
+                            <td>Draughter</td>
+                            <td data-nowrap>310 KB</td>
+                            <td data-nowrap>8 Jan</td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <span data-kind="Photo" data-by="Storekeeper">Rack after count</span>
+                            </td>
+                            <td>Photo</td>
+                            <td>Storekeeper</td>
+                            <td data-nowrap>1.8 MB</td>
+                            <td data-nowrap>6 Jan</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="pd-empty lib-empty" hidden>
+                    <svg
+                      viewBox="0 0 160 120"
+                      aria-hidden="true"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="pd-drawing"
+                    >
+                      <path d="M10 104H150" fill="none" />
+                      <path d="M4 44h40v32H4z" fill="var(--card)" />
+                      <path d="M44 44l10-6v44l-10-6z" fill="var(--muted)" />
+                      <path d="M54 28h10v64H54z" fill="var(--card)" />
+                      <path d="M18 44v32" fill="none" />
+                      <path
+                        d="M12 104c0-14 28-14 28 0z"
+                        fill="var(--muted)"
+                        transform="matrix(1 0 0 -1 0 180)"
+                      />
+                      <path d="M26 86.5v17.5M16 104h20" fill="none" />
+                      <g transform="matrix(-1 0 0 1 160 0)">
+                        <path d="M4 44h40v32H4z" fill="var(--card)" />
+                        <path d="M44 44l10-6v44l-10-6z" fill="var(--muted)" />
+                        <path d="M54 28h10v64H54z" fill="var(--card)" />
+                        <path d="M18 44v32" fill="none" />
+                        <path
+                          d="M12 104c0-14 28-14 28 0z"
+                          fill="var(--muted)"
+                          transform="matrix(1 0 0 -1 0 180)"
+                        />
+                        <path d="M26 86.5v17.5M16 104h20" fill="none" />
+                      </g>
+                      <path
+                        d="M68 36h24M68 84h24"
+                        fill="none"
+                        stroke-dasharray="4 5"
+                        opacity="0.75"
+                      />
+                      <path d="M77.5 40h5v40h-5z" fill="var(--primary)" />
+                    </svg>
+                    <p class="pd-empty-title">No file fits</p>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="lib-col">
+              <section
+                class="pd-upload-dock"
+                id="lib-uploads"
+                aria-label="Uploads"
+                data-can="cancel retry remove"
+              >
+                <div class="pd-upload-head">
+                  <div class="pd-upload-titles">
+                    <p class="pd-upload-title">Uploads</p>
+                    <p class="pd-upload-sum" role="status">2 in progress, 1 failed, 1 done</p>
+                  </div>
+                  <button
+                    class="pd-button pd-upload-toggle"
+                    aria-expanded="true"
+                    aria-controls="lib-uploads-panel"
+                    aria-label="Show Uploads"
+                    data-variant="ghost"
+                    data-size="icon-sm"
+                    type="button"
+                  >
+                    <span data-icon="chevron-down" aria-hidden="true" class="pd-icon"></span>
+                  </button>
+                </div>
+                <div class="pd-upload-panel" id="lib-uploads-panel">
+                  <div class="pd-upload-list">
+                    <div
+                      class="pd-upload-job"
+                      role="group"
+                      aria-label="weld-root.jpg"
+                      data-id="a"
+                      data-status="running"
+                      data-progress="35"
+                      data-note="2.1 MB"
+                    >
+                      <div class="pd-upload-main">
+                        <div
+                          class="pd-progress"
+                          role="progressbar"
+                          aria-label="weld-root.jpg"
+                          aria-valuemin="0"
+                          aria-valuemax="100"
+                          aria-valuenow="35"
+                          style="--pd-value: 35"
+                        >
+                          <span class="pd-progress-label" aria-hidden="true">weld-root.jpg</span
+                          ><span class="pd-progress-value" aria-hidden="true">35%</span>
+                          <div class="pd-progress-track"></div>
+                        </div>
+                        <p class="pd-upload-note">2.1 MB</p>
+                      </div>
+                      <button
+                        class="pd-button pd-upload-act"
+                        data-act="cancel"
+                        aria-label="Cancel weld-root.jpg"
+                        data-variant="ghost"
+                        data-size="icon-sm"
+                        type="button"
+                      >
+                        <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+                      </button>
+                    </div>
+                    <div
+                      class="pd-upload-job"
+                      role="group"
+                      aria-label="line-12.pdf"
+                      data-id="b"
+                      data-status="queued"
+                      data-note="480 KB"
+                    >
+                      <div class="pd-upload-main">
+                        <p class="pd-upload-name">line-12.pdf</p>
+                        <p class="pd-upload-note">Waiting</p>
+                      </div>
+                      <button
+                        class="pd-button pd-upload-act"
+                        data-act="cancel"
+                        aria-label="Cancel line-12.pdf"
+                        data-variant="ghost"
+                        data-size="icon-sm"
+                        type="button"
+                      >
+                        <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+                      </button>
+                    </div>
+                    <div
+                      class="pd-upload-job"
+                      role="group"
+                      aria-label="count-sheet.csv"
+                      data-id="c"
+                      data-status="error"
+                      data-error="The connection broke"
+                    >
+                      <div class="pd-upload-main">
+                        <p class="pd-upload-name">count-sheet.csv</p>
+                        <p class="pd-upload-note">The connection broke</p>
+                      </div>
+                      <button
+                        class="pd-button pd-upload-act"
+                        data-act="retry"
+                        aria-label="Retry count-sheet.csv"
+                        data-variant="ghost"
+                        data-size="icon-sm"
+                        type="button"
+                      >
+                        <span data-icon="refresh" aria-hidden="true" class="pd-icon"></span></button
+                      ><button
+                        class="pd-button pd-upload-act"
+                        data-act="remove"
+                        aria-label="Remove count-sheet.csv"
+                        data-variant="ghost"
+                        data-size="icon-sm"
+                        type="button"
+                      >
+                        <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+                      </button>
+                    </div>
+                    <div
+                      class="pd-upload-job"
+                      role="group"
+                      aria-label="fit-up.jpg"
+                      data-id="d"
+                      data-status="done"
+                    >
+                      <div class="pd-upload-main">
+                        <p class="pd-upload-name">fit-up.jpg</p>
+                        <p class="pd-upload-note">
+                          <span data-icon="check" aria-hidden="true" class="pd-icon"></span>Done
+                        </p>
+                      </div>
+                      <button
+                        class="pd-button pd-upload-act"
+                        data-act="remove"
+                        aria-label="Remove fit-up.jpg"
+                        data-variant="ghost"
+                        data-size="icon-sm"
+                        type="button"
+                      >
+                        <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="pd-card">
+                <header class="pd-card-header">
+                  <h2 class="pd-card-title">Before and after</h2>
+                  <p class="pd-card-text">Pull the line across</p>
+                </header>
+                <div class="pd-card-body">
+                  <div class="pd-image-compare lib-compare" style="--pd-at: 50">
+                    <img
+                      alt="The joint after welding"
+                      draggable="false"
+                      src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23374151%22%2F%3E%3Crect%20y%3D%22120%22%20width%3D%22800%22%20height%3D%22360%22%20fill%3D%22%239ca3af%22%2F%3E%3Crect%20y%3D%22285%22%20width%3D%22800%22%20height%3D%2230%22%20fill%3D%22%231f2937%22%2F%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%2287%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22110%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22133%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22156%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22179%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22202%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22225%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22248%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22271%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22294%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22317%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22340%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22363%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22386%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22409%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22432%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22455%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22478%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22501%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22524%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22547%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22570%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22593%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22616%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22639%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22662%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22685%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22708%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22731%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22754%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22777%22%20cy%3D%22300%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23b45309%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E"
+                    /><img
+                      class="pd-image-compare-before"
+                      alt="The joint before welding"
+                      draggable="false"
+                      src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%20width%3D%22800%22%20height%3D%22600%22%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22%23374151%22%2F%3E%3Crect%20y%3D%22120%22%20width%3D%22800%22%20height%3D%22360%22%20fill%3D%22%239ca3af%22%2F%3E%3Crect%20y%3D%22285%22%20width%3D%22800%22%20height%3D%2230%22%20fill%3D%22%231f2937%22%2F%3E%3C%2Fsvg%3E"
+                    /><span class="pd-badge pd-image-compare-label" data-side="before">Fit-up</span
+                    ><span class="pd-badge pd-image-compare-label" data-side="after">Welded</span
+                    ><input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value="50"
+                      aria-label="Compare the two pictures"
+                      aria-valuetext="50% of the first picture"
+                    /><span class="pd-image-compare-handle" aria-hidden="true"
+                      ><span class="pd-image-compare-knob"
+                        ><span
+                          data-icon="arrows-horizontal"
+                          aria-hidden="true"
+                          class="pd-icon"
+                        ></span></span
+                    ></span>
+                  </div>
+                </div>
+              </section>
+              <div class="pd-file-preview">
+                <div class="pd-file-preview-header">
+                  <p class="pd-file-preview-name" title="joint-14-check.txt">joint-14-check.txt</p>
+                  <span class="pd-file-preview-size">129 B</span
+                  ><a
+                    class="pd-button"
+                    data-variant="outline"
+                    data-size="sm"
+                    download="joint-14-check.txt"
+                    href="data:text/plain,Weld%20check%2C%20joint%20J-14%0AProcess%3A%20root%20TIG%2C%20fill%20stick%0APreheat%3A%20100%20degrees%20C%0AVisual%3A%20passed%0ANotes%3A%20cap%20is%20even%2C%20no%20undercut%20seen.%0A"
+                    ><span data-icon="download" aria-hidden="true" class="pd-icon"></span>
+                    Download</a
+                  >
+                </div>
+                <div class="pd-file-preview-body">
+                  <pre class="pd-file-preview-text" tabindex="0" aria-label="joint-14-check.txt">
+Weld check, joint J-14
+Process: root TIG, fill stick
+Preheat: 100 degrees C
+Visual: passed
+Notes: cap is even, no undercut seen.
+</pre>
+                </div>
+              </div>
+              <section class="pd-card">
+                <header class="pd-card-header">
+                  <h2 class="pd-card-title">Label colour</h2>
+                  <div class="pd-card-action">
+                    <button
+                      id="lib-copy"
+                      class="pd-button pd-copy"
+                      aria-label="Copy the colour"
+                      data-copy="#2563eb"
+                      data-variant="ghost"
+                      data-size="icon"
+                      type="button"
+                    >
+                      <span data-icon="copy" aria-hidden="true" class="pd-icon"></span></button
+                    ><span class="pd-sr-only" role="status"></span>
+                  </div>
+                </header>
+                <div class="pd-card-body">
+                  <div id="lib-colour" class="pd-color" role="group" aria-label="Colour">
+                    <input type="color" name="colour" value="#2563eb" aria-label="Colour" />
+                    <div class="pd-color-swatches" aria-label="Swatches">
+                      <button
+                        type="button"
+                        class="pd-swatch"
+                        data-color="#2563eb"
+                        aria-label="Blue"
+                        title="Blue"
+                        style="--pd-swatch: #2563eb; color: #fff"
+                      >
+                        <span data-icon="check" aria-hidden="true" class="pd-icon"></span></button
+                      ><button
+                        type="button"
+                        class="pd-swatch"
+                        data-color="#dc2626"
+                        aria-label="Red"
+                        title="Red"
+                        style="--pd-swatch: #dc2626; color: #fff"
+                      >
+                        <span data-icon="check" aria-hidden="true" class="pd-icon"></span></button
+                      ><button
+                        type="button"
+                        class="pd-swatch"
+                        data-color="#ca8a04"
+                        aria-label="Yellow"
+                        title="Yellow"
+                        style="--pd-swatch: #ca8a04; color: #fff"
+                      >
+                        <span data-icon="check" aria-hidden="true" class="pd-icon"></span></button
+                      ><button
+                        type="button"
+                        class="pd-swatch"
+                        data-color="#16a34a"
+                        aria-label="Green"
+                        title="Green"
+                        style="--pd-swatch: #16a34a; color: #fff"
+                      >
+                        <span data-icon="check" aria-hidden="true" class="pd-icon"></span></button
+                      ><button
+                        type="button"
+                        class="pd-swatch"
+                        data-color="#7c3aed"
+                        aria-label="Violet"
+                        title="Violet"
+                        style="--pd-swatch: #7c3aed; color: #fff"
+                      >
+                        <span data-icon="check" aria-hidden="true" class="pd-icon"></span></button
+                      ><button
+                        type="button"
+                        class="pd-swatch"
+                        data-color="#475569"
+                        aria-label="Slate"
+                        title="Slate"
+                        style="--pd-swatch: #475569; color: #fff"
+                      >
+                        <span data-icon="check" aria-hidden="true" class="pd-icon"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <dialog
+            class="pd-dialog pd-lightbox"
+            id="week"
+            closedby="any"
+            aria-label="This week"
+          ></dialog>
+        </main>
+      </div>
+    </div>
+    <dialog class="pd-dialog pd-command" id="palette" closedby="any" aria-label="Commands">
+      <div class="pd-command-head">
+        <span data-icon="search" aria-hidden="true" class="pd-icon"></span
+        ><input
+          class="pd-command-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-label="Search pages and actions"
+          placeholder="Search pages and actions"
+          autocomplete="off"
+          spellcheck="false"
+        /><kbd class="pd-kbd">Esc</kbd>
+      </div>
+      <p class="pd-command-empty" role="status" hidden>No page or action with that name</p>
+      <div class="pd-command-list" id="palette-list" role="listbox" aria-label="Commands">
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-0">
+          <div class="pd-menu-label" id="palette-group-0">Pages</div>
+          <a class="pd-command-item" role="option" tabindex="-1" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Home</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Orders</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Products</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Quotations</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Inbox</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Library</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Workspace</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Settings</span></a
+          >
+        </div>
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-1">
+          <div class="pd-menu-label" id="palette-group-1">Actions</div>
+          <a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="offer price"
+            href="quotation.html"
+            ><span data-icon="plus" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">New quotation</span><kbd class="pd-kbd">N</kbd></a
+          ><a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="report chart"
+            href="dashboard.html"
+            ><span data-icon="chart-bar" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Sales of this month</span></a
+          >
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

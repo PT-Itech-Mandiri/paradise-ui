@@ -1,0 +1,1429 @@
+<!doctype html>
+<html lang="en" data-style="lobby" data-accent="red">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workspace</title>
+    <link rel="stylesheet" href="../paradise/paradise.css" />
+    <script src="../paradise/paradise.js"></script>
+    <link rel="stylesheet" href="../paradise/paradise-play.css" />
+    <script src="../paradise/paradise-play.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="workspace.css" />
+    <script src="workspace.js" defer></script>
+  </head>
+  <body>
+    <div class="pd-shell">
+      <nav class="pd-sidebar" id="side" popover aria-label="Main">
+        <div class="pd-sidebar-header">
+          <svg
+            class="sc-logo"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="7" r="4" />
+            <circle cx="7" cy="16.5" r="4" />
+            <circle cx="17" cy="16.5" r="4" /></svg
+          ><b class="sc-name">Example Pipe Co.</b>
+        </div>
+        <div class="pd-sidebar-group">
+          <a class="pd-sidebar-item" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span><span>Home</span></a
+          ><a class="pd-sidebar-item" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span>Orders</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >12<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span>Products</span></a
+          ><a class="pd-sidebar-item" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span>Quotations</span></a
+          ><a class="pd-sidebar-item" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span><span>Inbox</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >3<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span>Library</span></a
+          ><a class="pd-sidebar-item" href="workspace.html" aria-current="page"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span>Workspace</span></a
+          >
+        </div>
+        <div class="pd-sidebar-footer">
+          <a class="pd-sidebar-item" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span>Settings</span></a
+          >
+        </div>
+      </nav>
+      <div class="pd-shell-page">
+        <header class="pd-top-bar">
+          <button
+            class="pd-button"
+            type="button"
+            data-variant="ghost"
+            data-size="icon"
+            data-pd-sidebar
+            popovertarget="side"
+            aria-label="Menu"
+          >
+            <span class="pd-icon" aria-hidden="true"></span>
+          </button>
+          <nav class="pd-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li data-short><a class="pd-link" href="dashboard.html" data-quiet>Home</a></li>
+              <li data-short><span aria-current="page">Workspace</span></li>
+            </ol>
+          </nav>
+          <span class="pd-space"></span
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find"
+            data-variant="outline"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span>Search<span
+              class="pd-kbd-group"
+              ><kbd class="pd-kbd">Ctrl</kbd><kbd class="pd-kbd">K</kbd></span
+            ></button
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find-small"
+            aria-label="Search"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span></button
+          ><button
+            class="pd-button sc-news"
+            data-size="icon"
+            aria-label="News, 3 unread"
+            popovertarget="news"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            data-variant="ghost"
+            type="button"
+          >
+            <span data-icon="bell" aria-hidden="true" class="pd-icon"></span
+            ><span class="sc-dot" aria-hidden="true"></span>
+          </button>
+          <div
+            class="pd-popover"
+            id="news"
+            popover
+            role="dialog"
+            tabindex="-1"
+            aria-labelledby="news-title"
+          >
+            <h3 class="pd-popover-title" id="news-title">News</h3>
+            <ol class="pd-timeline">
+              <li class="pd-timeline-item" data-tone="success">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">SO-1042 left the warehouse</p>
+                  <p class="pd-timeline-time">8 minutes ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="primary">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Acme Refinery asked for a new price</p>
+                  <p class="pd-timeline-time">1 hour ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="warning">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Gasket 6 inch is below its least stock</p>
+                  <p class="pd-timeline-time">Yesterday, 16:20</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <button
+            class="pd-button pd-user-menu"
+            id="account-button"
+            popovertarget="account"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Account of Mira Gasket"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span class="pd-avatar" role="img" aria-label="Mira Gasket" data-tone="1" data-size="sm"
+              ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+            >
+          </button>
+          <div
+            class="pd-menu pd-user-popup"
+            id="account"
+            popover
+            role="menu"
+            tabindex="-1"
+            aria-labelledby="account-button"
+          >
+            <div role="group" aria-labelledby="account-who">
+              <div class="pd-menu-label pd-user" id="account-who">
+                <span class="pd-user-name">Mira Gasket</span
+                ><span class="pd-user-email">mira@example.com</span>
+              </div>
+            </div>
+            <hr class="pd-menu-line" role="separator" />
+            <a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="user" aria-hidden="true" class="pd-icon"></span>Profile</a
+            ><a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span>Settings</a
+            >
+            <hr class="pd-menu-line" role="separator" />
+            <a href="sign-in.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="logout" aria-hidden="true" class="pd-icon"></span>Sign out</a
+            >
+          </div>
+        </header>
+        <main class="sc-main">
+          <div class="pd-page-header">
+            <div>
+              <h1 class="pd-page-title">Workspace</h1>
+              <div class="pd-page-note">The week of the piping team</div>
+            </div>
+            <div class="pd-actions">
+              <div
+                class="pd-theme-switcher"
+                role="radiogroup"
+                aria-label="Theme"
+                data-size="sm"
+                data-paint
+              >
+                <label class="pd-theme"
+                  ><input type="radio" name="theme" value="light" aria-label="Light" /><span
+                    data-icon="sun"
+                    aria-hidden="true"
+                    class="pd-icon"
+                  ></span
+                  ><span class="pd-sr-only">Light</span></label
+                ><label class="pd-theme"
+                  ><input type="radio" name="theme" value="dark" aria-label="Dark" /><span
+                    data-icon="moon"
+                    aria-hidden="true"
+                    class="pd-icon"
+                  ></span
+                  ><span class="pd-sr-only">Dark</span></label
+                ><label class="pd-theme"
+                  ><input
+                    type="radio"
+                    name="theme"
+                    value="system"
+                    aria-label="System"
+                    checked
+                  /><span data-icon="device-desktop" aria-hidden="true" class="pd-icon"></span
+                  ><span class="pd-sr-only">System</span></label
+                >
+              </div>
+            </div>
+          </div>
+          <div id="ws-views" class="pd-segmented" role="radiogroup" aria-label="Section">
+            <label class="pd-segment"
+              ><input type="radio" name="section" value="plan" checked /><span
+                data-icon="calendar"
+                aria-hidden="true"
+                class="pd-icon"
+              ></span
+              ><span>Plan</span></label
+            ><label class="pd-segment"
+              ><input type="radio" name="section" value="news" /><span
+                data-icon="bell"
+                aria-hidden="true"
+                class="pd-icon"
+              ></span
+              ><span>Notices</span></label
+            ><label class="pd-segment"
+              ><input type="radio" name="section" value="talk" /><span
+                data-icon="message-2"
+                aria-hidden="true"
+                class="pd-icon"
+              ></span
+              ><span>Chat</span></label
+            ><label class="pd-segment"
+              ><input type="radio" name="section" value="review" /><span
+                data-icon="git-compare"
+                aria-hidden="true"
+                class="pd-icon"
+              ></span
+              ><span>Review</span></label
+            >
+          </div>
+          <div class="ws-panel" data-panel="plan">
+            <section class="pd-card">
+              <header class="pd-card-header">
+                <h2 class="pd-card-title">Schedule</h2>
+                <p class="pd-card-text">Drag a bar, or use the arrow keys</p>
+              </header>
+              <div class="pd-card-body">
+                <div
+                  class="pd-gantt"
+                  data-today="2027-01-12"
+                  style="--pd-day: 32px; --pd-days: 31; --pd-today: 13"
+                >
+                  <div
+                    class="pd-gantt-box"
+                    role="region"
+                    aria-label="Schedule of line 12"
+                    tabindex="0"
+                  >
+                    <div class="pd-gantt-sheet">
+                      <div class="pd-gantt-days" aria-hidden="true" data-from="20817">
+                        <div class="pd-gantt-name"></div>
+                        <div class="pd-gantt-day"><span>Dec</span>30</div>
+                        <div class="pd-gantt-day"><span></span>31</div>
+                        <div class="pd-gantt-day"><span>Jan</span>1</div>
+                        <div class="pd-gantt-day" data-weekend><span></span>2</div>
+                        <div class="pd-gantt-day" data-weekend><span></span>3</div>
+                        <div class="pd-gantt-day"><span></span>4</div>
+                        <div class="pd-gantt-day"><span></span>5</div>
+                        <div class="pd-gantt-day"><span></span>6</div>
+                        <div class="pd-gantt-day"><span></span>7</div>
+                        <div class="pd-gantt-day"><span></span>8</div>
+                        <div class="pd-gantt-day" data-weekend><span></span>9</div>
+                        <div class="pd-gantt-day" data-weekend><span></span>10</div>
+                        <div class="pd-gantt-day"><span></span>11</div>
+                        <div class="pd-gantt-day" data-today><span></span>12</div>
+                        <div class="pd-gantt-day"><span></span>13</div>
+                        <div class="pd-gantt-day"><span></span>14</div>
+                        <div class="pd-gantt-day"><span></span>15</div>
+                        <div class="pd-gantt-day" data-weekend><span></span>16</div>
+                        <div class="pd-gantt-day" data-weekend><span></span>17</div>
+                        <div class="pd-gantt-day"><span></span>18</div>
+                        <div class="pd-gantt-day"><span></span>19</div>
+                        <div class="pd-gantt-day"><span></span>20</div>
+                        <div class="pd-gantt-day"><span></span>21</div>
+                        <div class="pd-gantt-day"><span></span>22</div>
+                        <div class="pd-gantt-day" data-weekend><span></span>23</div>
+                        <div class="pd-gantt-day" data-weekend><span></span>24</div>
+                        <div class="pd-gantt-day"><span></span>25</div>
+                        <div class="pd-gantt-day"><span></span>26</div>
+                        <div class="pd-gantt-day"><span></span>27</div>
+                        <div class="pd-gantt-day"><span></span>28</div>
+                        <div class="pd-gantt-day"><span></span>29</div>
+                      </div>
+                      <ul class="pd-gantt-rows">
+                        <li>
+                          <span class="pd-gantt-name"><span title="Bevels">Bevels</span></span>
+                          <div class="pd-gantt-lane">
+                            <span class="pd-gantt-today" aria-hidden="true"></span
+                            ><button
+                              class="pd-gantt-bar"
+                              type="button"
+                              data-id="t1"
+                              data-name="Bevels"
+                              data-start="2027-01-06"
+                              data-end="2027-01-09"
+                              data-tone="success"
+                              aria-label="Bevels, 6 Jan to 9 Jan 2027"
+                              aria-roledescription="task bar"
+                              style="--pd-at: 7; --pd-len: 4"
+                            >
+                              <span>Bevels</span>
+                            </button>
+                          </div>
+                        </li>
+                        <li>
+                          <span class="pd-gantt-name"
+                            ><span title="Fit-up line 12">Fit-up line 12</span></span
+                          >
+                          <div class="pd-gantt-lane">
+                            <span class="pd-gantt-today" aria-hidden="true"></span
+                            ><button
+                              class="pd-gantt-bar"
+                              type="button"
+                              data-id="t2"
+                              data-name="Fit-up line 12"
+                              data-start="2027-01-09"
+                              data-end="2027-01-13"
+                              data-tone="primary"
+                              aria-label="Fit-up line 12, 9 Jan to 13 Jan 2027"
+                              aria-roledescription="task bar"
+                              style="--pd-at: 10; --pd-len: 5"
+                            >
+                              <span>Fit-up line 12</span>
+                            </button>
+                          </div>
+                        </li>
+                        <li>
+                          <span class="pd-gantt-name"
+                            ><span title="Weld spools">Weld spools</span></span
+                          >
+                          <div class="pd-gantt-lane">
+                            <span class="pd-gantt-today" aria-hidden="true"></span
+                            ><button
+                              class="pd-gantt-bar"
+                              type="button"
+                              data-id="t3"
+                              data-name="Weld spools"
+                              data-start="2027-01-11"
+                              data-end="2027-01-17"
+                              data-tone="primary"
+                              aria-label="Weld spools, 11 Jan to 17 Jan 2027"
+                              aria-roledescription="task bar"
+                              style="--pd-at: 12; --pd-len: 7"
+                            >
+                              <span>Weld spools</span>
+                            </button>
+                          </div>
+                        </li>
+                        <li>
+                          <span class="pd-gantt-name"
+                            ><span title="Radiography">Radiography</span></span
+                          >
+                          <div class="pd-gantt-lane">
+                            <span class="pd-gantt-today" aria-hidden="true"></span
+                            ><button
+                              class="pd-gantt-bar"
+                              type="button"
+                              data-id="t4"
+                              data-name="Radiography"
+                              data-start="2027-01-16"
+                              data-end="2027-01-18"
+                              data-tone="info"
+                              aria-label="Radiography, 16 Jan to 18 Jan 2027"
+                              aria-roledescription="task bar"
+                              style="--pd-at: 17; --pd-len: 3"
+                            >
+                              <span>Radiography</span>
+                            </button>
+                          </div>
+                        </li>
+                        <li>
+                          <span class="pd-gantt-name"><span title="Paint">Paint</span></span>
+                          <div class="pd-gantt-lane">
+                            <span class="pd-gantt-today" aria-hidden="true"></span
+                            ><button
+                              class="pd-gantt-bar"
+                              type="button"
+                              data-id="t5"
+                              data-name="Paint"
+                              data-start="2027-01-19"
+                              data-end="2027-01-22"
+                              data-tone="warning"
+                              aria-label="Paint, 19 Jan to 22 Jan 2027"
+                              aria-roledescription="task bar"
+                              style="--pd-at: 20; --pd-len: 4"
+                            >
+                              <span>Paint</span>
+                            </button>
+                          </div>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                  <p class="pd-sr-only" role="status"></p>
+                </div>
+              </div>
+            </section>
+            <section class="pd-card">
+              <header class="pd-card-header"><h2 class="pd-card-title">Calendar</h2></header>
+              <div class="pd-card-body">
+                <div
+                  class="pd-month"
+                  data-month="2027-01"
+                  data-today="2027-01-12"
+                  data-label="Calendar"
+                >
+                  <ul class="pd-month-list">
+                    <li data-id="e1" data-date="2027-01-04" data-tone="info">
+                      <time datetime="2027-01-04">4 Jan 2027</time> <span>Toolbox talk</span>
+                    </li>
+                    <li data-id="e2" data-date="2027-01-08" data-tone="warning">
+                      <time datetime="2027-01-08">8 Jan 2027</time> <span>Crane check</span>
+                    </li>
+                    <li data-id="e3" data-date="2027-01-12" data-tone="primary">
+                      <time datetime="2027-01-12">12 Jan 2027</time>
+                      <span>Pressure test, line 12</span>
+                    </li>
+                    <li data-id="e4" data-date="2027-01-12" data-tone="destructive">
+                      <time datetime="2027-01-12">12 Jan 2027</time>
+                      <span>Welder ticket renewal</span>
+                    </li>
+                    <li data-id="e5" data-date="2027-01-12" data-tone="success">
+                      <time datetime="2027-01-12">12 Jan 2027</time> <span>Site visit</span>
+                    </li>
+                    <li
+                      data-id="e6"
+                      data-date="2027-01-18"
+                      data-end="2027-01-21"
+                      data-tone="warning"
+                    >
+                      <time datetime="2027-01-18">18 Jan 2027</time> <span>Shutdown window</span>
+                    </li>
+                    <li data-id="e7" data-date="2027-01-28" data-tone="success">
+                      <time datetime="2027-01-28">28 Jan 2027</time> <span>Handover</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="ws-panel ws-narrow" data-panel="news" hidden>
+            <section
+              class="pd-notification-list"
+              aria-label="Notifications"
+              data-size="10"
+              data-now="2027-01-12T00:00:00"
+            >
+              <div class="pd-notification-head">
+                <p class="pd-notification-count" role="status">3 unread</p>
+                <button
+                  class="pd-button pd-notification-all"
+                  data-variant="ghost"
+                  data-size="sm"
+                  type="button"
+                >
+                  <span data-icon="checks" aria-hidden="true" class="pd-icon"></span>Mark all as
+                  read
+                </button>
+              </div>
+              <div class="pd-notification-empty" hidden>
+                <div class="pd-empty">
+                  <p class="pd-empty-title">Nothing new</p>
+                  <p class="pd-empty-text">New notices show up here.</p>
+                </div>
+              </div>
+              <div class="pd-notification-day">
+                <h3 class="pd-notification-date">Today</h3>
+                <ul class="pd-notification-items">
+                  <li class="pd-notification" data-id="n1" data-unread>
+                    <button type="button" class="pd-notification-open">
+                      <span class="pd-notification-words"
+                        ><span class="pd-notification-title">Joint J-14 passed</span
+                        ><span class="pd-notification-text">Inspector signed the sheet</span></span
+                      ><span class="pd-notification-time"
+                        ><span class="pd-sr-only">Unread </span
+                        ><time datetime="2027-01-12T09:40:00">09:40</time></span
+                      ></button
+                    ><button
+                      class="pd-button pd-notification-mark"
+                      aria-label="Mark Joint J-14 passed as read"
+                      data-variant="ghost"
+                      data-size="icon-sm"
+                      type="button"
+                    >
+                      <span class="pd-notification-dot" aria-hidden="true"></span>
+                    </button>
+                  </li>
+                  <li class="pd-notification" data-id="n2" data-unread>
+                    <button type="button" class="pd-notification-open">
+                      <span class="pd-notification-words"
+                        ><span class="pd-notification-title">Rod stock is low</span
+                        ><span class="pd-notification-text">Storekeeper asks to reorder</span></span
+                      ><span class="pd-notification-time"
+                        ><span class="pd-sr-only">Unread </span
+                        ><time datetime="2027-01-12T08:05:00">08:05</time></span
+                      ></button
+                    ><button
+                      class="pd-button pd-notification-mark"
+                      aria-label="Mark Rod stock is low as read"
+                      data-variant="ghost"
+                      data-size="icon-sm"
+                      type="button"
+                    >
+                      <span class="pd-notification-dot" aria-hidden="true"></span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+              <div class="pd-notification-day">
+                <h3 class="pd-notification-date">Yesterday</h3>
+                <ul class="pd-notification-items">
+                  <li class="pd-notification" data-id="n3" data-unread>
+                    <button type="button" class="pd-notification-open">
+                      <span class="pd-notification-words"
+                        ><span class="pd-notification-title">Drawing revised</span
+                        ><span class="pd-notification-text">Line 12, revision C</span></span
+                      ><span class="pd-notification-time"
+                        ><span class="pd-sr-only">Unread </span
+                        ><time datetime="2027-01-11T16:20:00">16:20</time></span
+                      ></button
+                    ><button
+                      class="pd-button pd-notification-mark"
+                      aria-label="Mark Drawing revised as read"
+                      data-variant="ghost"
+                      data-size="icon-sm"
+                      type="button"
+                    >
+                      <span class="pd-notification-dot" aria-hidden="true"></span>
+                    </button>
+                  </li>
+                  <li class="pd-notification" data-id="n4">
+                    <button type="button" class="pd-notification-open">
+                      <span class="pd-notification-words"
+                        ><span class="pd-notification-title">Permit closed</span
+                        ><span class="pd-notification-text">Hot work in bay 2</span></span
+                      ><span class="pd-notification-time"
+                        ><time datetime="2027-01-11T11:00:00">11:00</time></span
+                      ></button
+                    ><button
+                      class="pd-button pd-notification-mark"
+                      aria-label="Mark Permit closed as unread"
+                      data-variant="ghost"
+                      data-size="icon-sm"
+                      type="button"
+                    >
+                      <span class="pd-notification-dot" aria-hidden="true"></span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+              <div class="pd-notification-day">
+                <h3 class="pd-notification-date">Friday 8 January</h3>
+                <ul class="pd-notification-items">
+                  <li class="pd-notification" data-id="n5">
+                    <button type="button" class="pd-notification-open">
+                      <span class="pd-notification-words"
+                        ><span class="pd-notification-title">New shift plan</span
+                        ><span class="pd-notification-text">From Monday</span></span
+                      ><span class="pd-notification-time"
+                        ><time datetime="2027-01-08T14:30:00">14:30</time></span
+                      ></button
+                    ><button
+                      class="pd-button pd-notification-mark"
+                      aria-label="Mark New shift plan as unread"
+                      data-variant="ghost"
+                      data-size="icon-sm"
+                      type="button"
+                    >
+                      <span class="pd-notification-dot" aria-hidden="true"></span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </section>
+          </div>
+          <div class="ws-panel ws-narrow" data-panel="talk" hidden>
+            <section class="pd-card ws-talk">
+              <header class="pd-card-header">
+                <h2 class="pd-card-title">Line 12</h2>
+                <p class="pd-card-text">Fitter, welder and you</p>
+              </header>
+              <div class="pd-card-body">
+                <div id="ws-talk">
+                  <div class="pd-chat-bubble">
+                    <span
+                      class="pd-avatar"
+                      role="img"
+                      aria-label="Fitter"
+                      data-tone="3"
+                      data-size="sm"
+                      ><span class="pd-avatar-letters" aria-hidden="true">F</span></span
+                    >
+                    <div class="pd-chat-body">
+                      <p class="pd-chat-name">Fitter</p>
+                      <div class="pd-chat-text">
+                        Spool 3 is tacked. Can someone check the gap?
+                        <div
+                          class="pd-reactions ws-react"
+                          role="group"
+                          aria-label="Reactions to Fitter at 09:12"
+                        >
+                          <button
+                            class="pd-button pd-reaction"
+                            value="👍"
+                            aria-pressed="false"
+                            aria-label="Thumbs up, 2"
+                            data-variant="outline"
+                            data-size="sm"
+                            type="button"
+                          >
+                            <span aria-hidden="true">👍</span
+                            ><span class="pd-reaction-count" aria-hidden="true">2</span></button
+                          ><button
+                            class="pd-button pd-reaction-add"
+                            popovertarget="r-m1"
+                            aria-haspopup="dialog"
+                            aria-expanded="false"
+                            aria-label="Add reaction"
+                            data-variant="ghost"
+                            data-size="icon-sm"
+                            type="button"
+                          >
+                            <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>
+                          </button>
+                          <div
+                            class="pd-popover pd-reaction-picker"
+                            id="r-m1"
+                            popover
+                            role="dialog"
+                            tabindex="-1"
+                            data-align="start"
+                          >
+                            <div class="pd-reaction-grid" role="group" aria-label="Add reaction">
+                              <button
+                                class="pd-button pd-reaction-choice"
+                                value="👍"
+                                aria-label="Thumbs up"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">👍</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="👎"
+                                aria-label="Thumbs down"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">👎</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="✅"
+                                aria-label="Check"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">✅</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="⭐"
+                                aria-label="Star"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">⭐</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🔧"
+                                aria-label="Wrench"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🔧</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🔥"
+                                aria-label="Fire"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🔥</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🚀"
+                                aria-label="Rocket"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🚀</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="📌"
+                                aria-label="Pin"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">📌</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="❓"
+                                aria-label="Question"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">❓</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🎉"
+                                aria-label="Party popper"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🎉</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="pd-chat-meta">09:12</p>
+                    </div>
+                  </div>
+                  <div class="pd-chat-bubble">
+                    <span
+                      class="pd-avatar"
+                      role="img"
+                      aria-label="Welder"
+                      data-tone="4"
+                      data-size="sm"
+                      ><span class="pd-avatar-letters" aria-hidden="true">W</span></span
+                    >
+                    <div class="pd-chat-body">
+                      <p class="pd-chat-name">Welder</p>
+                      <div class="pd-chat-text">
+                        On my way. Root pass right after.
+                        <div
+                          class="pd-reactions ws-react"
+                          role="group"
+                          aria-label="Reactions to Welder at 09:15"
+                        >
+                          <button
+                            class="pd-button pd-reaction"
+                            value="🔧"
+                            aria-pressed="false"
+                            aria-label="Wrench, 1"
+                            data-variant="outline"
+                            data-size="sm"
+                            type="button"
+                          >
+                            <span aria-hidden="true">🔧</span
+                            ><span class="pd-reaction-count" aria-hidden="true">1</span></button
+                          ><button
+                            class="pd-button pd-reaction-add"
+                            popovertarget="r-m2"
+                            aria-haspopup="dialog"
+                            aria-expanded="false"
+                            aria-label="Add reaction"
+                            data-variant="ghost"
+                            data-size="icon-sm"
+                            type="button"
+                          >
+                            <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>
+                          </button>
+                          <div
+                            class="pd-popover pd-reaction-picker"
+                            id="r-m2"
+                            popover
+                            role="dialog"
+                            tabindex="-1"
+                            data-align="start"
+                          >
+                            <div class="pd-reaction-grid" role="group" aria-label="Add reaction">
+                              <button
+                                class="pd-button pd-reaction-choice"
+                                value="👍"
+                                aria-label="Thumbs up"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">👍</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="👎"
+                                aria-label="Thumbs down"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">👎</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="✅"
+                                aria-label="Check"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">✅</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="⭐"
+                                aria-label="Star"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">⭐</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🔧"
+                                aria-label="Wrench"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🔧</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🔥"
+                                aria-label="Fire"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🔥</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🚀"
+                                aria-label="Rocket"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🚀</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="📌"
+                                aria-label="Pin"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">📌</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="❓"
+                                aria-label="Question"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">❓</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🎉"
+                                aria-label="Party popper"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🎉</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="pd-chat-meta">09:15</p>
+                    </div>
+                  </div>
+                  <div class="pd-chat-bubble" data-mine>
+                    <div class="pd-chat-body">
+                      <div class="pd-chat-text">
+                        Procedure is updated, see the review tab.
+                        <div
+                          class="pd-reactions ws-react"
+                          role="group"
+                          aria-label="Reactions to You at 09:20"
+                        >
+                          <button
+                            class="pd-button pd-reaction"
+                            value="✅"
+                            aria-pressed="true"
+                            aria-label="Check, 3"
+                            data-variant="outline"
+                            data-size="sm"
+                            type="button"
+                          >
+                            <span aria-hidden="true">✅</span
+                            ><span class="pd-reaction-count" aria-hidden="true">3</span></button
+                          ><button
+                            class="pd-button pd-reaction-add"
+                            popovertarget="r-m3"
+                            aria-haspopup="dialog"
+                            aria-expanded="false"
+                            aria-label="Add reaction"
+                            data-variant="ghost"
+                            data-size="icon-sm"
+                            type="button"
+                          >
+                            <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>
+                          </button>
+                          <div
+                            class="pd-popover pd-reaction-picker"
+                            id="r-m3"
+                            popover
+                            role="dialog"
+                            tabindex="-1"
+                            data-align="start"
+                          >
+                            <div class="pd-reaction-grid" role="group" aria-label="Add reaction">
+                              <button
+                                class="pd-button pd-reaction-choice"
+                                value="👍"
+                                aria-label="Thumbs up"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">👍</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="👎"
+                                aria-label="Thumbs down"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">👎</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="✅"
+                                aria-label="Check"
+                                aria-pressed="true"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">✅</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="⭐"
+                                aria-label="Star"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">⭐</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🔧"
+                                aria-label="Wrench"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🔧</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🔥"
+                                aria-label="Fire"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🔥</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🚀"
+                                aria-label="Rocket"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🚀</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="📌"
+                                aria-label="Pin"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">📌</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="❓"
+                                aria-label="Question"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">❓</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🎉"
+                                aria-label="Party popper"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🎉</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="pd-chat-meta">09:20</p>
+                    </div>
+                  </div>
+                </div>
+                <form
+                  id="ws-composer"
+                  class="pd-chat-composer"
+                  aria-label="Message"
+                  method="post"
+                  enctype="multipart/form-data"
+                >
+                  <div class="pd-chat-files" role="group" aria-label="Attachments"></div>
+                  <textarea
+                    class="pd-textarea"
+                    name="message"
+                    rows="1"
+                    aria-label="Message"
+                    placeholder="Write a message"
+                  ></textarea>
+                  <div class="pd-chat-tools">
+                    <input type="file" name="files[]" multiple aria-label="Files" /><button
+                      class="pd-button pd-chat-attach"
+                      aria-label="Attach files"
+                      data-variant="ghost"
+                      data-size="icon"
+                      type="button"
+                    >
+                      <span data-icon="paperclip" aria-hidden="true" class="pd-icon"></span>
+                    </button>
+                    <p class="pd-chat-status" role="status"></p>
+                    <button type="submit" class="pd-button pd-chat-send">
+                      <span data-icon="send-2" aria-hidden="true" class="pd-icon"></span>Send
+                    </button>
+                  </div>
+                </form>
+                <template id="ws-said"
+                  ><div class="pd-chat-bubble" data-mine>
+                    <div class="pd-chat-body">
+                      <div class="pd-chat-text">
+                        <span class="ws-words"></span>
+                        <div
+                          class="pd-reactions ws-react"
+                          role="group"
+                          aria-label="Reactions to You at Now"
+                        >
+                          <button
+                            class="pd-button pd-reaction-add"
+                            popovertarget="r-new"
+                            aria-haspopup="dialog"
+                            aria-expanded="false"
+                            aria-label="Add reaction"
+                            data-variant="ghost"
+                            data-size="icon-sm"
+                            type="button"
+                          >
+                            <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>
+                          </button>
+                          <div
+                            class="pd-popover pd-reaction-picker"
+                            id="r-new"
+                            popover
+                            role="dialog"
+                            tabindex="-1"
+                            data-align="start"
+                          >
+                            <div class="pd-reaction-grid" role="group" aria-label="Add reaction">
+                              <button
+                                class="pd-button pd-reaction-choice"
+                                value="👍"
+                                aria-label="Thumbs up"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">👍</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="👎"
+                                aria-label="Thumbs down"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">👎</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="✅"
+                                aria-label="Check"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">✅</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="⭐"
+                                aria-label="Star"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">⭐</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🔧"
+                                aria-label="Wrench"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🔧</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🔥"
+                                aria-label="Fire"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🔥</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🚀"
+                                aria-label="Rocket"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🚀</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="📌"
+                                aria-label="Pin"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">📌</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="❓"
+                                aria-label="Question"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">❓</span></button
+                              ><button
+                                class="pd-button pd-reaction-choice"
+                                value="🎉"
+                                aria-label="Party popper"
+                                aria-pressed="false"
+                                data-variant="ghost"
+                                data-size="icon"
+                                type="button"
+                              >
+                                <span aria-hidden="true">🎉</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="pd-chat-meta">Now</p>
+                    </div>
+                  </div></template
+                >
+              </div>
+            </section>
+          </div>
+          <div class="ws-panel ws-review" data-panel="review" hidden>
+            <div class="pd-diff-view" data-view="unified">
+              <div class="pd-diff-head"><span class="pd-diff-name">weld-procedure.yaml</span></div>
+              <pre class="pd-diff-before" aria-label="Before">
+process: stick
+preheat_c: 80
+interpass_max_c: 250
+root: 2.5 mm rod
+fill: 3.2 mm rod
+check: visual</pre>
+              <pre class="pd-diff-after" aria-label="After">
+process: TIG root, stick fill
+preheat_c: 100
+interpass_max_c: 250
+root: 2.4 mm wire
+fill: 3.2 mm rod
+check: visual
+check: radiography</pre>
+            </div>
+            <figure class="pd-code-block ws-log" style="--pd-digits: 1">
+              <figcaption>
+                <span class="pd-code-name">bay-2.log</span
+                ><button
+                  class="pd-button pd-code-block-wrap"
+                  data-tip="Wrap long lines"
+                  aria-pressed="false"
+                  aria-label="Wrap long lines"
+                  data-variant="ghost"
+                  data-size="icon-sm"
+                  type="button"
+                >
+                  <span data-icon="text-wrap" aria-hidden="true" class="pd-icon"></span></button
+                ><button
+                  class="pd-button pd-code-block-copy"
+                  data-tip="Copy"
+                  aria-label="Copy"
+                  data-variant="ghost"
+                  data-size="icon-sm"
+                  type="button"
+                >
+                  <span data-icon="copy" aria-hidden="true" class="pd-icon"></span>
+                </button>
+              </figcaption>
+              <div class="pd-code-box" role="region" aria-label="bay-2.log" tabindex="0">
+                <pre><code><span class="pd-code-line"><span class="pd-code-number" aria-hidden="true">1</span><span class="pd-code-text">08:02 INFO  shift started, bay 2</span></span><span class="pd-code-line"><span class="pd-code-number" aria-hidden="true">2</span><span class="pd-code-text">08:14 INFO  preheat on joint J-14</span></span><span class="pd-code-line" data-tone="warning"><span class="pd-code-number" aria-hidden="true">3</span><span class="pd-code-text">08:31 WARN  preheat below 100 C, waiting</span></span><span class="pd-code-line"><span class="pd-code-number" aria-hidden="true">4</span><span class="pd-code-text">08:40 INFO  preheat reached 112 C</span></span><span class="pd-code-line" data-tone="error"><span class="pd-code-number" aria-hidden="true">5</span><span class="pd-code-text">09:05 ERROR gas flow stopped on station 3</span></span><span class="pd-code-line"><span class="pd-code-number" aria-hidden="true">6</span><span class="pd-code-text">09:09 INFO  gas bottle changed, flow restored</span></span><span class="pd-code-line" data-tone="success"><span class="pd-code-number" aria-hidden="true">7</span><span class="pd-code-text">09:48 OK    root pass accepted</span></span></code></pre>
+              </div>
+            </figure>
+          </div>
+          <div class="pd-save-bar ws-save" id="ws-save" data-state="clean">
+            <div class="pd-save-bar-box">
+              <p class="pd-save-bar-text" aria-hidden="true"><span></span></p>
+              <div class="pd-save-bar-buttons">
+                <button class="pd-button pd-discard" type="button" data-variant="ghost">
+                  Discard</button
+                ><button
+                  class="pd-button pd-save"
+                  type="button"
+                  data-retry="Try again"
+                  data-label="Save"
+                >
+                  Save
+                </button>
+              </div>
+            </div>
+            <span class="pd-sr-only" role="status"></span>
+          </div>
+          <div class="ws-phone">
+            <div class="pd-bottom-bar-space" aria-hidden="true"></div>
+            <nav class="pd-bottom-bar" aria-label="Sections">
+              <div class="pd-bottom-bar-row">
+                <button
+                  data-view="plan"
+                  class="pd-bottom-bar-item"
+                  aria-current="page"
+                  type="button"
+                >
+                  <span class="pd-bottom-bar-icon" aria-hidden="true"
+                    ><span data-icon="calendar" aria-hidden="true" class="pd-icon"></span></span
+                  ><span class="pd-bottom-bar-name">Plan</span></button
+                ><button data-view="news" class="pd-bottom-bar-item" type="button">
+                  <span class="pd-bottom-bar-icon" aria-hidden="true"
+                    ><span data-icon="bell" aria-hidden="true" class="pd-icon"></span
+                    ><span class="pd-bottom-bar-count">3</span></span
+                  ><span class="pd-bottom-bar-name">Notices</span
+                  ><span class="pd-sr-only">, 3 unread</span></button
+                ><button data-view="talk" class="pd-bottom-bar-item" type="button">
+                  <span class="pd-bottom-bar-icon" aria-hidden="true"
+                    ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span></span
+                  ><span class="pd-bottom-bar-name">Chat</span></button
+                ><button data-view="review" class="pd-bottom-bar-item" type="button">
+                  <span class="pd-bottom-bar-icon" aria-hidden="true"
+                    ><span data-icon="git-compare" aria-hidden="true" class="pd-icon"></span></span
+                  ><span class="pd-bottom-bar-name">Review</span>
+                </button>
+              </div>
+            </nav>
+          </div>
+        </main>
+      </div>
+    </div>
+    <dialog class="pd-dialog pd-command" id="palette" closedby="any" aria-label="Commands">
+      <div class="pd-command-head">
+        <span data-icon="search" aria-hidden="true" class="pd-icon"></span
+        ><input
+          class="pd-command-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-label="Search pages and actions"
+          placeholder="Search pages and actions"
+          autocomplete="off"
+          spellcheck="false"
+        /><kbd class="pd-kbd">Esc</kbd>
+      </div>
+      <p class="pd-command-empty" role="status" hidden>No page or action with that name</p>
+      <div class="pd-command-list" id="palette-list" role="listbox" aria-label="Commands">
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-0">
+          <div class="pd-menu-label" id="palette-group-0">Pages</div>
+          <a class="pd-command-item" role="option" tabindex="-1" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Home</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Orders</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Products</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Quotations</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Inbox</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Library</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Workspace</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Settings</span></a
+          >
+        </div>
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-1">
+          <div class="pd-menu-label" id="palette-group-1">Actions</div>
+          <a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="offer price"
+            href="quotation.html"
+            ><span data-icon="plus" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">New quotation</span><kbd class="pd-kbd">N</kbd></a
+          ><a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="report chart"
+            href="dashboard.html"
+            ><span data-icon="chart-bar" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Sales of this month</span></a
+          >
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

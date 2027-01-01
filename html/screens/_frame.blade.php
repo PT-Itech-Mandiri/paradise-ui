@@ -3,7 +3,7 @@
   :crumbs="['Home' => url('screens/dashboard'), 'Orders' => null]" fill>...</x-screen.frame>. Its files lie in
   public/paradise/screens. Rename the pages and the news to those of your app.
 --}}
-@props(['page', 'title', 'crumbs' => [], 'fill' => false, 'css' => true, 'js' => true])
+@props(['page', 'title', 'crumbs' => [], 'fill' => false, 'css' => true, 'js' => true, 'play' => false])
 @php
     $pages = [
         'dashboard' => ['Home', 'home', 0],
@@ -27,7 +27,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }}</title>
-    <x-pd.head />
+    <x-pd.head :$play />
     <link rel="stylesheet" href="{{ asset('paradise/screens/app.css') }}">
     @if ($css)<link rel="stylesheet" href="{{ asset("paradise/screens/$page.css") }}">@endif
     @if ($js)<script src="{{ asset("paradise/screens/$page.js") }}" defer></script>@endif

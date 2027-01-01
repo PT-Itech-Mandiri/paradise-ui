@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="en" data-style="lobby" data-accent="red">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home</title>
+    <link rel="stylesheet" href="../paradise/paradise.css" />
+    <script src="../paradise/paradise.js"></script>
+    <link rel="stylesheet" href="../paradise/paradise-play.css" />
+    <script src="../paradise/paradise-play.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+    <script src="dashboard.js" defer></script>
+  </head>
+  <body>
+    <div class="pd-shell">
+      <nav class="pd-sidebar" id="side" popover aria-label="Main">
+        <div class="pd-sidebar-header">
+          <svg
+            class="sc-logo"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="7" r="4" />
+            <circle cx="7" cy="16.5" r="4" />
+            <circle cx="17" cy="16.5" r="4" /></svg
+          ><b class="sc-name">Example Pipe Co.</b>
+        </div>
+        <div class="pd-sidebar-group">
+          <a class="pd-sidebar-item" href="dashboard.html" aria-current="page"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span><span>Home</span></a
+          ><a class="pd-sidebar-item" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span>Orders</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >12<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span>Products</span></a
+          ><a class="pd-sidebar-item" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span>Quotations</span></a
+          ><a class="pd-sidebar-item" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span><span>Inbox</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >3<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span>Library</span></a
+          ><a class="pd-sidebar-item" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span>Workspace</span></a
+          >
+        </div>
+        <div class="pd-sidebar-footer">
+          <a class="pd-sidebar-item" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span>Settings</span></a
+          >
+        </div>
+      </nav>
+      <div class="pd-shell-page">
+        <header class="pd-top-bar">
+          <button
+            class="pd-button"
+            type="button"
+            data-variant="ghost"
+            data-size="icon"
+            data-pd-sidebar
+            popovertarget="side"
+            aria-label="Menu"
+          >
+            <span class="pd-icon" aria-hidden="true"></span>
+          </button>
+          <nav class="pd-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li data-short><span aria-current="page">Home</span></li>
+            </ol>
+          </nav>
+          <span class="pd-space"></span
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find"
+            data-variant="outline"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span>Search<span
+              class="pd-kbd-group"
+              ><kbd class="pd-kbd">Ctrl</kbd><kbd class="pd-kbd">K</kbd></span
+            ></button
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find-small"
+            aria-label="Search"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span></button
+          ><button
+            class="pd-button sc-news"
+            data-size="icon"
+            aria-label="News, 3 unread"
+            popovertarget="news"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            data-variant="ghost"
+            type="button"
+          >
+            <span data-icon="bell" aria-hidden="true" class="pd-icon"></span
+            ><span class="sc-dot" aria-hidden="true"></span>
+          </button>
+          <div
+            class="pd-popover"
+            id="news"
+            popover
+            role="dialog"
+            tabindex="-1"
+            aria-labelledby="news-title"
+          >
+            <h3 class="pd-popover-title" id="news-title">News</h3>
+            <ol class="pd-timeline">
+              <li class="pd-timeline-item" data-tone="success">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">SO-1042 left the warehouse</p>
+                  <p class="pd-timeline-time">8 minutes ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="primary">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Acme Refinery asked for a new price</p>
+                  <p class="pd-timeline-time">1 hour ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="warning">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Gasket 6 inch is below its least stock</p>
+                  <p class="pd-timeline-time">Yesterday, 16:20</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <button
+            class="pd-button pd-user-menu"
+            id="account-button"
+            popovertarget="account"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Account of Mira Gasket"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span class="pd-avatar" role="img" aria-label="Mira Gasket" data-tone="1" data-size="sm"
+              ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+            >
+          </button>
+          <div
+            class="pd-menu pd-user-popup"
+            id="account"
+            popover
+            role="menu"
+            tabindex="-1"
+            aria-labelledby="account-button"
+          >
+            <div role="group" aria-labelledby="account-who">
+              <div class="pd-menu-label pd-user" id="account-who">
+                <span class="pd-user-name">Mira Gasket</span
+                ><span class="pd-user-email">mira@example.com</span>
+              </div>
+            </div>
+            <hr class="pd-menu-line" role="separator" />
+            <a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="user" aria-hidden="true" class="pd-icon"></span>Profile</a
+            ><a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span>Settings</a
+            >
+            <hr class="pd-menu-line" role="separator" />
+            <a href="sign-in.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="logout" aria-hidden="true" class="pd-icon"></span>Sign out</a
+            >
+          </div>
+        </header>
+        <main class="sc-main">
+          <div class="pd-page-header">
+            <div>
+              <h1 class="pd-page-title">Good morning, Mira</h1>
+              <div class="pd-page-note">Five orders are due before the holidays.</div>
+            </div>
+            <div class="pd-actions">
+              <div class="pd-date db-dates" data-range data-presets="7,30,90">
+                <input
+                  id="range"
+                  class="pd-input"
+                  type="date"
+                  name="range[from]"
+                  value="2026-07-01"
+                  aria-label="Dates, from"
+                /><input
+                  class="pd-input"
+                  type="date"
+                  name="range[to]"
+                  value="2026-12-31"
+                  aria-label="Dates, to"
+                />
+              </div>
+              <button id="db-report" class="pd-button" data-variant="outline" type="button">
+                <span data-icon="download" aria-hidden="true" class="pd-icon"></span>Report</button
+              ><a href="quotation.html" class="pd-button"
+                ><span data-icon="plus" aria-hidden="true" class="pd-icon"></span>New quotation</a
+              >
+            </div>
+          </div>
+          <div class="pd-alert" role="status" data-variant="warning">
+            <div class="pd-alert-text">
+              <p class="pd-alert-title">Rack B is nearly full</p>
+              <p>
+                41 tons of 6 inch pipe arrive on Friday.
+                <a class="pd-link" href="product.html">Find room for them</a>
+              </p>
+            </div>
+            <button
+              data-pd-dismiss
+              aria-label="Dismiss"
+              class="pd-button"
+              data-variant="ghost"
+              data-size="icon-sm"
+              type="button"
+            >
+              <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+            </button>
+          </div>
+          <div class="db-stats">
+            <section class="pd-card pd-stat">
+              <div class="pd-stat-head"><h3>Sold in December</h3></div>
+              <div class="pd-stat-figure">
+                <p class="pd-stat-value">
+                  <span class="pd-stat-number">1,084</span> <span class="pd-stat-unit">t</span>
+                </p>
+              </div>
+              <p class="pd-stat-note">
+                <span class="pd-stat-change"
+                  ><span data-icon="arrow-up-right" aria-hidden="true" class="pd-icon"></span
+                  ><span class="pd-sr-only">up</span> 8%</span
+                ><span>on November</span>
+              </p>
+              <svg
+                class="pd-sparkline db-spark"
+                role="img"
+                aria-label="Rising since September"
+                viewBox="0 0 100 32"
+                preserveAspectRatio="none"
+              >
+                <polyline points="0,28 20,23.4 40,26.62 60,18.19 80,15.19 100,4" />
+              </svg>
+            </section>
+            <section class="pd-card pd-stat">
+              <div class="pd-stat-head"><h3>Open quotations</h3></div>
+              <div class="pd-stat-figure">
+                <p class="pd-stat-value"><span class="pd-stat-number">49</span></p>
+              </div>
+              <p class="pd-stat-note">
+                <span class="pd-stat-change" data-bad
+                  ><span data-icon="arrow-down-right" aria-hidden="true" class="pd-icon"></span
+                  ><span class="pd-sr-only">down</span> 6%</span
+                ><span>on last week</span>
+              </p>
+              <svg
+                class="pd-sparkline db-spark"
+                role="img"
+                aria-label="52, now 49"
+                viewBox="0 0 100 32"
+                preserveAspectRatio="none"
+                style="stroke: var(--chart-2)"
+              >
+                <polyline
+                  points="0,28 16.67,18.67 33.33,22.67 50,10.67 66.67,14.67 83.33,4 100,8"
+                />
+              </svg>
+            </section>
+            <section class="pd-card pd-stat">
+              <div class="pd-stat-head"><h3>Delivered on time</h3></div>
+              <div class="pd-stat-figure">
+                <p class="pd-stat-value">
+                  <span class="pd-stat-number">94</span> <span class="pd-stat-unit">%</span>
+                </p>
+              </div>
+              <p class="pd-stat-note">
+                <span class="pd-stat-change"
+                  ><span data-icon="arrow-up-right" aria-hidden="true" class="pd-icon"></span
+                  ><span class="pd-sr-only">up</span> 3%</span
+                ><span>on November</span>
+              </p>
+              <svg
+                class="pd-sparkline db-spark"
+                role="img"
+                aria-label="Rising to 94 percent"
+                viewBox="0 0 100 32"
+                preserveAspectRatio="none"
+                style="stroke: var(--chart-3)"
+              >
+                <polyline points="0,24.57 20,17.71 40,28 60,14.29 80,14.29 100,4" />
+              </svg>
+            </section>
+            <section class="pd-card pd-stat">
+              <div class="pd-stat-head"><h3>Days to pay</h3></div>
+              <div class="pd-stat-figure">
+                <p class="pd-stat-value"><span class="pd-stat-number">37</span></p>
+              </div>
+              <p class="pd-stat-note">
+                <span class="pd-stat-change"
+                  ><span data-icon="arrow-down-right" aria-hidden="true" class="pd-icon"></span
+                  ><span class="pd-sr-only">down</span> 4%</span
+                ><span>on November</span>
+              </p>
+              <svg
+                class="pd-sparkline db-spark"
+                role="img"
+                aria-label="Falling to 37 days"
+                viewBox="0 0 100 32"
+                preserveAspectRatio="none"
+                style="stroke: var(--chart-4)"
+              >
+                <polyline points="0,7 20,10 40,4 60,16 80,16 100,28" />
+              </svg>
+            </section>
+          </div>
+          <div class="db-row">
+            <section class="pd-card db-sold">
+              <header class="pd-card-header">
+                <h2 class="pd-card-title">Tons sold</h2>
+                <div class="pd-card-action">
+                  <div
+                    id="db-view"
+                    class="pd-segmented"
+                    role="radiogroup"
+                    aria-label="Show tons sold by"
+                    data-size="sm"
+                  >
+                    <label class="pd-segment"
+                      ><input type="radio" name="view" value="months" checked /><span
+                        >Months</span
+                      ></label
+                    ><label class="pd-segment"
+                      ><input type="radio" name="view" value="groups" /><span>Groups</span></label
+                    >
+                  </div>
+                </div>
+              </header>
+              <div class="pd-card-body">
+                <div id="db-months">
+                  <figure
+                    class="pd-chart"
+                    data-kind="bar"
+                    data-height="240"
+                    data-stacked
+                    data-suffix=" t"
+                  >
+                    <div class="pd-chart-data">
+                      <table>
+                        <caption>
+                          Tons sold in each month by group
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">month</th>
+                            <th scope="col">Pipe</th>
+                            <th scope="col">Fittings</th>
+                            <th scope="col">Valves</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">Jul</th>
+                            <td data-value="412">412 t</td>
+                            <td data-value="238">238 t</td>
+                            <td data-value="121">121 t</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Aug</th>
+                            <td data-value="446">446 t</td>
+                            <td data-value="251">251 t</td>
+                            <td data-value="134">134 t</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Sep</th>
+                            <td data-value="398">398 t</td>
+                            <td data-value="262">262 t</td>
+                            <td data-value="129">129 t</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Oct</th>
+                            <td data-value="473">473 t</td>
+                            <td data-value="274">274 t</td>
+                            <td data-value="152">152 t</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Nov</th>
+                            <td data-value="521">521 t</td>
+                            <td data-value="268">268 t</td>
+                            <td data-value="149">149 t</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Dec</th>
+                            <td data-value="548">548 t</td>
+                            <td data-value="301">301 t</td>
+                            <td data-value="171">171 t</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </figure>
+                </div>
+                <div id="db-groups" class="db-donut" hidden>
+                  <figure
+                    class="pd-chart"
+                    data-kind="donut"
+                    aria-label="Tons sold in December by group"
+                  >
+                    <div class="pd-chart-ring" aria-hidden="true">
+                      <span class="pd-chart-total"><b>1,084 t</b><span>in December</span></span>
+                    </div>
+                    <ul class="pd-chart-parts">
+                      <li data-value="548">
+                        <span
+                          class="pd-chart-key"
+                          aria-hidden="true"
+                          style="--pd-colour: var(--chart-1)"
+                        ></span
+                        ><span class="pd-chart-name">Pipe</span><b>548 t</b
+                        ><span class="pd-chart-share">51%</span>
+                      </li>
+                      <li data-value="301">
+                        <span
+                          class="pd-chart-key"
+                          aria-hidden="true"
+                          style="--pd-colour: var(--chart-2)"
+                        ></span
+                        ><span class="pd-chart-name">Fittings</span><b>301 t</b
+                        ><span class="pd-chart-share">28%</span>
+                      </li>
+                      <li data-value="171">
+                        <span
+                          class="pd-chart-key"
+                          aria-hidden="true"
+                          style="--pd-colour: var(--chart-3)"
+                        ></span
+                        ><span class="pd-chart-name">Valves</span><b>171 t</b
+                        ><span class="pd-chart-share">16%</span>
+                      </li>
+                      <li data-value="64">
+                        <span
+                          class="pd-chart-key"
+                          aria-hidden="true"
+                          style="--pd-colour: var(--chart-4)"
+                        ></span
+                        ><span class="pd-chart-name">Gaskets and bolts</span><b>64 t</b
+                        ><span class="pd-chart-share">6%</span>
+                      </li>
+                    </ul>
+                  </figure>
+                </div>
+              </div>
+            </section>
+            <section class="pd-card db-room">
+              <header class="pd-card-header">
+                <h2 class="pd-card-title">Room in the warehouse</h2>
+                <div class="pd-card-action">
+                  <button
+                    id="db-count"
+                    class="pd-button"
+                    data-variant="ghost"
+                    data-size="sm"
+                    type="button"
+                  >
+                    Count again
+                  </button>
+                </div>
+              </header>
+              <div class="pd-card-body">
+                <div class="db-rack">
+                  <div
+                    class="pd-meter"
+                    role="meter"
+                    aria-label="Rack A, pipe to 4 in"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="64"
+                    data-tone="success"
+                    style="--pd-value: 64"
+                  >
+                    <span class="pd-meter-label" aria-hidden="true">Rack A, pipe to 4 in</span
+                    ><span class="pd-meter-value" aria-hidden="true">64%</span>
+                    <div class="pd-meter-track"></div>
+                  </div>
+                  <span
+                    hidden
+                    class="pd-skeleton"
+                    style="height: 2.25rem"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div class="db-rack">
+                  <div
+                    class="pd-meter"
+                    role="meter"
+                    aria-label="Rack B, pipe over 4 in"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="91"
+                    data-tone="destructive"
+                    style="--pd-value: 91"
+                  >
+                    <span class="pd-meter-label" aria-hidden="true">Rack B, pipe over 4 in</span
+                    ><span class="pd-meter-value" aria-hidden="true">91%</span>
+                    <div class="pd-meter-track"></div>
+                  </div>
+                  <span
+                    hidden
+                    class="pd-skeleton"
+                    style="height: 2.25rem"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div class="db-rack">
+                  <div
+                    class="pd-meter"
+                    role="meter"
+                    aria-label="Rack C, fittings"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="78"
+                    data-tone="warning"
+                    style="--pd-value: 78"
+                  >
+                    <span class="pd-meter-label" aria-hidden="true">Rack C, fittings</span
+                    ><span class="pd-meter-value" aria-hidden="true">78%</span>
+                    <div class="pd-meter-track"></div>
+                  </div>
+                  <span
+                    hidden
+                    class="pd-skeleton"
+                    style="height: 2.25rem"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div class="db-rack">
+                  <div
+                    class="pd-meter"
+                    role="meter"
+                    aria-label="Yard, plate and beam"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="43"
+                    data-tone="success"
+                    style="--pd-value: 43"
+                  >
+                    <span class="pd-meter-label" aria-hidden="true">Yard, plate and beam</span
+                    ><span class="pd-meter-value" aria-hidden="true">43%</span>
+                    <div class="pd-meter-track"></div>
+                  </div>
+                  <span
+                    hidden
+                    class="pd-skeleton"
+                    style="height: 2.25rem"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div
+                  class="pd-progress db-year"
+                  role="progressbar"
+                  aria-label="Year count, 312 of 480 shelves"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="65"
+                  style="--pd-value: 65"
+                >
+                  <span class="pd-progress-label" aria-hidden="true"
+                    >Year count, 312 of 480 shelves</span
+                  ><span class="pd-progress-value" aria-hidden="true">65%</span>
+                  <div class="pd-progress-track"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="db-row">
+            <section class="pd-card">
+              <header class="pd-card-header">
+                <h2 class="pd-card-title">Due soon</h2>
+                <div class="pd-card-action">
+                  <a class="pd-link db-all" href="orders.html">All orders</a>
+                </div>
+              </header>
+              <div class="pd-table-frame db-due">
+                <div
+                  class="pd-table-box"
+                  role="region"
+                  aria-label="Orders that are due soon"
+                  tabindex="0"
+                >
+                  <table class="pd-table" aria-label="Orders that are due soon">
+                    <thead>
+                      <tr>
+                        <th scope="col">Order</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Goods</th>
+                        <th scope="col" data-align="end">Tons</th>
+                        <th scope="col">Due</th>
+                        <th scope="col">State</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td data-nowrap><b>SO-1042</b></td>
+                        <td>Acme Refinery</td>
+                        <td><span class="sc-muted">Seamless pipe 6 in, SCH 40</span></td>
+                        <td data-align="end" data-nowrap>12.4</td>
+                        <td data-nowrap>28 Dec</td>
+                        <td>
+                          <span class="pd-badge" data-variant="destructive" data-dot>Late</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td data-nowrap><b>SO-1047</b></td>
+                        <td>Northwind Shipyard</td>
+                        <td><span class="sc-muted">Weld neck flange, 150#</span></td>
+                        <td data-align="end" data-nowrap>3.1</td>
+                        <td data-nowrap>30 Dec</td>
+                        <td>
+                          <span class="pd-badge" data-variant="warning" data-dot>Packing</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td data-nowrap><b>SO-1051</b></td>
+                        <td>Contoso Water</td>
+                        <td><span class="sc-muted">Butterfly valve 8 in</span></td>
+                        <td data-align="end" data-nowrap>1.8</td>
+                        <td data-nowrap>30 Dec</td>
+                        <td>
+                          <span class="pd-badge" data-variant="info" data-dot>On the road</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td data-nowrap><b>SO-1053</b></td>
+                        <td>Fabrikam Power</td>
+                        <td><span class="sc-muted">Elbow 90, long radius</span></td>
+                        <td data-align="end" data-nowrap>4.6</td>
+                        <td data-nowrap>2 Jan</td>
+                        <td>
+                          <span class="pd-badge" data-variant="warning" data-dot>Packing</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td data-nowrap><b>SO-1038</b></td>
+                        <td>Tailspin Foods</td>
+                        <td><span class="sc-muted">Stainless pipe 2 in, 304L</span></td>
+                        <td data-align="end" data-nowrap>0.9</td>
+                        <td data-nowrap>27 Dec</td>
+                        <td>
+                          <span class="pd-badge" data-variant="success" data-dot>Delivered</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+            <section class="pd-card">
+              <header class="pd-card-header"><h2 class="pd-card-title">Today</h2></header>
+              <div class="pd-card-body">
+                <ol class="pd-timeline">
+                  <li class="pd-timeline-item" data-tone="success">
+                    <span class="pd-timeline-mark"
+                      ><span data-icon="truck" aria-hidden="true" class="pd-icon"></span
+                    ></span>
+                    <div class="pd-timeline-content">
+                      <p class="pd-timeline-title">SO-1051 left for Contoso Water</p>
+                      <p class="pd-timeline-time">09:40</p>
+                      <div class="pd-timeline-body">2 pallets, truck 7</div>
+                    </div>
+                  </li>
+                  <li class="pd-timeline-item" data-tone="primary">
+                    <span class="pd-timeline-mark"
+                      ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+                    ></span>
+                    <div class="pd-timeline-content">
+                      <p class="pd-timeline-title">Quotation QT-338 accepted</p>
+                      <p class="pd-timeline-time">09:12</p>
+                    </div>
+                  </li>
+                  <li class="pd-timeline-item" data-tone="warning">
+                    <span class="pd-timeline-mark"
+                      ><span data-icon="package" aria-hidden="true" class="pd-icon"></span
+                    ></span>
+                    <div class="pd-timeline-content">
+                      <p class="pd-timeline-title">8 gaskets missing in SO-1047</p>
+                      <p class="pd-timeline-time">08:55</p>
+                    </div>
+                  </li>
+                  <li class="pd-timeline-item">
+                    <span class="pd-timeline-mark"
+                      ><span data-icon="user-plus" aria-hidden="true" class="pd-icon"></span
+                    ></span>
+                    <div class="pd-timeline-content">
+                      <p class="pd-timeline-title">Tom Valve joined the team</p>
+                      <p class="pd-timeline-time">08:30</p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </section>
+          </div>
+          <div class="db-two">
+            <section class="pd-card">
+              <header class="pd-card-header">
+                <h2 class="pd-card-title">Quotations asked and won</h2>
+              </header>
+              <div class="pd-card-body">
+                <figure class="pd-chart" data-kind="line" data-height="200">
+                  <div class="pd-chart-data">
+                    <table>
+                      <caption>
+                        Quotations asked and won in each week
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">week</th>
+                          <th scope="col">Asked</th>
+                          <th scope="col">Won</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th scope="row">W45</th>
+                          <td data-value="34">34</td>
+                          <td data-value="12">12</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">W46</th>
+                          <td data-value="41">41</td>
+                          <td data-value="15">15</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">W47</th>
+                          <td data-value="38">38</td>
+                          <td data-value="17">17</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">W48</th>
+                          <td data-value="47">47</td>
+                          <td data-value="16">16</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">W49</th>
+                          <td data-value="44">44</td>
+                          <td data-value="21">21</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">W50</th>
+                          <td data-value="52">52</td>
+                          <td data-value="23">23</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">W51</th>
+                          <td data-value="49">49</td>
+                          <td data-value="26">26</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </figure>
+              </div>
+            </section>
+            <section class="pd-card">
+              <header class="pd-card-header">
+                <h2 class="pd-card-title">In and out of the yard</h2>
+              </header>
+              <div class="pd-card-body">
+                <figure class="pd-chart" data-kind="area" data-height="200" data-suffix=" t">
+                  <div class="pd-chart-data">
+                    <table>
+                      <caption>
+                        Tons in and out of the yard in each day of this week
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">day</th>
+                          <th scope="col" data-color="var(--chart-3)">In</th>
+                          <th scope="col" data-color="var(--chart-2)">Out</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th scope="row">Mon</th>
+                          <td data-value="42">42 t</td>
+                          <td data-value="36">36 t</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Tue</th>
+                          <td data-value="35">35 t</td>
+                          <td data-value="48">48 t</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Wed</th>
+                          <td data-value="58">58 t</td>
+                          <td data-value="44">44 t</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Thu</th>
+                          <td data-value="47">47 t</td>
+                          <td data-value="61">61 t</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Fri</th>
+                          <td data-value="39">39 t</td>
+                          <td data-value="57">57 t</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Sat</th>
+                          <td data-value="18">18 t</td>
+                          <td data-value="22">22 t</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </figure>
+              </div>
+            </section>
+          </div>
+          <div class="pd-bento" data-sortable>
+            <ul aria-label="Goods and counts" data-sort-lane="grid">
+              <li
+                class="pd-bento-tile"
+                data-sort-item="goods"
+                data-name="Tons by goods"
+                data-cols="2"
+              >
+                <button class="pd-grip" type="button" aria-label="Move Tons by goods">
+                  <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+                </button>
+                <div class="pd-sort-body">
+                  <h2 class="db-tile-title">Tons by goods</h2>
+                  <ol class="pd-chart" data-kind="rank" aria-label="Tons by goods in December">
+                    <li>
+                      <span class="pd-rank-head"><span>Pipe</span><b>548 t</b></span
+                      ><span class="pd-rank-bar" aria-hidden="true"
+                        ><span style="width: 100%"></span
+                      ></span>
+                    </li>
+                    <li>
+                      <span class="pd-rank-head"><span>Fittings</span><b>301 t</b></span
+                      ><span class="pd-rank-bar" aria-hidden="true"
+                        ><span style="width: 54.93%"></span
+                      ></span>
+                    </li>
+                    <li>
+                      <span class="pd-rank-head"><span>Valves</span><b>171 t</b></span
+                      ><span class="pd-rank-bar" aria-hidden="true"
+                        ><span style="width: 31.2%"></span
+                      ></span>
+                    </li>
+                    <li>
+                      <span class="pd-rank-head"><span>Gaskets and bolts</span><b>64 t</b></span
+                      ><span class="pd-rank-bar" aria-hidden="true"
+                        ><span style="width: 11.68%"></span
+                      ></span>
+                    </li>
+                  </ol>
+                </div>
+              </li>
+              <li
+                class="pd-bento-tile"
+                data-sort-item="counts"
+                data-name="Counts to check"
+                data-cols="2"
+              >
+                <button class="pd-grip" type="button" aria-label="Move Counts to check">
+                  <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+                </button>
+                <div class="pd-sort-body">
+                  <h2 class="db-tile-title">Counts to check</h2>
+                  <div class="pd-editable" data-reorder>
+                    <div class="pd-table-frame">
+                      <div
+                        class="pd-table-box"
+                        role="region"
+                        aria-label="Counts to check"
+                        tabindex="0"
+                      >
+                        <table class="pd-table" aria-label="Counts to check">
+                          <thead>
+                            <tr>
+                              <th scope="col">Item</th>
+                              <th scope="col" data-align="end">Count</th>
+                            </tr>
+                          </thead>
+                          <tbody data-sort-lane="rows">
+                            <tr data-sort-item="p6" data-name="Pipe 6 in">
+                              <td>
+                                <span class="pd-editable-first"
+                                  ><button
+                                    class="pd-grip"
+                                    type="button"
+                                    aria-label="Move Pipe 6 in"
+                                  >
+                                    <span
+                                      data-icon="grip-vertical"
+                                      aria-hidden="true"
+                                      class="pd-icon"
+                                    ></span></button
+                                  >Pipe 6 in</span
+                                >
+                              </td>
+                              <td data-align="end">
+                                <span class="pd-cell"
+                                  ><input
+                                    class="pd-cell-input"
+                                    type="text"
+                                    value="42"
+                                    size="4"
+                                    inputmode="decimal"
+                                    data-type="number"
+                                    data-column="count"
+                                    aria-label="Count of Pipe 6 in"
+                                /></span>
+                              </td>
+                            </tr>
+                            <tr data-sort-item="f4" data-name="Flange 4 in">
+                              <td>
+                                <span class="pd-editable-first"
+                                  ><button
+                                    class="pd-grip"
+                                    type="button"
+                                    aria-label="Move Flange 4 in"
+                                  >
+                                    <span
+                                      data-icon="grip-vertical"
+                                      aria-hidden="true"
+                                      class="pd-icon"
+                                    ></span></button
+                                  >Flange 4 in</span
+                                >
+                              </td>
+                              <td data-align="end">
+                                <span class="pd-cell"
+                                  ><input
+                                    class="pd-cell-input"
+                                    type="text"
+                                    value="260"
+                                    size="4"
+                                    inputmode="decimal"
+                                    data-type="number"
+                                    data-column="count"
+                                    aria-label="Count of Flange 4 in"
+                                /></span>
+                              </td>
+                            </tr>
+                            <tr data-sort-item="v8" data-name="Valve 8 in">
+                              <td>
+                                <span class="pd-editable-first"
+                                  ><button
+                                    class="pd-grip"
+                                    type="button"
+                                    aria-label="Move Valve 8 in"
+                                  >
+                                    <span
+                                      data-icon="grip-vertical"
+                                      aria-hidden="true"
+                                      class="pd-icon"
+                                    ></span></button
+                                  >Valve 8 in</span
+                                >
+                              </td>
+                              <td data-align="end">
+                                <span class="pd-cell"
+                                  ><input
+                                    class="pd-cell-input"
+                                    type="text"
+                                    value="14"
+                                    size="4"
+                                    inputmode="decimal"
+                                    data-type="number"
+                                    data-column="count"
+                                    aria-label="Count of Valve 8 in"
+                                /></span>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <section class="pd-card">
+            <header class="pd-card-header"><h2 class="pd-card-title">Work of this week</h2></header>
+            <div class="pd-card-body">
+              <div class="pd-kanban">
+                <section aria-label="Orders of this week">
+                  <div class="pd-kanban-column" data-sort-lane="pick" data-lane-name="To pick">
+                    <div class="pd-kanban-head">
+                      <h3>To pick</h3>
+                      <span class="pd-kanban-count"
+                        ><b>2</b><span class="pd-sr-only"> cards</span></span
+                      >
+                    </div>
+                    <ul aria-label="To pick" data-sort-list>
+                      <li class="pd-kanban-card" data-sort-item="SO-1053" data-name="SO-1053">
+                        <div class="pd-sort-body">
+                          <p class="db-job">SO-1053</p>
+                          <p class="db-job-who">Acme Refinery</p>
+                        </div>
+                        <button class="pd-grip" type="button" aria-label="Move SO-1053">
+                          <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+                        </button>
+                      </li>
+                      <li class="pd-kanban-card" data-sort-item="SO-1054" data-name="SO-1054">
+                        <div class="pd-sort-body">
+                          <p class="db-job">SO-1054</p>
+                          <p class="db-job-who">Contoso Water</p>
+                        </div>
+                        <button class="pd-grip" type="button" aria-label="Move SO-1054">
+                          <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+                        </button>
+                      </li>
+                      <li class="pd-kanban-empty">No cards</li>
+                    </ul>
+                  </div>
+                  <div
+                    class="pd-kanban-column"
+                    data-sort-lane="pack"
+                    data-lane-name="Packing"
+                    data-limit="3"
+                  >
+                    <div class="pd-kanban-head">
+                      <h3>Packing</h3>
+                      <span class="pd-kanban-count"
+                        ><b>1 / 3</b><span class="pd-sr-only"> cards</span></span
+                      >
+                    </div>
+                    <ul aria-label="Packing" data-sort-list>
+                      <li class="pd-kanban-card" data-sort-item="SO-1048" data-name="SO-1048">
+                        <div class="pd-sort-body">
+                          <p class="db-job">SO-1048</p>
+                          <p class="db-job-who">Fabrikam Power</p>
+                        </div>
+                        <button class="pd-grip" type="button" aria-label="Move SO-1048">
+                          <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+                        </button>
+                      </li>
+                      <li class="pd-kanban-empty">No cards</li>
+                    </ul>
+                  </div>
+                  <div class="pd-kanban-column" data-sort-lane="road" data-lane-name="On the road">
+                    <div class="pd-kanban-head">
+                      <h3>On the road</h3>
+                      <span class="pd-kanban-count"
+                        ><b>1</b><span class="pd-sr-only"> cards</span></span
+                      >
+                    </div>
+                    <ul aria-label="On the road" data-sort-list>
+                      <li class="pd-kanban-card" data-sort-item="SO-1051" data-name="SO-1051">
+                        <div class="pd-sort-body">
+                          <p class="db-job">SO-1051</p>
+                          <p class="db-job-who">Tailspin Foods</p>
+                        </div>
+                        <button class="pd-grip" type="button" aria-label="Move SO-1051">
+                          <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+                        </button>
+                      </li>
+                      <li class="pd-kanban-empty">No cards</li>
+                    </ul>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <dialog class="pd-dialog pd-command" id="palette" closedby="any" aria-label="Commands">
+      <div class="pd-command-head">
+        <span data-icon="search" aria-hidden="true" class="pd-icon"></span
+        ><input
+          class="pd-command-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-label="Search pages and actions"
+          placeholder="Search pages and actions"
+          autocomplete="off"
+          spellcheck="false"
+        /><kbd class="pd-kbd">Esc</kbd>
+      </div>
+      <p class="pd-command-empty" role="status" hidden>No page or action with that name</p>
+      <div class="pd-command-list" id="palette-list" role="listbox" aria-label="Commands">
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-0">
+          <div class="pd-menu-label" id="palette-group-0">Pages</div>
+          <a class="pd-command-item" role="option" tabindex="-1" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Home</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Orders</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Products</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Quotations</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Inbox</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Library</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Workspace</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Settings</span></a
+          >
+        </div>
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-1">
+          <div class="pd-menu-label" id="palette-group-1">Actions</div>
+          <a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="offer price"
+            href="quotation.html"
+            ><span data-icon="plus" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">New quotation</span><kbd class="pd-kbd">N</kbd></a
+          ><a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="report chart"
+            href="dashboard.html"
+            ><span data-icon="chart-bar" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Sales of this month</span></a
+          >
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

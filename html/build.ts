@@ -75,15 +75,18 @@ async function drawing(name: string): Promise<string> {
     })
     .join("");
 }
-const picture = (inside: string, stroke = 2, colour = "#000") =>
-  `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${colour}' stroke-width='${stroke}' stroke-linecap='round' stroke-linejoin='round'>${inside}</svg>`
+const picture = (inside: string, stroke = 2, colour = "#000", fill = "none") =>
+  `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='${fill}' stroke='${colour}' stroke-width='${stroke}' stroke-linecap='round' stroke-linejoin='round'>${inside}</svg>`
     .replaceAll("#", "%23")
     .replaceAll("<", "%3C")
     .replaceAll(">", "%3E")}")`;
 
 async function icons() {
   const vars: Record<string, string> = {};
-  for (const n of ICONS) vars[`pd-i-${n}`] = picture(await drawing(n));
+  for (const n of ICONS)
+    vars[`pd-i-${n}`] = n.endsWith("-filled")
+      ? picture(await drawing(n), 0, "#000", "#000")
+      : picture(await drawing(n));
   vars["pd-i-tick"] = picture(await drawing("check"), 2.6);
   vars["pd-i-tick-small"] = picture(await drawing("check"), 3.2);
   vars["pd-i-minus-small"] = picture(await drawing("minus"), 3.2);
@@ -148,6 +151,11 @@ function screens() {
 /** What comes ready as plain HTML in docs/, for PHP and Blade and for who wants a file. */
 function loaders() {
   cpSync(join(HERE, "../docs/loaders"), join(OUT, "loaders"), { recursive: true });
+  // The whole loading screens, which tools/loading.ts writes beside the React ones.
+  mkdirSync(join(OUT, "loading"), { recursive: true });
+  const blocks = join(HERE, "../registry/paradise/blocks");
+  for (const id of readdirSync(blocks).filter((d) => d.startsWith("loading-")))
+    copyFileSync(join(blocks, id, `${id}.html`), join(OUT, `loading/${id.slice(8)}.html`));
 }
 const part = (f: string) => readFileSync(join(HERE, "src", f), "utf8").trim();
 const ORDER = ["popup.css"];

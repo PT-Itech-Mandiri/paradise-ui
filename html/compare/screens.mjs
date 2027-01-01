@@ -49,7 +49,12 @@ for (const id of names)
             viewport: { width, height: 800 },
             reducedMotion: "reduce",
           });
-          await c.addInitScript((l) => localStorage.setItem("paradise-look", JSON.stringify(l)), {
+          // The React site keeps its look under another name than paradise.js does.
+          const keep = (l) => {
+            for (const key of ["paradise-look", "paradise-ui"])
+              localStorage.setItem(key, JSON.stringify(l));
+          };
+          await c.addInitScript(keep, {
             style,
             accent: "red",
             density: null,
