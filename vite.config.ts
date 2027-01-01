@@ -18,6 +18,7 @@ export default defineConfig({
       "tokens",
       "docs/loaders",
       "registry/paradise/ui/loader-*.tsx",
+      "native/registry/paradise/ui/loader-{dots,fitting,gauge,kawung,loop,nut,wheel}.tsx",
       "registry/paradise/blocks/loading-*",
       "registry/paradise/assets",
       "cli/starters/*/files",

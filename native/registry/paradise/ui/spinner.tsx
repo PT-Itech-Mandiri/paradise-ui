@@ -71,6 +71,8 @@ export type Drawn = {
   round: (ms: number) => number;
   base: string;
   lead: string;
+  /** `tone="theme"`: a drawing with more than two colours takes its own. */
+  themed: boolean;
   still: boolean;
 };
 /** Without movement it stays as drawn and only breathes. */
@@ -120,6 +122,7 @@ export function Loader({
           round: (ms) => ms / speed,
           base: tone === "theme" ? t.colors.mutedForeground : text,
           lead: tone === "theme" ? t.colors.primary : text,
+          themed: tone === "theme",
           still: t.still,
         })}
       </Animated.View>
