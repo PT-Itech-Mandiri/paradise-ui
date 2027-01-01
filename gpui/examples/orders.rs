@@ -58,7 +58,7 @@ fn draw(to: &str, styles: &str) {
     // "New order" is the last button in the head of the page.
     s.press(990., 124.);
     assert!(s.cx.update(|cx| dialog.read(cx).is_open()), "the button opens the dialog");
-    s.keys("tab");
+    s.settle(4);
     s.keys("enter");
     assert!(s.cx.update(|cx| dialog.read(cx).is_open()), "it stays open without a customer");
     s.save("orders-dialog");

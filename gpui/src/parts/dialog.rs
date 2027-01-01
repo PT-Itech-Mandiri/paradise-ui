@@ -3,7 +3,7 @@ use crate::{ButtonSize, Icon, IconButton, Theme};
 use gpui::prelude::*;
 use gpui::{AnyElement, App, Context, ElementId, Entity, EntityId, FocusHandle, Focusable, FontWeight, Global, Pixels, SharedString, Window, div, px, rgba};
 use gpui_base::motion::PresencePhase;
-use gpui_base::{Presence, transition};
+use gpui_base::{ElementExt as _, Presence, transition};
 use std::rc::Rc;
 
 /// The dialogs that are open, the last one on top.
@@ -14,6 +14,8 @@ impl Global for Stack {}
 /// Whether a [`Dialog`] is open. Keep it in your view: `cx.new(DialogState::new)`.
 pub struct DialogState {
     open: bool,
+    /// Just opened: the first control in it still has to get the keys.
+    fresh: bool,
     focus: FocusHandle,
     back: Option<FocusHandle>,
 }
@@ -21,16 +23,17 @@ impl DialogState {
     pub fn new(cx: &mut Context<Self>) -> Self {
         let id = cx.entity_id();
         cx.on_release(move |_, cx| leave(id, cx)).detach();
-        Self { open: false, focus: cx.focus_handle(), back: None }
+        Self { open: false, fresh: false, focus: cx.focus_handle(), back: None }
     }
     pub fn is_open(&self) -> bool {
         self.open
     }
+    /// Opens it, with the keys in its first control, as on the web. To start somewhere else, focus that after this.
     pub fn open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.open {
             return;
         }
-        self.open = true;
+        (self.open, self.fresh) = (true, true);
         self.back = window.focused(cx);
         self.focus.focus(window, cx);
         let id = cx.entity_id();
@@ -132,9 +135,9 @@ impl RenderOnce for Dialog {
         let (c, m, s) = (&t.colours, &t.metrics, &t.shape);
         let id = self.state.entity_id();
         let key = ElementId::from(("dialog", id));
-        let (open, focus) = {
+        let (open, fresh, focus) = {
             let d = self.state.read(cx);
-            (d.open, d.focus.clone())
+            (d.open, d.fresh, d.focus.clone())
         };
         let come = if open { t.boxed() } else { t.out() };
         let at = Presence::new((key.clone(), "come"), open).transition(come).sample(window, cx);
@@ -234,6 +237,18 @@ impl RenderOnce for Dialog {
             .when(dim > 0., |d| {
                 d.child(div().absolute().inset(-s.bw_pop).rounded(s.r_box).occlude().bg(gpui::Hsla::from(shade).opacity(dim)))
             });
+        // Its controls can be found only once they have been drawn.
+        let popup = popup.when(fresh, |d| {
+            let (state, focus) = (self.state.clone(), focus.clone());
+            d.on_prepaint(move |_, window, _| {
+                window.on_next_frame(move |window, cx| {
+                    let first = state.update(cx, |d, _| std::mem::take(&mut d.fresh) && d.open);
+                    if first && focus.is_focused(window) {
+                        window.focus_next(cx);
+                    }
+                })
+            })
+        });
         let backdrop = div().size_full().when(index == 0 || leaving, |d| {
             // Only the first one makes the page dark. The next one makes the dialog behind it dark.
             d.bg(gpui::Hsla::from(shade).opacity(if index == 0 { at.progress } else { 0. }))

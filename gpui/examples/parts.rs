@@ -632,11 +632,11 @@ fn main() {
     let ask = m.part("work-dialog", (640., 330.), |window, cx| cx.new(|cx| Ask::new(window, cx)), |s| {
         s.keys("tab enter");
         s.settle(12);
-        s.keys("tab");
-        s.keys("enter");
+        s.keys("x enter");
         s.settle(8);
     });
     is("Enter in the field closes the dialog", m.cx.update(|cx| ask.read(cx).dialog.read(cx).is_open()), false);
+    is("the keys are in its first field at once", m.cx.update(|cx| ask.read(cx).name.read(cx).value().to_string()), "Acme Refineryx".into());
     let ask = m.part("work-dialog-escape", (640., 330.), |window, cx| cx.new(|cx| Ask::new(window, cx)), |s| {
         s.press(80., 48.);
         s.keys("escape");

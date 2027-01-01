@@ -17,11 +17,13 @@ with Screen(out, 95, desktop=True) as s:
     time.sleep(1)
     now = s.picture("app-dialog")
     s.said("New order opens its dialog", sum(s.dot(now, 700, 750)) < sum(s.dot(raw, 700, 750)) * 0.8, str(s.dot(now, 700, 750)))
-    for one in ("Tab", *"acme", "Return"):
+    # The keys are in the first field already.
+    for one in (*"acme", "Return"):
         s.key(one)
     time.sleep(1.2)
     now = s.picture("app-saved")
-    s.said("Enter saves it and closes the dialog", s.dot(now, 700, 750) == s.dot(raw, 700, 750), str(s.dot(now, 700, 750)))
+    line = lambda raw: raw[434 * 1280 * 3:435 * 1280 * 3]  # the first line of the table
+    s.said("Enter saves it and closes the dialog", s.dot(now, 700, 750) == s.dot(raw, 700, 750) and line(now) != line(raw), str(s.dot(now, 700, 750)))
     # The second line of the menu.
     s.press(170, 214)
     time.sleep(0.8)
