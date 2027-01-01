@@ -1,0 +1,118 @@
+/*
+ * One day, or from and to (data-range): <div class="pd-date"> over one or two <input type="date">. Without script those fields
+ * are what shows. With it they keep the values and a button opens the calendar.
+ */
+.pd-date {
+  position: relative;
+  min-width: 0;
+  &:not([data-ready])[data-range] {
+    display: flex;
+    gap: 0.5rem;
+  }
+  &[data-ready] > input {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.pd-date-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  height: var(--h-md);
+  margin: 0;
+  padding: 0 var(--pad-field);
+  border: solid var(--input);
+  border-width: var(--bw-field);
+  border-radius: var(--r-field);
+  background: var(--pick);
+  box-shadow: var(--sh-pick);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--fs-control);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: var(--m-fast) cubic-bezier(0.4, 0, 0.2, 1);
+  transition-property: background-color, border-color;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      border-color: color-mix(in oklab, var(--foreground) 70%, transparent);
+    }
+  }
+  &[aria-expanded="true"] {
+    border-color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.5rem;
+    font-size: 1rem;
+  }
+  & > .pd-icon {
+    color: var(--muted-foreground);
+  }
+}
+.pd-date-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  &[data-none] {
+    color: var(--muted-foreground);
+  }
+}
+.pd-popover.pd-date-pop {
+  --_gap: 6px;
+  width: max-content;
+  padding: 0.75rem;
+  &[data-range]:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    @media (width >= 40rem) {
+      flex-direction: row;
+    }
+  }
+}
+.pd-date-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  /* Beside the days they stand under each other; over them they wrap in the width of the days. */
+  max-width: calc(var(--h-sm) * 7 + 2rem);
+  & > .pd-button {
+    justify-content: flex-start;
+  }
+  @media (width >= 40rem) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding-right: 0.75rem;
+    border-right: 1px solid var(--border);
+  }
+  & > .pd-date-clear {
+    --_ink: var(--muted-foreground);
+    @media (width >= 40rem) {
+      margin-top: auto;
+    }
+  }
+}

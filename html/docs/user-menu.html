@@ -1,0 +1,52 @@
+<button
+  class="pd-button pd-user-menu"
+  type="button"
+  data-variant="ghost"
+  data-size="icon"
+  id="account-button"
+  popovertarget="account"
+  aria-haspopup="menu"
+  aria-expanded="false"
+  aria-label="SU, account of Sample User"
+>
+  <span
+    class="pd-avatar"
+    role="img"
+    aria-label="Sample User, online"
+    data-tone="2"
+    data-size="sm"
+    data-status="online"
+  >
+    <span class="pd-avatar-letters" aria-hidden="true">SU</span>
+  </span>
+</button>
+<div
+  class="pd-menu pd-user-popup"
+  id="account"
+  popover
+  role="menu"
+  tabindex="-1"
+  aria-labelledby="account-button"
+  data-align="start"
+>
+  <div role="group" aria-labelledby="account-who">
+    <div class="pd-menu-label pd-user" id="account-who">
+      <span class="pd-user-name">Sample User</span>
+      <span class="pd-user-email">user@example.com</span>
+    </div>
+  </div>
+  <hr class="pd-menu-line" role="separator" />
+  <button class="pd-menu-item" type="button" role="menuitem" tabindex="-1">
+    <span class="pd-icon" data-icon="user" aria-hidden="true"></span>
+    Profile
+  </button>
+  <button class="pd-menu-item" type="button" role="menuitem" tabindex="-1">
+    <span class="pd-icon" data-icon="settings" aria-hidden="true"></span>
+    Settings
+  </button>
+  <hr class="pd-menu-line" role="separator" />
+  <button class="pd-menu-item" type="button" role="menuitem" tabindex="-1">
+    <span class="pd-icon" data-icon="logout" aria-hidden="true"></span>
+    Sign out
+  </button>
+</div>

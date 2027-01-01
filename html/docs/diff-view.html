@@ -1,0 +1,24 @@
+<div style="width: 100%; max-width: 48rem" class="pd-diff-view" data-view="unified">
+  <div class="pd-diff-head"><span class="pd-diff-name">total.js</span></div>
+  <pre class="pd-diff-before" aria-label="Before">
+export function total(rows) {
+  let sum = 0;
+  for (const row of rows) {
+    sum += row.count;
+  }
+  return sum;
+}
+
+export const name = &quot;first draft&quot;;</pre>
+  <pre class="pd-diff-after" aria-label="After">
+export function total(rows) {
+  let sum = 0;
+  for (const row of rows) {
+    sum += row.count ?? 0;
+  }
+  return sum;
+}
+
+export const name = &quot;second draft&quot;;
+export const done = true;</pre>
+</div>

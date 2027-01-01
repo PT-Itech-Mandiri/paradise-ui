@@ -39,6 +39,10 @@
   let keys = false;
   on("keydown", () => (keys = true), true);
   on("pointerdown", () => (keys = false), true);
+  // What the modules in src/js add to: [selector, run] for parts that come, attributes to watch, and what Paradise offers.
+  const SET = [];
+  const WATCH = [];
+  const api = {};
 
   // ---- The look: data-style, data-accent, data-density and .dark on <html>, kept under the name the React parts use
   const KEY = "paradise-look";
@@ -1427,7 +1431,7 @@
       const s = mouse && field(e);
       if (s) openList(s);
       const line = up(e, ".pd-option");
-      if (line && !off(line)) choose(line);
+      if (line && list?.contains(line) && !off(line)) choose(line);
     });
     on("keydown", (e) => {
       const s = field(e);
@@ -1452,8 +1456,10 @@
     });
   }
 
+  // @modules
+
   // ---- Putting names and roles on what is there, and on what comes later
-  const SET = [
+  SET.push(
     [DIALOG, setDialog],
     [".pd-menu[id]", setMenu],
     [
@@ -1472,7 +1478,7 @@
     ["[data-tip]", setTip],
     ["input[data-all]", setAll],
     [ROOM, setRoom],
-  ];
+  );
   const ALL = SET.map(([what]) => what).join(",");
   const set = (el) => {
     for (const [what, run] of SET) if (el.matches(what)) run(el);
@@ -1514,6 +1520,7 @@
         "aria-invalid",
         "aria-current",
         "aria-valuenow",
+        ...WATCH,
       ],
     });
   }
@@ -1539,5 +1546,5 @@
   addEventListener("pd:close", (e) => close(e.detail?.id));
   addEventListener("pd:toast", (e) => toast(e.detail));
 
-  window.Paradise = { open, close, look, wearing, toast, pages, words };
+  window.Paradise = { open, close, look, wearing, toast, pages, words, ...api };
 })();

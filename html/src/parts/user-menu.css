@@ -1,0 +1,28 @@
+/* A face that opens a menu: <button class="pd-button pd-user-menu" popovertarget="x"> and <div class="pd-menu pd-user-popup">. */
+.pd-button.pd-user-menu {
+  border-radius: 50%;
+  /* A button cuts long words off; the dot of the face is no word. */
+  & > .pd-avatar {
+    overflow: visible;
+  }
+}
+.pd-menu.pd-user-popup {
+  min-width: 14rem;
+}
+.pd-menu-label.pd-user {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  & > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.pd-user-name {
+  color: var(--popover-foreground);
+  font-size: var(--fs-control);
+}
+.pd-user-email {
+  font-weight: 400;
+}

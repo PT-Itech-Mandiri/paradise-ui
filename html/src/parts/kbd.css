@@ -1,0 +1,23 @@
+/* A key: <kbd class="pd-kbd">Esc</kbd>. Keys pressed together stand in <span class="pd-kbd-group">. */
+.pd-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.25rem;
+  min-width: 1.25rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--edge);
+  border-bottom-width: 2px;
+  border-radius: min(var(--r-item), 5px);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+.pd-kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}

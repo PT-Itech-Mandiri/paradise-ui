@@ -175,7 +175,12 @@ for (const [, before, list] of css
   if (list?.includes(",") && list.split(",").some((s) => !/::(picker|checkmark)/.test(s)))
     throw new Error(`Old browsers drop this whole rule: ${before}${list}`);
 writeFileSync(join(OUT, "paradise.css"), `${css}\n`);
-const js = `${head}\n${part("paradise.js")}\n`;
+// The core, with each file of src/js in a block of its own where it says @modules: one scope for the helpers, none for names.
+const modules = readdirSync(join(HERE, "src/js"))
+  .sort()
+  .map((f) => `  // ==== ${f}\n  {\n${part(`js/${f}`)}\n  }`)
+  .join("\n");
+const js = `${head}\n${part("paradise.js").replace("  // @modules", () => modules)}\n`;
 writeFileSync(join(OUT, "paradise.js"), js);
 copyFileSync(join(HERE, "src/paradise.d.ts"), join(OUT, "paradise.d.ts"));
 const size = (s: string) =>

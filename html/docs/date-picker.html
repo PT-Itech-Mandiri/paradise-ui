@@ -1,0 +1,21 @@
+<div style="display: flex; flex-wrap: wrap; gap: 1rem">
+  <div class="pd-field" style="width: 12rem">
+    <label class="pd-label" for="deliver">Deliver on</label>
+    <div class="pd-date">
+      <input class="pd-input" type="date" id="deliver" name="deliver" value="2027-01-14" />
+    </div>
+  </div>
+  <div class="pd-field" style="width: 18rem">
+    <label class="pd-label" for="orders-from">Orders between</label>
+    <div class="pd-date" data-range>
+      <input
+        class="pd-input"
+        type="date"
+        id="orders-from"
+        name="orders[from]"
+        aria-label="Orders between, from"
+      />
+      <input class="pd-input" type="date" name="orders[to]" aria-label="Orders between, to" />
+    </div>
+  </div>
+</div>

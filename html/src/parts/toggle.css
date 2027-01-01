@@ -1,0 +1,77 @@
+/* On or off, such as bold in an editor: <button type="button" class="pd-toggle" aria-pressed="false">. data-size: sm. */
+.pd-toggle {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: var(--h-md);
+  height: var(--h-md);
+  margin: 0;
+  padding: 0 0.625rem;
+  border: var(--bw-control) solid transparent;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--fs-control);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: var(--m-fast) var(--ease);
+  transition-property:
+    background-color, border-color, color, box-shadow, translate, scale, opacity, filter;
+  &[data-size="sm"] {
+    min-width: var(--h-sm);
+    height: var(--h-sm);
+    padding-inline: 0.5rem;
+  }
+  & > :is(svg, .pd-icon) {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    pointer-events: none;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+  }
+  &[aria-pressed="true"] {
+    border-color: var(--link);
+    background: var(--accent);
+    box-shadow: var(--sh-well);
+    color: var(--link);
+  }
+  &:active:not(:disabled) {
+    translate: var(--m-press-shift) var(--m-press-drop);
+    scale: var(--m-press-scale);
+    filter: brightness(var(--press-tone));
+    transition-duration: var(--m-press);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      min-width: 2.75rem;
+      height: 100%;
+      min-height: 2.75rem;
+      translate: -50% -50%;
+    }
+  }
+}

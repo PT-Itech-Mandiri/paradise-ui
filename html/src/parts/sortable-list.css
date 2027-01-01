@@ -1,0 +1,74 @@
+/*
+ * Lines put in order: <div class="pd-sortable"><ul data-sort-lane="list"> of <li class="pd-sortable-item" data-sort-item="id">,
+ * each with a .pd-grip. data-size="10" shows numbered pages. The grip, the copy that goes with the pointer and the looks of
+ * what is held are shared with the board, the tiles, the rows of a table and the column chooser.
+ */
+.pd-sortable {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  & > ul {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+.pd-sortable-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem 0.5rem 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: min(var(--r-control), 14px);
+  background: var(--card);
+  color: var(--card-foreground);
+  font-size: var(--fs-control);
+  cursor: grab;
+  user-select: none;
+  & > .pd-sort-body {
+    flex: 1;
+    min-width: 0;
+  }
+}
+[data-disabled] .pd-sortable-item {
+  cursor: default;
+}
+/* Without script there is nothing to move a thing with. */
+:is(.pd-sortable, .pd-kanban, .pd-bento, .pd-editable):not([data-ready]) .pd-grip {
+  visibility: hidden;
+}
+[data-sort-item][data-held="key"] {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+[data-sort-item][data-held="pointer"] {
+  opacity: 0.35;
+}
+[data-sort-item][data-settling] {
+  opacity: 0;
+}
+/* The copy under the pointer: in the top layer, so no scroll box cuts it off. */
+.pd-sort-ghost {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 9999;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: var(--card);
+  box-shadow: var(--sh-pop);
+  color: var(--card-foreground);
+  pointer-events: none;
+  /* A list that it stands in does not lay it out. */
+  & > * {
+    list-style: none;
+  }
+}

@@ -1,0 +1,106 @@
+/*
+ * Which columns a table shows, and in what order: <div class="pd-column-chooser" data-for="the-table"> with a <ul> of <li
+ * data-column="id">, each with a .pd-grip, a checkbox and its <label>. The script moves the lines and the columns.
+ */
+.pd-column-chooser {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  color: var(--popover-foreground);
+  & > ul {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Also the copy that goes with the pointer. */
+  & li[data-column] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.5rem 0.75rem 0.5rem 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: min(var(--r-control), 14px);
+    background: var(--card);
+    color: var(--card-foreground);
+    font-size: var(--fs-control);
+    cursor: grab;
+    user-select: none;
+  }
+  &[data-disabled] > ul > li {
+    cursor: default;
+  }
+  /* Without script there is nothing to move a line with. */
+  &:not([data-ready]) .pd-grip {
+    visibility: hidden;
+  }
+}
+.pd-grip {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-item);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: grab;
+  touch-action: none;
+  &:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+  & > .pd-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 2.75rem;
+      height: 2.75rem;
+      translate: -50% -50%;
+    }
+  }
+}
+.pd-column-line {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: 1.5rem;
+  & > .pd-checkbox[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  & > label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    cursor: pointer;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

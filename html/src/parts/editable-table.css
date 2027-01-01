@@ -1,0 +1,127 @@
+/*
+ * A table to work in: <div class="pd-editable" data-reorder> round the frame of a table, with one <tbody data-sort-lane> for
+ * each group. A cell to edit is <span class="pd-cell"><input class="pd-cell-input">: without script that field is the cell,
+ * with it a button shows the value and the field comes when it is pressed.
+ */
+.pd-editable {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  & .pd-table > thead > tr > th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+  }
+  & .pd-table > tbody > tr[data-sort-item] {
+    background: var(--card);
+    &:hover {
+      background: var(--accent);
+    }
+    & > :first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: inherit;
+      white-space: nowrap;
+    }
+  }
+  & > .pd-pagination {
+    padding: 0.625rem var(--box-x);
+    border-top: 1px solid var(--border);
+  }
+}
+.pd-table > tbody > tr.pd-editable-group > th {
+  height: auto;
+  padding: 0.375rem var(--box-x);
+  border-bottom-width: 1px;
+  background: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-align: start;
+  & > span {
+    position: sticky;
+    left: var(--box-x);
+  }
+  & .pd-editable-count {
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+}
+.pd-table > tbody > tr.pd-editable-empty > td {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+.pd-editable-first {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  & > .pd-grip {
+    margin-left: -0.375rem;
+  }
+}
+.pd-cell {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.pd-cell-button,
+.pd-cell-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 1.75rem;
+  margin: 0;
+  padding: 0 0.375rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-item);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  [data-align="end"] & {
+    text-align: end;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+.pd-cell-button {
+  cursor: text;
+  white-space: nowrap;
+  &:hover {
+    border-color: var(--input);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .pd-cell[data-editing] > & {
+    visibility: hidden;
+  }
+}
+/* Without script. */
+.pd-cell-input {
+  border-color: var(--input);
+  background: var(--card);
+  color: var(--foreground);
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--destructive);
+    outline-color: var(--destructive);
+  }
+  @media (pointer: coarse) {
+    font-size: 1rem;
+  }
+  .pd-cell[data-editing] > & {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    min-height: 0;
+    outline: 2px solid var(--ring);
+    &[aria-invalid="true"] {
+      outline-color: var(--destructive);
+    }
+  }
+}

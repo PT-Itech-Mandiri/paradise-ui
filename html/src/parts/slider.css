@@ -1,0 +1,158 @@
+/*
+ * One thumb, or two for a range: <div class="pd-slider"> with one or two <input type="range">. --pd-lo and --pd-hi say from where
+ * to where the line is filled, each from 0 to 1. The script keeps them; write them yourself for the first picture.
+ */
+.pd-slider {
+  --_thumb: 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  &:has(input:disabled) {
+    opacity: 0.5;
+  }
+}
+.pd-slider-label {
+  color: var(--foreground);
+  font-size: var(--fs-control);
+  font-weight: 600;
+}
+.pd-slider-value {
+  grid-column: 2;
+  color: var(--muted-foreground);
+  font-size: var(--fs-control);
+  font-variant-numeric: tabular-nums;
+}
+.pd-slider-control {
+  position: relative;
+  grid-column: span 2;
+  height: 2rem;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  /* The line and what is filled of it. The middle of a thumb goes from half its width to as far before the end. */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 0.1875rem);
+    height: 0.375rem;
+    border-radius: var(--r-bar);
+  }
+  &::before {
+    inset-inline: 0;
+    background: color-mix(in oklab, var(--foreground) 18%, transparent);
+    box-shadow: var(--sh-well);
+  }
+  &::after {
+    inset-inline-start: 0;
+    width: calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * var(--pd-hi, 0));
+    background: var(--primary);
+  }
+  &:has(> input + input)::after {
+    inset-inline-start: calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * var(--pd-lo, 0));
+    width: calc((100% - var(--_thumb)) * (var(--pd-hi, 0) - var(--pd-lo, 0)));
+  }
+  @media (pointer: coarse) {
+    height: 2.75rem;
+  }
+}
+.pd-slider-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  &:disabled {
+    cursor: default;
+  }
+  &::-webkit-slider-runnable-track {
+    height: 100%;
+    background: transparent;
+  }
+  &::-moz-range-track {
+    background: transparent;
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--_thumb);
+    height: var(--knob-h);
+    margin-top: calc((2rem - var(--knob-h)) / 2);
+    border: var(--knob-line) solid var(--knob-edge);
+    border-radius: var(--knob-r);
+    background: var(--knob);
+    background-image: var(--knob-mark);
+    box-shadow: var(--sh-knob);
+    transition: scale var(--m-fast) cubic-bezier(0.4, 0, 0.2, 1);
+    @media (pointer: coarse) {
+      margin-top: calc((2.75rem - var(--knob-h)) / 2);
+    }
+  }
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--_thumb);
+    height: var(--knob-h);
+    border: var(--knob-line) solid var(--knob-edge);
+    border-radius: var(--knob-r);
+    background: var(--knob);
+    background-image: var(--knob-mark);
+    box-shadow: var(--sh-knob);
+    transition: scale var(--m-fast) cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  &::-webkit-slider-thumb:hover {
+    scale: 1.1;
+  }
+  &::-moz-range-thumb:hover {
+    scale: 1.1;
+  }
+  &:is(:active, [data-dragging])::-webkit-slider-thumb {
+    scale: 1.15;
+  }
+  &:is(:active, [data-dragging])::-moz-range-thumb {
+    scale: 1.15;
+  }
+  &:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  &:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+/* Of two, only the thumbs take the mouse; a press on the line moves the nearer one. */
+.pd-slider-input:has(~ .pd-slider-input),
+.pd-slider-input ~ .pd-slider-input {
+  pointer-events: none;
+  &::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+  &::-moz-range-thumb {
+    pointer-events: auto;
+  }
+}
+@media (scripting: none) {
+  .pd-slider-control::after {
+    display: none;
+  }
+  /* Without script nothing can move the nearer one, so each has a line of its own. */
+  .pd-slider-control:has(> input + input) {
+    height: auto;
+    &::before {
+      display: none;
+    }
+    & > .pd-slider-input {
+      position: static;
+      height: 2rem;
+      pointer-events: auto;
+      accent-color: var(--primary);
+      appearance: auto;
+    }
+  }
+}

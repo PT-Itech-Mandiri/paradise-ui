@@ -1,0 +1,19 @@
+<form method="get" style="display: grid; gap: 1rem; width: 100%; max-width: 28rem">
+  <div class="pd-field">
+    <label class="pd-label" for="summary-title">Title (change it to see the bar)</label>
+    <input class="pd-input" id="summary-title" name="title" type="text" value="Weekly summary" />
+    <p class="pd-error" id="summary-title-error"></p>
+  </div>
+  <div class="pd-save-bar" data-watch>
+    <div class="pd-save-bar-box">
+      <p class="pd-save-bar-text" aria-hidden="true"><span></span></p>
+      <div class="pd-save-bar-buttons">
+        <button class="pd-button pd-discard" type="reset" data-variant="ghost">Discard</button>
+        <button class="pd-button pd-save" type="submit" data-label="Save" data-retry="Try again">
+          Save
+        </button>
+      </div>
+    </div>
+    <span class="pd-sr-only" role="status"></span>
+  </div>
+</form>

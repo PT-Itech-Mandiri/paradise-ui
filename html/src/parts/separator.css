@@ -1,0 +1,33 @@
+/*
+ * A line: <hr class="pd-separator">. data-orientation="vertical" stands in a row. With a word in it:
+ * <div class="pd-separator-label"><hr class="pd-separator"><span>or</span><span class="pd-separator" aria-hidden="true"></span></div>
+ */
+.pd-separator {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--border);
+  color: inherit;
+  &[data-orientation="vertical"] {
+    align-self: stretch;
+    width: 1px;
+    height: auto;
+  }
+  @media (forced-colors: active) {
+    background: CanvasText;
+  }
+}
+.pd-separator-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  & > .pd-separator {
+    flex: 1;
+    width: auto;
+  }
+}

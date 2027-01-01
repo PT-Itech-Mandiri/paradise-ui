@@ -1,0 +1,10 @@
+/* The buttons of a form: over each other on a phone with the main one on top, at the right where there is room. */
+.pd-form-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+  @media (width >= 40rem) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

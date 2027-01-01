@@ -1,0 +1,144 @@
+/*
+ * What happened, by day: <section class="pd-notification-list" data-size="10">, and in it li.pd-notification with a time
+ * [datetime]. data-unread marks a line; the script groups, counts and pages.
+ */
+.pd-notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+.pd-notification-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.pd-notification-count {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.pd-notification-day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.pd-notification-date {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.pd-notification-items {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-field);
+  background: var(--card);
+  color: var(--card-foreground);
+  list-style: none;
+}
+.pd-notification {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-right: 0.375rem;
+  /* Not :first-child: the lines of other pages are hidden and stay in the list. */
+  & ~ &:not([hidden]) {
+    border-top: 1px solid var(--border);
+  }
+  &[hidden] + &:not([hidden]) {
+    border-top: 0;
+  }
+}
+.pd-notification-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: var(--h-row);
+  margin: 0;
+  padding: max(6px, calc(var(--pad-cell) * 0.6)) 0.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--m-fast);
+  .pd-notification[data-unread] > & {
+    background: var(--accent);
+  }
+  @media (hover: hover) {
+    &:hover {
+      background: var(--accent);
+    }
+  }
+  &:active {
+    background: var(--accent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+.pd-notification-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  & > .pd-icon {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+.pd-notification-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pd-notification-title {
+  font-size: calc(var(--fs-control) + 1px);
+  font-weight: 600;
+  line-height: 1.375;
+}
+.pd-notification-text {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+.pd-notification-time {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.pd-button.pd-notification-mark {
+  --_ink: var(--link);
+  .pd-notification:not([data-unread]) > & {
+    --_ink: var(--muted-foreground);
+  }
+}
+/* A ring, and filled while nobody read it. */
+.pd-button > .pd-notification-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  .pd-notification[data-unread] & {
+    background: currentColor;
+    @media (forced-colors: active) {
+      background: CanvasText;
+    }
+  }
+}

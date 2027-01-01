@@ -1,0 +1,142 @@
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem">
+  <button
+    class="pd-button"
+    type="button"
+    data-variant="outline"
+    popovertarget="cols-box"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+  >
+    <span class="pd-icon" data-icon="columns-3" aria-hidden="true"></span>
+    Columns
+  </button>
+  <div
+    class="pd-popover"
+    id="cols-box"
+    popover
+    role="dialog"
+    tabindex="-1"
+    aria-labelledby="cols-box-title"
+    data-align="start"
+  >
+    <h3 class="pd-popover-title" id="cols-box-title">Columns</h3>
+    <div class="pd-popover-text">
+      <div class="pd-column-chooser" id="cols" data-for="cols-table">
+        <ul aria-label="Columns">
+          <li data-column="task" data-locked>
+            <button class="pd-grip" type="button" aria-label="Move Task">
+              <span class="pd-icon" data-icon="grip-vertical" aria-hidden="true"></span>
+            </button>
+            <span class="pd-column-line">
+              <input
+                type="checkbox"
+                class="pd-checkbox"
+                id="cols-task"
+                name="columns[]"
+                value="task"
+                checked
+                disabled
+              />
+              <label for="cols-task">Task</label>
+            </span>
+            <input type="hidden" name="columns[]" value="task" />
+          </li>
+          <li data-column="owner">
+            <button class="pd-grip" type="button" aria-label="Move Owner">
+              <span class="pd-icon" data-icon="grip-vertical" aria-hidden="true"></span>
+            </button>
+            <span class="pd-column-line">
+              <input
+                type="checkbox"
+                class="pd-checkbox"
+                id="cols-owner"
+                name="columns[]"
+                value="owner"
+                checked
+              />
+              <label for="cols-owner">Owner</label>
+            </span>
+          </li>
+          <li data-column="due">
+            <button class="pd-grip" type="button" aria-label="Move Due date">
+              <span class="pd-icon" data-icon="grip-vertical" aria-hidden="true"></span>
+            </button>
+            <span class="pd-column-line">
+              <input
+                type="checkbox"
+                class="pd-checkbox"
+                id="cols-due"
+                name="columns[]"
+                value="due"
+                checked
+              />
+              <label for="cols-due">Due date</label>
+            </span>
+          </li>
+          <li data-column="status">
+            <button class="pd-grip" type="button" aria-label="Move Status">
+              <span class="pd-icon" data-icon="grip-vertical" aria-hidden="true"></span>
+            </button>
+            <span class="pd-column-line">
+              <input
+                type="checkbox"
+                class="pd-checkbox"
+                id="cols-status"
+                name="columns[]"
+                value="status"
+                checked
+              />
+              <label for="cols-status">Status</label>
+            </span>
+          </li>
+          <li data-column="notes">
+            <button class="pd-grip" type="button" aria-label="Move Notes">
+              <span class="pd-icon" data-icon="grip-vertical" aria-hidden="true"></span>
+            </button>
+            <span class="pd-column-line">
+              <input
+                type="checkbox"
+                class="pd-checkbox"
+                id="cols-notes"
+                name="columns[]"
+                value="notes"
+              />
+              <label for="cols-notes">Notes</label>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pd-table-frame">
+    <div class="pd-table-box" role="region" aria-label="Tasks" tabindex="0">
+      <table class="pd-table" id="cols-table" aria-label="Tasks">
+        <thead>
+          <tr>
+            <th scope="col" data-column="task">Task</th>
+            <th scope="col" data-column="owner">Owner</th>
+            <th scope="col" data-column="due">Due date</th>
+            <th scope="col" data-column="status">Status</th>
+            <th scope="col" data-column="notes" hidden>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-column="task">Check the valves</td>
+            <td data-column="owner">Ana Example</td>
+            <td data-column="due">Monday</td>
+            <td data-column="status">Open</td>
+            <td data-column="notes" hidden>Second floor</td>
+          </tr>
+          <tr>
+            <td data-column="task">Order gaskets</td>
+            <td data-column="owner">Sam Sample</td>
+            <td data-column="due">Friday</td>
+            <td data-column="status">Done</td>
+            <td data-column="notes" hidden></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

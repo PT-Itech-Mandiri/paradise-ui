@@ -38,6 +38,29 @@ interface Paradise {
       go?: (page: number) => void;
     },
   ): void;
+  /** The errors of a server, or of your own check, on the fields with these names. A name left out is right again. */
+  errors(form: string | HTMLFormElement, all?: Record<string, string>): void;
+  /** The state of a save bar, by its id or itself, and other words for it. */
+  saveBar(
+    what: string | Element,
+    state: "clean" | "unsaved" | "saving" | "saved" | "failed",
+    message?: string,
+  ): void;
+  /** Opens a lightbox, by its id or itself, at one of its items. */
+  lightbox(what: string | Element, index?: number): void;
+  /** Adds a job to an upload dock, or changes the one with this id. Only a name brings a new one. */
+  upload(
+    dock: string | Element,
+    job: {
+      id: string;
+      name?: string;
+      status?: "queued" | "running" | "done" | "error";
+      progress?: number | null;
+      note?: string | null;
+      error?: string | null;
+    },
+  ): void;
+  removeUpload(dock: string | Element, id: string): void;
   /** The words of the script, to translate. */
   words: Record<string, unknown>;
 }

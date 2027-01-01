@@ -1,0 +1,57 @@
+/*
+ * How full something is: <div class="pd-meter" role="meter" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"
+ * style="--pd-value: 64"> with a label, the value and a track. data-tone: success, warning, destructive.
+ */
+.pd-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.375rem 0.75rem;
+}
+.pd-meter-label {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-meter-value {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.pd-meter-track {
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--r-bar);
+  background: color-mix(in oklab, var(--foreground) 13%, transparent);
+  box-shadow: var(--sh-well);
+  &::before {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: var(--r-bar);
+    background: var(--primary);
+    translate: calc((var(--pd-value, 0) - 100) * 1%);
+    transition:
+      translate var(--m-box) var(--ease-glide),
+      background-color var(--m-box) var(--ease-glide);
+  }
+  .pd-meter[data-tone="success"] > &::before {
+    background: var(--success);
+  }
+  .pd-meter[data-tone="warning"] > &::before {
+    background: var(--warning);
+  }
+  .pd-meter[data-tone="destructive"] > &::before {
+    background: var(--destructive);
+  }
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+    &::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}

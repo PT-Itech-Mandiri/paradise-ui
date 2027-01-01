@@ -1,0 +1,140 @@
+/*
+ * The places of an app at the foot of a phone: <nav class="pd-bottom-bar" aria-label="Main"> with a .pd-bottom-bar-row of
+ * .pd-bottom-bar-item. aria-current="page" marks where you are. data-fixed="false" leaves it where you put it.
+ */
+.pd-bottom-bar {
+  --ring: var(--sidebar-ring);
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 0;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border-top: 1px solid var(--sidebar-border);
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  &[data-fixed="false"] {
+    position: static;
+  }
+}
+.pd-bottom-bar-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  &[data-glides]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--pd-w);
+    height: var(--pd-h);
+    border-radius: min(var(--r-control), 12px);
+    background: var(--sidebar-primary);
+    translate: var(--pd-x) var(--pd-y);
+    pointer-events: none;
+    transition: var(--m-glide) var(--ease-mark);
+    transition-property: translate, width, height;
+  }
+  &[data-still]::before {
+    transition-duration: 0s;
+  }
+}
+.pd-bottom-bar-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: min(var(--r-control), 12px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--m-fast) var(--ease);
+  transition-property:
+    background-color, border-color, color, box-shadow, translate, scale, opacity, filter;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    &:hover:not([aria-current="page"]) {
+      background: var(--sidebar-accent);
+      color: var(--sidebar-accent-foreground);
+    }
+  }
+  &:active {
+    translate: var(--m-press-shift) var(--m-press-drop);
+    scale: var(--m-press-scale);
+    filter: brightness(var(--press-tone));
+    transition-duration: var(--m-press);
+  }
+  &[aria-current="page"] {
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
+    font-weight: 700;
+    &:focus-visible {
+      outline-color: var(--sidebar-primary-foreground);
+    }
+  }
+  [data-glides] > &[aria-current="page"] {
+    background: transparent;
+  }
+}
+.pd-bottom-bar-icon {
+  position: relative;
+  display: flex;
+  & > :is(svg, .pd-icon) {
+    flex-shrink: 0;
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+.pd-bottom-bar-count {
+  position: absolute;
+  top: -0.5rem;
+  left: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.pd-bottom-bar-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-small);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* As tall as the bar, for the end of the page. */
+.pd-bottom-bar-space {
+  flex-shrink: 0;
+  height: calc(4.25rem + env(safe-area-inset-bottom));
+}
+@media (forced-colors: active) {
+  .pd-bottom-bar-item[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

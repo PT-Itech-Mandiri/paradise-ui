@@ -167,7 +167,7 @@ test("in Laravel a part brings the components it writes, and one somebody change
   process.exitCode = 0;
   expect(text(c, "resources/views/layouts/app.blade.php")).toContain("<x-pd.head />");
   expect(files).not.toContain("resources/views/mail/order.blade.php");
-  await expect(async () => s.add?.(c, ["calendar"])).rejects.toThrow(/no part "calendar"/);
+  await expect(async () => s.add?.(c, ["abacus"])).rejects.toThrow(/no part "abacus"/);
 });
 test("knows what a page without React is made with", () => {
   const at = (files: Record<string, string>) => frameworkAt(app("html", files).root)?.id;

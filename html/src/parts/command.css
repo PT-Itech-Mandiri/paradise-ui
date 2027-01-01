@@ -1,0 +1,119 @@
+/*
+ * Every page and action from the keyboard: <dialog class="pd-dialog pd-command" id="x">, opened by commandfor or Ctrl K.
+ * It opens without a movement. data-hotkey="off" leaves Ctrl K alone.
+ */
+.pd-dialog.pd-command {
+  top: min(16vh, 9rem);
+  bottom: auto;
+  max-width: 36rem;
+  max-height: min(70dvh, 30rem);
+  margin: 0 auto;
+  overflow: hidden;
+  scale: 1;
+  transition: none;
+  &[open] {
+    translate: none;
+  }
+  &::backdrop {
+    transition: none;
+  }
+}
+.pd-command-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3.5rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border);
+  & > .pd-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+}
+.pd-command-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+}
+.pd-command-empty {
+  margin: 0;
+  padding: 2.5rem 1rem;
+  color: var(--muted-foreground);
+  font-size: var(--fs-control);
+  text-align: center;
+}
+.pd-command-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 0.5rem;
+  &[data-empty] {
+    padding: 0;
+  }
+}
+.pd-command-group:not(:last-child) {
+  margin-bottom: 0.25rem;
+}
+.pd-command-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: var(--h-item);
+  margin: 0;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-radius: var(--r-item);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-control);
+  text-align: left;
+  text-decoration: none;
+  cursor: default;
+  user-select: none;
+  outline: none;
+  &[data-highlighted] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  & > :is(svg, .pd-icon) {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+  @media (forced-colors: active) {
+    &[data-highlighted] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+.pd-command-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

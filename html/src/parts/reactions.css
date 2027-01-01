@@ -1,0 +1,42 @@
+/*
+ * What people think of something: <div class="pd-reactions" role="group">, a button.pd-reaction for each one and a
+ * .pd-reaction-add that opens a popover of .pd-reaction-choice. aria-pressed says that one is yours.
+ */
+.pd-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.pd-button.pd-reaction {
+  padding-inline: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  &[data-moving] {
+    min-width: 0;
+    overflow: clip;
+  }
+}
+.pd-button:is(.pd-reaction, .pd-reaction-choice)[aria-pressed="true"] {
+  --_line: var(--link);
+  --_ink: var(--link);
+  background: var(--accent);
+}
+.pd-reaction-count {
+  display: inline-block;
+}
+.pd-button.pd-reaction-add {
+  --_ink: var(--muted-foreground);
+}
+.pd-popover.pd-reaction-picker {
+  width: auto;
+  padding: 0.5rem;
+}
+.pd-reaction-grid {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 0.25rem;
+}
+.pd-button.pd-reaction-choice {
+  font-size: 1.125rem;
+}

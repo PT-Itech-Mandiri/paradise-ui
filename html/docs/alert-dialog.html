@@ -1,0 +1,46 @@
+<button
+  class="pd-button"
+  type="button"
+  data-variant="destructive"
+  commandfor="delete-order"
+  command="show-modal"
+>
+  Delete order
+</button>
+<dialog
+  class="pd-dialog pd-alert-dialog"
+  id="delete-order"
+  role="alertdialog"
+  closedby="closerequest"
+  aria-labelledby="delete-order-title"
+  aria-describedby="delete-order-text"
+  data-danger
+>
+  <div class="pd-alert-dialog-head">
+    <span class="pd-alert-dialog-icon" aria-hidden="true">
+      <span class="pd-icon" data-icon="trash"></span>
+    </span>
+    <div class="pd-alert-dialog-words">
+      <h2 class="pd-dialog-title" id="delete-order-title">Delete SO-1042?</h2>
+      <div class="pd-dialog-text" id="delete-order-text">
+        Its papers and remarks go with it. This cannot be undone.
+      </div>
+    </div>
+  </div>
+  <form method="dialog">
+    <div class="pd-dialog-footer">
+      <button
+        class="pd-button"
+        type="button"
+        data-variant="outline"
+        commandfor="delete-order"
+        command="close"
+      >
+        Cancel
+      </button>
+      <button class="pd-button" type="submit" data-variant="destructive" value="ok">
+        Delete order
+      </button>
+    </div>
+  </form>
+</dialog>

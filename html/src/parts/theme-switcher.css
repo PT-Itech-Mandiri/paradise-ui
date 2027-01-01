@@ -1,0 +1,110 @@
+/*
+ * Light, dark or as the computer has it: radios in a <div class="pd-theme-switcher" role="radiogroup">. data-size="sm" is lower,
+ * data-paint lets the page follow the choice. A mark goes from the last to the next.
+ */
+.pd-theme-switcher {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(min-content, 1fr);
+  width: fit-content;
+  height: var(--h-md);
+  padding: 3px;
+  border: var(--bw-control) solid var(--edge);
+  border-radius: calc(var(--r-control) + 1px);
+  background: var(--muted);
+  box-shadow: var(--sh-well);
+  &[data-size="sm"] {
+    height: var(--h-sm);
+  }
+  &:has(input:disabled):not(:has(input:enabled)) {
+    opacity: 0.5;
+  }
+  &[data-glides]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--pd-w);
+    height: var(--pd-h);
+    border-radius: calc(var(--r-control) - 3px);
+    background: var(--raise);
+    box-shadow:
+      var(--sh-key),
+      0 0 0 1px var(--edge);
+    translate: var(--pd-x) var(--pd-y);
+    pointer-events: none;
+    transition: var(--m-glide) var(--ease-mark);
+    transition-property: translate, width, height;
+  }
+  &[data-still]::before {
+    transition-duration: 0s;
+  }
+}
+.pd-theme {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0 0.75rem;
+  border-radius: calc(var(--r-control) - 3px);
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--m-fast);
+  &:hover,
+  &:active,
+  &:has(:checked) {
+    color: var(--foreground);
+  }
+  &:has(:checked) {
+    background: var(--card);
+  }
+  .pd-theme-switcher[data-glides] > &:has(:checked) {
+    background: transparent;
+  }
+  &:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  &:has(:disabled) {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  &:has(> .pd-sr-only:last-child) {
+    padding-inline: 0.5rem;
+  }
+  & > input {
+    position: absolute;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  & > :is(svg, .pd-icon) {
+    width: 1rem;
+    height: 1rem;
+  }
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 2.75rem;
+      translate: 0 -50%;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .pd-theme:has(:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

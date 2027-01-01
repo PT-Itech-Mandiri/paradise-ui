@@ -1,0 +1,69 @@
+<div style="display: flex; flex-wrap: wrap; gap: 1rem">
+  <div class="pd-field" style="width: 10rem">
+    <label class="pd-label" for="pieces">Pieces</label>
+    <div class="pd-number-field">
+      <button
+        type="button"
+        class="pd-number-step"
+        data-step="-1"
+        tabindex="-1"
+        aria-label="Decrease"
+      >
+        <span class="pd-icon" data-icon="minus" aria-hidden="true"></span>
+      </button>
+      <input
+        class="pd-number-input"
+        id="pieces"
+        name="pieces"
+        type="number"
+        inputmode="numeric"
+        value="12"
+        min="1"
+        max="99"
+      />
+      <button
+        type="button"
+        class="pd-number-step"
+        data-step="1"
+        tabindex="-1"
+        aria-label="Increase"
+      >
+        <span class="pd-icon" data-icon="plus" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="pd-field" style="width: 11rem">
+    <label class="pd-label" for="length">Length</label>
+    <div class="pd-number-field">
+      <button
+        type="button"
+        class="pd-number-step"
+        data-step="-1"
+        tabindex="-1"
+        aria-label="Decrease"
+      >
+        <span class="pd-icon" data-icon="minus" aria-hidden="true"></span>
+      </button>
+      <input
+        class="pd-number-input"
+        id="length"
+        name="length"
+        type="number"
+        inputmode="decimal"
+        value="6"
+        min="0"
+        step="0.5"
+      />
+      <span class="pd-number-unit" aria-hidden="true">m</span>
+      <button
+        type="button"
+        class="pd-number-step"
+        data-step="1"
+        tabindex="-1"
+        aria-label="Increase"
+      >
+        <span class="pd-icon" data-icon="plus" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</div>

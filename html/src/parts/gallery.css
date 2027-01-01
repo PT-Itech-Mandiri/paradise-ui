@@ -1,0 +1,85 @@
+/*
+ * Pictures and videos in a grid that open in a lightbox: <div class="pd-gallery" data-size="8" data-noun="drawings">. Each tile
+ * is a link to the file with data-pd-lightbox="<id of a .pd-lightbox>" and data-index, so without script it still opens.
+ */
+.pd-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+.pd-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  & > li {
+    min-width: 0;
+  }
+}
+.pd-gallery-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: var(--bw-control) solid var(--edge);
+  border-radius: var(--r-control);
+  background: var(--muted);
+  cursor: pointer;
+  outline: none;
+  transition: var(--m-fast) var(--ease);
+  transition-property: border-color, opacity, translate, scale, filter;
+  &:active {
+    translate: var(--m-press-shift) var(--m-press-drop);
+    scale: var(--m-press-scale);
+    filter: brightness(var(--press-tone));
+    transition-duration: var(--m-press);
+  }
+  &:hover {
+    filter: brightness(0.95);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  & > :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+}
+.pd-gallery-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: auto;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  &::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4v16a1 1 0 0 0 1.5.86l13-8a1 1 0 0 0 0-1.72l-13-8A1 1 0 0 0 6 4z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  @media (forced-colors: active) {
+    &::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}

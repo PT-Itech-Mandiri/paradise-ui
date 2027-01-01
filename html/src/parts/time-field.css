@@ -1,0 +1,13 @@
+/* Hours and minutes: an input group with a clock, the browser's own <input type="time"> and maybe a zone behind it. */
+.pd-input-group.pd-time {
+  width: 10rem;
+  & > input {
+    font-variant-numeric: tabular-nums;
+    &::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+  }
+}
+.pd-input-group.pd-time > .pd-time-zone {
+  font-size: var(--fs-small);
+}

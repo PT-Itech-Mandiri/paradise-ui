@@ -1,0 +1,23 @@
+<div class="pd-field" style="width: 100%; max-width: 24rem">
+  <label class="pd-label" for="subject">Subject</label>
+  <div class="pd-autocomplete" data-on-click>
+    <div class="pd-combo">
+      <input
+        type="text"
+        id="subject"
+        name="subject"
+        placeholder="Your own words, or one of these"
+        list="subject-list"
+        autocomplete="off"
+      />
+      <button type="button" tabindex="-1" class="pd-combo-clear" aria-label="Clear">
+        <span class="pd-icon" data-icon="x" aria-hidden="true"></span>
+      </button>
+    </div>
+    <datalist id="subject-list">
+      <option value="Pipe for the yearly stop"></option>
+      <option value="Flanges for line 2"></option>
+      <option value="Valves for the pump house"></option>
+    </datalist>
+  </div>
+</div>

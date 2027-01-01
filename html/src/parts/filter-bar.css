@@ -1,0 +1,12 @@
+/*
+ * What narrows a list, in one line: <div class="pd-filter-bar" role="group" aria-label="Filters"> with the chips that are on in a
+ * .pd-tag-list, a menu with .pd-filter-add and a .pd-filter-clear. A chip is a .pd-tag with data-filter-name and -value.
+ */
+.pd-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}

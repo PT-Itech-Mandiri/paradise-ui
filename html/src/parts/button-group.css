@@ -1,0 +1,45 @@
+/* Buttons that belong together: <div class="pd-button-group" role="group">. data-orientation="vertical" stacks them. */
+.pd-button-group {
+  isolation: isolate;
+  display: inline-flex;
+  width: fit-content;
+  border-radius: var(--r-control);
+  box-shadow:
+    0 var(--wall) 0 color-mix(in oklab, var(--raise) 72%, black),
+    var(--sh-control);
+  & > :is(a, button).pd-button {
+    box-shadow: none;
+    translate: none;
+    scale: none;
+    &:focus-visible {
+      z-index: 10;
+    }
+  }
+  & > .pd-button:has(~ .pd-button) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  & > .pd-button ~ .pd-button {
+    margin-inline-start: calc(var(--bw-control) * -1);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  &[data-orientation="vertical"] {
+    flex-direction: column;
+    & > .pd-button:has(~ .pd-button) {
+      border-start-end-radius: var(--r-control);
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+    & > .pd-button ~ .pd-button {
+      margin-block-start: calc(var(--bw-control) * -1);
+      margin-inline-start: 0;
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+      border-end-start-radius: var(--r-control);
+    }
+    & > .pd-button ~ .pd-button:has(~ .pd-button) {
+      border-radius: 0;
+    }
+  }
+}

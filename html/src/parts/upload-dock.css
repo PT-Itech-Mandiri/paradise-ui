@@ -1,0 +1,107 @@
+/*
+ * Jobs that run on: <section class="pd-upload-dock" data-can="cancel retry remove">, a .pd-upload-job for each with
+ * data-status="queued|running|done|error" and data-progress. The head folds the rest away.
+ */
+.pd-upload-dock {
+  width: 100%;
+  max-width: 24rem;
+  min-width: 0;
+  overflow: hidden;
+  border: solid var(--edge);
+  border-width: var(--bw-pop);
+  border-radius: var(--r-pop);
+  background: var(--popover);
+  box-shadow: var(--sh-pop);
+  color: var(--popover-foreground);
+  &:not([data-ready]) :is(.pd-upload-toggle, .pd-upload-job > .pd-button) {
+    display: none;
+  }
+}
+.pd-upload-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+}
+.pd-upload-titles {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.375;
+  & > p {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.pd-upload-title {
+  font-size: var(--fs-control);
+  font-weight: 600;
+}
+.pd-upload-sum {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+.pd-upload-toggle {
+  & > .pd-icon {
+    transition: rotate var(--m-glide) var(--ease-glide);
+  }
+  &[aria-expanded="true"] > .pd-icon {
+    rotate: 180deg;
+  }
+}
+.pd-upload-panel[data-moving] {
+  overflow: clip;
+}
+.pd-upload-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+.pd-upload-job {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.375rem 0.5rem 0.75rem;
+  border-top: 1px solid var(--border);
+  &[data-moving] {
+    min-height: 0;
+    overflow: clip;
+  }
+  & > .pd-button[data-act="remove"] {
+    --_ink: var(--muted-foreground);
+  }
+}
+.pd-upload-main {
+  flex: 1;
+  min-width: 0;
+}
+.pd-upload-name {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.pd-upload-note {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+  .pd-upload-job[data-status="error"] & {
+    color: var(--destructive);
+  }
+  & > .pd-icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--success);
+  }
+}
+/* With no number the name is only read, as in React. */
+.pd-upload-main > .pd-progress:not([aria-valuenow]) > :is(.pd-progress-label, .pd-progress-value) {
+  display: none;
+}
