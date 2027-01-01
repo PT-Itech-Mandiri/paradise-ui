@@ -1,9 +1,10 @@
 import * as React from "react";
-import { type StyleProp, Text, View, type ViewStyle } from "react-native";
+import { type StyleProp, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
 import { dressed } from "@/registry/paradise/lib/children";
 import { IconChevronLeft, IconChevronRight } from "@/registry/paradise/lib/icons";
 import { Press } from "@/registry/paradise/lib/press";
 import { letters, TOUCH, useTheme } from "@/registry/paradise/lib/theme";
+import { SelectField } from "@/registry/paradise/ui/select";
 
 /** First, last, and those near the current page. Always as many places, so the numbers and arrows stay under the thumb. */
 export function pageList(
@@ -27,6 +28,8 @@ export function Pagination({
   total,
   size,
   onPageChange,
+  onSizeChange,
+  sizes = [10, 25, 50],
   noun = "rows",
   style,
 }: {
@@ -35,6 +38,9 @@ export function Pagination({
   /** How many on a page. */
   size: number;
   onPageChange: (page: number) => void;
+  /** Offers how many on a page. Not on a narrow screen, as on the web. */
+  onSizeChange?: (size: number) => void;
+  sizes?: readonly number[];
   /** What is counted, as more than one. */
   noun?: string;
   style?: StyleProp<ViewStyle>;
@@ -42,6 +48,7 @@ export function Pagination({
   const t = useTheme();
   const [wide, setWide] = React.useState<number | null>(null);
   const pages = Math.max(1, Math.ceil(total / size));
+  const choosable = useWindowDimensions().width >= 640;
   const cell = Math.max(TOUCH, 24 + String(pages).length * 9);
   const fits = (places: number) => wide === null || wide >= TOUCH * 2 + places * cell;
   const roomy = wide !== null && wide >= 560;
@@ -158,14 +165,32 @@ export function Pagination({
         </View>
         {arrow("Next page", page + 1, <On />)}
       </View>
-      <Text
-        aria-live="polite"
-        style={[words, { textAlign: roomy ? "auto" : "center", fontVariant: ["tabular-nums"] }]}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: roomy ? "flex-start" : "center",
+          gap: 12,
+        }}
       >
-        {total
-          ? `${count((page - 1) * size + 1)}–${count(Math.min(page * size, total))} of ${count(total)} ${total === 1 ? noun.replace(/s$/, "") : noun}`
-          : `No ${noun}`}
-      </Text>
+        <Text aria-live="polite" style={[words, { fontVariant: ["tabular-nums"] }]}>
+          {total
+            ? `${count((page - 1) * size + 1)}–${count(Math.min(page * size, total))} of ${count(total)} ${total === 1 ? noun.replace(/s$/, "") : noun}`
+            : `No ${noun}`}
+        </Text>
+        {onSizeChange && choosable && (
+          <SelectField
+            size="sm"
+            accessibilityLabel={`${noun} on a page`}
+            style={{ width: 124 }}
+            value={String(size)}
+            onValueChange={(v) => onSizeChange(Number(v))}
+            options={[...new Set([...sizes, size])]
+              .sort((a, b) => a - b)
+              .map((n) => ({ value: String(n), label: `${n} / page` }))}
+          />
+        )}
+      </View>
     </View>
   );
 }

@@ -18,3 +18,8 @@ jest.mock("expo-haptics", () => ({
   notificationAsync: jest.fn(async () => {}),
   performAndroidHapticsAsync: jest.fn(async () => {}),
 }));
+// The clipboard and the file picker of the phone are native too.
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(async () => true) }));
+jest.mock("expo-document-picker", () => ({
+  getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));
