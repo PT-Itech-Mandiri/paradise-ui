@@ -96,6 +96,11 @@ const Lines = ({ of }: { of: readonly string[] }) => (
 
 /** Room for what opens: a frame cuts off what is larger than it is. */
 const ROOM: Record<string, number> = {
+  "card-inspector": 560,
+  "drawer-stack": 560,
+  "shutter-dialog": 520,
+  "pack-opening": 640,
+  "medal-reveal": 480,
   "chat-bubble": 300,
   comment: 260,
   reactions: 260,

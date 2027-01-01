@@ -102,6 +102,8 @@ A theme can turn a light sidebar dark. Where a project uses `bg-sidebar` for a p
 
 `html/` has the same parts for everything that is not React: one stylesheet, one script without packages, a PHP file with a function for each part, and Blade components. `html/build.ts` takes the colours, sizes, times and icons from `themes/`, so a changed value changes both sides. The result lies under `/html/` on the site: `paradise.css`, `paradise.js`, the letters, a zip that opens with a double click and `snippet.txt`, one page to paste.
 
+The showpieces and moving controls (switches, dials, cards, the flip book and the rest of `html/src/play/`) lie in `paradise-play.css` and `paradise-play.js`, which a page loads after the two other files only when it has one of them; PHP takes `paradise-play.php` and Blade `<x-pd.head play />`. Springs and sounds are built from `registry/paradise/lib`, and every file also comes as `.min`. Loaders, `field` and `top-bar` are there under other names (`HTML_COVERED` in `html/items.ts`). `PLAY_ONLY=cards node html/build.ts` builds one group, `html/compare/play.mjs` takes pictures of each part, and `html/compare/play-kinds.mjs` holds HTML, PHP and Blade against each other and runs axe in every style.
+
 | Change                       | File                                                                                |
 | ---------------------------- | ----------------------------------------------------------------------------------- |
 | How a part looks and moves   | `html/src/parts/`                                                                   |
