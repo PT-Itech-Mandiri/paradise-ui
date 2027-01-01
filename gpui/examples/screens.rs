@@ -12,9 +12,15 @@ mod library;
 mod orders;
 #[path = "screens/product.rs"]
 mod product;
+#[path = "screens/quotation.rs"]
+mod quotation;
+#[path = "screens/settings.rs"]
+mod settings;
 #[path = "support/shots.rs"]
 #[allow(dead_code)]
 mod shots;
+#[path = "screens/sign_in.rs"]
+mod sign_in;
 
 use app_shell::Navigator;
 use gpui::prelude::*;
@@ -33,6 +39,9 @@ const SCREENS: &[Screen] = &[
     ("orders", (1280., 800.), |w, cx| view(w, cx, orders::Orders::new)),
     ("product", (1280., 1300.), |w, cx| view(w, cx, product::Product::new)),
     ("inbox", (1280., 800.), |w, cx| view(w, cx, inbox::Inbox::new)),
+    ("quotation", (1280., 1900.), |w, cx| view(w, cx, quotation::Quotation::new)),
+    ("settings", (1280., 900.), |w, cx| view(w, cx, settings::Settings::new)),
+    ("sign-in", (1280., 800.), |w, cx| view(w, cx, sign_in::SignIn::new)),
     ("library", (1280., 1900.), |w, cx| view(w, cx, library::Library::new)),
 ];
 
