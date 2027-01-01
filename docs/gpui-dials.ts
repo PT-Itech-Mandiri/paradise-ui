@@ -25,7 +25,8 @@ export const DIALS: Record<string, GpuiPart> = {
   },
   "bubble-slider": {
     title: "Bubble slider",
-    about: "A slider with a loose cap that leans against its way, and the number in a sign over it.",
+    about:
+      "A slider with a loose cap that leans against its way, and the number in a sign over it.",
     size: [432, 150],
     differs: [NO_SOUND, "The sign swings to the side and does not turn: GPUI cannot turn words."],
   },

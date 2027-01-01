@@ -48,10 +48,7 @@ export const KEYS: Record<string, GpuiPart> = {
     title: "Press checkbox",
     about: "A key in a socket. It goes in when chosen and stays in, with a tick drawn on it.",
     size: [260, 156],
-    differs: [
-      "It is read aloud as a button that is on or off, not as a check box.",
-      "No sounds.",
-    ],
+    differs: ["It is read aloud as a button that is on or off, not as a check box.", "No sounds."],
   },
   "rocker-switch": {
     title: "Rocker switch",
@@ -64,7 +61,8 @@ export const KEYS: Record<string, GpuiPart> = {
   },
   "toggle-switch-3d": {
     title: "Toggle switch 3D",
-    about: "A ribbed cap in a deep slot that is tapped or pushed over, with a painted floor behind.",
+    about:
+      "A ribbed cap in a deep slot that is tapped or pushed over, with a painted floor behind.",
     size: [300, 168],
     differs: ["The cap does not lean with its speed.", "No sounds."],
   },

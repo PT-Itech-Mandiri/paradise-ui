@@ -10,7 +10,9 @@ const svg = (d: string, paint: string) =>
 const FILLED = `fill="black"`;
 const OUTLINE = `fill="none" stroke="black" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"`;
 
-const all = Object.entries(glyphs).map(([id, g]) => [id.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase(), g] as const);
+const all = Object.entries(glyphs).map(
+  ([id, g]) => [id.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase(), g] as const,
+);
 const rust = `// Written by gpui/tools/glyphs.ts from registry/paradise/lib/glyphs.ts. Never change it by hand.
 use super::GlyphPaths;
 

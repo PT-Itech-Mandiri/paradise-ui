@@ -15,7 +15,20 @@ import { DIALS } from "./gpui-dials";
 import shows from "../gpui/examples/support/shows.rs?raw";
 import { SHOWS } from "./gpui-shows";
 
-const code = [parts, basics, controls, records, boards, texts, data, flows, loaders, keys, dials, shows].join("\n");
+const code = [
+  parts,
+  basics,
+  controls,
+  records,
+  boards,
+  texts,
+  data,
+  flows,
+  loaders,
+  keys,
+  dials,
+  shows,
+].join("\n");
 
 /** The parts of paradise-gpui for the page "GPUI". The Rust of each is the one its picture was drawn from. */
 export type GpuiPart = {
