@@ -1,6 +1,6 @@
 @php
     $states = ['open' => ['Open', 'info'], 'packed' => ['Packed', 'warning'], 'sent' => ['Sent', 'success'], 'late' => ['Late', 'destructive']];
-    $styles = ['lobby' => 'Lobby', 'steel' => 'Steel', 'outline' => 'Outline', 'pop' => 'Pop', 'space' => 'Space', 'foundry' => 'Foundry', 'brand' => 'Brand'];
+    $styles = ['lobby' => 'Lobby', 'steel' => 'Steel', 'outline' => 'Outline', 'pop' => 'Pop', 'console' => 'Console', 'space' => 'Linen', 'foundry' => 'Foundry', 'brand' => 'Brand'];
     $shown = ['all' => $orders, 'open' => collect($orders)->where('state', 'open'), 'late' => collect($orders)->where('state', 'late')];
 @endphp
 <!doctype html>

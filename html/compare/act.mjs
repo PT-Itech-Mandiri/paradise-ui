@@ -38,6 +38,7 @@ for (const kind of kinds) {
   await key(p, "ArrowDown");
   ok(/^Print/.test(await at(p)), `${kind}: the last line goes on to the first`, await at(p));
   await key(p, "Escape");
+  await p.waitForTimeout(200);
   ok((await at(p)) === "Actions" && !(await p.locator("#actions").isVisible().catch(() => 0)), `${kind}: Escape closes and gives the focus back`, await at(p));
   await key(p, "ArrowUp");
   ok(/^Remove/.test(await at(p)), `${kind}: arrow up opens at the last line`, await at(p));
@@ -60,6 +61,7 @@ for (const kind of kinds) {
   const said = await who.evaluate((e) => (e.getAttribute("aria-describedby") ?? "").split(" ").map((i) => document.getElementById(i)?.textContent).join());
   ok(/who it is for/.test(said), `${kind}: a screen reader hears why`, said);
   await who.fill("Tailspin");
+  await p.waitForTimeout(180);
   ok((await who.getAttribute("aria-invalid")) === null && !(await p.getByText("Write who it is for").isVisible()), `${kind}: the error goes when it is right`);
   await key(p, "Escape");
   await p.waitForTimeout(300);
@@ -178,6 +180,8 @@ if (kinds.includes("html")) {
     document
       .getAnimations()
       .filter((a) => (a.transitionProperty ?? "translate").match(/translate|scale|rotate/))
+      // From nothing to 0 pixels is no way
+      .filter((a) => a.effect.getKeyframes().some((k) => ![undefined, "none", "0px", "0px 0px", "1"].includes(k.translate ?? k.scale)))
       .map((a) => `${a.constructor.name} ${a.transitionProperty ?? a.animationName ?? ""} on ${a.effect.target?.className} ${a.effect.pseudoElement ?? ""}, ${JSON.stringify(a.effect.getKeyframes().map((k) => k.translate ?? k.scale))}, ${matchMedia("(prefers-reduced-motion: reduce)").matches}`),
   );
   ok(!run.length, "with less movement asked for, nothing moves", run);

@@ -4,6 +4,7 @@
  * list of a select says the same once more, further down.
  */
 :is(.pd-menu, .pd-popover, .pd-listbox) {
+  isolation: isolate;
   border: solid var(--edge);
   border-width: var(--bw-pop);
   border-radius: var(--r-pop);
@@ -12,42 +13,32 @@
   color: var(--popover-foreground);
   outline: none;
   opacity: 0;
-  transition:
-    opacity 100ms var(--ease),
-    display 100ms allow-discrete,
-    overlay 100ms allow-discrete;
+  scale: var(--m-pop-scale);
+  transition: var(--m-out) var(--ease);
+  transition-property: opacity, translate, scale, display, overlay;
+  transition-behavior: allow-discrete;
 }
 :is(.pd-menu, .pd-popover, .pd-listbox):popover-open {
   opacity: 1;
-  transition:
-    opacity var(--t-pop) var(--ease),
-    translate var(--t-pop) var(--ease),
-    scale var(--t-pop) var(--ease),
-    display var(--t-pop) allow-discrete,
-    overlay var(--t-pop) allow-discrete;
+  scale: 1;
+  transition-duration: var(--m-pop);
 }
 @starting-style {
   :is(.pd-menu, .pd-popover, .pd-listbox):popover-open {
     opacity: 0;
+    scale: var(--m-pop-scale);
+    translate: 0 calc(var(--m-pop-shift) * -1);
+  }
+  :is(.pd-menu, .pd-popover, .pd-listbox)[data-at="top"]:popover-open {
+    translate: 0 var(--m-pop-shift);
   }
 }
-/* Growing and sliding only for who has not asked for less movement. */
-@media (prefers-reduced-motion: no-preference) {
-  @starting-style {
-    :is(.pd-menu, .pd-popover, .pd-listbox):popover-open {
-      scale: var(--pop-scale);
-      translate: 0 calc(var(--pop-shift) * -1);
-    }
-    :is(.pd-menu, .pd-popover, .pd-listbox)[data-at="top"]:popover-open {
-      translate: 0 var(--pop-shift);
-    }
-    .pd-dialog[open] {
-      scale: var(--pop-scale);
-    }
-  }
+:is(.pd-menu, .pd-popover, .pd-listbox):not(:popover-open) {
+  pointer-events: none;
 }
 @supports (appearance: base-select) {
   .pd-select::picker(select) {
+    isolation: isolate;
     border: solid var(--edge);
     border-width: var(--bw-pop);
     border-radius: var(--r-pop);
@@ -56,37 +47,55 @@
     color: var(--popover-foreground);
     outline: none;
     opacity: 0;
-    transition:
-      opacity 100ms var(--ease),
-      display 100ms allow-discrete,
-      overlay 100ms allow-discrete;
+    scale: var(--m-pop-scale);
+    transition: var(--m-out) var(--ease);
+    transition-property: opacity, translate, scale, display, overlay;
+    transition-behavior: allow-discrete;
   }
   .pd-select:open::picker(select) {
     opacity: 1;
-    transition:
-      opacity var(--t-pop) var(--ease),
-      translate var(--t-pop) var(--ease),
-      scale var(--t-pop) var(--ease),
-      display var(--t-pop) allow-discrete,
-      overlay var(--t-pop) allow-discrete;
+    scale: 1;
+    transition-duration: var(--m-pop);
   }
   @starting-style {
     .pd-select:open::picker(select) {
       opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    @starting-style {
-      .pd-select:open::picker(select) {
-        scale: var(--pop-scale);
-        translate: 0 calc(var(--pop-shift) * -1);
-      }
+      scale: var(--m-pop-scale);
+      translate: 0 calc(var(--m-pop-shift) * -1);
     }
   }
 }
-/* The keyboard does not wait. */
-[data-instant]:is(.pd-menu, .pd-popover, .pd-listbox) {
-  transition: none !important;
+/* The keyboard does not wait. Closing keeps its short fade. */
+[data-instant]:is(.pd-menu, .pd-popover, .pd-listbox):popover-open {
+  transition: none;
+}
+@supports (appearance: base-select) {
+  .pd-select[data-instant]:open::picker(select) {
+    transition: none;
+  }
+}
+/* One ground goes after the pointer from line to line. The script says where; without it each line has its own. */
+:is(.pd-menu, .pd-listbox)[data-glides] {
+  --pd-row: transparent;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0.25rem auto;
+    height: var(--pd-h);
+    border-radius: var(--r-item);
+    background: var(--accent);
+    translate: 0 var(--pd-y);
+    pointer-events: none;
+    transition: calc(var(--m-glide) * 0.45) var(--ease-mark);
+    transition-property: translate, height;
+  }
+  &[data-glides="danger"]::before {
+    background: var(--destructive-soft);
+  }
+  &[data-still]::before {
+    transition: none;
+  }
 }
 :is(.pd-menu, .pd-popover, .pd-listbox) {
   position: fixed;

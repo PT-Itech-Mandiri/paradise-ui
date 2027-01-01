@@ -57,8 +57,39 @@ body {
     }
   }
 }
+/* The ground of a lit line is not drawn there. */
+@media (forced-colors: active) {
+  :is(.pd-menu-item, .pd-option):focus {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+/* A part that grows or shrinks shows nothing over its edge on the way. */
+.pd-field[data-moving] {
+  overflow-y: clip;
+}
+/* A reader who asked their computer for less movement gets fades and no ways. --motion is for you: 0.5 is twice as quick. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --travel: 0;
+  }
+}
 @keyframes pd-turn {
   to {
     rotate: 1turn;
+  }
+}
+@keyframes pd-shake {
+  20% {
+    translate: calc(var(--m-shake) * -1);
+  }
+  45% {
+    translate: calc(var(--m-shake) * 0.8);
+  }
+  65% {
+    translate: calc(var(--m-shake) * -0.5);
+  }
+  85% {
+    translate: calc(var(--m-shake) * 0.25);
   }
 }

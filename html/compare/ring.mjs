@@ -6,7 +6,7 @@ import { html } from "./states.mjs";
 const b = await launch();
 const stop = await serve("html");
 let [bad, seen] = [0, 0];
-const LOOKS = [["lobby", "light"], ["lobby", "dark"], ["steel", "light"], ["pop", "dark"]];
+const LOOKS = [["lobby", "light"], ["lobby", "dark"], ["steel", "light"], ["pop", "dark"], ["console", "light"]];
 const VIEWS = {
   page: async () => undefined,
   // The first field has the focus from the start: there and back, so the keys have brought it.
@@ -19,7 +19,7 @@ const VIEWS = {
 };
 async function walk(view, style, mode) {
   const p = await go(b, "html", { style, mode });
-  await p.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}html.bare *{outline-color:transparent!important}" });
+  await p.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}html.bare *,html.bare *::after{outline-color:transparent!important}" });
   await VIEWS[view](p);
   await p.mouse.move(2, 2);
   const been = new Set();
@@ -31,9 +31,11 @@ async function walk(view, style, mode) {
       e.dataset.stop ??= String(document.querySelectorAll("[data-stop]").length);
       e.scrollIntoView({ block: "center", behavior: "instant" });
       const r = e.getBoundingClientRect();
-      const s = getComputedStyle(e);
+      // The frame round a table draws the ring for the box in it
+      const frame = e.parentElement.matches(".pd-table-frame") && e.parentElement;
+      const s = frame ? getComputedStyle(frame, "::after") : getComputedStyle(e);
       const name = e.getAttribute("aria-label") || e.name || e.textContent.trim().slice(0, 20) || e.tagName;
-      return { id: e.dataset.stop, name: `${e.className.split(" ")[0]} "${name}" ${e.dataset.c ?? ""}`, r: [r.x, r.y, r.width, r.height], line: `${s.outlineStyle} ${s.outlineWidth}`, kind: e.type ?? e.tagName };
+      return { id: e.dataset.stop, name: `${e.className.split(" ")[0]} "${name}" ${e.dataset.c ?? ""}`, frame: !!frame, r: [r.x, r.y, r.width, r.height], line: `${s.outlineStyle} ${s.outlineWidth}`, kind: e.type ?? e.tagName };
     });
     if (!at) continue;
     if (been.has(at.id)) break;
@@ -42,6 +44,8 @@ async function walk(view, style, mode) {
     const left = Math.max(0, x - 6);
     const top = Math.max(0, y - 6);
     const clip = { x: left, y: top, width: Math.min(1440, x + w + 6) - left, height: Math.min(900, y + h + 6) - top };
+    // On a table only its upper edge counts: that is where the head could lie over it.
+    if (at.frame) clip.height = 12;
     const drawn = await p.screenshot({ clip });
     await p.evaluate(() => document.documentElement.classList.add("bare"));
     const bare = await p.screenshot({ clip });

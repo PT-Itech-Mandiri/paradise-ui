@@ -8,7 +8,7 @@ const b = await launch();
 const stop = await serve(...kinds);
 let bad = 0;
 let runs = 0;
-const LOOKS = ["lobby", "steel", "outline", "pop", "space", "foundry", "brand"].flatMap((s) => ["light", "dark"].map((m) => [s, m]));
+const LOOKS = ["lobby", "steel", "outline", "pop", "console", "space", "foundry", "brand"].flatMap((s) => ["light", "dark"].map((m) => [s, m]));
 await Promise.all(
   kinds.flatMap((kind) =>
     ["Save customer", "Actions", "New order"].map(async (press) => {

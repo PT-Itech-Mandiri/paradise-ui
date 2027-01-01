@@ -9,6 +9,10 @@
   background: var(--card);
   box-shadow: var(--sh-box);
   color: var(--card-foreground);
+  /* With a table somewhere in it the card cuts at its own corners, so a coloured row follows them. */
+  &:has(.pd-table-box) {
+    overflow: var(--box-clip);
+  }
 }
 .pd-card-header {
   display: grid;

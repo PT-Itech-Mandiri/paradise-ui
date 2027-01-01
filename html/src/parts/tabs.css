@@ -18,7 +18,19 @@
   border-width: var(--tab-line);
   border-radius: var(--tab-list-r);
   background: var(--tab-list);
+  box-shadow: var(--sh-well);
+  scroll-padding-inline: 2.25rem;
   scrollbar-width: none;
+  /* A list that is too long fades on the side where it goes on. The script says which. */
+  &[data-after] {
+    mask-image: linear-gradient(to left, transparent, #000 2rem);
+  }
+  &[data-before] {
+    mask-image: linear-gradient(to right, transparent, #000 2rem);
+  }
+  &[data-before][data-after] {
+    mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+  }
   @media (width >= 40rem) {
     width: fit-content;
   }
@@ -46,7 +58,7 @@
   cursor: pointer;
   user-select: none;
   outline: none;
-  transition: color var(--t-fast) cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color var(--m-fast) cubic-bezier(0.4, 0, 0.2, 1);
   @media (width >= 40rem) {
     flex: none;
   }
@@ -54,7 +66,7 @@
     width: 1.125rem;
     height: 1.125rem;
   }
-  &:hover {
+  &:is(:hover, :active) {
     color: var(--foreground);
   }
   &:is([aria-selected="true"], [aria-current="page"]) {
@@ -87,6 +99,18 @@
   min-width: 0;
   border-radius: var(--r-item);
   outline: none;
+  transition: var(--m-pop) var(--ease-glide);
+  transition-property: opacity, translate;
+  /* It comes from the side its tab lies on. */
+  @starting-style {
+    &[data-from] {
+      opacity: 0;
+      translate: var(--m-slide);
+    }
+    &[data-from="left"] {
+      translate: calc(var(--m-slide) * -1);
+    }
+  }
   &:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

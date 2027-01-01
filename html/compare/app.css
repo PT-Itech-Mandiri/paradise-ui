@@ -1,9 +1,3 @@
 @import "../../app/app.css";
-@import "@fontsource-variable/archivo";
 @import "../../cli/starters/html/files/style.css";
 @source "./";
-
-/* The headlines of the tokens, until the React parts have them too. */
-:root {
-  --letters-heading: "Archivo Variable";
-}

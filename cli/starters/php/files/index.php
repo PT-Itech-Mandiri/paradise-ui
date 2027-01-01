@@ -53,7 +53,7 @@ $list = static fn(?string $state = null) => pd\table(
     COLUMNS,
     $state === null ? $orders : array_filter($orders, static fn($o) => $o['state'] === $state),
 );
-$styles = ['lobby' => 'Lobby', 'steel' => 'Steel', 'outline' => 'Outline', 'pop' => 'Pop', 'space' => 'Space', 'foundry' => 'Foundry', 'brand' => 'Brand'];
+$styles = ['lobby' => 'Lobby', 'steel' => 'Steel', 'outline' => 'Outline', 'pop' => 'Pop', 'console' => 'Console', 'space' => 'Linen', 'foundry' => 'Foundry', 'brand' => 'Brand'];
 ?>
 <!doctype html>
 <html lang="en"{{dark}} data-style="{{style}}" data-accent="{{accent}}"{{densityAttr}}>

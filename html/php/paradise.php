@@ -418,15 +418,23 @@ function table(string $label, array $columns, iterable $rows, mixed ...$attrs): 
         $cells = [];
         foreach ($columns as $key => $c) {
             $what = isset($c['cell']) ? $c['cell']($row) : (is_array($row) ? $row[$key] ?? null : $row->$key ?? null);
-            $cells[] = tag('td', ['data-align' => $c['align'] ?? null], $what);
+            $inside = text($what);
+            $cells[] = tag('td', ['data-align' => $c['align'] ?? null, 'data-nowrap' => one_piece($inside)], new Html($inside));
         }
         $body[] = tag('tr', [], $cells);
     }
     $head = array_map(static fn($c) => tag('th', ['scope' => 'col', 'data-align' => $c['align'] ?? null], $c['head']), array_values($columns));
-    return tag('div', with_class('pd-table-box', $attrs) + ['role' => 'region', 'aria-label' => $label, 'tabindex' => '0'], [
+    return tag('div', with_class('pd-table-frame', $attrs), tag('div', ['class' => 'pd-table-box', 'role' => 'region', 'aria-label' => $label, 'tabindex' => '0'], [
         tag('table', ['class' => 'pd-table', 'aria-label' => $label], [
             tag('thead', [], tag('tr', [], $head)),
             tag('tbody', [], $body),
         ]),
-    ]);
+    ]));
+}
+
+/** A number, a date or a code such as SO-1034 is read as one piece and stays in one line. */
+function one_piece(string $html): bool
+{
+    $text = trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    return preg_match('/\d/', $text) === 1 && preg_match('/^.{0,' . (preg_match('/\s/', $text) ? 16 : 32) . '}$/us', $text) === 1;
 }

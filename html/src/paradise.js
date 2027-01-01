@@ -9,8 +9,22 @@
   const up = (e, what) => (e.target instanceof Element ? e.target.closest(what) : null);
   const tell = (el, type, detail) => el.dispatchEvent(new CustomEvent(type, { bubbles: true, detail }));
   const off = (el) => el.matches(':disabled, [aria-disabled="true"]');
-  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const value = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
+  /** A value such as `calc(180ms * 1)`: numbers that are multiplied, in milliseconds or pixels. */
+  const number = (el, name) =>
+    (value(el, name).match(/[\d.]+(ms|s)?/g) ?? [0]).reduce((n, v) => n * Number.parseFloat(v) * (/[\d.]s$/.test(v) ? 1000 : 1), 1);
+  /** Plays frames with a time and a curve of the style. Nothing moves with --motion: 0 or for who asked for less movement. */
+  const play = (el, frames, time = "--m-glide", ease = "--ease-glide", more = {}) => {
+    const duration = number(el, time) * (more.times ?? 1);
+    if (!duration) return null;
+    const how = { duration, pseudoElement: more.pseudoElement };
+    try {
+      return el.animate(frames, { ...how, easing: value(el, ease) || "ease-out" });
+    } catch {
+      // A browser that does not know linear() yet.
+      return el.animate(frames, { ...how, easing: "ease-out" });
+    }
+  };
   /** Writes only what is not there yet: the page may know better, and a watcher would run in circles. */
   const give = (el, name, text) => el.hasAttribute(name) || el.setAttribute(name, text);
   const put = (el, name, text) => el.getAttribute(name) === text || el.setAttribute(name, text);
@@ -40,7 +54,10 @@
     for (const k of LOOK)
       if (look[k]) root.dataset[k] = look[k];
       else if (look[k] === null) delete root.dataset[k];
-    if (look.mode) root.classList.toggle("dark", look.mode === "dark");
+    if (!look.mode) return;
+    root.classList.toggle("dark", look.mode === "dark");
+    // Firefox keeps the old colours of a popup that is open and had to move to its other side, until it gets a style of its own.
+    for (const p of document.querySelectorAll(":popover-open")) p.style.setProperty("--pd-mode", look.mode);
   };
   const showLook = () => {
     const now = wearing();
@@ -83,6 +100,54 @@
     true,
   );
 
+  // ---- What can grow: a box that changes with what is in it glides to its new height
+  const ROOM = ".pd-dialog, .pd-field, .pd-room";
+  const rooms = new WeakMap();
+  const typing = (box) => {
+    const at = document.activeElement;
+    return at?.matches("textarea, [contenteditable]") && box.contains(at);
+  };
+  function grow(box, from) {
+    const r = rooms.get(box);
+    const old = r.run;
+    r.run = null;
+    old?.cancel();
+    // What it wants to be, now that nothing holds it.
+    [r.w, r.h] = [box.offsetWidth, box.offsetHeight];
+    const run = r.h && Math.abs(from - r.h) >= 2 && play(box, [{ height: `${from}px` }, { height: `${r.h}px` }]);
+    if (!run) return grown(box, r);
+    r.run = run;
+    sizes.unobserve(box);
+    box.dataset.moving = "";
+    r.inside.observe(box, { childList: true, subtree: true, characterData: true });
+    run.onfinish = run.oncancel = () => r.run === run && grown(box, r);
+  }
+  function grown(box, r) {
+    r.run = null;
+    r.inside.disconnect();
+    if (!("moving" in box.dataset)) return;
+    delete box.dataset.moving;
+    sizes.observe(box);
+  }
+  const sizes =
+    "ResizeObserver" in window &&
+    new ResizeObserver((all) => {
+      for (const { target: box } of all) {
+        const r = rooms.get(box);
+        if (r.run) continue;
+        const [w, h] = [r.w, r.h];
+        [r.w, r.h] = [box.offsetWidth, box.offsetHeight];
+        // The first size, another width and what someone types are not for gliding.
+        // Nor what a field in it is already doing step by step.
+        if (h && r.h && w === r.w && !typing(box) && !box.querySelector("[data-moving]")) grow(box, h);
+      }
+    });
+  function setRoom(box) {
+    if (!sizes || rooms.has(box)) return;
+    rooms.set(box, { w: 0, h: 0, run: null, inside: new MutationObserver(() => grow(box, box.offsetHeight)) });
+    sizes.observe(box);
+  }
+
   // ---- Dialogs
   const isDialog = (el) => el instanceof HTMLDialogElement && el.classList.contains("pd-dialog");
   const open = (what) => {
@@ -113,7 +178,9 @@
     on("pointerdown", (e) => (began = beside(e)));
     on("click", (e) => began && beside(e) && e.target.close());
   }
+  let pile = [];
   function setDialog(d) {
+    const at = pile.indexOf(d);
     give(d, "closedby", "any");
     const title = d.querySelector(".pd-dialog-title");
     const text = d.querySelector(".pd-dialog-text");
@@ -127,6 +194,14 @@
       // Something patched the page and took `open` away. The dialog still holds the page, so it has to be seen.
       d.setAttribute("open", "");
     }
+    // One over the other: those behind know how many are in front of them.
+    pile = pile.filter((x) => x !== d && x.matches(":modal"));
+    if (d.matches(":modal")) pile.splice(at < 0 ? pile.length : at, 0, d);
+    pile.forEach((x, i) => {
+      const front = pile.length - 1 - i;
+      x.toggleAttribute("data-behind", front > 0);
+      x.style.setProperty("--pd-behind", front);
+    });
   }
 
   // ---- Popovers: next to what opened them, over or under it
@@ -176,6 +251,9 @@
     s.right = "auto";
     s.maxHeight = `${Math.max(96, top ? a.top - 12 : under)}px`;
   }
+  // Whether the browser's own list may take its time: that is read from the field.
+  for (const type of ["keydown", "pointerdown"])
+    on(type, (e) => up(e, "select.pd-select")?.toggleAttribute("data-instant", type === "keydown"), true);
   let following = null;
   const follow = () => following && place(following, opener(following));
   addEventListener("resize", follow);
@@ -188,6 +266,7 @@
     if (!p.matches(POPUP)) return;
     p.toggleAttribute("data-instant", keys);
     const from = opener(p);
+    if (e.newState === "open") delete p.dataset.glides;
     if (e.newState === "open" && from) place(p, from);
   }, true);
   on("toggle", (e) => {
@@ -205,7 +284,7 @@
 
   // ---- Moving through lines with the keys: arrows, Home, End and the first letters
   let typed = "";
-  let typing;
+  let forget;
   function step(e, all, at, along = "y") {
     const [back, next] = along === "y" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
     const n = all.length;
@@ -215,8 +294,8 @@
     if (e.key === "Home") return all[0];
     if (e.key === "End") return all[n - 1];
     if (along !== "y" || e.key.length > 1 || e.ctrlKey || e.metaKey || e.altKey || (e.key === " " && !typed)) return null;
-    clearTimeout(typing);
-    typing = setTimeout(() => (typed = ""), 600);
+    clearTimeout(forget);
+    forget = setTimeout(() => (typed = ""), 600);
     typed += e.key.toLowerCase();
     // The same letter again goes to the next line that begins with it.
     const same = [...typed].every((c) => c === typed[0]);
@@ -272,10 +351,24 @@
     const i = e.pointerType === "mouse" && up(e, ".pd-menu-item, .pd-option");
     if (i && i !== document.activeElement && !off(i)) i.focus({ preventScroll: true });
   });
+  // One ground for all lines, that goes to the one with the focus. The keys do not wait for it.
+  on("focusin", (e) => {
+    const box = up(e, ".pd-menu, .pd-listbox");
+    if (!box) return;
+    const i = up(e, ".pd-menu-item, .pd-option");
+    if (!i) return delete box.dataset.glides;
+    box.toggleAttribute("data-still", keys || !("glides" in box.dataset));
+    let y = i.offsetTop;
+    for (let p = i.offsetParent; p && p !== box; p = p.offsetParent) y += p.offsetTop;
+    box.style.setProperty("--pd-y", `${y}px`);
+    box.style.setProperty("--pd-h", `${i.offsetHeight}px`);
+    box.dataset.glides = i.dataset.variant === "destructive" ? "danger" : "";
+  });
   on("pointerout", (e) => {
     const i = up(e, ".pd-menu-item, .pd-option");
-    if (i && i === document.activeElement && !i.contains(e.relatedTarget))
-      i.closest(POPUP)?.focus({ preventScroll: true });
+    const to = e.relatedTarget?.closest?.(".pd-menu-item, .pd-option");
+    // To the next line the focus goes straight, so the ground can glide there.
+    if (i && i === document.activeElement && (!to || off(to))) i.closest(POPUP)?.focus({ preventScroll: true });
   });
   on("click", (e) => {
     const i = up(e, ".pd-menu-item");
@@ -298,30 +391,44 @@
   const tabs = (list) => [...list.querySelectorAll(".pd-tab")];
   const isOn = (t) => t.getAttribute("aria-selected") === "true";
   function showTab(list, tab, move) {
-    const old = tabs(list).find(isOn);
-    // Before the mark leaves the old tab: where it is on the screen, also in the middle of a move.
-    const x = old && move ? old.offsetLeft + (Number.parseFloat(getComputedStyle(old, "::before").translate) || 0) : 0;
-    for (const t of tabs(list)) {
+    const all = tabs(list);
+    const old = all.find(isOn);
+    // Before the mark leaves the old tab: where it is on the screen and how wide, also in the middle of a move.
+    const mark = old && move && getComputedStyle(old, "::before");
+    const x = mark && old.offsetLeft + (Number.parseFloat(mark.translate) || 0);
+    const w = mark && Number.parseFloat(mark.width);
+    const from = all.indexOf(tab) < all.indexOf(old) ? "left" : "right";
+    for (const t of all) {
       const now = t === tab;
       put(t, "aria-selected", String(now));
       put(t, "tabindex", now ? "0" : "-1");
       const panel = byId(t.getAttribute("aria-controls"));
-      if (panel && panel.hidden === now) panel.hidden = !now;
+      if (!panel || panel.hidden !== now) continue;
+      if (now && mark) panel.dataset.from = from;
+      panel.hidden = !now;
     }
     chosen.set(list, tab);
-    if (!old || !move || old === tab || still()) return;
-    const time = value(tab, "--t-pop");
-    tab.animate(
-      { translate: [`${x - tab.offsetLeft}px 0`, "0 0"] },
-      {
-        duration: Number.parseFloat(time) * (time.endsWith("ms") ? 1 : 1000),
-        easing: value(tab, "--ease"),
-        pseudoElement: "::before",
-      },
+    if (!mark || old === tab) return;
+    const now = Number.parseFloat(getComputedStyle(tab, "::before").width);
+    play(
+      tab,
+      { translate: [`${x - tab.offsetLeft}px 0`, "0 0"], width: [`${w}px`, `${now}px`] },
+      "--m-glide",
+      "--ease-mark",
+      { pseudoElement: "::before" },
     );
   }
+  /** On which side a list goes on, so that side can fade. */
+  const showMore = (list) => {
+    const at = Math.abs(list.scrollLeft);
+    list.toggleAttribute("data-before", at > 1);
+    list.toggleAttribute("data-after", list.scrollWidth - list.clientWidth - at > 1);
+  };
+  const widths = "ResizeObserver" in window && new ResizeObserver((all) => new Set(all.map((e) => e.target.closest(".pd-tabs-list"))).forEach((l) => l && showMore(l)));
+  on("scroll", (e) => e.target.matches?.(".pd-tabs-list") && showMore(e.target), true);
   function setTabs(list) {
     const all = tabs(list);
+    if (widths) for (const e of [list, ...all]) widths.observe(e);
     if (!all.length || !all[0].hasAttribute("aria-controls")) return;
     give(list, "role", "tablist");
     for (const t of all) {
@@ -367,6 +474,15 @@
     else c.removeAttribute("aria-describedby");
   };
   const wrong = (c) => c.getAttribute("aria-invalid") === "true";
+  /** What each field was the last time. One that the server finds wrong shakes as one that the browser does. */
+  const was = new WeakMap();
+  const shake = (c) => {
+    was.set(c, true);
+    const f = c.closest(".pd-field") ?? c;
+    const far = number(f, "--m-shake");
+    if (far)
+      play(f, { transform: [0, -1, 0.8, -0.5, 0.25, 0].map((k) => `translateX(${far * k}px)`) }, "--m-box", "--none", { times: 1.2 });
+  };
   function setField(f) {
     const c = f.querySelector(CONTROL);
     if (!c) return;
@@ -375,6 +491,8 @@
     const [help, error] = [f.querySelector(".pd-help"), errorOf(c)];
     if (help) link(c, help);
     if (error) link(c, error, wrong(c));
+    if (wrong(c) && was.get(c) === false) shake(c);
+    was.set(c, wrong(c));
   }
   let first = true;
   on("invalid", (e) => {
@@ -388,6 +506,7 @@
     }
     put(c, "aria-invalid", "true");
     link(c, error);
+    shake(c);
     if (first) c.focus();
     first = false;
     // Not a microtask: those run between the fields of one form.
@@ -517,6 +636,7 @@
     ["[popovertarget]", (b) => byId(b.getAttribute("popovertarget"))?.matches(".pd-menu") && setMenu(byId(b.getAttribute("popovertarget")))],
     [".pd-tabs-list", setTabs],
     [".pd-field", setField],
+    [ROOM, setRoom],
   ];
   const ALL = SET.map(([what]) => what).join(",");
   const set = (el) => {
@@ -547,7 +667,7 @@
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["open", "role", "hidden", "aria-selected", "aria-expanded", "aria-labelledby", "aria-describedby"],
+      attributeFilter: ["open", "role", "hidden", "aria-selected", "aria-expanded", "aria-labelledby", "aria-describedby", "aria-invalid"],
     });
   }
   if (document.readyState === "loading") on("DOMContentLoaded", start);

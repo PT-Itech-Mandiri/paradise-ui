@@ -2,7 +2,7 @@
 // computed values that make the look. Prints what differs.
 import { go, launch, serve } from "./lib.mjs";
 
-const styles = (process.argv[2] ?? "lobby,steel,outline,pop,space,foundry,brand").split(",");
+const styles = (process.argv[2] ?? "lobby,steel,outline,pop,console,space,foundry,brand").split(",");
 const kinds = (process.argv[3] ?? "html,php,blade").split(",");
 const PAIRS = {
   "[data-slot=top-bar]": ".pd-top-bar",
@@ -94,8 +94,11 @@ const all = async (p, side) => Object.fromEntries(await Promise.all(Object.entri
 const wear = (p, style, mode) =>
   p.evaluate(([s, m]) => {
     const r = document.documentElement;
-    r.dataset.style = s;
-    r.classList.toggle("dark", m === "dark");
+    if (globalThis.Paradise) Paradise.look({ style: s, mode: m });
+    else {
+      r.dataset.style = s;
+      r.classList.toggle("dark", m === "dark");
+    }
     // Another style makes the parts under an open popup another size. Popups placed by script hear of that by a resize.
     dispatchEvent(new Event("resize"));
     return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
@@ -142,10 +145,15 @@ async function views(width, view) {
       ["react", ...kinds].map(async (kind) => {
         const p = await go(b, kind, {}, { width, path: kind === "react" && view === "wrong" ? "#wrong" : "" });
         await calm(p);
-        await VIEWS[view](p, kind);
+        if (view !== "list") await VIEWS[view](p, kind);
         const looks = [];
         for (const [style, mode] of LOOKS) {
           await wear(p, style, mode);
+          // The browser remembers on which side a list had room, so it opens again in each style.
+          if (view === "list") {
+            await p.keyboard.press("Escape");
+            await VIEWS.list(p);
+          }
           await p.waitForTimeout(30);
           looks.push(await all(p, kind));
         }

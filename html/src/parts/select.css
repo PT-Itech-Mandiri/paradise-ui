@@ -4,10 +4,11 @@
  * gets the wheel of the phone. data-size: sm.
  */
 .pd-select {
+  --field: var(--pick);
   appearance: none;
+  box-shadow: var(--sh-pick);
   padding-right: calc(var(--pad-field) + 1.375rem);
-  background: var(--pd-i-select-field) right calc(var(--pad-field) - 2px) center / 1.125rem no-repeat
-    var(--field, var(--card));
+  background: var(--pd-i-select-field) right calc(var(--pad-field) - 2px) center / 1.125rem no-repeat var(--field);
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
@@ -27,7 +28,7 @@
     justify-content: space-between;
     gap: 0.5rem;
     padding: 0 var(--pad-field);
-    background: var(--field, var(--card));
+    background: var(--field);
     line-height: 1.5;
     &,
     &::picker(select) {
@@ -77,7 +78,7 @@
     content: none;
   }
   &:is(:hover, :focus) {
-    background: var(--accent);
+    background: var(--pd-row, var(--accent));
     color: var(--accent-foreground);
   }
   &:is(:disabled, [aria-disabled="true"]) {

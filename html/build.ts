@@ -22,12 +22,23 @@ function values() {
   const first = STYLES.find((s) => s.id === FIRST.style);
   if (!first) throw new Error(`There is no style ${FIRST.style}`);
   const letters = Object.fromEntries(FONTS.map((f) => [`font-${f.id}`, f.family]));
+  // What is the same in every style stands once. It says [data-style] as well, so a style on a part of the page counts anew with
+  // the values of that part.
+  const same = (mode: "light" | "dark") =>
+    Object.fromEntries(Object.entries(first.css[mode]).filter(([k, v]) => STYLES.every((s) => s.css[mode][k] === v)));
+  const own = (css: Record<string, string>, rest: Record<string, string>) =>
+    Object.fromEntries(Object.entries(css).filter(([k]) => !(k in rest)));
+  const [light, night] = [same("light"), same("dark")];
   return [
-    block(":root", { "color-scheme": "light", ...first.css.light, ...letters }),
-    block(".dark", { "color-scheme": "dark", ...first.css.dark }),
+    block(":root", { "color-scheme": "light", ...letters }),
+    block(".dark", { "color-scheme": "dark" }),
+    block(":root, [data-style]", light),
+    block(":root", own(first.css.light, light)),
+    block(`.dark, ${dark("[data-style]")}`, night),
+    block(".dark", own(first.css.dark, night)),
     ...STYLES.flatMap(({ id, css }) => [
-      block(`[data-style="${id}"]`, css.light),
-      block(dark(`[data-style="${id}"]`), css.dark),
+      block(`[data-style="${id}"]`, own(css.light, light)),
+      block(dark(`[data-style="${id}"]`), own(css.dark, night)),
     ]),
     ...ACCENTS.flatMap((a) => [
       block(`[data-accent="${a.id}"]`, a.light),
