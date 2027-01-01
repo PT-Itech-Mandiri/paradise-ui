@@ -17,6 +17,7 @@ const HIGH: Record<string, number> = {
   "medal-reveal": 560,
   "count-up": 300,
   "use-celebrate": 220,
+  "story-player": 200,
 };
 export default function Showpieces() {
   const list = Object.entries(ITEMS).filter(([id, i]) => i.group === "play" && DEMOS[id]);

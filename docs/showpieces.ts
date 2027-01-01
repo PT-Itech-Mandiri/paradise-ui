@@ -172,6 +172,19 @@ export const SHOWPIECES: Record<string, ItemDoc> = {
       ["onHit", "(hard) => void", "", "How hard a fitting strikes the floor, 0 to 1"],
     ],
   ),
+  "story-player": piece(
+    "Story player",
+    "Full pages that follow each other by themselves. Press to go on, hold to keep a page, pull it down to close.",
+    [
+      ["label", "string", "", "What the stories are, read aloud"],
+      ["stories", "Story[]", "", "id, title, node and seconds"],
+      ["open, onOpenChange", "boolean, (open) => void", "", ""],
+      ["index, defaultIndex", "number", "0", "The page in sight"],
+      ["onIndexChange", "(index) => void", "", ""],
+      ["onEnd", "() => void", "", "The last page has had its time"],
+      ["onMoment", "(next | back | pause | play | end) => void", "", "For sounds of your own"],
+    ],
+  ),
   "use-tilt": {
     title: "useTilt",
     about:
