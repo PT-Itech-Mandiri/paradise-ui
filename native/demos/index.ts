@@ -7,20 +7,28 @@ import avatarDemo from "./avatar";
 import badgeDemo from "./badge";
 import buttonDemo from "./button";
 import buttonGroupDemo from "./button-group";
+import calendarDemo from "./calendar";
 import cardDemo from "./card";
 import checkboxDemo from "./checkbox";
 import codeBlockDemo from "./code-block";
+import colorPickerDemo from "./color-picker";
 import comboboxDemo from "./combobox";
 import commandDemo from "./command";
 import contextMenuDemo from "./context-menu";
 import copyButtonDemo from "./copy-button";
+import datePickerDemo from "./date-picker";
 import dialogDemo from "./dialog";
 import diffViewDemo from "./diff-view";
 import drawerDemo from "./drawer";
 import drumPickerDemo from "./drum-picker";
 import emptyDemo from "./empty";
 import fieldDemo from "./field";
+import fileItemDemo from "./file-item";
+import filePreviewDemo from "./file-preview";
+import fileUploadDemo from "./file-upload";
 import formDemo from "./form";
+import ganttDemo from "./gantt";
+import heatmapDemo from "./heatmap";
 import holdButtonDemo from "./hold-button";
 import iconButtonDemo from "./icon-button";
 import inputDemo from "./input";
@@ -34,6 +42,7 @@ import loadingBarDemo from "./loading-bar";
 import loadingStepsDemo from "./loading-steps";
 import menuDemo from "./menu";
 import menubarDemo from "./menubar";
+import monthCalendarDemo from "./month-calendar";
 import navigationMenuDemo from "./navigation-menu";
 import numberFieldDemo from "./number-field";
 import otpFieldDemo from "./otp-field";
@@ -68,6 +77,7 @@ import toggleSwitch3dDemo from "./toggle-switch-3d";
 import toolbarDemo from "./toolbar";
 import tooltipDemo from "./tooltip";
 import topBarDemo from "./top-bar";
+import uploadDockDemo from "./upload-dock";
 import userMenuDemo from "./user-menu";
 
 /** The example of each part, by the name of its file. Written by tools/demos.mts. */
@@ -142,4 +152,14 @@ export const DEMOS: Record<string, ComponentType> = {
   "copy-button": copyButtonDemo,
   "code-block": codeBlockDemo,
   "diff-view": diffViewDemo,
+  calendar: calendarDemo,
+  "date-picker": datePickerDemo,
+  "month-calendar": monthCalendarDemo,
+  gantt: ganttDemo,
+  heatmap: heatmapDemo,
+  "file-item": fileItemDemo,
+  "file-upload": fileUploadDemo,
+  "upload-dock": uploadDockDemo,
+  "file-preview": filePreviewDemo,
+  "color-picker": colorPickerDemo,
 };
