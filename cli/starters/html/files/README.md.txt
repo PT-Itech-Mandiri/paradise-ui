@@ -11,7 +11,7 @@ Open `index.html`. There is nothing to install and nothing to build.
 
 Another look: change `data-style`, `data-accent` or `data-density` on `<html>`, and give it `class="dark"` for dark.
 
-- Styles: lobby, steel, outline, pop, space, foundry, brand
+- Styles: lobby, steel, outline, pop, console, linen, foundry, brand
 - Accents: red, navy, teal, orange
 - Densities: compact, regular, roomy
 

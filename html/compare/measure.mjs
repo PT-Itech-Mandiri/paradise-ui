@@ -2,7 +2,7 @@
 // computed values that make the look. Prints what differs.
 import { go, launch, serve } from "./lib.mjs";
 
-const styles = (process.argv[2] ?? "lobby,steel,outline,pop,space,foundry,brand").split(",");
+const styles = (process.argv[2] ?? "lobby,steel,outline,pop,linen,foundry,brand").split(",");
 const kinds = (process.argv[3] ?? "html,php,blade").split(",");
 const PAIRS = {
   "[data-slot=top-bar]": ".pd-top-bar",

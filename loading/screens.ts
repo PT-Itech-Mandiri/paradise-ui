@@ -107,7 +107,7 @@ const app: LoadingScreen = {
 .pd-loading-app .pd-page{display:grid;gap:var(--gap-box,20px);max-width:1280px;margin:0 auto;padding:24px 16px}
 .pd-loading-app .pd-title{display:grid;align-content:space-between;height:calc(clamp(1.4rem,1.1rem + 1.2vw,1.85rem)*1.25 + 23px);padding:2px 0 4px}
 .pd-loading-app .pd-title b:first-child{height:26px}
-.pd-loading-app .pd-list{overflow:hidden;border:1px solid var(--p-border);border-radius:var(--r-box,20px);background:var(--p-card)}
+.pd-loading-app .pd-list{overflow:hidden;border:var(--bw-box,1px) solid var(--p-border);border-radius:var(--r-box,20px);background:var(--p-card);box-shadow:var(--sh-box,none)}
 .pd-loading-app .pd-row{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:24px;height:var(--h-row,48px);padding:0 16px}
 .pd-loading-app .pd-row:first-child{height:calc(var(--h-row,48px)*.88);background:color-mix(in oklab,var(--p-foreground) 4%,transparent)}
 .pd-loading-app .pd-row+.pd-row{border-top:1px solid var(--p-border)}

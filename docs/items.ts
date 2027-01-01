@@ -166,16 +166,6 @@ export const ITEMS: Record<string, ItemDoc> = {
       ["remember", "string | null", "paradise-look", "Name in localStorage. null keeps nothing"],
     ],
   ),
-  "pipo-poses": item(
-    "code",
-    "Pipo poses",
-    "Eight poses of Pipo as SVG text. A bundle holds only those it imports.",
-  ),
-  "mascot-poses": item(
-    "code",
-    "Mascot poses",
-    "Pipo, Flo and Flavo poses as SVG text for empty states and lobby art.",
-  ),
   glyphs: item(
     "code",
     "Paradise icons",
@@ -652,12 +642,14 @@ export const ITEMS: Record<string, ItemDoc> = {
   ),
   skeleton: item("loading", "Skeleton", "Holds the place of what is loading, in its size."),
   empty: item("message", "Empty state", "Who, why, and the one thing to do about it.", [
-    ["picture", "ReactNode", "", "A Pipo"],
+    [
+      "picture",
+      "ReactNode",
+      "a crate",
+      "A Drawing: crate, rack, joint, packed, wheel or line. Or a picture of your own, or null for none",
+    ],
     ["title", "string", "", ""],
     ["action", "ReactNode", "", ""],
-  ]),
-  pipo: item("message", "Pipo", "Pipo in a pose, for empty states and good news.", [
-    ["pose", "string", "", "From @/lib/pipo-poses"],
   ]),
   // Pieces
   badge: item("show", "Badge", "A short state. CountBadge is a number on something else.", [
@@ -1128,17 +1120,6 @@ export const ITEMS: Record<string, ItemDoc> = {
       ["tone", "navy | red | yellow | steel", "navy", "Hood paint"],
     ],
     "dialog",
-  ),
-  "mascot-empty": item(
-    "lobby",
-    "Mascot empty state",
-    "Pipo, Flo or Flavo standing on a cel-shaded plinth for empty and error states.",
-    [
-      ["mascot", "pipo | flo | flavo", "pipo", "Which Pipe-Bot appears"],
-      ["pose", "wave | think | cheer | coffee | sleep | reject", "think", ""],
-      ["title, description, action", "", "", ""],
-      ["showBadge", "boolean", "false", "Shows the mascot name tag"],
-    ],
   ),
   // Screens
   dashboard: item(

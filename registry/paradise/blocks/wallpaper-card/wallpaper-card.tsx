@@ -1,11 +1,18 @@
 "use client";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { IconCheck, IconCopy, IconDownload, IconPhoto, IconX } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconCopy,
+  IconDownload,
+  IconPhoto,
+  IconPlayerPlayFilled,
+  IconX,
+} from "@tabler/icons-react";
+import { cn } from "cn";
 import * as React from "react";
 import { useWork } from "@/registry/paradise/hooks/use-work";
 import { Turn } from "@/registry/paradise/lib/motion";
-import { cheer, wave } from "@/registry/paradise/lib/pipo-poses";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
 import {
@@ -17,7 +24,6 @@ import {
   CardText,
   CardTitle,
 } from "@/registry/paradise/ui/card";
-import { Pipo } from "@/registry/paradise/ui/pipo";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 import { toast } from "@/registry/paradise/ui/toast";
 
@@ -71,13 +77,71 @@ const FORMATS = [
   { id: "live", label: "Live 8s", size: "1920 × 1080", tag: "MP4" },
 ] as const;
 
+const TILES = [
+  "M0 0h40v40A40 40 0 0 1 0 0z",
+  "M40 40a40 40 0 0 1 40-40v40z",
+  "M80 0h40a40 40 0 0 1-40 40z",
+  "M0 40h40v40a40 40 0 0 1-40-40z",
+  "M80 40h40v40H80z",
+  "M40 80h40a40 40 0 0 1-40 40z",
+  "M0 120a40 40 0 0 1 40-40v40z",
+  "M80 80a40 40 0 0 1 40 40H80z",
+];
+/** The wallpaper on the screen it is for. Both screens stand in the same room, so the card keeps its size. */
+function Screen({ pair, format }: { pair: Pair; format: (typeof FORMATS)[number]["id"] }) {
+  const phone = format === "phone";
+  return (
+    <Turn
+      on={phone}
+      way="fade"
+      className="relative z-1 flex h-40 w-44 shrink-0 items-end justify-center self-end max-[26rem]:w-28"
+    >
+      <span className="flex w-full flex-col items-center">
+        <span
+          className={cn(
+            "relative block overflow-hidden border-[#15181e] bg-[#15181e]",
+            phone
+              ? "-mb-3 h-39 w-20 rounded-2xl border-4"
+              : "h-27 w-full rounded-lg border-5 max-[26rem]:h-18",
+          )}
+        >
+          <svg
+            aria-hidden
+            viewBox={phone ? "20 0 60 120" : "0 0 120 72"}
+            preserveAspectRatio="xMidYMid slice"
+            className="size-full"
+          >
+            <path d="M0 0h120v120H0z" fill={pair.ground} />
+            {TILES.map((d, i) => (
+              <path key={d} d={d} fill={i % 3 === 1 ? pair.accent : pair.shape} />
+            ))}
+            <circle cx={60} cy={60} r={phone ? 7 : 9} fill={pair.on} />
+          </svg>
+          {format === "live" && (
+            <IconPlayerPlayFilled
+              aria-hidden
+              className="absolute right-1.5 bottom-1.5 size-5 rounded-full bg-[#15181e] p-1 text-white"
+            />
+          )}
+        </span>
+        {!phone && (
+          <>
+            <span className="h-4 w-6 bg-[#15181e]" />
+            <span className="h-1.5 w-20 rounded-t-sm bg-[#15181e]" />
+          </>
+        )}
+      </span>
+    </Turn>
+  );
+}
+
 /** Ready-made Brand site wallpaper picker card with colour pair swatches, format toggle and live preview. */
 export function WallpaperCard() {
   const [pairId, setPairId] = React.useState("navyYellow");
   const [formatId, setFormatId] = React.useState<string>("desktop");
   const pair = PAIRS.find((p) => p.id === pairId) ?? PAIRS[0]!;
   const fmt = FORMATS.find((f) => f.id === formatId) ?? FORMATS[0]!;
-  const spec = `pattern:mosaic:${pair.id}~wave_pipo`;
+  const spec = `pattern:mosaic:${pair.id}`;
   const copy = useWork(() => navigator.clipboard.writeText(spec));
 
   return (
@@ -86,7 +150,7 @@ export function WallpaperCard() {
         className="relative flex h-52 items-end justify-between overflow-hidden px-6 pt-5 transition-colors duration-(--m-box)"
         style={{ background: pair.ground, color: pair.on }}
       >
-        {/* Seamless geometric pipe motif behind the mascot */}
+        {/* Seamless geometric pipe motif behind the screen */}
         <svg
           aria-hidden
           viewBox="0 0 360 200"
@@ -108,19 +172,17 @@ export function WallpaperCard() {
           <circle cx="204" cy="148" r="14" fill={pair.accent} />
         </svg>
         <div className="relative z-1 flex flex-col gap-1 pb-5">
-          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-black/20 px-2.5 py-0.5 font-mono text-[11px] font-bold">
+          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-black/20 px-2.5 py-0.5 font-mono text-[11px] font-bold whitespace-nowrap">
             <IconPhoto className="size-3" aria-hidden />
-            {fmt.size} · {fmt.tag}
+            {fmt.size}
+            <span className="max-[26rem]:hidden">· {fmt.tag}</span>
           </span>
           <p className="font-heading text-xl font-extrabold tracking-tight">Lobby Mosaic</p>
           <Turn on={pair.id} way="fade" className="text-xs opacity-85">
             {pair.label}
           </Turn>
         </div>
-        <Pipo
-          pose={formatId === "live" ? cheer : wave}
-          className="relative z-1 h-40 translate-y-2 drop-shadow-[0_10px_14px_rgba(20,16,40,0.28)]"
-        />
+        <Screen pair={pair} format={fmt.id} />
       </div>
       <CardHeader className="pb-2">
         <CardTitle>Brand Wallpaper Kit</CardTitle>

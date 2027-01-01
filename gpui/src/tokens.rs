@@ -12,12 +12,12 @@ pub enum StyleId {
     Outline,
     Pop,
     Console,
-    Space,
+    Linen,
     Foundry,
     Brand,
 }
 impl StyleId {
-    pub const ALL: [Self; 8] = [Self::Lobby, Self::Steel, Self::Outline, Self::Pop, Self::Console, Self::Space, Self::Foundry, Self::Brand];
+    pub const ALL: [Self; 8] = [Self::Lobby, Self::Steel, Self::Outline, Self::Pop, Self::Console, Self::Linen, Self::Foundry, Self::Brand];
     /// The name used on the web, in `data-style`.
     pub const fn id(self) -> &'static str {
         match self {
@@ -26,7 +26,7 @@ impl StyleId {
             Self::Outline => "outline",
             Self::Pop => "pop",
             Self::Console => "console",
-            Self::Space => "space",
+            Self::Linen => "linen",
             Self::Foundry => "foundry",
             Self::Brand => "brand",
         }
@@ -42,7 +42,7 @@ impl StyleId {
             Self::Outline => "Outline",
             Self::Pop => "Pop",
             Self::Console => "Console",
-            Self::Space => "Linen",
+            Self::Linen => "Linen",
             Self::Foundry => "Foundry",
             Self::Brand => "Brand",
         }
@@ -55,7 +55,7 @@ impl StyleId {
             Self::Outline => "Thin lines on plain ground. Fields are a line, cards a rule.",
             Self::Pop => "Thick lines and hard shadows that a press pushes flat.",
             Self::Console => "A matte control desk: keys that stand up and go down, fields that are sunk in, everything else flat.",
-            Self::Space => "Warm tinted neutrals, crisp 6px controls and tight rows.",
+            Self::Linen => "Warm tinted neutrals, crisp 6px controls and tight rows.",
             Self::Foundry => "Square and dark as mill scale, with a cap orange lead.",
             Self::Brand => "Paper ground, tight display weight and pill actions.",
         }
@@ -68,7 +68,7 @@ impl StyleId {
             Self::Outline => DensityId::Regular,
             Self::Pop => DensityId::Regular,
             Self::Console => DensityId::Regular,
-            Self::Space => DensityId::Compact,
+            Self::Linen => DensityId::Compact,
             Self::Foundry => DensityId::Regular,
             Self::Brand => DensityId::Regular,
         }
@@ -723,7 +723,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             drop: hex(0x0A0D14),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (StyleId::Space, false) => Colours {
+        (StyleId::Linen, false) => Colours {
             edge: hex(0xD2C4BA),
             background: hex(0xFAF6F4),
             foreground: hex(0x211A17),
@@ -764,7 +764,7 @@ pub fn colours(style: StyleId, dark: bool, accent: AccentId) -> Colours {
             drop: hex(0x15181E),
             primary, primary_hover, primary_foreground, link, ring,
         },
-        (StyleId::Space, true) => Colours {
+        (StyleId::Linen, true) => Colours {
             edge: hex(0x4B413D),
             background: hex(0x151211),
             foreground: hex(0xF6F1EE),
@@ -1457,7 +1457,7 @@ pub fn shape(style: StyleId, dark: bool, c: &Colours, m: &Metrics) -> Shape {
             box_head: CLEAR,
             box_head_line: px(0.),
         },
-        (StyleId::Space, _) => Shape {
+        (StyleId::Linen, _) => Shape {
             r_control: px(6.),
             r_field: px(6.),
             r_item: px(8.),
