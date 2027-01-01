@@ -2,10 +2,11 @@ import parts from "../gpui/examples/parts.rs?raw";
 import basics from "../gpui/examples/support/basics.rs?raw";
 import controls from "../gpui/examples/support/controls.rs?raw";
 import records from "../gpui/examples/support/records.rs?raw";
+import data from "../gpui/examples/support/data.rs?raw";
 import texts from "../gpui/examples/support/texts.rs?raw";
 import boards from "../gpui/examples/support/boards.rs?raw";
 
-const code = [parts, basics, controls, records, boards, texts].join("\n");
+const code = [parts, basics, controls, records, boards, texts, data].join("\n");
 
 /** The parts of paradise-gpui for the page "GPUI". The Rust of each is the one its picture was drawn from. */
 export type GpuiPart = {
@@ -536,6 +537,18 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     about: "One message, and the dots while someone is writing.",
     size: [476, 356],
     differs: [],
+  },
+  chart: {
+    title: "Chart",
+    about: "Bars, lines and areas, a ring of parts, bars in order of size and a small line beside a number.",
+    size: [760, 800],
+    differs: ["Nothing grows or draws itself in when it appears.", "A screen reader gets the numbers as one label, not as a table."],
+  },
+  "data-table": {
+    title: "Data table",
+    about: "Rows that sort, can be chosen, opened and come in numbered pages.",
+    size: [736, 420],
+    differs: ["You give the number of rows and what stands in each cell. What is chosen is given as places in your data.", "The rows do not glide to their new places when you sort. It does not scroll by itself: put it in a box that does."],
   },
 };
 /** The lines between the two marks of a part. */

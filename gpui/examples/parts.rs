@@ -8,6 +8,8 @@ mod boards;
 mod texts;
 #[path = "support/controls.rs"]
 mod controls;
+#[path = "support/data.rs"]
+mod data;
 #[path = "support/demo.rs"]
 mod demo;
 #[path = "support/everyday.rs"]
