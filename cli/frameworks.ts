@@ -321,7 +321,7 @@ const DESKTOP: Framework[] = [
     about:
       "The same small desktop app with HTML, CSS and a little JavaScript, and nothing to build in front.",
     language: "HTML, JavaScript and Rust",
-    ready: false,
+    ready: true,
     needs: ["Rust", "the system packages of tauri.app/start/prerequisites"],
     made: {
       by: "npm",
