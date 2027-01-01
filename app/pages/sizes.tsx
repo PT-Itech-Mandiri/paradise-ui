@@ -244,7 +244,7 @@ function Layers() {
           <Mono className="w-10 text-sm font-semibold">{z || "none"}</Mono>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">{name}</span>
-            <span className="block text-xs opacity-80">{use}</span>
+            <span className="block text-xs">{use}</span>
           </span>
         </li>
       ))}

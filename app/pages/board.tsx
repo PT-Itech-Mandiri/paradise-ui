@@ -6,6 +6,7 @@ import { Stage } from "./component";
 
 const WIDE = new Set([
   "data-table",
+  "empty",
   "chart",
   "glyph",
   "sidebar",
