@@ -364,6 +364,156 @@ export const PARTS: Record<string, NativePart> = {
       "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
     ],
   },
+  "loading-app": {
+    title: "Loading screen of the frame",
+    about: "The frame of the app in grey. When the app is ready it fades into it.",
+    group: "message",
+    props: [
+      ["label", "string", "Loading", "What is being done"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-logo": {
+    title: "Loading screen with your logo",
+    about: "Your logo over a short bar. When the app is ready it comes towards you and dissolves.",
+    group: "message",
+    props: [
+      ["logo", "ReactNode", "", "Yours, about 48 points high"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-welcome": {
+    title: "Loading screen with a picture",
+    about: "A picture of yours over the logo, a bar, the name and what is being done.",
+    group: "message",
+    props: [
+      ["logo, picture", "ReactNode", "", "Yours; the picture 160 points at most"],
+      ["name", "string", "", "What the app is called"],
+      ["label", "string", "Signing you in", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-circle": {
+    title: "Loading screen with a circle",
+    about: "A wide circle round your logo. With a value, the number travels along with its end.",
+    group: "message",
+    props: [
+      ["logo", "ReactNode", "", "Yours, about 76 points high"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-count": {
+    title: "Loading screen with a count",
+    about: "A large number that walks across the screen on the line it fills.",
+    group: "message",
+    props: [
+      ["logo", "ReactNode", "", "Yours, about 40 points high"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-outline": {
+    title: "Loading screen with an outline",
+    about: "A line runs round the outline of your logo and draws it.",
+    group: "message",
+    props: [
+      ["outline", "string", "a nut", "SVG path data, in a square of 160 about 0, 0"],
+      ["name", "string", "", "What the app is called"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-gauge": {
+    title: "Loading screen with a gauge",
+    about: "A gauge as wide as the screen that points at the value.",
+    group: "message",
+    props: [
+      ["logo, name", "ReactNode, string", "", "Yours"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-bolts": {
+    title: "Loading screen with bolts",
+    about: "A flange whose eight nuts are run on crosswise.",
+    group: "message",
+    props: [
+      ["logo, name", "ReactNode, string", "", "Yours"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-fill": {
+    title: "Loading screen that fills",
+    about: "A valve is turned open and the page fills up.",
+    group: "message",
+    props: [
+      ["name", "string", "", "What the app is called"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
+  "loading-loop": {
+    title: "Loading screen with a loop",
+    about: "Balls roll through a pipe with a loop in it.",
+    group: "message",
+    props: [
+      ["logo, name", "ReactNode, string", "", "Yours"],
+      ["label", "string", "Loading", "What is being done"],
+      ["value", "number", "", "0 to 100. Leave it out while nobody knows"],
+      ["done", "boolean", "false", "The app is ready: it fades away and lets touches through"],
+    ],
+    differs: [
+      "It comes after the splash screen of the phone. Hide that one when this one is drawn.",
+      "Without `loadingDone()`, which is for a page a server drew. Here `done` takes it away.",
+    ],
+  },
   skeleton: {
     title: "Skeleton",
     about: "Holds the place of what is loading, in its size.",

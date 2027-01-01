@@ -13,6 +13,17 @@ import { Quotation } from "@/registry/paradise/blocks/quotation/quotation";
 import { Settings } from "@/registry/paradise/blocks/settings/settings";
 import { Workspace } from "@/registry/paradise/blocks/workspace/workspace";
 import { STYLE_NAMES, type StyleId } from "@/registry/paradise/lib/themes";
+import { LoadingApp } from "@/registry/paradise/ui/loading-app";
+import { LoadingBolts } from "@/registry/paradise/ui/loading-bolts";
+import { LoadingCircle } from "@/registry/paradise/ui/loading-circle";
+import { LoadingCount } from "@/registry/paradise/ui/loading-count";
+import { LoadingFill } from "@/registry/paradise/ui/loading-fill";
+import { LoadingGauge } from "@/registry/paradise/ui/loading-gauge";
+import { LoadingLogo } from "@/registry/paradise/ui/loading-logo";
+import { LoadingLoop } from "@/registry/paradise/ui/loading-loop";
+import { LoadingOutline } from "@/registry/paradise/ui/loading-outline";
+import { LoadingWelcome } from "@/registry/paradise/ui/loading-welcome";
+import { LookProvider } from "@/registry/paradise/lib/theme";
 import { show } from "./look";
 
 const later = async (ms = 1000) => act(async () => jest.advanceTimersByTime(ms));
@@ -32,6 +43,15 @@ const SCREENS: [string, () => React.ReactElement, string][] = [
   ["pipe-spec-card", () => <PipeSpecCard />, "Carbon steel seamless"],
   ["wallpaper-card", () => <WallpaperCard />, "Brand Wallpaper Kit"],
   ["work-item-row", () => <WorkItemList />, "Sprint 14 · Yard operations"],
+  ["loading-logo", () => <LoadingLogo label="Almost there" />, "Almost there"],
+  ["loading-welcome", () => <LoadingWelcome label="Almost there" />, "Almost there"],
+  ["loading-circle", () => <LoadingCircle label="Almost there" />, "Almost there"],
+  ["loading-count", () => <LoadingCount label="Almost there" />, "Almost there"],
+  ["loading-outline", () => <LoadingOutline label="Almost there" />, "Almost there"],
+  ["loading-gauge", () => <LoadingGauge label="Almost there" />, "Almost there"],
+  ["loading-bolts", () => <LoadingBolts label="Almost there" />, "Almost there"],
+  ["loading-fill", () => <LoadingFill label="Almost there" />, "Almost there"],
+  ["loading-loop", () => <LoadingLoop label="Almost there" />, "Almost there"],
 ];
 const STYLES = Object.keys(STYLE_NAMES) as StyleId[];
 
@@ -41,7 +61,11 @@ describe.each(SCREENS)("%s", (_, draw, words) => {
     async (style, mode) => {
       await show(draw(), { style, mode });
       await later();
-      expect(screen.queryByText(words) ?? screen.queryByPlaceholderText(words)).toBeTruthy();
+      expect(
+        screen.queryByText(words) ??
+          screen.queryByPlaceholderText(words) ??
+          screen.queryByLabelText(words),
+      ).toBeTruthy();
     },
   );
 });
@@ -135,4 +159,33 @@ test("a work item moves on, and leaves the open ones when done", async () => {
   expect(screen.getByRole("button", { name: /SP-415 status: Done/ })).toBeTruthy();
   await fireEvent.press(screen.getByText("Open"));
   expect(screen.queryByText("SP-415")).toBeNull();
+});
+const again = (children: React.ReactNode) => (
+  <LookProvider first={{ mode: "light" }} remember={null}>
+    {children}
+  </LookProvider>
+);
+test.each([
+  ["loading-logo", LoadingLogo],
+  ["loading-welcome", LoadingWelcome],
+  ["loading-circle", LoadingCircle],
+  ["loading-count", LoadingCount],
+  ["loading-outline", LoadingOutline],
+  ["loading-gauge", LoadingGauge],
+  ["loading-bolts", LoadingBolts],
+  ["loading-fill", LoadingFill],
+  ["loading-loop", LoadingLoop],
+])("%s says how far it is, and leaves when done", async (_, Loading) => {
+  const view = await show(<Loading value={40} />);
+  expect(screen.getByRole("progressbar").props["aria-valuenow"]).toBe(40);
+  await view.rerender(again(<Loading value={40} done />));
+  await later(2000);
+  expect(screen.queryByRole("progressbar")).toBeNull();
+});
+test("the frame in grey is said, and leaves when done", async () => {
+  const view = await show(<LoadingApp />);
+  expect(screen.getByRole("progressbar")).toBeTruthy();
+  await view.rerender(again(<LoadingApp done />));
+  await later(2000);
+  expect(screen.queryByRole("progressbar")).toBeNull();
 });

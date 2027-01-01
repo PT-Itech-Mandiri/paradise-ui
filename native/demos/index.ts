@@ -85,8 +85,18 @@ import loaderLoopDemo from "./loader-loop";
 import loaderNutDemo from "./loader-nut";
 import loaderRingDemo from "./loader-ring";
 import loaderWheelDemo from "./loader-wheel";
+import loadingAppDemo from "./loading-app";
 import loadingBarDemo from "./loading-bar";
+import loadingBoltsDemo from "./loading-bolts";
+import loadingCircleDemo from "./loading-circle";
+import loadingCountDemo from "./loading-count";
+import loadingFillDemo from "./loading-fill";
+import loadingGaugeDemo from "./loading-gauge";
+import loadingLogoDemo from "./loading-logo";
+import loadingLoopDemo from "./loading-loop";
+import loadingOutlineDemo from "./loading-outline";
 import loadingStepsDemo from "./loading-steps";
+import loadingWelcomeDemo from "./loading-welcome";
 import magneticPillDemo from "./magnetic-pill";
 import medalRevealDemo from "./medal-reveal";
 import menuDemo from "./menu";
@@ -197,6 +207,16 @@ export const DEMOS: Record<string, ComponentType> = {
   "loader-flange": loaderFlangeDemo,
   "loading-bar": loadingBarDemo,
   "loading-steps": loadingStepsDemo,
+  "loading-app": loadingAppDemo,
+  "loading-logo": loadingLogoDemo,
+  "loading-welcome": loadingWelcomeDemo,
+  "loading-circle": loadingCircleDemo,
+  "loading-count": loadingCountDemo,
+  "loading-outline": loadingOutlineDemo,
+  "loading-gauge": loadingGaugeDemo,
+  "loading-bolts": loadingBoltsDemo,
+  "loading-fill": loadingFillDemo,
+  "loading-loop": loadingLoopDemo,
   skeleton: skeletonDemo,
   empty: emptyDemo,
   tabs: tabsDemo,
