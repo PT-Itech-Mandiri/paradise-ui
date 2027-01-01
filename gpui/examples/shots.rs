@@ -16,7 +16,7 @@ fn main() {
     let to = args.next().unwrap_or_else(|| ".".into());
     let styles: Vec<StyleId> = match args.next().as_deref() {
         None | Some("all") => StyleId::ALL.to_vec(),
-        Some(some) => some.split(',').filter_map(StyleId::from_id).collect(),
+        Some(some) => some.split(',').map(|id| StyleId::from_id(id).unwrap_or_else(|| panic!("no style {id}"))).collect(),
     };
     std::fs::create_dir_all(&to).expect("the folder");
     let mut cx = headless();

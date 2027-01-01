@@ -6,7 +6,7 @@ import ctypes, os, shutil, struct, subprocess, tempfile, time, zlib
 class Screen:
     WIDE, HIGH = 1280, 800
 
-    def __init__(self, out, number=97):
+    def __init__(self, out, number=97, desktop=False):
         os.makedirs(out, exist_ok=True)
         self.out, self.bad, name = out, 0, f":{number}"
         self.home = tempfile.mkdtemp(prefix="paradise-window-")
@@ -23,8 +23,24 @@ class Screen:
         self.x11.XStringToKeysym.restype = ctypes.c_ulong
         self.x11.XKeysymToKeycode.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
         self.display = ctypes.c_void_p(self.x11.XOpenDisplay(name.encode()))
+        if desktop:
+            self.desktop()
         # A new screen has its pointer in the middle, where something in the window would look hovered.
         self.over(2, self.HIGH - 2)
+
+    def desktop(self):
+        """Says what most desktops say: windows are put together here, so an app may draw its own bar. Nothing manages them yet."""
+        x11, root = self.x11, self.x11.XDefaultRootWindow(self.display)
+        x11.XInternAtom.restype = x11.XCreateSimpleWindow.restype = ctypes.c_ulong
+        x11.XCreateSimpleWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, *[ctypes.c_int] * 2, *[ctypes.c_uint] * 3, *[ctypes.c_ulong] * 2]
+        x11.XSetSelectionOwner.argtypes = [ctypes.c_void_p, *[ctypes.c_ulong] * 3]
+        x11.XChangeProperty.argtypes = [ctypes.c_void_p, *[ctypes.c_ulong] * 3, ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
+        atom = lambda name: x11.XInternAtom(self.display, name, 0)
+        owner = x11.XCreateSimpleWindow(self.display, root, 0, 0, 1, 1, 0, 0, 0)
+        x11.XSetSelectionOwner(self.display, atom(b"_NET_WM_CM_S0"), owner, 0)
+        known = (ctypes.c_ulong * 1)(atom(b"_GTK_FRAME_EXTENTS"))
+        x11.XChangeProperty(self.display, root, atom(b"_NET_SUPPORTED"), atom(b"ATOM"), 32, 0, known, 1)
+        x11.XSync(self.display, 0)
 
     def __enter__(self):
         return self

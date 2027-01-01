@@ -42,7 +42,7 @@ fn draw(to: &str, styles: &str) {
     std::fs::create_dir_all(to).expect("the folder");
     let mut cx = headless();
     let (mut s, app) = Shots::open(&mut cx, to, (1080., 720.), |window, cx| cx.new(|cx| App::new(window, cx)));
-    for style in styles.split(',').filter_map(StyleId::from_id) {
+    for style in styles.split(',').map(|id| StyleId::from_id(id).unwrap_or_else(|| panic!("no style {id}"))) {
         for mode in [Mode::Light, Mode::Dark] {
             s.cx.update(|cx| ui::theme::change(cx, |look| (look.style, look.mode) = (style, mode)));
             s.over(700., 5.);

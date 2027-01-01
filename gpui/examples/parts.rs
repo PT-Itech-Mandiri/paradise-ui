@@ -592,7 +592,7 @@ fn main() {
     let to = args.next().unwrap_or_else(|| ".".into());
     let styles = args.next().unwrap_or_else(|| "lobby".into());
     std::fs::create_dir_all(&to).expect("the folder");
-    let looks = styles.split(',').filter_map(StyleId::from_id).flat_map(|s| [(s, Mode::Light), (s, Mode::Dark)]).collect();
+    let looks = styles.split(',').map(|id| StyleId::from_id(id).unwrap_or_else(|| panic!("no style {id}"))).flat_map(|s| [(s, Mode::Light), (s, Mode::Dark)]).collect();
     let mut m = Maker { cx: headless(), to, looks };
 
     m.part("button", (830., 100.), |_, cx| cx.new(|_| Buttons { sent: 0 }), NOTHING);
