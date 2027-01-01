@@ -23,7 +23,8 @@ export function Frame({ children, onReady }: { children: React.ReactNode; onRead
       <LookProvider first={LOOK}>
         <Clock />
         {children}
-        <Toaster />
+        {/* Above the places and the buttons at the bottom of a screen. */}
+        <Toaster offset={74} />
       </LookProvider>
     </SafeAreaProvider>
   );

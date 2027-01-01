@@ -359,7 +359,9 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
                 {TEAM.map((t) => (
                   <ListRow
                     key={t.name}
-                    leading={<Avatar name={t.name} status={t.role === "stock" ? "away" : "online"} />}
+                    leading={
+                      <Avatar name={t.name} status={t.role === "stock" ? "away" : "online"} />
+                    }
                     title={t.name}
                     text={t.role === "owner" ? `${t.mail}, you` : t.mail}
                     trailing={

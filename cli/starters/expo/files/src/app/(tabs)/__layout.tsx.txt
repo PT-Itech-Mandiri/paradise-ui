@@ -3,6 +3,7 @@ import { useOrders } from "@/data/orders";
 import { IconBox, IconSettings } from "@/registry/paradise/lib/icons";
 import { TabBar, TabBarItem } from "@/registry/paradise/ui/tab-bar";
 
+/** Expo Router shows only the tabs that are named here. A new tab needs its line and a `TabBarItem`. */
 export default function Layout() {
   const late = useOrders().filter((o) => o.state === "late").length;
   return (
@@ -25,6 +26,9 @@ export default function Layout() {
           </TabBarItem>
         </TabBar>
       )}
-    />
+    >
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="settings" />
+    </Tabs>
   );
 }

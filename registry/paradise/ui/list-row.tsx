@@ -12,13 +12,12 @@ export function List({ className, children, ...props }: React.ComponentProps<"ul
   return (
     <ul
       data-slot="list"
-      className={cn(
-        "m-0 min-w-0 list-none p-0 *:border-border [&>li+li]:border-t-(length:--row-line)",
-        className,
-      )}
+      className={cn("m-0 min-w-0 list-none p-0", className)}
       {...props}
     >
-      {React.Children.map(children, (row) => row && <li>{row}</li>)}
+      {React.Children.map(children, (row) =>
+          row && <li className="border-border not-first:border-t-(length:--row-line)">{row}</li>,
+      )}
     </ul>
   );
 }
@@ -67,7 +66,7 @@ export function ListRow({
         className: cn(
           line,
           leads &&
-            "cursor-pointer transition-colors duration-(--t-fast) hover:bg-accent active:bg-accent disabled:cursor-not-allowed disabled:hover:bg-transparent",
+            "cursor-pointer transition-colors duration-(--m-fast) hover:bg-accent active:bg-accent disabled:cursor-not-allowed disabled:hover:bg-transparent",
           leads && focus,
           leads && "focus-visible:-outline-offset-2",
           disabled && "opacity-50",

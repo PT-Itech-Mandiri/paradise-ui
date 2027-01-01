@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, test } from "vite-plus/test";
 import { FIRST, type Data, type Look } from "../cli/data";
 import { ALL_FRAMEWORKS, type Framework } from "../cli/frameworks";
 import { filesFor, loadNative, showNative } from "../cli/native";
-import { context, starterOf } from "../cli/starter";
+import { context, filesOf, starterOf } from "../cli/starter";
 import { nativeData } from "../tools/native";
 
 const dir = mkdtempSync(join(tmpdir(), "native-"));
@@ -111,4 +111,16 @@ test("show has the props, the example and what differs", () => {
   expect(words).toContain("Not as on the web");
   expect(words).toContain("@/components/ui/select");
   expect(words).not.toContain("registry/paradise");
+});
+test("every tab of the Expo starter is named in its layout, or Expo Router leaves it out without a word", () => {
+  const tabs = [...filesOf("expo/files", {})].filter(([f]) => f.startsWith("src/app/(tabs)/"));
+  const layout = tabs.find(([f]) => f.endsWith("/_layout.tsx"))?.[1] ?? "";
+  const names = tabs
+    .map(([f]) => f.split("/").at(-1)?.replace(".tsx", ""))
+    .filter((n) => n !== "_layout");
+  expect(names.length).toBeGreaterThan(1);
+  for (const n of names) {
+    expect(layout).toContain(`<Tabs.Screen name="${n}" />`);
+    expect(layout).toContain(`<TabBarItem value="${n}"`);
+  }
 });

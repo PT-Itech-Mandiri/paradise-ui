@@ -56,7 +56,8 @@ export const coreVars = () => ({
     tag: "color-mix(in oklab, var(--muted) 90%, var(--foreground))",
     ...signals("light"),
     "destructive-soft": "color-mix(in oklab, var(--destructive) 12%, var(--background))",
-    "destructive-soft-hover": "color-mix(in oklab, var(--destructive-soft) 92%, var(--destructive))",
+    "destructive-soft-hover":
+      "color-mix(in oklab, var(--destructive-soft) 92%, var(--destructive))",
   },
   dark: signals("dark"),
 });
