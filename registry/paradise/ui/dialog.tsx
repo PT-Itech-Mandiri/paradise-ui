@@ -32,7 +32,7 @@ export function DialogContent({
         data-slot="dialog-content"
         className={cn(
           modal,
-          "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2 starting:-translate-y-[calc(50%-var(--m-box-shift))]",
+          "inset-0 m-auto h-fit w-[calc(100%-2rem)] starting:translate-y-(--m-box-shift)",
           SIZE[size],
           className,
         )}

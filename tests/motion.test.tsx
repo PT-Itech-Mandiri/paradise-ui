@@ -285,3 +285,16 @@ test("a sheet that is taken out of the tray is seen on its way, and the keys go 
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Take out a.pdf");
   await vi.waitFor(() => expect(sheets()).toHaveLength(2));
 });
+
+test("nothing stands in the middle by moving half of itself", () => {
+  // It would lie between two pixels at every other window height. tools/heights.mjs looks at the result.
+  const parts = import.meta.glob<string>("../registry/paradise/ui/*.tsx", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  });
+  expect(Object.keys(parts).length).toBeGreaterThan(50);
+  for (const [file, text] of Object.entries(parts))
+    for (const classes of text.match(/"[^"\n]*(?<![\w-])fixed[^"\n]*"|modal,\s*"[^"]*"/g) ?? [])
+      expect(classes, file).not.toMatch(/(?<!:)-translate-(?:[xy]-)?1\/2/);
+});

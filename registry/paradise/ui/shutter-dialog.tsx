@@ -48,7 +48,7 @@ export function ShutterDialogContent({
       <Primitive.Popup
         data-slot="shutter-dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] max-w-lg -translate-1/2 flex-col outline-none",
+          "fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] max-w-lg flex-col outline-none",
           "data-closed:pointer-events-none transition-opacity duration-(--m-out) starting:opacity-0 data-closed:opacity-0 data-closed:delay-[calc(var(--m-out)*0.8*var(--m-stay))]",
           className,
         )}

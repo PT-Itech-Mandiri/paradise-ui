@@ -19,7 +19,7 @@ Each style has its own times, distances and curves at the end of its block in [`
 | `slide`, `shake`        | `--m-slide`, `--m-shake`        | steps and tabs from the side, "no"                         |
 | `press-tone`            | `--press-tone`                  | how much darker a press is                                 |
 
-|                       | lobby | steel | outline | pop | space | foundry | brand | console |
+|                       | lobby | steel | outline | pop | linen | foundry | brand | console |
 | --------------------- | ----- | ----- | ------- | --- | ----- | ------- | ----- | ------- |
 | menu opens, ms        | 180   | 90    | 180     | 190 | 170   | 150     | 180   | 190     |
 | anything closes, ms   | 120   | 60    | 130     | 100 | 100   | 80      | 120   | 90      |
@@ -72,6 +72,7 @@ So nothing that must be seen waits for a script:
 - It enters with `@starting-style` (`starting:` in Tailwind). That belongs to the browser. Without it, or in a browser that does not know it, the popup is simply there.
 - It leaves with `data-closed:`. Open again half way, and the attribute is gone, so the popup goes back to full from where it is.
 - Base UI writes `transition: none` on the element for the first step. That is why the transition in `popup` has its `!`, and why its time is a value of its own, `--pop-time`.
+- What stands in the middle of the window does so with `inset-0 m-auto`. Moved by half of itself it lands between two pixels at some window heights, and a line meant for "there is more" shows where nothing scrolls.
 - In `lib/motion.tsx` everything a run holds is let go when the run ends and also when it is cancelled.
 
 The tick in a list and what folds (accordion, collapsible) still use `data-starting-style`. With `@starting-style` they would move when the page loads. A tick that comes late is no harm: the line is marked as chosen all the same.
@@ -206,6 +207,7 @@ node tools/spam.mjs lobby light                # opens, closes half way, turns r
 node tools/pace.mjs steel                      # length of the frames with the processor four times slower
 node tools/worst.mjs                           # the longest and emptiest data at 1440 and 360 pixels (#/worst)
 node tools/reverse.mjs lobby menubar,dialog    # turns round at every moment, goes to the neighbour, gets no frames at all; then: is it seen?
+node tools/heights.mjs                         # dialogs at thirteen window heights: in the middle, and no line where nothing scrolls
 node tools/first.mjs dist lobby                 # what the page works before the first picture; TOP=1 names it, RULES=1 the slow styles
 node tools/same.mjs <old dist> <new dist>      # every part in two builds, pixel by pixel
 ```

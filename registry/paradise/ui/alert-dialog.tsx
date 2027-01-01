@@ -41,7 +41,7 @@ export function AlertDialogContent({
         data-slot="alert-dialog-content"
         className={cn(
           modal,
-          "top-1/2 left-1/2 w-[calc(100%-2rem)] -translate-1/2 gap-4 overflow-y-auto p-6 starting:-translate-y-[calc(50%-var(--m-box-shift))] sm:max-w-md",
+          "inset-0 m-auto h-fit w-[calc(100%-2rem)] gap-4 overflow-y-auto p-6 starting:translate-y-(--m-box-shift) sm:max-w-md",
           className,
         )}
         {...props}

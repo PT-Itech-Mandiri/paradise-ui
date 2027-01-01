@@ -58,7 +58,7 @@ export function CommandPalette({
           aria-label="Commands"
           className={cn(
             modal,
-            "top-[min(16vh,9rem)] left-1/2 max-h-[min(70dvh,30rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden transition-none starting:scale-100 starting:opacity-100",
+            "inset-x-0 top-[min(16vh,9rem)] mx-auto max-h-[min(70dvh,30rem)] w-[calc(100%-2rem)] max-w-xl overflow-hidden transition-none starting:scale-100 starting:opacity-100",
           )}
         >
           <Primitive.Root

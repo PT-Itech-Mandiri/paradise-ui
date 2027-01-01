@@ -52,7 +52,7 @@ export const more =
   "bg-[linear-gradient(var(--popover),var(--popover)),linear-gradient(var(--popover),var(--popover)),linear-gradient(var(--border),var(--border)),linear-gradient(var(--border),var(--border))] bg-no-repeat [background-attachment:local,local,scroll,scroll] [background-position:top,bottom,top,bottom] [background-size:100%_6px,100%_6px,100%_1px,100%_1px]";
 /** Buttons under a dialog: on a phone they stand over each other, and a long word may take two lines. */
 export const actions =
-  "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end max-sm:[&_[data-slot=button]]:h-auto max-sm:[&_[data-slot=button]]:min-h-(--h-md) max-sm:[&_[data-slot=button]]:py-1.5 max-sm:[&_[data-slot=button]_span]:whitespace-normal";
+  "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end [@media_(height<24rem)]:flex-row [@media_(height<24rem)]:justify-end max-sm:[&_[data-slot=button]]:h-auto max-sm:[&_[data-slot=button]]:min-h-(--h-md) max-sm:[&_[data-slot=button]]:py-1.5 max-sm:[&_[data-slot=button]_span]:whitespace-normal";
 /** The name above a group of lines. */
 export const itemLabel =
   "px-2.5 pt-2 pb-1 text-(length:--fs-small) font-semibold text-muted-foreground";
