@@ -115,7 +115,8 @@ export default function Gpui() {
           "Letters stand as the font sets them. The web pulls the big titles together a little.",
           "GPUI cuts off along straight lines only, so a picture of yours in the corner of a card needs its own round corner.",
           "GPUI does not read whether the system asks for less movement. Your app says it: theme::calm(cx, true).",
-          "A part of the web that is not on this page is not made for GPUI yet.",
+          "There are no sounds.",
+          "Nothing can be turned, tilted or scaled, so what turns or bends on the web moves flat.",
           "There is no reader of PDF and no video or sound player, so a file preview offers those as files.",
         ]}
       </Lines>

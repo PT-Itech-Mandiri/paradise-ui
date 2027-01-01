@@ -1,7 +1,5 @@
 //! What moves by itself: springs that never go past their mark, a clock for what goes round, and one for what happens once.
 //! Time is the executor's, so the pictures without a screen can step through it.
-// Until the parts of this batch are in.
-#![allow(dead_code)]
 
 use gpui::{App, ElementId, Window};
 use std::time::{Duration, Instant};

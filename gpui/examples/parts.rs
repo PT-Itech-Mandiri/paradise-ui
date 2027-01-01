@@ -665,6 +665,14 @@ fn open_for_picture(s: &mut Shots, name: &str) {
             s.over(285., 38.);
             s.settle(24);
         }
+        "story-player" => {
+            s.keys("tab enter");
+            s.settle(40);
+        }
+        "card-inspector" => {
+            s.keys("tab enter");
+            s.settle(90);
+        }
         _ => return,
     }
     s.settle(8);

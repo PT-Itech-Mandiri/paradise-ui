@@ -186,7 +186,6 @@ pub use file_preview::{FileKind, FilePreview, file_kind};
 pub use gallery::Gallery;
 pub use lightbox::{Lightbox, LightboxState, Media};
 
-// ---- loaders: its modules and what they give away, in this block only ----
 mod loader_base;
 mod loader_bar;
 mod loader_dots;
@@ -219,12 +218,7 @@ pub use drawn_tick::DrawnTick;
 pub use glyph::{Glyph, GlyphPaths, glyphs};
 pub use pipe_frame::{PipeFrame, PipeTone, SignTone};
 pub use pipe_progress::{LiquidTone, PipeProgress};
-// end of loaders
-// (kept apart)
-// (kept apart)
-// (kept apart)
 
-// ---- keys: its modules and what they give away, in this block only ----
 mod download_morph_button;
 mod guard_button;
 mod hold_button;
@@ -255,12 +249,7 @@ pub use sound_key::{SoundKey, Volume};
 pub use spring_tabs::{SpringTab, SpringTabs};
 pub use throttle_lever::ThrottleLever;
 pub use toggle_switch_3d::ToggleSwitch3D;
-// end of keys
-// (kept apart)
-// (kept apart)
-// (kept apart)
 
-// ---- dials: its modules and what they give away, in this block only ----
 mod ball_valve;
 mod bolt_ring;
 mod breaker_panel;
@@ -295,12 +284,7 @@ pub use rotary_knob::RotaryKnob;
 pub use shutter_dialog::{ShutterDialog, ShutterTone};
 pub use stepper::Stepper;
 pub use top_bar::{PageHeader, TopBar};
-// end of dials
-// (kept apart)
-// (kept apart)
-// (kept apart)
 
-// ---- shows: its modules and what they give away, in this block only ----
 mod flip_book;
 mod pack_opening;
 pub use pack_opening::{Pack, PackCard, PackOpening, Rarity};
@@ -333,7 +317,3 @@ pub use card_fan::CardFan;
 pub use card_stack::CardStack;
 pub use show_kit::{CardFace, Paint, ShowCard};
 pub use tactile_card::TactileCard;
-// end of shows
-// (kept apart)
-// (kept apart)
-// (kept apart)

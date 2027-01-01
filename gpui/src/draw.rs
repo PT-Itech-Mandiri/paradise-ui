@@ -1,7 +1,5 @@
 //! Shapes that GPUI has no element for: rings, arcs, polygons and lines, painted in a canvas. Points are in the pixels
 //! of the canvas from its top left. Angles are in degrees, 0 at the top and clockwise, as one reads a dial.
-// Until the parts of this batch are in.
-#![allow(dead_code)]
 
 use gpui::{Bounds, Canvas, Hsla, PathBuilder, Pixels, Point, Window, canvas, point, px};
 
