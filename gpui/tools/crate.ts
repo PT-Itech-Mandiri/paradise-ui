@@ -1,6 +1,7 @@
-// crate.ts [--keep]: the crate as Cargo fetches it, in dist/cargo: a registry of plain files that any web server can hand out.
+// crate.ts [--keep [--first]]: the crate as Cargo fetches it, in dist/cargo: a registry of plain files that any web server can hand out.
 // A version that is online stays as it is, because the Cargo.lock of every app knows its checksum. With --keep the versions at
 // our address come along, and it stops when what is in here has changed since and the version has not.
+// An address that does not answer stops it too, or old versions could get lost. --first says that nothing is online yet.
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -90,11 +91,13 @@ const file = (v: string) => `${NAME}-${v}.crate`;
 const lines = new Map<string, string>();
 if (process.argv.includes("--keep")) {
   const get = async (path: string) => {
-    const r = await fetch(`${ADDRESS}/cargo/${path}`);
-    if (r.status === 404) return null;
-    if (!r.ok)
-      throw new Error(`${r.url} says ${r.status}, so it is not known which versions are online`);
-    return Buffer.from(await r.arrayBuffer());
+    const url = `${ADDRESS}/cargo/${path}`;
+    const r = await fetch(url).catch(() => null);
+    if (r?.ok) return Buffer.from(await r.arrayBuffer());
+    if (r?.status === 404 || process.argv.includes("--first")) return null;
+    throw new Error(
+      `${url} says ${r?.status ?? "nothing"}, so it is not known which versions are online. Before the very first time, build with FIRST=1.`,
+    );
   };
   for (const line of (await get(INDEX))?.toString().trim().split("\n") ?? []) {
     const { vers, cksum } = JSON.parse(line) as { vers: string; cksum: string };
