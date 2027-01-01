@@ -665,6 +665,8 @@ fn open_for_picture(s: &mut Shots, name: &str) {
             s.over(285., 38.);
             s.settle(24);
         }
+        // The wheels have come to rest.
+        "count-up" => s.settle(60),
         "story-player" => {
             s.keys("tab enter");
             s.settle(40);
