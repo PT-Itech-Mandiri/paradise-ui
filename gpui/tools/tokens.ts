@@ -300,7 +300,8 @@ ${STYLE_IDS.map((i) => `            Self::${pascal(i)} => ${arms(i)},`).join("\n
     }
 `;
 
-const text = `// Written by gpui/tools/tokens.ts from tokens/paradise.tokens.json. Never change it by hand.
+// The header names the path of before the split: it is part of the published crate, which may not change under one version.
+const text = `// Written by ui/gpui/tools/tokens.ts from ui/tokens/paradise.tokens.json. Never change it by hand.
 use crate::colour::{CLEAR, hex, shadow};
 use gpui::{BoxShadow, Corners, Edges, Hsla, Pixels, px};
 use std::time::Duration;

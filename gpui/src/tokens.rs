@@ -1,4 +1,4 @@
-// Written by gpui/tools/tokens.ts from tokens/paradise.tokens.json. Never change it by hand.
+// Written by ui/gpui/tools/tokens.ts from ui/tokens/paradise.tokens.json. Never change it by hand.
 use crate::colour::{CLEAR, hex, shadow};
 use gpui::{BoxShadow, Corners, Edges, Hsla, Pixels, px};
 use std::time::Duration;
