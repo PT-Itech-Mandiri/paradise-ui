@@ -21,8 +21,6 @@ registerHooks({
 const { SPINNERS } = (await import("../../src/loaders/spinners.ts")) as {
   SPINNERS: readonly Spinner[];
 };
-const { FORWARD } =
-  (await import("../../src/loaders/forward.ts")) as typeof import("../../src/loaders/forward.ts");
 const { markup, Sheet } =
   (await import("../../src/loaders/kit.ts")) as typeof import("../../src/loaders/kit.ts");
 const { jsx } =
@@ -40,8 +38,7 @@ const pascal = (s: string) => s.replace(/(^|-)(\w)/g, (_, _d, c: string) => c.to
 const own = (s: string) => s.replaceAll("--pm-", "--l-");
 
 function drawing(id: string) {
-  // Some drawings go back at the end of their round; here those that only go on are used.
-  const s = [...FORWARD, ...SPINNERS].find((one) => one.id === id);
+  const s = SPINNERS.find((one) => one.id === id);
   if (!s) throw new Error(`src/loaders has no spinner ${id}`);
   const root = `pd-loader-${id}`;
   const sheet = new Sheet(root, s.seconds);
