@@ -1,0 +1,1184 @@
+/* ---- Cards: fan, stack, inspector, swipe deck, tilt and tactile card, ticket, tray, stamps and medal. */
+/* @icons chevron-left chevron-right arrow-back-up check x file-text arrow-down */
+
+/* A card printed as a picture: <span class="pd-card-face">an svg or an img</span>. */
+.pd-card-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 6% / 4.3%;
+  box-shadow: 0 2px 9px rgb(20 12 20 / 0.3);
+  > :is(svg, img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+  }
+}
+
+/* ---- Card fan. Without script the cards lie in a row, each with its radio button. */
+.pd-fan {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  outline: none;
+  user-select: none;
+  &[data-ready] {
+    display: block;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+}
+.pd-fan-card {
+  position: relative;
+  width: 5.5rem;
+  aspect-ratio: 5 / 7;
+  > input {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    z-index: 1;
+  }
+  .pd-fan[data-ready] > & {
+    position: absolute;
+    left: 50%;
+    aspect-ratio: auto;
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+  }
+  &[aria-disabled="true"] {
+    opacity: 0.55;
+  }
+}
+.pd-fan-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6% / 4.3%;
+  box-shadow: 0 2px 9px rgb(20 12 20 / 0.3);
+  > :is(svg, img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+/* The chosen one, and the one the keys are at. */
+.pd-fan-chosen {
+  position: absolute;
+  inset: -3px;
+  border: 3px solid var(--primary);
+  border-radius: 7% / 5%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--m-fast);
+  .pd-fan-card:is([data-chosen], :has(:checked)) & {
+    opacity: 1;
+  }
+}
+.pd-fan-at {
+  position: absolute;
+  inset: -7px;
+  border: 2px solid var(--ring);
+  border-radius: 8% / 6%;
+  opacity: 0;
+  pointer-events: none;
+  .pd-fan:focus-visible .pd-fan-card[data-up] & {
+    opacity: 1;
+  }
+}
+
+/* ---- Card stack. Without script the cards are a row that scrolls. */
+.pd-card-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  user-select: none;
+}
+.pd-card-stack-room,
+.pd-deck-room {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  overflow-x: clip;
+}
+.pd-card-stack-room {
+  padding-block: 1.5rem;
+}
+.pd-card-stack-pile,
+.pd-deck-pile {
+  position: relative;
+  isolation: isolate;
+  border-radius: 6% / 4.3%;
+  &:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+.pd-card-stack:not([data-ready]) :is(.pd-card-stack-room, .pd-card-stack-pile),
+.pd-deck:not([data-ready]) :is(.pd-deck-room, .pd-deck-pile) {
+  overflow-x: auto;
+}
+.pd-card-stack:not([data-ready]) .pd-card-stack-pile,
+.pd-deck:not([data-ready]) .pd-deck-pile {
+  display: flex;
+  gap: 0.75rem;
+  max-width: 100%;
+  > :is(.pd-card-stack-card, .pd-deck-card) {
+    position: relative;
+    flex: 0 0 9rem;
+    aspect-ratio: 5 / 7;
+  }
+}
+.pd-card-stack:not([data-ready]) .pd-card-stack-bar,
+.pd-deck:not([data-ready]) :is(.pd-deck-bar, .pd-deck-said, .pd-deck-end, .pd-deck-mark) {
+  display: none;
+}
+.pd-card-stack-card {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  will-change: transform;
+  .pd-card-face {
+    box-shadow: 0 2px 9px rgb(20 12 20 / 0.26);
+  }
+}
+.pd-card-stack-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  > p {
+    min-width: 9rem;
+    margin: 0;
+    font-size: var(--fs-small);
+    text-align: center;
+  }
+}
+.pd-card-stack-name {
+  display: block;
+  overflow: hidden;
+  font-weight: var(--w-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-card-stack-count {
+  display: block;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Card inspector */
+.pd-inspector {
+  position: relative;
+  display: block;
+  width: 10rem;
+  aspect-ratio: var(--ratio, 5 / 7);
+  border-radius: 6% / 4.3%;
+  user-select: none;
+}
+.pd-inspector-hole {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed var(--border);
+  border-radius: 6% / 4.3%;
+  opacity: 0;
+  transition: opacity var(--m-box);
+  .pd-inspector[data-away] & {
+    opacity: 1;
+  }
+}
+.pd-inspector-lying {
+  position: absolute;
+  inset: 0;
+  border-radius: 6% / 4.3%;
+  box-shadow: 0 3px 10px rgb(20 12 20 / 0.24);
+  transition: translate var(--m-box) var(--ease);
+  > .pd-card-face {
+    box-shadow: none;
+  }
+  .pd-inspector:hover & {
+    translate: 0 -0.25rem;
+  }
+  .pd-inspector[data-away] & {
+    opacity: 0;
+    transition: none;
+  }
+}
+.pd-inspector-pick {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6% / 4.3%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pd-inspector-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  outline: none;
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.25rem;
+  }
+  &::backdrop {
+    background: rgb(20 18 30 / 0.78);
+    transition: opacity calc(var(--m-box) * 1.4);
+  }
+  &[data-back]::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    &[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+.pd-inspector-body {
+  position: relative;
+  flex-shrink: 0;
+  width: min(var(--size, 400px), 82vw, calc((100dvh - var(--under, 250px)) * var(--ratio, 5 / 7)));
+  aspect-ratio: var(--ratio, 5 / 7);
+  cursor: grab;
+  perspective: 2200px;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+.pd-inspector-shadow {
+  position: absolute;
+  inset: 3%;
+  border-radius: 6% / 4.3%;
+  box-shadow: 0 18px 50px 10px rgb(0 0 0 / 0.42);
+  will-change: transform;
+}
+.pd-inspector-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 6% / 4.3%;
+  transform-style: preserve-3d;
+}
+/* The card between its two faces, as thick as board: three sheets for the corners and a wall on each side. */
+.pd-inspector-sheet,
+.pd-inspector-wall {
+  position: absolute;
+  background: color-mix(in oklab, var(--edge-colour, #efe6d2) 86%, #4a3b2c);
+}
+.pd-inspector-sheet {
+  inset: 0;
+  border-radius: inherit;
+}
+.pd-inspector-wall {
+  inset-block: 4.3%;
+  width: 3.4px;
+  margin-left: -1.7px;
+  transform: rotateY(90deg);
+}
+.pd-inspector-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  transform: translateZ(1.7px);
+  > .pd-card-face {
+    box-shadow: none;
+  }
+  &[data-side="back"] {
+    transform: rotateY(180deg) translateZ(1.7px);
+  }
+}
+.pd-inspector-dark {
+  position: absolute;
+  inset: 0;
+  background: #100c18;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+.pd-inspector-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  padding: 0.75rem;
+  border: solid var(--edge);
+  border-width: var(--bw-pop);
+  border-radius: var(--r-box);
+  background: var(--popover);
+  box-shadow: var(--sh-pop);
+  color: var(--popover-foreground);
+  text-align: center;
+  transition:
+    opacity calc(var(--m-box) * 1.4) var(--ease) calc(var(--m-fast) * 0.7),
+    translate calc(var(--m-box) * 1.4) var(--ease) calc(var(--m-fast) * 0.7);
+  .pd-inspector-stage[data-back] & {
+    opacity: 0;
+    transition: opacity var(--m-out) var(--ease);
+  }
+  @starting-style {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+.pd-inspector-note {
+  max-width: 44ch;
+  padding-inline: 0.5rem;
+  font-size: var(--fs-small);
+}
+.pd-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* ---- Swipe deck */
+.pd-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  user-select: none;
+}
+.pd-deck-room {
+  padding-block: 1.75rem;
+}
+.pd-deck-end {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  border: 2px dashed var(--border);
+  border-radius: inherit;
+  color: var(--muted-foreground);
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--m-box);
+  &[data-end] {
+    opacity: 1;
+  }
+  b {
+    color: var(--foreground);
+  }
+}
+.pd-deck-card {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  will-change: transform, opacity;
+  .pd-card-face {
+    box-shadow: 0 2px 10px rgb(20 12 20 / 0.28);
+  }
+}
+.pd-deck-mark {
+  position: absolute;
+  top: 7%;
+  padding: 0.125rem 0.625rem;
+  border: 3px solid;
+  border-radius: var(--r-tag);
+  font-size: 1.125rem;
+  font-weight: 800;
+  opacity: 0;
+  &[data-side="right"] {
+    left: 7%;
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    rotate: -12deg;
+  }
+  &[data-side="left"] {
+    right: 7%;
+    border-color: var(--foreground);
+    background: var(--foreground);
+    color: var(--background);
+    rotate: 12deg;
+  }
+}
+.pd-deck-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.pd-deck-said {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Tilt card */
+.pd-tilt {
+  position: relative;
+  border-radius: var(--tilt-radius, 18px);
+  touch-action: pan-y;
+  user-select: none;
+  &[tabindex]:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+.pd-tilt-shadow {
+  position: absolute;
+  inset: 3%;
+  border-radius: inherit;
+  box-shadow: 0 10px 26px 4px rgb(24 16 30 / 0.3);
+  opacity: 0.5;
+  pointer-events: none;
+  transform: translate3d(0, 6px, 0) scale(0.96);
+}
+.pd-tilt-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  will-change: transform;
+}
+.pd-tilt-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--card) 62%, #3a2c22);
+  transform: translate3d(0, 1.5px, 0);
+}
+.pd-tilt-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.pd-tilt-layer {
+  will-change: transform;
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* ---- Tactile card */
+.pd-tactile {
+  position: relative;
+  padding-bottom: 7px;
+  border-radius: max(3px, min(var(--r-box), 18px));
+  &[role="button"] {
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    &:focus-visible {
+      outline: 3px solid var(--ring);
+      outline-offset: 3px;
+    }
+  }
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+.pd-tactile-ground {
+  position: absolute;
+  inset-inline: 3px;
+  bottom: 0;
+  height: 50%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pd-tactile-base {
+  position: absolute;
+  inset: 1rem 0 0;
+  border-radius: inherit;
+  background: var(--body-dim);
+  pointer-events: none;
+}
+.pd-tactile-face {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem 1.25rem 1.25rem 1.75rem;
+  border-radius: inherit;
+  background: var(--card);
+  box-shadow:
+    inset 0 -2px 0 color-mix(in oklab, var(--card) 88%, black),
+    inset 0 0 0 1px color-mix(in oklab, var(--card) 90%, black);
+  color: var(--card-foreground);
+  will-change: transform;
+}
+/* A painted strip let into the edge, to tell the cards apart. */
+.pd-tactile-strip {
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  left: 0.75rem;
+  width: 0.375rem;
+  border-radius: 99px;
+  background: var(--cap);
+  box-shadow: inset 0 1px 1px var(--wall);
+}
+
+/* ---- Tear ticket */
+.pd-ticket {
+  position: relative;
+  width: 100%;
+  max-width: 20rem;
+}
+.pd-ticket-slip {
+  position: relative;
+  padding: 1.25rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--card);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.2),
+    0 6px 14px rgb(0 0 0 / 0.1);
+  color: var(--card-foreground);
+  .dark & {
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  }
+}
+.pd-ticket-done {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border: 2.5px solid var(--success);
+  border-radius: 5px;
+  color: var(--success);
+  font-size: 0.875rem;
+  font-weight: 800;
+  opacity: 0;
+  rotate: -8deg;
+  scale: 1.5;
+  transition:
+    opacity var(--m-fast) cubic-bezier(0.2, 1, 0.4, 1),
+    scale var(--m-fast) cubic-bezier(0.2, 1, 0.4, 1);
+  .pd-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .pd-ticket[data-torn] & {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.pd-ticket-foot {
+  position: relative;
+  height: 76px;
+}
+.pd-ticket-stub {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--card-foreground);
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  transform-origin: top left;
+  will-change: transform;
+  &:active {
+    cursor: grabbing;
+  }
+  &:disabled {
+    cursor: not-allowed;
+  }
+  .pd-ticket:not([data-ready])[data-torn] & {
+    visibility: hidden;
+  }
+}
+/* Holes along the line. The paper between them gives way one after the other. */
+.pd-ticket-paper {
+  position: absolute;
+  inset: 0;
+  background: var(--card);
+  mask: radial-gradient(circle at 6px 0, transparent 3.2px, #000 3.7px) 0 0 / 12px 100%;
+  .pd-ticket[data-torn] & {
+    mask: none;
+  }
+}
+.pd-ticket-shade {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.75rem;
+  background: linear-gradient(rgb(0 0 0 / 0.14), transparent);
+  opacity: 0;
+}
+.pd-ticket-words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.375rem 0 0 1.25rem;
+  b {
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  small {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .pd-ticket-stub:disabled & {
+    opacity: 0.55;
+  }
+}
+.pd-ticket-arrow {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0.375rem 1.25rem 0 0;
+  border: 2px solid var(--input);
+  border-radius: 99px;
+  .pd-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .pd-ticket-stub:disabled & {
+    opacity: 0.4;
+  }
+}
+
+/* ---- Paper tray */
+.pd-intray {
+  width: 100%;
+  max-width: 24rem;
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
+.pd-intray-drop {
+  position: relative;
+  height: 178px;
+}
+.pd-intray-back {
+  position: absolute;
+  inset: 34px 0 0;
+  border-radius: max(4px, min(var(--r-control) * 1.2, 14px));
+}
+.pd-intray-slot {
+  position: absolute;
+  inset: 46px 0.75rem 0.75rem;
+  border-radius: 6px;
+}
+.pd-intray-sheets {
+  position: absolute;
+  inset: -2.5rem 0.75rem 42px;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* A sheet in the tray. Paper stays light in the dark, or nobody would see it. */
+.pd-intray-sheet {
+  position: absolute;
+  inset-inline: 1.75rem;
+  bottom: -22px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 104px;
+  padding: 0.75rem 0.875rem 0;
+  border-radius: 3px 3px 0 0;
+  background: var(--card);
+  box-shadow: 0 0 3px rgb(0 0 0 / 0.28);
+  color: var(--card-foreground);
+  .dark & {
+    background: #d8d2c5;
+    box-shadow: 0 0 4px rgb(0 0 0 / 0.7);
+    color: #28241e;
+  }
+}
+.pd-intray-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  b {
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.pd-intray-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  i {
+    width: 100%;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--border);
+    .dark & {
+      background: #a79f8e;
+    }
+  }
+  i + i {
+    width: 80%;
+  }
+}
+.pd-intray-front {
+  position: absolute;
+  inset: auto 0 0;
+  height: 74px;
+  border-radius: max(4px, min(var(--r-control) * 1.2, 14px));
+  background: var(--body);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--body) 92%, white),
+    inset 0 -3px 0 var(--body-dim),
+    0 -2px 4px rgb(0 0 0 / 0.2),
+    0 4px 8px rgb(0 0 0 / 0.16);
+  pointer-events: none;
+  transform-origin: bottom;
+}
+.pd-intray-grip {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 6rem;
+  height: 16px;
+  border-radius: 0 0 14px 14px;
+  background: var(--slot);
+  translate: -50% 0;
+}
+.pd-intray-words {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  text-align: center;
+  b {
+    font-size: 0.875rem;
+  }
+  span {
+    color: color-mix(in srgb, var(--foreground) 75%, transparent);
+    font-size: 0.75rem;
+  }
+}
+.pd-intray-drop > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  .pd-intray:is([data-full], [data-disabled]) & {
+    cursor: not-allowed;
+  }
+  /* Without script the field is seen, and says what was picked. */
+  .pd-intray:not([data-ready]) & {
+    inset: 0 0 auto;
+    height: auto;
+    opacity: 1;
+  }
+}
+.pd-intray-ring {
+  position: absolute;
+  inset: 34px 0 0;
+  border-radius: max(4px, min(var(--r-control) * 1.2, 14px));
+  pointer-events: none;
+  input:focus-visible ~ & {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+.pd-intray-list {
+  height: 92px;
+  margin-top: 0.75rem;
+  overflow-y: auto;
+  > p {
+    margin: 0;
+    padding: 0.625rem 0 0.625rem 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+  > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding-left: 0.25rem;
+    font-size: 0.875rem;
+  }
+}
+.pd-intray-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-intray-size {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.pd-intray-out {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    background-color var(--m-fast),
+    color var(--m-fast);
+  .pd-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  &:hover {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+  &.pd-ring:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (pointer: coarse) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* ---- Stamp pad */
+.pd-stamps {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 100%;
+  padding: 1rem;
+  border-radius: max(4px, min(var(--r-control) * 1.2, 14px));
+}
+.pd-stamps-paper {
+  padding: 0.75rem 1rem 1rem;
+  border-radius: 3px;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.22);
+  color: var(--card-foreground);
+}
+.pd-stamps-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.pd-stamps-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 86px;
+  margin-top: 0.625rem;
+  border: 1.5px dashed var(--input);
+  border-radius: 3px;
+}
+.pd-stamps-empty {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: opacity var(--m-fast);
+  &[data-marked] {
+    opacity: 0;
+  }
+}
+/* Ink on paper: a little darker than the paint, and lighter on a dark page. */
+.pd-stamps-mark {
+  position: absolute;
+  width: 190px;
+  max-width: 100%;
+  height: 74px;
+  color: var(--foreground);
+  rotate: -6deg;
+  &[data-tone="red"] {
+    color: #b3141c;
+    .dark & {
+      color: #ff8a85;
+    }
+  }
+  &[data-tone="teal"] {
+    color: #1b625f;
+    .dark & {
+      color: #6ccbc2;
+    }
+  }
+  &[data-tone="navy"] {
+    color: #22426f;
+    .dark & {
+      color: #9bbeec;
+    }
+  }
+  text {
+    fill: currentColor;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  text + text {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+.pd-stamps-row {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+.pd-stamp {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 6rem;
+  height: 104px;
+  border-radius: 10px;
+  cursor: pointer;
+  /* The one on its way lies over the others. */
+  &[data-out] {
+    z-index: 2;
+  }
+  > input {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  &:has(:focus-visible) {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  &:has(:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .pd-stamps:not([data-ready]) &:has(:checked) {
+    outline: 2px solid var(--primary);
+  }
+}
+.pd-stamp-dent {
+  position: absolute;
+  inset-inline: 0.25rem;
+  bottom: 25px;
+  height: 0.75rem;
+  border-radius: 4px;
+}
+.pd-stamp-shadow {
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 30px;
+  height: 0.75rem;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.22);
+  .dark & {
+    background: rgb(0 0 0 / 0.45);
+  }
+}
+.pd-stamp-body {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+  > i:nth-child(1) {
+    z-index: 1;
+    width: 42px;
+    height: 30px;
+    border-radius: 45% 45% 38% 38% / 55% 55% 45% 45%;
+    background: var(--cap);
+    box-shadow:
+      inset 0 -7px 0 -1px var(--dim),
+      inset 0 1px 0 var(--rim);
+  }
+  > i:nth-child(2) {
+    width: 18px;
+    height: 13px;
+    margin-top: -5px;
+    background: var(--wall);
+  }
+  > i:nth-child(3) {
+    width: 82px;
+    height: 21px;
+    border-radius: 5px 5px 0 0;
+    background: var(--cap);
+    box-shadow: inset 0 1px 0 var(--rim);
+  }
+  > i:nth-child(4) {
+    width: 82px;
+    height: 7px;
+    background: var(--wall);
+  }
+  > i:nth-child(5) {
+    width: 76px;
+    height: 4px;
+    border-radius: 0 0 2px 2px;
+    background: #2b2927;
+  }
+}
+.pd-stamp-label {
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+/* ---- Medal reveal */
+.pd-medal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+}
+.pd-medal-hang {
+  position: relative;
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.pd-medal-band {
+  position: absolute;
+  inset: 0;
+  transform-origin: top;
+  will-change: transform;
+  > svg {
+    position: absolute;
+    inset: 0 0 auto;
+    display: block;
+    overflow: visible;
+  }
+}
+.pd-medal-disc {
+  position: absolute;
+  left: 0;
+  transform-origin: 50% 3%;
+  will-change: transform;
+  > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+.pd-medal-mark {
+  position: absolute;
+  inset: 26%;
+  display: grid;
+  place-items: center;
+  > svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+.pd-medal > figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  text-align: center;
+  transition:
+    opacity calc(var(--m-box) * 1.6) var(--ease),
+    translate calc(var(--m-box) * 1.6) var(--ease);
+}
+.pd-medal[data-ready]:not([data-landed]) > figcaption {
+  opacity: 0;
+  translate: 0 0.5rem;
+}
+.pd-medal-name {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: var(--w-title);
+  letter-spacing: var(--track-title);
+}
+.pd-medal-note {
+  max-width: 40ch;
+  color: var(--muted-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .pd-fan-chosen,
+    .pd-inspector-hole,
+    .pd-inspector-lying,
+    .pd-inspector-stage::backdrop,
+    .pd-inspector-bar,
+    .pd-deck-end,
+    .pd-ticket-done,
+    .pd-intray-out,
+    .pd-stamps-empty,
+    .pd-medal > figcaption
+  ) {
+    transition: none;
+  }
+}
