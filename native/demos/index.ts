@@ -5,19 +5,27 @@ import alertDialogDemo from "./alert-dialog";
 import autocompleteDemo from "./autocomplete";
 import avatarDemo from "./avatar";
 import badgeDemo from "./badge";
+import ballValveDemo from "./ball-valve";
 import bentoDemo from "./bento";
+import boltRingDemo from "./bolt-ring";
 import bottomBarDemo from "./bottom-bar";
 import breadcrumbDemo from "./breadcrumb";
+import breakerPanelDemo from "./breaker-panel";
+import bubbleSliderDemo from "./bubble-slider";
 import buttonDemo from "./button";
 import buttonGroupDemo from "./button-group";
 import calendarDemo from "./calendar";
 import cardDemo from "./card";
+import cardFanDemo from "./card-fan";
+import cardInspectorDemo from "./card-inspector";
+import cardStackDemo from "./card-stack";
 import carouselDemo from "./carousel";
 import chartDemo from "./chart";
 import chatBubbleDemo from "./chat-bubble";
 import chatComposerDemo from "./chat-composer";
 import checkboxDemo from "./checkbox";
 import codeBlockDemo from "./code-block";
+import codeLockDemo from "./code-lock";
 import collapsibleDemo from "./collapsible";
 import colorPickerDemo from "./color-picker";
 import columnChooserDemo from "./column-chooser";
@@ -26,12 +34,18 @@ import commandDemo from "./command";
 import commentDemo from "./comment";
 import contextMenuDemo from "./context-menu";
 import copyButtonDemo from "./copy-button";
+import countUpDemo from "./count-up";
 import dataTableDemo from "./data-table";
 import datePickerDemo from "./date-picker";
 import descriptionListDemo from "./description-list";
 import dialogDemo from "./dialog";
 import diffViewDemo from "./diff-view";
+import dockDemo from "./dock";
+import downloadMorphButtonDemo from "./download-morph-button";
+import dragToBinDemo from "./drag-to-bin";
 import drawerDemo from "./drawer";
+import drawerStackDemo from "./drawer-stack";
+import drawnTickDemo from "./drawn-tick";
 import drumPickerDemo from "./drum-picker";
 import editableTableDemo from "./editable-table";
 import emptyDemo from "./empty";
@@ -40,9 +54,12 @@ import fileItemDemo from "./file-item";
 import filePreviewDemo from "./file-preview";
 import fileUploadDemo from "./file-upload";
 import filterBarDemo from "./filter-bar";
+import flipBookDemo from "./flip-book";
 import formDemo from "./form";
 import galleryDemo from "./gallery";
 import ganttDemo from "./gantt";
+import glyphDemo from "./glyph";
+import guardButtonDemo from "./guard-button";
 import heatmapDemo from "./heatmap";
 import holdButtonDemo from "./hold-button";
 import iconButtonDemo from "./icon-button";
@@ -51,6 +68,7 @@ import inputDemo from "./input";
 import inputGroupDemo from "./input-group";
 import kanbanDemo from "./kanban";
 import kbdDemo from "./kbd";
+import keyBankDemo from "./key-bank";
 import lightboxDemo from "./lightbox";
 import linkDemo from "./link";
 import listRowDemo from "./list-row";
@@ -66,6 +84,8 @@ import loaderRingDemo from "./loader-ring";
 import loaderWheelDemo from "./loader-wheel";
 import loadingBarDemo from "./loading-bar";
 import loadingStepsDemo from "./loading-steps";
+import magneticPillDemo from "./magnetic-pill";
+import medalRevealDemo from "./medal-reveal";
 import menuDemo from "./menu";
 import menubarDemo from "./menubar";
 import meterDemo from "./meter";
@@ -74,38 +94,57 @@ import navigationMenuDemo from "./navigation-menu";
 import notificationListDemo from "./notification-list";
 import numberFieldDemo from "./number-field";
 import otpFieldDemo from "./otp-field";
+import packOpeningDemo from "./pack-opening";
 import paginationDemo from "./pagination";
+import paperTrayDemo from "./paper-tray";
+import pipeFrameDemo from "./pipe-frame";
+import pipeProgressDemo from "./pipe-progress";
 import popoverDemo from "./popover";
+import pressCheckboxDemo from "./press-checkbox";
+import pressureGaugeDemo from "./pressure-gauge";
 import previewCardDemo from "./preview-card";
 import progressDemo from "./progress";
+import pullCordDemo from "./pull-cord";
 import pushButtonDemo from "./push-button";
 import radioGroupDemo from "./radio-group";
+import rangeFadersDemo from "./range-faders";
 import ratchetDialDemo from "./ratchet-dial";
 import reactionsDemo from "./reactions";
 import resizableDemo from "./resizable";
 import rockerSwitchDemo from "./rocker-switch";
 import rollStepperDemo from "./roll-stepper";
+import rotaryKnobDemo from "./rotary-knob";
 import saveBarDemo from "./save-bar";
 import scrollAreaDemo from "./scroll-area";
 import segmentedControlDemo from "./segmented-control";
 import selectDemo from "./select";
 import separatorDemo from "./separator";
+import shutterDialogDemo from "./shutter-dialog";
 import sidebarDemo from "./sidebar";
 import skeletonDemo from "./skeleton";
 import slideUnlockDemo from "./slide-unlock";
 import sliderDemo from "./slider";
 import sortableListDemo from "./sortable-list";
+import soundKeyDemo from "./sound-key";
 import spinnerDemo from "./spinner";
+import springTabsDemo from "./spring-tabs";
 import stampPadDemo from "./stamp-pad";
 import statDemo from "./stat";
+import stepperDemo from "./stepper";
+import storyPlayerDemo from "./story-player";
+import swipeDeckDemo from "./swipe-deck";
 import switchDemo from "./switch";
 import tabBarDemo from "./tab-bar";
 import tableDemo from "./table";
 import tabsDemo from "./tabs";
+import tactileCardDemo from "./tactile-card";
 import tagDemo from "./tag";
+import tearTicketDemo from "./tear-ticket";
 import textDemo from "./text";
 import textareaDemo from "./textarea";
 import themeSwitcherDemo from "./theme-switcher";
+import throttleLeverDemo from "./throttle-lever";
+import tiltCardDemo from "./tilt-card";
 import timeFieldDemo from "./time-field";
 import timelineDemo from "./timeline";
 import toastDemo from "./toast";
@@ -240,4 +279,43 @@ export const DEMOS: Record<string, ComponentType> = {
   "loader-loop": loaderLoopDemo,
   "loader-nut": loaderNutDemo,
   "loader-wheel": loaderWheelDemo,
+  "count-up": countUpDemo,
+  glyph: glyphDemo,
+  "drawn-tick": drawnTickDemo,
+  "press-checkbox": pressCheckboxDemo,
+  stepper: stepperDemo,
+  "spring-tabs": springTabsDemo,
+  "sound-key": soundKeyDemo,
+  "tactile-card": tactileCardDemo,
+  "magnetic-pill": magneticPillDemo,
+  "bolt-ring": boltRingDemo,
+  "ball-valve": ballValveDemo,
+  "breaker-panel": breakerPanelDemo,
+  "code-lock": codeLockDemo,
+  "guard-button": guardButtonDemo,
+  "key-bank": keyBankDemo,
+  "pipe-frame": pipeFrameDemo,
+  "pipe-progress": pipeProgressDemo,
+  "pressure-gauge": pressureGaugeDemo,
+  "pull-cord": pullCordDemo,
+  "range-faders": rangeFadersDemo,
+  "rotary-knob": rotaryKnobDemo,
+  "throttle-lever": throttleLeverDemo,
+  "card-fan": cardFanDemo,
+  "card-inspector": cardInspectorDemo,
+  "card-stack": cardStackDemo,
+  "swipe-deck": swipeDeckDemo,
+  "tilt-card": tiltCardDemo,
+  "medal-reveal": medalRevealDemo,
+  "pack-opening": packOpeningDemo,
+  "flip-book": flipBookDemo,
+  "bubble-slider": bubbleSliderDemo,
+  dock: dockDemo,
+  "download-morph-button": downloadMorphButtonDemo,
+  "drag-to-bin": dragToBinDemo,
+  "drawer-stack": drawerStackDemo,
+  "paper-tray": paperTrayDemo,
+  "shutter-dialog": shutterDialogDemo,
+  "story-player": storyPlayerDemo,
+  "tear-ticket": tearTicketDemo,
 };

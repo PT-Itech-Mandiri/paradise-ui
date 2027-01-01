@@ -33,9 +33,9 @@ Our apps each draw their own buttons and tables. Paradise UI is one set in the b
 - Lists have numbered pages, never "show more". Dropdowns are our own, never the browser's.
 - Every pair of colours holds WCAG AA, checked by a test.
 - Icons are Tabler (MIT), our own icons for what Tabler does not have.
-- For Expo and React Native there are 112 parts with the same names, props and styles, made from what a phone has. They read the same token file as the web. The look changes while the app runs.
+- For Expo and React Native there are 158 parts, one for every part of the web, with the same names, props and styles, made from what a phone has. They read the same token file as the web. The look changes while the app runs.
 - On a phone the controls you feel answer in the hand at the moments where the web makes a sound.
-- Three loaders and two loading screens for the phone, the ones that say most at a small size. They only move forward, and with less movement they breathe.
+- The ten loaders and two loading screens are on the phone too. They only move forward, and with less movement they breathe.
 - Two starters for the phone, Expo and React Native with its own android and ios folders, with the same screens: a list with numbered pages, one order, a form that says what is wrong, a sheet, and settings with the choice of the look.
 - The docs say that the phone parts were not tried on a real phone, until somebody has. Fields, overlays, menus, data tables, charts, dates, files, media, chat and boards are among them; each part says what is not as on the web.
 
