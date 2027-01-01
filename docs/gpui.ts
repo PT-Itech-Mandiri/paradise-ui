@@ -189,13 +189,20 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Accordion",
     about: "Parts of a page that open and close under their names.",
     size: [476, 300],
-    differs: ["You keep which ones are open, in `open` and `on_change`.", "The arrow keys do not go from one name to the next. Tab does."],
+    differs: [
+      "You keep which ones are open, in `open` and `on_change`.",
+      "The arrow keys do not go from one name to the next. Tab does.",
+    ],
   },
   avatar: {
     title: "Avatar",
-    about: "A face, or the first letters of a name in a colour that stays with it. Several stand over each other.",
+    about:
+      "A face, or the first letters of a name in a colour that stays with it. Several stand over each other.",
     size: [340, 190],
-    differs: ["`status(true)` is online and `status(false)` is away.", "A picture that cannot be read leaves the round empty. On the web the letters come instead."],
+    differs: [
+      "`status(true)` is online and `status(false)` is away.",
+      "A picture that cannot be read leaves the round empty. On the web the letters come instead.",
+    ],
   },
   breadcrumb: {
     title: "Breadcrumb",
@@ -205,15 +212,20 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   empty: {
     title: "Empty",
-    about: "Nothing here yet: why, and what to do about it. It comes with the drawings from the yard.",
+    about:
+      "Nothing here yet: why, and what to do about it. It comes with the drawings from the yard.",
     size: [476, 380],
     differs: [],
   },
   field: {
     title: "Field",
-    about: "One question of a form, with its words, help and what is wrong. `FieldSet` and `FieldGroup` put several together.",
+    about:
+      "One question of a form, with its words, help and what is wrong. `FieldSet` and `FieldGroup` put several together.",
     size: [396, 290],
-    differs: ["The words and the control are not tied for a screen reader by themselves: give the control its `label` too.", "Errors do not show by themselves. Say them with `error`, and mark the control `invalid`."],
+    differs: [
+      "The words and the control are not tied for a screen reader by themselves: give the control its `label` too.",
+      "Errors do not show by themselves. Say them with `error`, and mark the control `invalid`.",
+    ],
   },
   skeleton: {
     title: "Skeleton",
@@ -237,7 +249,10 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Link",
     about: "A link in text.",
     size: [420, 80],
-    differs: ["`href` opens the browser of the system. Your own pages go through `on_click`.", "A link cannot wrap in the middle of a line of text."],
+    differs: [
+      "`href` opens the browser of the system. Your own pages go through `on_click`.",
+      "A link cannot wrap in the middle of a line of text.",
+    ],
   },
   tag: {
     title: "Tag",
@@ -249,7 +264,10 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Stat",
     about: "One number that matters.",
     size: [536, 200],
-    differs: ["The number does not roll over when it changes.", "The value is words: format it yourself."],
+    differs: [
+      "The number does not roll over when it changes.",
+      "The value is words: format it yourself.",
+    ],
   },
   "description-list": {
     title: "Description list",
@@ -273,13 +291,18 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Toggle group",
     about: "Toggles in a row, one or several on.",
     size: [360, 100],
-    differs: ["The mark does not glide from one to the next.", "Tab goes from one to the next, not the arrow keys."],
+    differs: [
+      "The mark does not glide from one to the next.",
+      "Tab goes from one to the next, not the arrow keys.",
+    ],
   },
   "button-group": {
     title: "Button group",
     about: "Buttons that belong together.",
     size: [440, 95],
-    differs: ["The group stands still: its buttons do not go down under the hand, they only darken."],
+    differs: [
+      "The group stands still: its buttons do not go down under the hand, they only darken.",
+    ],
   },
   "segmented-control": {
     title: "Segmented control",
@@ -297,13 +320,19 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Number field",
     about: "A number with steps.",
     size: [276, 95],
-    differs: ["What stands in it is text in an `InputState`. Read the number with `NumberField::read`.", "It cannot be dragged to change the number, and it writes no thousands separators."],
+    differs: [
+      "What stands in it is text in an `InputState`. Read the number with `NumberField::read`.",
+      "It cannot be dragged to change the number, and it writes no thousands separators.",
+    ],
   },
   slider: {
     title: "Slider",
     about: "A value picked along a track, or two for a range.",
     size: [376, 190],
-    differs: ["The thumbs do not grow under the hand.", "It goes across only, not from bottom to top."],
+    differs: [
+      "The thumbs do not grow under the hand.",
+      "It goes across only, not from bottom to top.",
+    ],
   },
   textarea: {
     title: "Textarea",
@@ -321,19 +350,26 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Drawer",
     about: "A panel from the side or from below.",
     size: [760, 360],
-    differs: ["It cannot be swiped away.", "It is one part with `.text()` and `.footer()`, not a part for each place in it."],
+    differs: [
+      "It cannot be swiped away.",
+      "It is one part with `.text()` and `.footer()`, not a part for each place in it.",
+    ],
   },
   "context-menu": {
     title: "Context menu",
     about: "The menu of the right mouse button.",
     size: [420, 260],
-    differs: ["No menus inside menus, and no long press on a touch screen. Shift+F10 opens it from the keys."],
+    differs: [
+      "No menus inside menus, and no long press on a touch screen. Shift+F10 opens it from the keys.",
+    ],
   },
   toolbar: {
     title: "Toolbar",
     about: "Tools in a row.",
     size: [400, 100],
-    differs: ["Tab stops at each tool, and the arrow keys go along them too. On the web the row is one stop."],
+    differs: [
+      "Tab stops at each tool, and the arrow keys go along them too. On the web the row is one stop.",
+    ],
   },
   "scroll-area": {
     title: "Scroll area",
@@ -351,7 +387,9 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Navigation menu",
     about: "The first row of an app, with panels of links.",
     size: [620, 210],
-    differs: ["Panels open on a press, not under the pointer, and do not slide from one to the next."],
+    differs: [
+      "Panels open on a press, not under the pointer, and do not slide from one to the next.",
+    ],
   },
   command: {
     title: "Command",
@@ -363,7 +401,10 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Combobox",
     about: "A list you can type in, with one choice or several.",
     size: [416, 300],
-    differs: ["Choices have no groups.", "Search on a server by watching the InputState and giving new choices, with `loading` meanwhile."],
+    differs: [
+      "Choices have no groups.",
+      "Search on a server by watching the InputState and giving new choices, with `loading` meanwhile.",
+    ],
   },
   autocomplete: {
     title: "Autocomplete",
@@ -375,7 +416,10 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Calendar",
     about: "Days as a grid.",
     size: [340, 390],
-    differs: ["One month at a time, and it does not slide in.", "`Date` is a plain day without a time zone. Today is the day in UTC unless you say `today`."],
+    differs: [
+      "One month at a time, and it does not slide in.",
+      "`Date` is a plain day without a time zone. Today is the day in UTC unless you say `today`.",
+    ],
   },
   "date-picker": {
     title: "Date picker",
@@ -387,13 +431,17 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Time field",
     about: "Hours and minutes.",
     size: [220, 95],
-    differs: ["It is typed text, checked when read. The web uses the field of the browser with its wheel."],
+    differs: [
+      "It is typed text, checked when read. The web uses the field of the browser with its wheel.",
+    ],
   },
   form: {
     title: "Form",
     about: "Fields under each other, sent with Enter.",
     size: [396, 220],
-    differs: ["It does not check the fields or move to the first wrong one. Your app says each `error`."],
+    differs: [
+      "It does not check the fields or move to the first wrong one. Your app says each `error`.",
+    ],
   },
   "otp-field": {
     title: "OTP field",
@@ -417,7 +465,9 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Color picker",
     about: "One colour: hue and saturation, brightness, the field and swatches.",
     size: [344, 410],
-    differs: ["The area has its own brightness slider under it, and no label above the whole picker."],
+    differs: [
+      "The area has its own brightness slider under it, and no label above the whole picker.",
+    ],
   },
   "preview-card": {
     title: "Preview card",
@@ -435,7 +485,10 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Tree",
     about: "Things in things, such as folders, with the arrow keys and jumping by letter.",
     size: [356, 250],
-    differs: ["What is under a closed line is gone at once, without folding away.", "You keep what is open."],
+    differs: [
+      "What is under a closed line is gone at once, without folding away.",
+      "You keep what is open.",
+    ],
   },
   meter: {
     title: "Meter",
@@ -469,7 +522,8 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   "save-bar": {
     title: "Save bar",
-    about: "Stands at the foot of the page while there is something to save, and says how saving went.",
+    about:
+      "Stands at the foot of the page while there is something to save, and says how saving went.",
     size: [536, 120],
     differs: ["Put it where the foot of your page is. It does not stick there by itself."],
   },
@@ -481,7 +535,8 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   "sortable-list": {
     title: "Sortable list",
-    about: "Lines that are put in order, by hand or with the keys, in numbered pages if there are many.",
+    about:
+      "Lines that are put in order, by hand or with the keys, in numbered pages if there are many.",
     size: [416, 270],
     differs: ["The other lines take their new places at once, without gliding."],
   },
@@ -493,13 +548,18 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   kanban: {
     title: "Kanban",
-    about: "Columns of cards that move within a column and between columns. A full column refuses another one.",
+    about:
+      "Columns of cards that move within a column and between columns. A full column refuses another one.",
     size: [716, 420],
-    differs: ["You are given the ids of the cards in each column, not the cards.", "The other cards take their new places at once, without gliding."],
+    differs: [
+      "You are given the ids of the cards in each column, not the cards.",
+      "The other cards take their new places at once, without gliding.",
+    ],
   },
   bento: {
     title: "Bento",
-    about: "Tiles of different sizes in a grid that follows its room, and can be put in another order.",
+    about:
+      "Tiles of different sizes in a grid that follows its room, and can be put in another order.",
     size: [856, 420],
     differs: ["The other tiles take their new places at once, without gliding."],
   },
@@ -511,7 +571,8 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   "filter-bar": {
     title: "Filter bar",
-    about: "What narrows a list, in one line: the filters that are on, what can still be added and a way to take all away.",
+    about:
+      "What narrows a list, in one line: the filters that are on, what can still be added and a way to take all away.",
     size: [536, 110],
     differs: ["The chips go at once, and the others do not glide into their places."],
   },
@@ -519,17 +580,22 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Code block",
     about: "Code or a log, line by line, with wrap and copy.",
     size: [616, 220],
-    differs: ["The line numbers scroll along with long lines.", "The text cannot be selected. The copy button takes all of it."],
+    differs: [
+      "The line numbers scroll along with long lines.",
+      "The text cannot be selected. The copy button takes all of it.",
+    ],
   },
   "diff-view": {
     title: "Diff view",
-    about: "How one text became another, in one column or side by side, with the unchanged lines folded away.",
+    about:
+      "How one text became another, in one column or side by side, with the unchanged lines folded away.",
     size: [696, 340],
     differs: ["The text cannot be selected."],
   },
   "image-compare": {
     title: "Image compare",
-    about: "Two pictures of the same size, one over the other, and a line between them that is moved.",
+    about:
+      "Two pictures of the same size, one over the other, and a line between them that is moved.",
     size: [536, 326],
     differs: ["The pictures do not follow the round corners where the line cuts them."],
   },
@@ -541,21 +607,32 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   chart: {
     title: "Chart",
-    about: "Bars, lines and areas, a ring of parts, bars in order of size and a small line beside a number.",
+    about:
+      "Bars, lines and areas, a ring of parts, bars in order of size and a small line beside a number.",
     size: [760, 800],
-    differs: ["Nothing grows or draws itself in when it appears.", "A screen reader gets the numbers as one label, not as a table."],
+    differs: [
+      "Nothing grows or draws itself in when it appears.",
+      "A screen reader gets the numbers as one label, not as a table.",
+    ],
   },
   "data-table": {
     title: "Data table",
     about: "Rows that sort, can be chosen, opened and come in numbered pages.",
     size: [736, 420],
-    differs: ["You give the number of rows and what stands in each cell. What is chosen is given as places in your data.", "The rows do not glide to their new places when you sort. It does not scroll by itself: put it in a box that does."],
+    differs: [
+      "You give the number of rows and what stands in each cell. What is chosen is given as places in your data.",
+      "The rows do not glide to their new places when you sort. It does not scroll by itself: put it in a box that does.",
+    ],
   },
   "chat-composer": {
     title: "Chat composer",
-    about: "A box for a message with files added to it. Enter sends and Shift with Enter starts a line.",
+    about:
+      "A box for a message with files added to it. Enter sends and Shift with Enter starts a line.",
     size: [476, 170],
-    differs: ["on_send answers true or false at once. The web can also wait for a promise.", "Files come from the system's file window or are dropped on the box. A pasted file is not taken."],
+    differs: [
+      "on_send answers true or false at once. The web can also wait for a promise.",
+      "Files come from the system's file window or are dropped on the box. A pasted file is not taken.",
+    ],
   },
   comment: {
     title: "Comment",
@@ -565,7 +642,8 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   reactions: {
     title: "Reactions",
-    about: "What people think of something, in short: a key for each reaction with its count, and one to add another.",
+    about:
+      "What people think of something, in short: a key for each reaction with its count, and one to add another.",
     size: [360, 250],
     differs: [],
   },
@@ -577,7 +655,8 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   "upload-dock": {
     title: "Upload dock",
-    about: "Uploads and other jobs that run on while someone does something else. It folds down to one line.",
+    about:
+      "Uploads and other jobs that run on while someone does something else. It folds down to one line.",
     size: [440, 300],
     differs: ["You place it. It does not fix itself to a corner of the window."],
   },
@@ -589,15 +668,19 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   },
   gantt: {
     title: "Gantt",
-    about: "Tasks over days. A bar is moved by dragging it or with the keys, while the names stay put.",
+    about:
+      "Tasks over days. A bar is moved by dragging it or with the keys, while the names stay put.",
     size: [776, 250],
     differs: ["A bar is carried by its middle, and Escape does not take a drag back."],
   },
   "editable-table": {
     title: "Editable table",
-    about: "A table to work in: a cell is changed where it stands, and rows are put in order by their grip.",
+    about:
+      "A table to work in: a cell is changed where it stands, and rows are put in order by their grip.",
     size: [616, 380],
-    differs: ["The table does not scroll sideways, so the head and the first column have nothing to stay put against."],
+    differs: [
+      "The table does not scroll sideways, so the head and the first column have nothing to stay put against.",
+    ],
   },
   carousel: {
     title: "Carousel",
@@ -615,13 +698,19 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     title: "Lightbox",
     about: "One picture at a time over the window, zoomed with the wheel or a double press.",
     size: [760, 520],
-    differs: ["Pictures only, no video.", "Two fingers do not pinch.", "Saving is your own callback, as there is no download."],
+    differs: [
+      "Pictures only, no video.",
+      "Two fingers do not pinch.",
+      "Saving is your own callback, as there is no download.",
+    ],
   },
   "file-preview": {
     title: "File preview",
     about: "Shows a file where it is, and offers it when it cannot be shown.",
     size: [496, 340],
-    differs: ["A picture or a text is shown. GPUI has no reader of PDF and no video or sound player, so those are offered as files."],
+    differs: [
+      "A picture or a text is shown. GPUI has no reader of PDF and no video or sound player, so those are offered as files.",
+    ],
   },
 };
 /** The lines between the two marks of a part. */

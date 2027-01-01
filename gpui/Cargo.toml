@@ -1,6 +1,6 @@
 [package]
 name = "paradise-gpui"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 # GPUI 0.3.0 says nothing about it, but does not compile on Linux with an older one.
 rust-version = "1.100"
