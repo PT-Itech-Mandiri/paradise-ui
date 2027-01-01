@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="en" data-style="lobby" data-accent="red">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>New quotation</title>
+    <link rel="stylesheet" href="../paradise/paradise.css" />
+    <script src="../paradise/paradise.js"></script>
+    <link rel="stylesheet" href="../paradise/paradise-play.css" />
+    <script src="../paradise/paradise-play.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="quotation.css" />
+    <script src="quotation.js" defer></script>
+  </head>
+  <body>
+    <div class="pd-shell">
+      <nav class="pd-sidebar" id="side" popover aria-label="Main">
+        <div class="pd-sidebar-header">
+          <svg
+            class="sc-logo"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="7" r="4" />
+            <circle cx="7" cy="16.5" r="4" />
+            <circle cx="17" cy="16.5" r="4" /></svg
+          ><b class="sc-name">Example Pipe Co.</b>
+        </div>
+        <div class="pd-sidebar-group">
+          <a class="pd-sidebar-item" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span><span>Home</span></a
+          ><a class="pd-sidebar-item" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span>Orders</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >12<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span>Products</span></a
+          ><a class="pd-sidebar-item" href="quotation.html" aria-current="page"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span>Quotations</span></a
+          ><a class="pd-sidebar-item" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span><span>Inbox</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >3<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span>Library</span></a
+          ><a class="pd-sidebar-item" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span>Workspace</span></a
+          >
+        </div>
+        <div class="pd-sidebar-footer">
+          <a class="pd-sidebar-item" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span>Settings</span></a
+          >
+        </div>
+      </nav>
+      <div class="pd-shell-page">
+        <header class="pd-top-bar">
+          <button
+            class="pd-button"
+            type="button"
+            data-variant="ghost"
+            data-size="icon"
+            data-pd-sidebar
+            popovertarget="side"
+            aria-label="Menu"
+          >
+            <span class="pd-icon" aria-hidden="true"></span>
+          </button>
+          <nav class="pd-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li data-short><a class="pd-link" href="dashboard.html" data-quiet>Home</a></li>
+              <li data-short><a class="pd-link" href="quotation.html" data-quiet>Quotations</a></li>
+              <li data-short><span aria-current="page">New</span></li>
+            </ol>
+          </nav>
+          <span class="pd-space"></span
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find"
+            data-variant="outline"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span>Search<span
+              class="pd-kbd-group"
+              ><kbd class="pd-kbd">Ctrl</kbd><kbd class="pd-kbd">K</kbd></span
+            ></button
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find-small"
+            aria-label="Search"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span></button
+          ><button
+            class="pd-button sc-news"
+            data-size="icon"
+            aria-label="News, 3 unread"
+            popovertarget="news"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            data-variant="ghost"
+            type="button"
+          >
+            <span data-icon="bell" aria-hidden="true" class="pd-icon"></span
+            ><span class="sc-dot" aria-hidden="true"></span>
+          </button>
+          <div
+            class="pd-popover"
+            id="news"
+            popover
+            role="dialog"
+            tabindex="-1"
+            aria-labelledby="news-title"
+          >
+            <h3 class="pd-popover-title" id="news-title">News</h3>
+            <ol class="pd-timeline">
+              <li class="pd-timeline-item" data-tone="success">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">SO-1042 left the warehouse</p>
+                  <p class="pd-timeline-time">8 minutes ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="primary">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Acme Refinery asked for a new price</p>
+                  <p class="pd-timeline-time">1 hour ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="warning">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Gasket 6 inch is below its least stock</p>
+                  <p class="pd-timeline-time">Yesterday, 16:20</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <button
+            class="pd-button pd-user-menu"
+            id="account-button"
+            popovertarget="account"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Account of Mira Gasket"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span class="pd-avatar" role="img" aria-label="Mira Gasket" data-tone="1" data-size="sm"
+              ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+            >
+          </button>
+          <div
+            class="pd-menu pd-user-popup"
+            id="account"
+            popover
+            role="menu"
+            tabindex="-1"
+            aria-labelledby="account-button"
+          >
+            <div role="group" aria-labelledby="account-who">
+              <div class="pd-menu-label pd-user" id="account-who">
+                <span class="pd-user-name">Mira Gasket</span
+                ><span class="pd-user-email">mira@example.com</span>
+              </div>
+            </div>
+            <hr class="pd-menu-line" role="separator" />
+            <a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="user" aria-hidden="true" class="pd-icon"></span>Profile</a
+            ><a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span>Settings</a
+            >
+            <hr class="pd-menu-line" role="separator" />
+            <a href="sign-in.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="logout" aria-hidden="true" class="pd-icon"></span>Sign out</a
+            >
+          </div>
+        </header>
+        <main class="sc-main">
+          <div class="pd-page-header">
+            <div>
+              <h1 class="pd-page-title">New quotation</h1>
+              <div class="pd-page-note">QT-339, kept as a draft a minute ago</div>
+            </div>
+            <div class="pd-actions">
+              <div class="pd-menubar qt-menubar" role="menubar" aria-label="Quotation">
+                <button
+                  class="pd-menubar-trigger"
+                  type="button"
+                  role="menuitem"
+                  id="qt-file-button"
+                  popovertarget="qt-file"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                >
+                  File
+                </button>
+                <div
+                  class="pd-menu"
+                  id="qt-file"
+                  popover
+                  role="menu"
+                  tabindex="-1"
+                  aria-labelledby="qt-file-button"
+                  data-align="start"
+                >
+                  <button class="pd-menu-item" role="menuitem" tabindex="-1" type="button">
+                    Keep draft<kbd class="pd-menu-keys">Ctrl S</kbd></button
+                  ><button class="pd-menu-item" role="menuitem" tabindex="-1" type="button">
+                    Start from an older one
+                  </button>
+                  <hr class="pd-menu-line" role="separator" />
+                  <button
+                    class="pd-menu-item"
+                    role="menuitem"
+                    tabindex="-1"
+                    data-variant="destructive"
+                    type="button"
+                  >
+                    Throw away
+                  </button>
+                </div>
+                <button
+                  class="pd-menubar-trigger"
+                  type="button"
+                  role="menuitem"
+                  id="qt-edit-button"
+                  popovertarget="qt-edit"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                >
+                  Edit
+                </button>
+                <div
+                  class="pd-menu"
+                  id="qt-edit"
+                  popover
+                  role="menu"
+                  tabindex="-1"
+                  aria-labelledby="qt-edit-button"
+                  data-align="start"
+                >
+                  <button class="pd-menu-item" role="menuitem" tabindex="-1" type="button">
+                    Undo<kbd class="pd-menu-keys">Ctrl Z</kbd></button
+                  ><button
+                    disabled
+                    class="pd-menu-item"
+                    role="menuitem"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    Redo
+                  </button>
+                </div>
+                <button
+                  class="pd-menubar-trigger"
+                  type="button"
+                  role="menuitem"
+                  id="qt-view-button"
+                  popovertarget="qt-view"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                >
+                  View
+                </button>
+                <div
+                  class="pd-menu"
+                  id="qt-view"
+                  popover
+                  role="menu"
+                  tabindex="-1"
+                  aria-labelledby="qt-view-button"
+                  data-align="start"
+                >
+                  <button
+                    commandfor="qt-preview"
+                    command="show-modal"
+                    class="pd-menu-item"
+                    role="menuitem"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    As the customer sees it
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol id="qt-steps" class="pd-stepper" data-current="1" data-back>
+            <li data-state="done">
+              <button class="pd-step-face" type="button">
+                <span class="pd-step-mark"
+                  ><b>1</b><span data-icon="check" aria-hidden="true" class="pd-icon"></span></span
+                ><span class="pd-step-words"
+                  ><b>Asked<span class="pd-sr-only pd-step-said"> (done)</span></b></span
+                ></button
+              ><span class="pd-step-line" aria-hidden="true"><span></span></span>
+            </li>
+            <li data-state="now" aria-current="step">
+              <span class="pd-step-face"
+                ><span class="pd-step-mark"
+                  ><b>2</b><span data-icon="check" aria-hidden="true" class="pd-icon"></span></span
+                ><span class="pd-step-words"
+                  ><b>Price<span class="pd-sr-only pd-step-said" hidden> (done)</span></b></span
+                ></span
+              ><span class="pd-step-line" aria-hidden="true"><span></span></span>
+            </li>
+            <li data-state="next">
+              <span class="pd-step-face"
+                ><span class="pd-step-mark"
+                  ><b>3</b><span data-icon="check" aria-hidden="true" class="pd-icon"></span></span
+                ><span class="pd-step-words"
+                  ><b>Sent<span class="pd-sr-only pd-step-said" hidden> (done)</span></b></span
+                ></span
+              ><span class="pd-step-line" aria-hidden="true"><span></span></span>
+            </li>
+            <li data-state="next">
+              <span class="pd-step-face"
+                ><span class="pd-step-mark"
+                  ><b>4</b><span data-icon="check" aria-hidden="true" class="pd-icon"></span></span
+                ><span class="pd-step-words"
+                  ><b>Answer<span class="pd-sr-only pd-step-said" hidden> (done)</span></b></span
+                ></span
+              >
+            </li>
+          </ol>
+          <form id="qt-form" class="pd-form" method="post">
+            <div class="qt-grid">
+              <div class="qt-main">
+                <section class="pd-card">
+                  <header class="pd-card-header"><h2 class="pd-card-title">For whom</h2></header>
+                  <div class="pd-card-body">
+                    <div class="pd-field-group qt-two">
+                      <div class="pd-field">
+                        <label class="pd-label" for="customer">Customer</label>
+                        <div class="qt-customer">
+                          <span data-icon="user-search" aria-hidden="true" class="pd-icon"></span>
+                          <div
+                            class="pd-combobox"
+                            data-filter="none"
+                            data-empty="No customer with that name"
+                          >
+                            <div class="pd-combo">
+                              <input
+                                required
+                                aria-describedby="customer-help"
+                                id="customer"
+                                name="customer"
+                                value="Fabrikam Power"
+                                placeholder="Name or city"
+                                type="text"
+                                list="customer-list"
+                                autocomplete="off"
+                              /><button
+                                type="button"
+                                tabindex="-1"
+                                class="pd-combo-clear"
+                                aria-label="Clear"
+                              >
+                                <span
+                                  data-icon="x"
+                                  aria-hidden="true"
+                                  class="pd-icon"
+                                ></span></button
+                              ><button
+                                type="button"
+                                tabindex="-1"
+                                class="pd-combo-open"
+                                aria-label="Open the list"
+                              >
+                                <span
+                                  data-icon="selector"
+                                  aria-hidden="true"
+                                  class="pd-icon"
+                                ></span>
+                              </button>
+                            </div>
+                            <datalist id="customer-list">
+                              <option value="Fabrikam Power" data-note="Mount Demo"></option>
+                            </datalist>
+                          </div>
+                        </div>
+                        <p class="pd-help" id="customer-help">Pays in 30 days</p>
+                        <p class="pd-error" id="customer-error">Choose a customer</p>
+                      </div>
+                      <div class="pd-field">
+                        <label class="pd-label" for="contact">Contact</label
+                        ><input
+                          required
+                          placeholder="name@example.com"
+                          class="pd-input"
+                          id="contact"
+                          name="contact"
+                          type="email"
+                          value="buying@fabrikam.example"
+                        />
+                        <p class="pd-error" id="contact-error">Who gets the quotation?</p>
+                      </div>
+                      <div class="qt-wide">
+                        <div class="pd-field">
+                          <label class="pd-label" for="subject">Subject</label>
+                          <div class="pd-autocomplete">
+                            <div class="pd-combo">
+                              <input
+                                id="subject"
+                                name="subject"
+                                value="Pipe for the yearly stop"
+                                placeholder="What is it about?"
+                                type="text"
+                                list="subject-list"
+                                autocomplete="off"
+                              /><button
+                                type="button"
+                                tabindex="-1"
+                                class="pd-combo-clear"
+                                aria-label="Clear"
+                              >
+                                <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+                              </button>
+                            </div>
+                            <datalist id="subject-list">
+                              <option value="Pipe for the yearly stop"></option>
+                              <option value="Flanges for line 2"></option>
+                              <option value="Valves for the pump house"></option>
+                              <option value="Spare gaskets"></option>
+                              <option value="Steel for the new hall"></option>
+                            </datalist>
+                          </div>
+                          <p class="pd-error" id="subject-error"></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+                <section class="pd-card qt-goods">
+                  <header class="pd-card-header">
+                    <h2 class="pd-card-title">Goods</h2>
+                    <p class="pd-card-text">2 lines</p>
+                  </header>
+                  <div class="pd-card-body">
+                    <div
+                      class="qt-lines"
+                      id="qt-lines"
+                      data-goods='{"pipe-6":{"label":"Seamless pipe 6 in, SCH 40","unit":"m","price":58},"flange-4":{"label":"Weld neck flange 4 in, 150#","unit":"pcs","price":41},"elbow-6":{"label":"Elbow 90, 6 in, long radius","unit":"pcs","price":36},"valve-8":{"label":"Butterfly valve 8 in","unit":"pcs","price":312},"gasket-6":{"label":"Spiral gasket 6 in","unit":"pcs","price":7}}'
+                    >
+                      <div class="qt-line">
+                        <select aria-label="Goods" class="pd-select" id="goods-1" name="goods[]">
+                          <option value="pipe-6" selected>Seamless pipe 6 in, SCH 40</option>
+                          <option value="flange-4">Weld neck flange 4 in, 150#</option>
+                          <option value="elbow-6">Elbow 90, 6 in, long radius</option>
+                          <option value="valve-8">Butterfly valve 8 in</option>
+                          <option value="gasket-6">Spiral gasket 6 in</option>
+                        </select>
+                        <div class="pd-number-field qt-count">
+                          <button
+                            type="button"
+                            class="pd-number-step"
+                            data-step="-1"
+                            tabindex="-1"
+                            aria-label="Decrease"
+                          >
+                            <span
+                              data-icon="minus"
+                              aria-hidden="true"
+                              class="pd-icon"
+                            ></span></button
+                          ><input
+                            aria-label="How many"
+                            class="pd-number-input"
+                            id="count-1"
+                            name="count[]"
+                            type="number"
+                            inputmode="decimal"
+                            value="240"
+                            min="1"
+                          /><span class="pd-number-unit" aria-hidden="true">m</span
+                          ><button
+                            type="button"
+                            class="pd-number-step"
+                            data-step="1"
+                            tabindex="-1"
+                            aria-label="Increase"
+                          >
+                            <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>
+                          </button>
+                        </div>
+                        <div class="qt-sum">$13,920</div>
+                        <button
+                          class="pd-button qt-remove"
+                          aria-label="Remove Seamless pipe 6 in, SCH 40"
+                          data-variant="ghost"
+                          data-size="icon"
+                          type="button"
+                        >
+                          <span data-icon="trash" aria-hidden="true" class="pd-icon"></span>
+                        </button>
+                      </div>
+                      <div class="qt-line">
+                        <select aria-label="Goods" class="pd-select" id="goods-2" name="goods[]">
+                          <option value="pipe-6">Seamless pipe 6 in, SCH 40</option>
+                          <option value="flange-4">Weld neck flange 4 in, 150#</option>
+                          <option value="elbow-6" selected>Elbow 90, 6 in, long radius</option>
+                          <option value="valve-8">Butterfly valve 8 in</option>
+                          <option value="gasket-6">Spiral gasket 6 in</option>
+                        </select>
+                        <div class="pd-number-field qt-count">
+                          <button
+                            type="button"
+                            class="pd-number-step"
+                            data-step="-1"
+                            tabindex="-1"
+                            aria-label="Decrease"
+                          >
+                            <span
+                              data-icon="minus"
+                              aria-hidden="true"
+                              class="pd-icon"
+                            ></span></button
+                          ><input
+                            aria-label="How many"
+                            class="pd-number-input"
+                            id="count-2"
+                            name="count[]"
+                            type="number"
+                            inputmode="decimal"
+                            value="24"
+                            min="1"
+                          /><span class="pd-number-unit" aria-hidden="true">pcs</span
+                          ><button
+                            type="button"
+                            class="pd-number-step"
+                            data-step="1"
+                            tabindex="-1"
+                            aria-label="Increase"
+                          >
+                            <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>
+                          </button>
+                        </div>
+                        <div class="qt-sum">$864</div>
+                        <button
+                          class="pd-button qt-remove"
+                          aria-label="Remove Elbow 90, 6 in, long radius"
+                          data-variant="ghost"
+                          data-size="icon"
+                          type="button"
+                        >
+                          <span data-icon="trash" aria-hidden="true" class="pd-icon"></span>
+                        </button>
+                      </div>
+                    </div>
+                    <button
+                      id="qt-add"
+                      class="pd-button qt-add"
+                      data-variant="outline"
+                      type="button"
+                    >
+                      <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>Add a line
+                    </button>
+                  </div>
+                </section>
+                <section class="pd-card">
+                  <header class="pd-card-header">
+                    <h2 class="pd-card-title">Delivery and papers</h2>
+                  </header>
+                  <div class="pd-card-body">
+                    <div class="pd-field-group qt-two">
+                      <div class="pd-field">
+                        <label class="pd-label" for="until">Good until</label>
+                        <div class="pd-date">
+                          <input
+                            class="pd-input"
+                            id="until"
+                            name="until"
+                            type="date"
+                            value="2027-01-29"
+                            min="2026-12-30"
+                          />
+                        </div>
+                        <p class="pd-error" id="until-error"></p>
+                      </div>
+                      <div class="pd-field">
+                        <label class="pd-label" for="hour">Unload from</label>
+                        <div class="pd-input-group pd-time">
+                          <span class="pd-input-group-addon"
+                            ><span
+                              data-icon="clock"
+                              aria-hidden="true"
+                              class="pd-icon"
+                            ></span></span
+                          ><input
+                            class="pd-input"
+                            id="hour"
+                            name="hour"
+                            type="time"
+                            value="08:30"
+                          />
+                        </div>
+                        <p class="pd-error" id="hour-error"></p>
+                      </div>
+                    </div>
+                    <fieldset class="pd-field">
+                      <legend class="pd-legend"><span>Transport</span></legend>
+                      <div class="pd-items">
+                        <div class="pd-item">
+                          <input
+                            class="pd-radio"
+                            id="ship-ours"
+                            name="ship"
+                            type="radio"
+                            value="ours"
+                            checked
+                          /><label class="pd-label" for="ship-ours">Our truck</label>
+                        </div>
+                        <div class="pd-item">
+                          <input
+                            class="pd-radio"
+                            id="ship-theirs"
+                            name="ship"
+                            type="radio"
+                            value="theirs"
+                          /><label class="pd-label" for="ship-theirs">They fetch it</label>
+                        </div>
+                        <div class="pd-item">
+                          <input
+                            class="pd-radio"
+                            id="ship-sea"
+                            name="ship"
+                            type="radio"
+                            value="sea"
+                          /><label class="pd-label" for="ship-sea">By sea</label>
+                        </div>
+                      </div>
+                      <p class="pd-error" id="ship-error"></p>
+                    </fieldset>
+                    <div class="pd-field">
+                      <label class="pd-label" for="papers"
+                        >Papers with the goods <span class="pd-optional">(optional)</span></label
+                      >
+                      <div class="pd-combobox" data-placeholder="Choose papers">
+                        <select name="papers[]" multiple id="papers" class="pd-input">
+                          <option value="Mill certificate" selected>Mill certificate</option>
+                          <option value="Certificate of origin">Certificate of origin</option>
+                          <option value="Packing list" selected>Packing list</option>
+                          <option value="Inspection report">Inspection report</option>
+                          <option value="Paint report">Paint report</option>
+                          <option value="Dimension report">Dimension report</option>
+                        </select>
+                      </div>
+                      <p class="pd-error" id="papers-error"></p>
+                    </div>
+                    <div class="pd-field">
+                      <label class="pd-label" for="qt-note"
+                        >Remarks <span class="pd-optional">(optional)</span></label
+                      >
+                      <div class="pd-toolbar" role="toolbar" aria-label="Letters">
+                        <button
+                          id="qt-bold"
+                          class="pd-toolbar-button"
+                          aria-label="Bold"
+                          aria-pressed="false"
+                          type="button"
+                        >
+                          <span data-icon="bold" aria-hidden="true" class="pd-icon"></span></button
+                        ><button
+                          id="qt-italic"
+                          class="pd-toolbar-button"
+                          aria-label="Italic"
+                          aria-pressed="false"
+                          type="button"
+                        >
+                          <span data-icon="italic" aria-hidden="true" class="pd-icon"></span>
+                        </button>
+                        <div
+                          class="pd-toolbar-separator"
+                          role="separator"
+                          aria-orientation="vertical"
+                        ></div>
+                        <button class="pd-toolbar-button" aria-label="List" type="button">
+                          <span data-icon="list" aria-hidden="true" class="pd-icon"></span>
+                        </button>
+                      </div>
+                      <textarea
+                        maxlength="600"
+                        class="pd-textarea"
+                        id="qt-note"
+                        name="note"
+                        rows="3"
+                      >
+End caps on every pipe. The first 120 metres can leave in the first week of January.</textarea>
+                    </div>
+                    <div class="pd-field">
+                      <label class="pd-file"
+                        ><input
+                          type="file"
+                          id="qt-upload"
+                          name="files"
+                          accept=".pdf,.xlsx,image/*"
+                          multiple
+                          data-max-size="20000000"
+                        /><span class="pd-icon" aria-hidden="true"></span
+                        ><span class="pd-file-title">Drop files here, or choose them</span
+                        ><span class="pd-file-note"
+                          >PDF, Excel or pictures, up to 20 MB</span
+                        ></label
+                      >
+                      <p class="pd-error" id="qt-upload-error"></p>
+                    </div>
+                    <div class="qt-files" id="qt-files">
+                      <div class="pd-file-item" data-kind="pdf">
+                        <span data-icon="file-type-pdf" aria-hidden="true" class="pd-icon"></span>
+                        <div class="pd-file-item-body">
+                          <p class="pd-file-item-name">asked-by-mail.pdf</p>
+                          <p class="pd-file-item-under">412 KB</p>
+                        </div>
+                        <button
+                          data-pd-dismiss=".pd-file-item"
+                          aria-label="Remove asked-by-mail.pdf"
+                          class="pd-button"
+                          data-variant="ghost"
+                          data-size="icon-sm"
+                          type="button"
+                        >
+                          <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <section class="pd-card qt-price">
+                <header class="pd-card-header"><h2 class="pd-card-title">Price</h2></header>
+                <div class="pd-card-body">
+                  <div style="--pd-lo: 0; --pd-hi: 0.3333" class="pd-slider">
+                    <label class="pd-slider-label" id="qt-less-label" for="qt-less">Discount</label
+                    ><output class="pd-slider-value" for="qt-less">5</output>
+                    <div class="pd-slider-control">
+                      <input
+                        class="pd-slider-input"
+                        id="qt-less"
+                        name="discount"
+                        type="range"
+                        min="0"
+                        max="15"
+                        step="1"
+                        value="5"
+                      />
+                    </div>
+                  </div>
+                  <dl class="pd-description-list">
+                    <div>
+                      <dt>Goods</dt>
+                      <dd><span id="qt-goods">$14,784</span></dd>
+                    </div>
+                    <div>
+                      <dt>Discount</dt>
+                      <dd><span id="qt-off">−$739</span></dd>
+                    </div>
+                    <div>
+                      <dt>Transport</dt>
+                      <dd><span id="qt-way">Included</span></dd>
+                    </div>
+                  </dl>
+                  <p class="qt-total"><span>Total</span><output id="qt-total">$14,045</output></p>
+                  <div class="pd-item">
+                    <input
+                      class="pd-switch"
+                      id="remind"
+                      name="remind"
+                      type="checkbox"
+                      role="switch"
+                      value="1"
+                      checked
+                    /><label class="pd-label" for="remind">Remind me after a week</label>
+                  </div>
+                  <div class="qt-actions">
+                    <button type="submit" class="pd-button">
+                      <span data-icon="send" aria-hidden="true" class="pd-icon"></span>Send
+                      quotation</button
+                    ><button
+                      commandfor="qt-preview"
+                      command="show-modal"
+                      class="pd-button"
+                      data-variant="outline"
+                      type="button"
+                    >
+                      <span data-icon="eye" aria-hidden="true" class="pd-icon"></span
+                      >Preview</button
+                    ><button id="qt-keep" class="pd-button" data-variant="ghost" type="button">
+                      <span data-icon="device-floppy" aria-hidden="true" class="pd-icon"></span>Keep
+                      draft
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </form>
+          <datalist id="qt-customers">
+            <option value="Acme Refinery" data-note="Port Example" data-pays="30 days"></option>
+            <option value="Contoso Water" data-note="Lake Sample" data-pays="45 days"></option>
+            <option value="Fabrikam Power" data-note="Mount Demo" data-pays="30 days"></option>
+            <option value="Litware Chemical" data-note="Port Example" data-pays="14 days"></option>
+            <option value="Northwind Shipyard" data-note="Bay of Test" data-pays="60 days"></option>
+            <option value="Proseware Mills" data-note="Mount Demo" data-pays="In advance"></option>
+            <option value="Tailspin Foods" data-note="Lake Sample" data-pays="30 days"></option>
+          </datalist>
+          <template id="qt-line"
+            ><div class="qt-line">
+              <select aria-label="Goods" class="pd-select" id="goods-new" name="goods[]">
+                <option value="pipe-6">Seamless pipe 6 in, SCH 40</option>
+                <option value="flange-4">Weld neck flange 4 in, 150#</option>
+                <option value="elbow-6">Elbow 90, 6 in, long radius</option>
+                <option value="valve-8">Butterfly valve 8 in</option>
+                <option value="gasket-6" selected>Spiral gasket 6 in</option>
+              </select>
+              <div class="pd-number-field qt-count">
+                <button
+                  type="button"
+                  class="pd-number-step"
+                  data-step="-1"
+                  tabindex="-1"
+                  aria-label="Decrease"
+                >
+                  <span data-icon="minus" aria-hidden="true" class="pd-icon"></span></button
+                ><input
+                  aria-label="How many"
+                  class="pd-number-input"
+                  id="count-new"
+                  name="count[]"
+                  type="number"
+                  inputmode="decimal"
+                  value="10"
+                  min="1"
+                /><span class="pd-number-unit" aria-hidden="true">pcs</span
+                ><button
+                  type="button"
+                  class="pd-number-step"
+                  data-step="1"
+                  tabindex="-1"
+                  aria-label="Increase"
+                >
+                  <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>
+                </button>
+              </div>
+              <div class="qt-sum">$70</div>
+              <button
+                class="pd-button qt-remove"
+                aria-label="Remove Spiral gasket 6 in"
+                data-variant="ghost"
+                data-size="icon"
+                type="button"
+              >
+                <span data-icon="trash" aria-hidden="true" class="pd-icon"></span>
+              </button></div></template
+          ><template id="qt-file-line"
+            ><div class="pd-file-item" data-kind="pdf">
+              <span data-icon="file-type-pdf" aria-hidden="true" class="pd-icon"></span>
+              <div class="pd-file-item-body">
+                <p class="pd-file-item-name">file.pdf</p>
+                <p class="pd-file-item-under">0% of 0 B</p>
+              </div>
+              <button
+                data-pd-dismiss=".pd-file-item"
+                aria-label="Remove file.pdf"
+                class="pd-button"
+                data-variant="ghost"
+                data-size="icon-sm"
+                type="button"
+              >
+                <span data-icon="x" aria-hidden="true" class="pd-icon"></span></button
+              ><span
+                class="pd-file-bar"
+                role="progressbar"
+                aria-label="Uploading file.pdf"
+                aria-valuenow="0"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                style="--pd-value: 0"
+              ></span></div></template
+          ><dialog
+            class="pd-dialog"
+            id="qt-preview"
+            closedby="any"
+            aria-labelledby="qt-preview-title"
+            aria-describedby="qt-preview-text"
+          >
+            <div class="pd-dialog-header">
+              <h2 class="pd-dialog-title" id="qt-preview-title">Quotation QT-339</h2>
+              <p class="pd-dialog-text" id="qt-preview-text">As Fabrikam Power gets it.</p>
+            </div>
+            <div class="pd-dialog-body"><dl class="pd-description-list" id="qt-summary"></dl></div>
+            <div class="pd-dialog-footer">
+              <button
+                commandfor="qt-preview"
+                command="close"
+                class="pd-button"
+                data-variant="outline"
+                type="button"
+              >
+                Back to the form
+              </button>
+            </div>
+            <button
+              class="pd-button pd-dialog-close"
+              commandfor="qt-preview"
+              command="close"
+              aria-label="Close"
+              data-variant="ghost"
+              data-size="icon-sm"
+              type="button"
+            >
+              <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+            </button></dialog
+          ><dialog
+            class="pd-dialog"
+            id="qt-sent"
+            closedby="any"
+            aria-labelledby="qt-sent-title"
+            data-size="sm"
+          >
+            <div class="pd-dialog-header">
+              <h2 class="pd-dialog-title" id="qt-sent-title">Sent</h2>
+            </div>
+            <div class="pd-dialog-body">
+              <div class="pd-empty">
+                <svg
+                  viewBox="0 0 160 120"
+                  aria-hidden="true"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="pd-drawing"
+                >
+                  <path d="M10 112H150" fill="none" />
+                  <path d="M120 58l14-15v50l-14 15z" fill="var(--muted)" />
+                  <path d="M34 50l16-15h94l-16 15z" fill="var(--card)" />
+                  <path d="M128 50l16-15v8l-16 15zM34 50h94v8H34z" fill="var(--muted)" />
+                  <g transform="translate(44 58)">
+                    <path d="M0 0h76v50H0z" fill="var(--card)" />
+                    <path d="M10 17h56M10 33h56" fill="none" />
+                    <path d="M0 0h10v50H0zM66 0h10v50H66z" fill="var(--muted)" />
+                    <path
+                      d="M5 8v.01M5 25v.01M5 42v.01M71 8v.01M71 25v.01M71 42v.01"
+                      stroke-width="3"
+                    />
+                  </g>
+                  <path d="M46 108h12v4H46zM106 108h12v4h-12z" fill="var(--card)" />
+                  <path d="M66 35l-16 15v8M130 35l-16 15v8" fill="none" />
+                  <circle cx="82" cy="82" r="17" fill="var(--primary)" />
+                  <path
+                    d="M74 82.5l6 6 11-12"
+                    fill="none"
+                    stroke="var(--primary-foreground)"
+                    stroke-width="3.5"
+                  />
+                </svg>
+                <p class="pd-empty-title">The quotation is on its way</p>
+                <p class="pd-empty-text">You hear from us when Fabrikam Power opens it.</p>
+                <div class="pd-empty-action">
+                  <button commandfor="qt-sent" command="close" class="pd-button" type="button">
+                    Done
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button
+              class="pd-button pd-dialog-close"
+              commandfor="qt-sent"
+              command="close"
+              aria-label="Close"
+              data-variant="ghost"
+              data-size="icon-sm"
+              type="button"
+            >
+              <span data-icon="x" aria-hidden="true" class="pd-icon"></span>
+            </button>
+          </dialog>
+        </main>
+      </div>
+    </div>
+    <dialog class="pd-dialog pd-command" id="palette" closedby="any" aria-label="Commands">
+      <div class="pd-command-head">
+        <span data-icon="search" aria-hidden="true" class="pd-icon"></span
+        ><input
+          class="pd-command-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-label="Search pages and actions"
+          placeholder="Search pages and actions"
+          autocomplete="off"
+          spellcheck="false"
+        /><kbd class="pd-kbd">Esc</kbd>
+      </div>
+      <p class="pd-command-empty" role="status" hidden>No page or action with that name</p>
+      <div class="pd-command-list" id="palette-list" role="listbox" aria-label="Commands">
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-0">
+          <div class="pd-menu-label" id="palette-group-0">Pages</div>
+          <a class="pd-command-item" role="option" tabindex="-1" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Home</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Orders</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Products</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Quotations</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Inbox</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Library</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Workspace</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Settings</span></a
+          >
+        </div>
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-1">
+          <div class="pd-menu-label" id="palette-group-1">Actions</div>
+          <a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="offer price"
+            href="quotation.html"
+            ><span data-icon="plus" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">New quotation</span><kbd class="pd-kbd">N</kbd></a
+          ><a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="report chart"
+            href="dashboard.html"
+            ><span data-icon="chart-bar" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Sales of this month</span></a
+          >
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

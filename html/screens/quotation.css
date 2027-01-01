@@ -1,0 +1,175 @@
+.qt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gap-box);
+}
+@media (width >= 64rem) {
+  .qt-grid {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+  .qt-grid > .qt-price {
+    position: sticky;
+    top: 5rem;
+  }
+}
+.qt-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-box);
+  min-width: 0;
+}
+@media (width < 40rem) {
+  .qt-menubar {
+    display: none;
+  }
+}
+@media (width >= 40rem) {
+  .qt-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qt-wide {
+    grid-column: 1 / -1;
+  }
+}
+.qt-customer {
+  position: relative;
+}
+.qt-customer > .pd-icon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0.75rem;
+  translate: 0 -50%;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.qt-customer .pd-combo input {
+  padding-left: 2rem;
+}
+.qt-goods > .pd-card-body,
+.qt-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.qt-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.qt-line .pd-select {
+  width: 100%;
+  min-width: 0;
+}
+.qt-sum {
+  font-size: var(--fs-control);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+@media (width < 40rem) {
+  .qt-line .qt-count {
+    order: 1;
+  }
+  .qt-line .qt-sum {
+    order: 2;
+  }
+}
+@media (width >= 40rem) {
+  .qt-line {
+    grid-template-columns: minmax(0, 1fr) 10rem 6rem auto;
+  }
+}
+.qt-add {
+  align-self: flex-start;
+}
+.qt-main .pd-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-box);
+}
+.qt-main .qt-goods > .pd-card-body {
+  gap: 0.75rem;
+}
+.qt-main .pd-time {
+  width: 100%;
+}
+@media (width >= 40rem) {
+  .qt-main .pd-items {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+}
+.qt-files {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.qt-files:empty {
+  display: none;
+}
+.qt-price > .pd-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.qt-price .pd-slider-value::after {
+  content: "%";
+}
+.qt-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--foreground);
+  font-weight: 600;
+}
+.qt-total output {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: var(--w-title);
+  letter-spacing: var(--track-title);
+  font-variant-numeric: tabular-nums;
+}
+.qt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+#qt-sent .pd-dialog-header {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#qt-sent .pd-drawing,
+#qt-sent .pd-empty > svg {
+  height: 9rem;
+}
+/* A long name is cut short before the arrow. The button and what stands in it are what the browser styles for that. */
+.qt-line .pd-select > button {
+  flex: 1;
+  min-width: 0;
+}
+.qt-line .pd-select selectedcontent {
+  display: block;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* With no title in sight and no buttons under it the middle is all of the box: no lines at its square edges. */
+#qt-sent .pd-dialog-body {
+  background: none;
+  border-radius: inherit;
+}
+#qt-sent .pd-empty-text {
+  max-width: none;
+}
