@@ -67,6 +67,15 @@ class Screen:
             f.write(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", wide, high, 8, 2, 0, 0, 0)) + part(b"IDAT", zlib.compress(lines, 6)) + part(b"IEND", b""))
         return bytes(rgb)
 
+    def until(self, name, test, seconds=10):
+        """Takes the picture again until it passes the test: a busy computer needs longer. Gives the last one."""
+        end = time.time() + seconds
+        while True:
+            time.sleep(0.4)
+            raw = self.picture(name)
+            if test(raw) or time.time() > end:
+                return raw
+
     def dot(self, raw, x, y):
         i = (y * self.WIDE + x) * 3
         return tuple(raw[i:i + 3])
@@ -82,6 +91,16 @@ class Screen:
             self.xtst.XTestFakeButtonEvent(self.display, 1, down, 0)
             self.x11.XFlush(self.display)
             time.sleep(0.08)
+
+    def wheel(self, x, y, turns):
+        """Down for a number over 0, up for one under it."""
+        self.over(x, y)
+        for _ in range(abs(turns)):
+            for down in (1, 0):
+                self.xtst.XTestFakeButtonEvent(self.display, 5 if turns > 0 else 4, down, 0)
+            self.x11.XFlush(self.display)
+            time.sleep(0.03)
+        time.sleep(0.7)
 
     def key(self, name):
         code = self.x11.XKeysymToKeycode(self.display, self.x11.XStringToKeysym(name.encode()))

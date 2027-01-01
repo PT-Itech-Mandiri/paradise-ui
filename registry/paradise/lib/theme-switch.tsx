@@ -10,9 +10,9 @@ export type Look = {
   mode: "light" | "dark";
 };
 export const FIRST_LOOK: Look = { style: "lobby", accent: "red", density: null, mode: "light" };
-const Context = React.createContext<{ look: Look; setLook: (next: Partial<Look>) => void } | null>(
-  null,
-);
+/** `fade: false` for a change nobody made in the page, such as the system going dark, perhaps behind a closed window. */
+type SetLook = (next: Partial<Look>, how?: { fade?: boolean }) => void;
+const Context = React.createContext<{ look: Look; setLook: SetLook } | null>(null);
 /** Puts the look on `<html>`, so menus and dialogs have it too. `density: null` keeps that of the style. */
 export function wear(look: Look, root: HTMLElement = document.documentElement) {
   root.dataset.style = look.style;
@@ -22,9 +22,16 @@ export function wear(look: Look, root: HTMLElement = document.documentElement) {
   root.classList.toggle("dark", look.mode === "dark");
   root.style.colorScheme = look.mode;
 }
+/** WebKit on Linux, as in a Tauri window there. With DMABUF off a view transition crashes it, and the whole app goes with it. */
+const crashes = () => /Linux.*AppleWebKit\/605/.test(navigator.userAgent);
 /** One look fades into the next as a whole. Without it a page changes its colours in ten small steps. */
 function fade(change: () => void) {
-  if (typeof document === "undefined" || !document.startViewTransition || document.hidden)
+  if (
+    typeof document === "undefined" ||
+    !document.startViewTransition ||
+    document.hidden ||
+    crashes()
+  )
     return change();
   const t = document.startViewTransition(() => flushSync(change));
   // A second choice in the middle of the first ends it. That is no mistake.
@@ -68,8 +75,10 @@ export function LookProvider({
   const value = React.useMemo(
     () => ({
       look,
-      setLook: (next: Partial<Look>) => {
-        fade(() => set((l) => ({ ...l, ...next })));
+      setLook: (next: Partial<Look>, how?: { fade?: boolean }) => {
+        const change = () => set((l) => ({ ...l, ...next }));
+        if (how?.fade === false) change();
+        else fade(change);
         onChange?.({ ...look, ...next });
       },
     }),
