@@ -2,12 +2,10 @@ import * as React from "react";
 import { LOADING_NAMES, type LoadingName } from "@/loading/names";
 import { day, ORDERS } from "@/registry/paradise/blocks/orders/data";
 import { AppShell } from "@/registry/paradise/components/app-shell";
-import { pipestack } from "@/registry/paradise/lib/glyphs";
+import { pipestack, warehouse } from "@/registry/paradise/lib/glyphs";
 import { loadingAt, loadingDone } from "@/registry/paradise/lib/loading";
 import { Card } from "@/registry/paradise/ui/card";
 import { Glyph } from "@/registry/paradise/ui/glyph";
-import { Pipo } from "@/registry/paradise/ui/pipo";
-import { wave } from "@/registry/paradise/lib/pipo-poses";
 import {
   Table,
   TableBody,
@@ -105,7 +103,11 @@ export default function LoadingDemo({ id, hold }: { id: string; hold: boolean })
             ? { logo: <Glyph icon={pipestack} filled className="text-primary" /> }
             : {})}
           {...(demo.doc.own === "picture"
-            ? { picture: <Pipo pose={wave} className="h-36" /> }
+            ? {
+                picture: (
+                  <Glyph icon={warehouse} filled className="size-32 text-muted-foreground" />
+                ),
+              }
             : {})}
         />
       )}
