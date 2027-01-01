@@ -10,12 +10,10 @@ import { FieldHelp, FieldItem, FieldLabel } from "@/registry/paradise/ui/field";
 /** Rows with a line between them. Put it in a `Card`, or straight on the page. */
 export function List({ className, children, ...props }: React.ComponentProps<"ul">) {
   return (
-    <ul
-      data-slot="list"
-      className={cn("m-0 min-w-0 list-none p-0", className)}
-      {...props}
-    >
-      {React.Children.map(children, (row) =>
+    <ul data-slot="list" className={cn("m-0 min-w-0 list-none p-0", className)} {...props}>
+      {React.Children.map(
+        children,
+        (row) =>
           row && <li className="border-border not-first:border-t-(length:--row-line)">{row}</li>,
       )}
     </ul>
