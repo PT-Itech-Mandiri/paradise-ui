@@ -9,7 +9,7 @@ import { slow } from "./slow.mjs";
 const args = process.argv.slice(2);
 const want = (a) => args.includes(a) || !args.some((x) => ["axe", "frames"].includes(x));
 const styles = (
-  args.find((a) => /^(lobby|steel|outline|pop|console|space|foundry|brand)/.test(a)) ?? "console"
+  args.find((a) => /^(lobby|steel|outline|pop|console|linen|foundry|brand)/.test(a)) ?? "console"
 ).split(",");
 const modes = (args.find((a) => /^(light|dark)/.test(a)) ?? "light,dark").split(",");
 const only = args

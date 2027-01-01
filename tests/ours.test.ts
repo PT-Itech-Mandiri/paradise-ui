@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test } from "vite-plus/test";
+import { found } from "../../tools/cloud-ui.mjs";
 
 /** People install what is in these folders, so the mark, the name and the line of the house stay out of all of it. */
 const ROOT = resolve(import.meta.dirname, "..");
@@ -47,4 +48,12 @@ test("nothing people install holds the mark", () => {
 test("nothing people install holds the name or the line of the house", () => {
   const bad = files.filter(({ text }) => /paradise\s+perkasa|one\s+stop\s+piping/i.test(text));
   expect(bad.map(({ file }) => file)).toEqual([]);
+});
+test("no character is in what people install or in the showcase, by name or by drawing", () => {
+  const shown = readdirSync(join(ROOT, "app"), { recursive: true, encoding: "utf8" })
+    .map((file) => join("app", file))
+    .filter((file) => /\.(?:tsx?|css|svg|html)$/.test(file))
+    .map((file) => ({ file, text: readFileSync(join(ROOT, file), "utf8") }));
+  const bad = [...files, ...shown].flatMap(({ file, text }) => found(file, text));
+  expect(bad.filter((line) => line.includes("one of our characters"))).toEqual([]);
 });

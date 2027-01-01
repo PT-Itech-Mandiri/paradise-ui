@@ -13,7 +13,6 @@ import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { useMedia } from "@/registry/paradise/hooks/use-media";
 import { Presence } from "@/registry/paradise/lib/motion";
-import { think } from "@/registry/paradise/lib/pipo-poses";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
 import {
@@ -25,7 +24,7 @@ import {
 } from "@/registry/paradise/ui/context-menu";
 import { type Column, DataTable } from "@/registry/paradise/ui/data-table";
 import { Drawer, DrawerContent, DrawerTitle } from "@/registry/paradise/ui/drawer";
-import { Empty } from "@/registry/paradise/ui/empty";
+import { Drawing, Empty } from "@/registry/paradise/ui/empty";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 import {
   InputGroup,
@@ -33,7 +32,6 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/registry/paradise/ui/input-group";
-import { Pipo } from "@/registry/paradise/ui/pipo";
 import { ResizableGroup, ResizableHandle, ResizablePanel } from "@/registry/paradise/ui/resizable";
 import { SelectField } from "@/registry/paradise/ui/select";
 import { Tag, TagList } from "@/registry/paradise/ui/tag";
@@ -147,7 +145,7 @@ export function Orders() {
           className="flex-1 bg-card [--box-x:1rem] sm:[--box-x:1.5rem]"
           empty={
             <Empty
-              picture={<Pipo pose={think} />}
+              picture={<Drawing of="rack" />}
               title="No order fits"
               action={
                 <Button variant="outline" onClick={clear}>

@@ -47,7 +47,7 @@ const SOFT: Partial<Record<StyleId, Partial<Record<Mode, Partial<Record<Soft, st
       "destructive-soft": "#F6D6D4",
     },
   },
-  space: { light: { "destructive-soft": "#FAD9D7" } },
+  linen: { light: { "destructive-soft": "#FAD9D7" } },
   foundry: {
     light: { "success-soft": "#CBEAE3", "info-soft": "#CDD7E5", "destructive-soft": "#F8D8D5" },
   },
@@ -313,7 +313,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
       "sidebar-border": "#2F2A26",
     },
   },
-  space: {
+  linen: {
     light: {
       background: "#FAF6F4",
       foreground: "#211A17",
@@ -447,7 +447,7 @@ const GROUND: Record<StyleId, Record<Mode, Ground>> = {
   },
 };
 export const BASE_STYLE_IDS = ["lobby", "steel", "outline", "pop", "console"] as const;
-export const PRODUCT_STYLE_IDS = ["space", "foundry", "brand"] as const;
+export const PRODUCT_STYLE_IDS = ["linen", "foundry", "brand"] as const;
 export const STYLE_IDS = [...BASE_STYLE_IDS, ...PRODUCT_STYLE_IDS] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 

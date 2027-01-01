@@ -1,13 +1,12 @@
 import { IconArrowRight } from "@tabler/icons-react";
 import { ITEMS } from "@/docs/items";
-import { wave } from "@/registry/paradise/lib/pipo-poses";
 import { useLook } from "@/registry/paradise/lib/theme-switch";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
 import { Card, CardAction, CardBody, CardHeader, CardTitle } from "@/registry/paradise/ui/card";
+import { Drawing } from "@/registry/paradise/ui/empty";
 import { FieldItem, FieldLabel } from "@/registry/paradise/ui/field";
 import { Input } from "@/registry/paradise/ui/input";
-import { Pipo } from "@/registry/paradise/ui/pipo";
 import { Switch } from "@/registry/paradise/ui/switch";
 import { Tab, TabPanel, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { BASE_STYLE_IDS, type StyleId } from "@/themes/colours";
@@ -102,7 +101,7 @@ export default function Home() {
             </Button>
           </div>
         </div>
-        <Pipo pose={wave} className="h-64 max-lg:hidden" />
+        <Drawing of="line" className="h-64 max-lg:hidden" />
       </header>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:[&>:last-child:nth-child(odd)]:col-span-2">
         {BASE_STYLE_IDS.map((id) => (

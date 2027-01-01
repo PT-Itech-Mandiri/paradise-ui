@@ -12,16 +12,14 @@ import { cn } from "cn";
 import * as React from "react";
 import { AppShell } from "@/registry/paradise/components/app-shell";
 import { Glide, Turn, useOrder } from "@/registry/paradise/lib/motion";
-import { coffee } from "@/registry/paradise/lib/pipo-poses";
 import { Avatar } from "@/registry/paradise/ui/avatar";
 import { CountBadge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
 import { ChatBubble, ChatTyping } from "@/registry/paradise/ui/chat-bubble";
-import { Empty } from "@/registry/paradise/ui/empty";
+import { Drawing, Empty } from "@/registry/paradise/ui/empty";
 import { FileItem } from "@/registry/paradise/ui/file-item";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/registry/paradise/ui/input-group";
-import { Pipo } from "@/registry/paradise/ui/pipo";
 import {
   Popover,
   PopoverClose,
@@ -117,7 +115,7 @@ export function Inbox() {
               ]}
             />
           </div>
-          <ScrollArea className="flex-1 px-2 pb-2" label="Conversations">
+          <ScrollArea className="flex-1 px-2 pb-2" label="People">
             <Turn
               as="div"
               way="fade"
@@ -172,7 +170,7 @@ export function Inbox() {
                     </button>
                   ))}
               {!loading && list.length === 0 && (
-                <Empty title="Nobody here" picture={<Pipo pose={coffee} className="h-28" />} />
+                <Empty title="Nobody here" picture={<Drawing of="joint" className="h-24" />} />
               )}
             </Turn>
           </ScrollArea>
@@ -240,7 +238,7 @@ export function Inbox() {
                   {typing && now === "acme" && <ChatTyping name="Acme Refinery" />}
                 </>
               ) : (
-                <Empty title="Say hello" picture={<Pipo pose={coffee} className="h-28" />}>
+                <Empty title="Say hello" picture={<Drawing of="joint" className="h-24" />}>
                   You have not written to {talk?.name} yet.
                 </Empty>
               )}

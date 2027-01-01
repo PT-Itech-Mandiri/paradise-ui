@@ -78,7 +78,7 @@ function Pair({
           ] as const
         ).map(([label, what, Icon, tone]) => (
           <figure key={label} className="m-0 flex min-w-0 flex-col justify-between gap-4">
-            <div className="flex min-h-20 items-center">{what}</div>
+            <div className="flex min-h-12 items-start">{what}</div>
             <figcaption className="flex items-center gap-1.5 text-sm font-semibold">
               <Icon aria-hidden className={cn("size-4", tone)} />
               {label}
@@ -151,7 +151,7 @@ function Pairs() {
       />
       <Pair
         title="A word beside the colour"
-        why="On paper, in the sun and for one man in twelve the colour is gone."
+        why="Printed in grey it is gone, and one man in twelve cannot tell red from green."
         good={
           <div className="flex flex-wrap gap-2">
             <Badge variant="success" dot>
@@ -197,7 +197,7 @@ export default function System() {
       </Part>
       <Part
         title="One set of parts, many looks"
-        about="A style is a list of values, never a second set of parts. The same three parts, first in the style you chose."
+        about="A style is a list of values, never a second set of parts. Three parts, first in the style you chose."
       >
         <Styles />
         <p className="m-0">

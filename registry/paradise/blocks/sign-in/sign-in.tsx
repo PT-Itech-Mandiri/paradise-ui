@@ -10,9 +10,9 @@ import {
 import * as React from "react";
 import { flange, pipestack, valve, warehouse } from "@/registry/paradise/lib/glyphs";
 import { Turn } from "@/registry/paradise/lib/motion";
-import { wave } from "@/registry/paradise/lib/pipo-poses";
 import { Button } from "@/registry/paradise/ui/button";
 import { Checkbox } from "@/registry/paradise/ui/checkbox";
+import { Drawing } from "@/registry/paradise/ui/empty";
 import { Field, FieldError, FieldHelp, FieldItem, FieldLabel } from "@/registry/paradise/ui/field";
 import { Form } from "@/registry/paradise/ui/form";
 import { Glyph } from "@/registry/paradise/ui/glyph";
@@ -30,7 +30,6 @@ import {
   NavigationMenuLink,
 } from "@/registry/paradise/ui/navigation-menu";
 import { OtpField } from "@/registry/paradise/ui/otp-field";
-import { Pipo } from "@/registry/paradise/ui/pipo";
 import { Separator } from "@/registry/paradise/ui/separator";
 
 /** `onSignIn` gets the mail and, in the second step, the code. Give back a text when something is wrong. */
@@ -220,7 +219,10 @@ export function SignIn({
       <aside aria-hidden className="relative hidden overflow-hidden bg-[#f5c400] lg:block">
         <Glyph icon={flange} className="absolute -top-28 -right-28 size-110 text-[#15181e]/8" />
         <div className="absolute inset-x-0 bottom-0 h-[24%] bg-[#dfb200]" />
-        <Pipo pose={wave} className="absolute bottom-[9%] left-1/2 h-[62%] -translate-x-1/2" />
+        <Drawing
+          of="line"
+          className="absolute bottom-[13%] left-1/2 h-auto w-[72%] max-w-xl -translate-x-1/2 text-[#15181e] [--card:#fbf6ec] [--muted:#f3dd86] [--primary:#d2161d]"
+        />
       </aside>
     </div>
   );

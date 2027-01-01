@@ -5,9 +5,8 @@ import { AppShell } from "@/registry/paradise/components/app-shell";
 import { pipestack } from "@/registry/paradise/lib/glyphs";
 import { loadingAt, loadingDone } from "@/registry/paradise/lib/loading";
 import { Card } from "@/registry/paradise/ui/card";
+import { Drawing } from "@/registry/paradise/ui/empty";
 import { Glyph } from "@/registry/paradise/ui/glyph";
-import { Pipo } from "@/registry/paradise/ui/pipo";
-import { wave } from "@/registry/paradise/lib/pipo-poses";
 import {
   Table,
   TableBody,
@@ -105,7 +104,7 @@ export default function LoadingDemo({ id, hold }: { id: string; hold: boolean })
             ? { logo: <Glyph icon={pipestack} filled className="text-primary" /> }
             : {})}
           {...(demo.doc.own === "picture"
-            ? { picture: <Pipo pose={wave} className="h-36" /> }
+            ? { picture: <Drawing of="line" className="h-36" /> }
             : {})}
         />
       )}
