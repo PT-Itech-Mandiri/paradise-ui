@@ -1,5 +1,41 @@
 //! One small view for each part. The docs show the picture of each and the code between its two marks, so what is written
 //! there has been compiled and drawn: `cargo run --example parts -- <folder> <style,style>`.
+#[path = "support/basics.rs"]
+mod basics;
+#[path = "support/boards.rs"]
+mod boards;
+#[path = "support/checks.rs"]
+mod checks;
+#[path = "support/texts.rs"]
+mod texts;
+#[path = "support/controls.rs"]
+mod controls;
+#[path = "support/data.rs"]
+mod data;
+#[path = "support/demo.rs"]
+mod demo;
+#[path = "support/everyday.rs"]
+mod everyday;
+#[path = "support/dials.rs"]
+mod dials;
+#[path = "support/keys.rs"]
+mod keys;
+#[path = "support/loaders.rs"]
+mod loaders;
+#[path = "support/shows.rs"]
+mod shows;
+#[path = "support/dials_work.rs"]
+mod dials_work;
+#[path = "support/keys_work.rs"]
+mod keys_work;
+#[path = "support/loaders_work.rs"]
+mod loaders_work;
+#[path = "support/shows_work.rs"]
+mod shows_work;
+#[path = "support/flows.rs"]
+mod flows;
+#[path = "support/records.rs"]
+mod records;
 #[path = "support/shots.rs"]
 mod shots;
 
@@ -600,6 +636,55 @@ impl Render for BarInWindow {
             .child(div().p(px(24.)).child("The page"))
     }
 }
+/// What some parts need before there is something to see.
+fn open_for_picture(s: &mut Shots, name: &str) {
+    match name {
+        "alert-dialog" | "drawer" | "command" => s.press(80., 48.),
+        "menubar" => s.press(56., 48.),
+        "shutter-dialog" => {
+            s.press(80., 48.);
+            s.settle(16);
+        }
+        "navigation-menu" => s.press(70., 48.),
+        "context-menu" => {
+            s.right(120., 70.);
+            s.settle(12);
+        }
+        "combobox" => s.press(200., 48.),
+        "autocomplete" => {
+            s.press(150., 48.);
+            s.keys("a");
+        }
+        "date-picker" => s.press(150., 100.),
+        "user-menu" => s.press(46., 46.),
+        "lightbox" => {
+            s.press(110., 48.);
+            s.settle(12);
+        }
+        "preview-card" => {
+            s.over(285., 38.);
+            s.settle(24);
+        }
+        // The wheels have come to rest.
+        "count-up" => s.settle(60),
+        "story-player" => {
+            s.keys("tab enter");
+            s.settle(40);
+        }
+        "card-inspector" => {
+            s.keys("tab enter");
+            s.settle(90);
+        }
+        _ => return,
+    }
+    s.settle(8);
+}
+struct Held(gpui::AnyView);
+impl Render for Held {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.0.clone()
+    }
+}
 /// Something in the middle of a window, as on a page.
 struct Middle<V>(Entity<V>);
 impl<V: Render> Render for Middle<V> {
@@ -655,6 +740,19 @@ fn main() {
     std::fs::create_dir_all(&to).expect("the folder");
     let looks = styles.split(',').map(|id| StyleId::from_id(id).unwrap_or_else(|| panic!("no style {id}"))).flat_map(|s| [(s, Mode::Light), (s, Mode::Dark)]).collect();
     let mut m = Maker { cx: headless(), to, looks };
+    // `ONLY=tag,kbd` draws those alone, without the work below.
+    let only = std::env::var("ONLY").ok();
+    for one in everyday::demos() {
+        if only.as_ref().is_none_or(|o| o.split(',').any(|o| o == one.name)) {
+            m.part(one.name, one.size, |window, cx| {
+                let view = (one.make)(window, cx);
+                cx.new(|_| Held(view))
+            }, |s| open_for_picture(s, one.name));
+        }
+    }
+    if only.is_some() {
+        return;
+    }
 
     m.part("button", (830., 100.), |_, cx| cx.new(|_| Buttons { sent: 0 }), NOTHING);
     m.part("icon-button", (260., 100.), |_, cx| cx.new(|_| Tools), NOTHING);
@@ -801,6 +899,28 @@ fn main() {
     is("a press at the foot folds it", m.cx.update(|cx| frame.read(cx).narrow), true);
     m.part("sidebar-narrow", (300., 386.), |_, cx| cx.new(|_| Frame { page: "orders".into(), narrow: true }), NOTHING);
     m.part("title-bar", (560., 150.), |_, cx| cx.new(|_| BarInWindow), NOTHING);
+    // The newer parts, by their keys.
+    macro_rules! kept {
+        ($name:expr, $value:expr, $draw:path, $keys:expr) => {{
+            let view = m.part(concat!("work-", $name), (476., 260.), |_, cx| cx.new(|_| checks::Kept::new($value, $draw)), |s| s.keys($keys));
+            m.cx.update(|cx| view.read(cx).value.clone())
+        }};
+    }
+    let open = kept!("accordion", Vec::<SharedString>::new(), checks::accordion, "tab enter");
+    is("Enter opens a question", open, vec![SharedString::from("when")]);
+    is("Enter turns a toggle on", kept!("toggle", false, checks::toggle, "tab enter"), true);
+    is("right chooses the next segment", kept!("segments", SharedString::from("road"), checks::segments, "tab right"), "sea".into());
+    is("right moves the thumb a step", kept!("slider", 50., checks::slider, "tab right"), 55.);
+    let liked = kept!("reactions", vec![Reaction { emoji: "👍".into(), count: 3, mine: true }], checks::reactions, "tab enter");
+    is("Enter takes my reaction back", (liked[0].count, liked[0].mine), (2, false));
+    is("right goes to the next slide", kept!("carousel", 0, checks::carousel, "tab right"), 1);
+    let day = |d| Date::new(2027, 1, d);
+    let moved = kept!("gantt", vec![Task::new("draw", "Drawings", day(4), day(8))], checks::plan, "tab right");
+    is("right moves a task a day", moved[0].start, day(5));
+    loaders_work::shoot(&mut m);
+    keys_work::shoot(&mut m);
+    dials_work::shoot(&mut m);
+    shows_work::shoot(&mut m);
     println!("all parts drawn");
     assert_eq!(WRONG.load(std::sync::atomic::Ordering::Relaxed), 0, "wrong");
 }

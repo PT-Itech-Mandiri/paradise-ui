@@ -1,0 +1,7 @@
+/*
+ * Copies a text and says how it went: <button class="pd-button pd-copy" data-copy="ORDER-1042"> and a <span role="status"> after
+ * it. data-copy-from="#id" copies what stands there. The looks are the button's own.
+ */
+.pd-copy[data-state] {
+  cursor: pointer;
+}

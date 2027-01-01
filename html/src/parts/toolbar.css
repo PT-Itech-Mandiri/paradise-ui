@@ -1,0 +1,98 @@
+/* Tools that count as one stop for Tab: <div class="pd-toolbar" role="toolbar" aria-label="..."> with .pd-toolbar-button. */
+.pd-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.25rem;
+  border: var(--bw-control) solid var(--edge);
+  border-radius: calc(var(--r-control) + 3px);
+  background: var(--card);
+}
+.pd-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+.pd-toolbar-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: var(--h-sm);
+  min-width: var(--h-sm);
+  margin: 0;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--fs-control);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: var(--m-fast) var(--ease);
+  transition-property:
+    background-color, border-color, color, box-shadow, translate, scale, opacity, filter;
+  & > :is(svg, .pd-icon) {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    pointer-events: none;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled, [aria-disabled="true"])) {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+  }
+  &[aria-expanded="true"],
+  &[aria-pressed="true"] {
+    background: var(--accent);
+  }
+  &[aria-pressed="true"] {
+    color: var(--link);
+  }
+  &:active:where(:not(:disabled, [aria-disabled="true"])) {
+    translate: var(--m-press-shift) var(--m-press-drop);
+    scale: var(--m-press-scale);
+    filter: brightness(var(--press-tone));
+    transition-duration: var(--m-press);
+  }
+  &:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  /* At least 44 pixels to touch, without looking larger. */
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      translate: -50% -50%;
+    }
+  }
+}
+.pd-toolbar-separator {
+  width: 1px;
+  height: 1.25rem;
+  margin: 0 0.25rem;
+  border: 0;
+  background: var(--border);
+}

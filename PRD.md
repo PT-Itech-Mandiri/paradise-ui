@@ -33,11 +33,12 @@ Our apps each draw their own buttons and tables. Paradise UI is one set in the b
 - Lists have numbered pages, never "show more". Dropdowns are our own, never the browser's.
 - Every pair of colours holds WCAG AA, checked by a test.
 - Icons are Tabler (MIT), our own icons for what Tabler does not have.
-- For Expo and React Native there are 43 parts with the same names, props and styles, made from what a phone has. They read the same token file as the web. The look changes while the app runs.
+- For Expo and React Native every part and every screen of the web is there, with the same names, props and styles, made from what a phone has. They read the same token file as the web. The look changes while the app runs.
 - On a phone the controls you feel answer in the hand at the moments where the web makes a sound.
-- Three loaders and two loading screens for the phone, the ones that say most at a small size. They only move forward, and with less movement they breathe.
+- The screens are made for a phone first and also hold on a tablet and in a browser, in all eight styles, light and dark. The command adds them like parts.
+- The ten loaders and twelve loading screens are on the phone too. They only move forward, and with less movement they breathe.
 - Two starters for the phone, Expo and React Native with its own android and ios folders, with the same screens: a list with numbered pages, one order, a form that says what is wrong, a sheet, and settings with the choice of the look.
-- The docs say that the phone parts were not tried on a real phone, until somebody has. Charts, data tables, the calendar and the command palette are not made for it.
+- The docs say that the phone parts were not tried on a real phone, until somebody has. Fields, overlays, menus, data tables, charts, dates, files, media, chat and boards are among them; each part says what is not as on the web.
 
 ## How it is built
 
@@ -45,7 +46,7 @@ Our apps each draw their own buttons and tables. Paradise UI is one set in the b
 - `themes/` is the one source of colours, shape and the foundations. `tools/tokens.ts` writes `tokens/paradise.tokens.json` from it, and the web, HTML, phone and GPUI parts read the same values.
 - `app/` and `docs/` are the showcase, a Vite+ app with React and Tailwind 4.
 - `cli/` is the `paradise-ui` command, packed by `tools/cli.ts` into a tarball beside the registry.
-- `html/` has the parts without React, `native/` those for Expo and React Native, `gpui/` those in Rust.
+- `html/` has every part without React (the showpieces in the optional `paradise-play` files) and every screen in `html/screens/` as HTML, PHP and Blade, the screens also as GPUI examples in `gpui/examples/screens/` (one file each, copied like a block, so the crate stays the parts alone), `native/` those for Expo and React Native, `gpui/` those in Rust: 156 parts, which is every component of the web and a few of its own (list, dropdown menu, title bar), with a picture and its Rust for each on the page "GPUI". GPUI has no audio and cannot turn or scale elements, so the parts are silent and move flat where the web turns things.
 - `shared/` holds the drawings of the loaders and loading screens, and the few helpers they need. It came from the brand repository and is maintained here now. `tools/made.ts` writes the React and HTML files from it.
 - The public site is a Cloudflare Pages project, built and checked by `tools/cloud-ui.sh` and `tools/cloud-ui.mjs`.
 

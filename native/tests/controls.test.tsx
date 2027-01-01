@@ -71,7 +71,7 @@ test("a select opens a sheet called like its field, and closes with the choice",
 });
 test("a dialog opens from its button", async () => {
   await draw("dialog");
-  await fireEvent.press(screen.getByRole("button", { name: "Ask for a price" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Request a sample" }));
   expect(screen.getByLabelText("Mail")).toBeTruthy();
 });
 test("a button that closes a dialog does its own work first", async () => {

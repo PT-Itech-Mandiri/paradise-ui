@@ -116,6 +116,7 @@ function shape(id: string) {
       box: lines(`${s}.bw-box`),
       pop: n("bw-pop"),
       row: n("row-line"),
+      cell: n("cell-line"),
       side: n("side-mark"),
       boxHead: n("box-head-line"),
     },
@@ -162,12 +163,12 @@ const PAINTS = {
   tabList: "tab-list",
   tabMark: "tab-mark",
   tabOn: "tab-on",
+  thBg: "th-bg",
+  thInk: "th-ink",
+  rowAlt: "row-alt",
 };
 const ACCENTED = new Set(names("accent.red.light"));
-/** On the web these belong to the sidebar and the charts, which have no part here. */
-const LEFT_OUT = /^(sidebar|chart)/;
-const colourNames = (id: string, mode: string) =>
-  names(`style.${id}.${mode}.color`).filter((k) => !LEFT_OUT.test(k));
+const colourNames = (id: string, mode: string) => names(`style.${id}.${mode}.color`);
 const colours = (id: string, mode: string) =>
   Object.fromEntries(
     colourNames(id, mode).map((k) => [camel(k), colour(`style.${id}.${mode}.color.${k}`)]),
@@ -281,7 +282,7 @@ export type PaintId = ${union(Object.keys(PAINTS))};
 type Mode = "light" | "dark";
 export type Shape = {
   radius: Record<"control" | "field" | "item" | "box" | "pop" | "tag" | "check" | "bar", number>;
-  line: { control: number; field: Lines; box: Lines; pop: number; row: number; side: number; boxHead: number };
+  line: { control: number; field: Lines; box: Lines; pop: number; row: number; cell: number; side: number; boxHead: number };
   /** How high a control stands on its own darker side, the width of its edge, and how far a press pushes it in. */
   depth: { wall: number; rim: number; drop: number };
   /** Weight of a label and a title, and the room between the letters of a title in parts of their size. */

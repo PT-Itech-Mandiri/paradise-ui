@@ -1,12 +1,12 @@
 import { Easing, type SharedValue, withSpring, withTiming } from "react-native-reanimated";
 
 export type SpringSet = { stiffness: number; damping: number };
-/** Ready ones, as on the web. `press` answers at once, `pop` goes a little too far, `roll` turns heavy things. */
+/** Ready ones, as on the web. None goes more than a few hundredths past its goal. */
 export const SPRINGS = {
-  press: { stiffness: 1400, damping: 62 },
-  pop: { stiffness: 620, damping: 20 },
-  roll: { stiffness: 260, damping: 25 },
-  follow: { stiffness: 520, damping: 34 },
+  press: { stiffness: 1400, damping: 70 },
+  pop: { stiffness: 620, damping: 39 },
+  roll: { stiffness: 260, damping: 29 },
+  follow: { stiffness: 520, damping: 42 },
 } as const satisfies Record<string, SpringSet>;
 /** Goes there like something on a spring. With less movement asked for it is there at once. */
 export function bounce(

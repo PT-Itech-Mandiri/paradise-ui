@@ -1,0 +1,53 @@
+/*
+ * Facts with their names: <dl class="pd-description-list"><div><dt>..</dt><dd>..</dd></div></dl>. data-columns="2" or "3" puts
+ * them beside each other where there is room. An empty <dd> says so with a dash.
+ */
+.pd-description-list {
+  margin: 0;
+  font-size: var(--fs-control);
+  & dt {
+    min-width: 0;
+    overflow-wrap: break-word;
+    color: var(--muted-foreground);
+    hyphens: auto;
+  }
+  & dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: break-word;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    &:empty::before {
+      content: "\2013";
+      color: var(--muted-foreground);
+      font-weight: 400;
+    }
+  }
+  &:not([data-columns]) > div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 2fr) 3fr;
+    align-content: center;
+    align-items: baseline;
+    gap: 0.75rem;
+    min-height: var(--h-item);
+    padding-block: 0.375rem;
+    &:not(:last-child) {
+      border-bottom: 1px solid var(--border);
+    }
+  }
+  &[data-columns] dt {
+    font-size: var(--fs-small);
+  }
+  &[data-columns] {
+    display: grid;
+    gap: 1rem 1.5rem;
+    @media (width >= 40rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  &[data-columns="3"] {
+    @media (width >= 64rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}

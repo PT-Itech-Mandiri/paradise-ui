@@ -1,0 +1,63 @@
+.lib-grid,
+.lib-col {
+  min-width: 0;
+  gap: var(--gap-box);
+}
+.lib-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.lib-col {
+  display: flex;
+  flex-direction: column;
+}
+@media (width >= 64rem) {
+  .lib-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+.lib-col > .pd-upload-dock {
+  width: 100%;
+  max-width: none;
+}
+.lib-week img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.lib-week .pd-carousel-thumbnails img {
+  aspect-ratio: 1;
+}
+.lib-open {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-box);
+  background: var(--muted);
+  cursor: pointer;
+}
+.lib-open:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.lib-files > .pd-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.lib-files td {
+  white-space: nowrap;
+}
+.lib-files [hidden] {
+  display: none;
+}
+#lib-columns {
+  width: 15rem;
+}
+.lib-compare {
+  aspect-ratio: 4 / 3;
+}
+#lib-colour {
+  max-width: none;
+}

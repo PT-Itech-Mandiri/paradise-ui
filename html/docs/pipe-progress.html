@@ -1,0 +1,50 @@
+<div class="pd-stack">
+  <!-- Without aria-valuenow nobody knows how long it takes. -->
+  <div class="pd-pipe-progress" data-tone="teal">
+    <div class="pd-pipe-head">
+      <span>Hydrotest fill</span><span class="pd-pipe-readout" aria-hidden="true">72%</span>
+    </div>
+    <div
+      class="pd-pipe-bar"
+      role="progressbar"
+      aria-label="Hydrotest fill"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="72"
+      aria-valuetext="72%"
+    >
+      <span class="pd-pipe-cast" aria-hidden="true"></span
+      ><span class="pd-pipe-cap" aria-hidden="true"><span></span><span></span></span>
+      <div class="pd-pipe-barrel" aria-hidden="true">
+        <div class="pd-pipe-glass">
+          <span class="pd-pipe-fill" style="--pd-value: 0.72"></span
+          ><span class="pd-pipe-ticks"><span></span><span></span><span></span><span></span></span>
+        </div>
+      </div>
+      <span class="pd-pipe-cap" aria-hidden="true"><span></span><span></span></span>
+    </div>
+  </div>
+  <div class="pd-pipe-progress" data-tone="yellow">
+    <div class="pd-pipe-head">
+      <span>Line 2 transfer</span><span class="pd-pipe-readout" aria-hidden="true">Flowing</span>
+    </div>
+    <div
+      class="pd-pipe-bar"
+      role="progressbar"
+      aria-label="Line 2 transfer"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuetext="Flowing"
+    >
+      <span class="pd-pipe-cast" aria-hidden="true"></span
+      ><span class="pd-pipe-cap" aria-hidden="true"><span></span><span></span></span>
+      <div class="pd-pipe-barrel" aria-hidden="true">
+        <div class="pd-pipe-glass">
+          <span class="pd-pipe-fill" style="--pd-value: 0"></span
+          ><span class="pd-pipe-ticks"><span></span><span></span><span></span><span></span></span>
+        </div>
+      </div>
+      <span class="pd-pipe-cap" aria-hidden="true"><span></span><span></span></span>
+    </div>
+  </div>
+</div>

@@ -21,12 +21,18 @@
 //! How a control behaves, from the keyboard to the screen reader, comes from `gpui-base` (Apache-2.0), the way the web
 //! version stands on Base UI. How it looks is ours.
 
+// A part takes what it is told in callbacks, and those are long to write out.
+#![allow(clippy::type_complexity, clippy::too_many_arguments)]
+
 mod colour;
+mod date;
+mod draw;
 mod feel;
 mod float;
 mod fonts;
 mod ground;
 mod icon;
+mod motion;
 mod parts;
 mod skin;
 pub mod theme;
@@ -34,8 +40,9 @@ pub mod theme;
 mod tokens;
 
 pub use colour::mix;
+pub use date::{Date, days_in};
 pub use fonts::Fonts;
-pub use gpui_base::input::{InputEvent, InputState};
+pub use gpui_base::input::{InputEvent, InputState, TextareaState};
 pub use ground::{open, root};
 pub use icon::Icon;
 pub use parts::*;

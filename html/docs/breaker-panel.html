@@ -1,0 +1,97 @@
+<div
+  class="pd-breakers pd-housing pd-plate"
+  role="group"
+  aria-label="Automatic jobs"
+  data-stopped="Stopped: %s"
+>
+  <div class="pd-breaker-main">
+    <span class="pd-breaker-switch pd-slot pd-hand">
+      <input
+        type="checkbox"
+        role="switch"
+        name="main"
+        value="1"
+        checked
+        aria-labelledby="breakers-main"
+      />
+      <span class="pd-breaker-one" aria-hidden="true"></span>
+      <span class="pd-breaker-zero" aria-hidden="true"></span>
+      <span class="pd-breaker-lever pd-paint" data-tone="red" aria-hidden="true"
+        ><span></span><span></span
+      ></span>
+    </span>
+    <span class="pd-breaker-words">
+      <b id="breakers-main">All jobs</b>
+      <small>Off for a stocktake</small>
+    </span>
+  </div>
+  <ul>
+    <li data-id="prices" data-note="Every hour">
+      <span class="pd-breaker-switch pd-slot pd-hand">
+        <input
+          type="checkbox"
+          role="switch"
+          name="breakers[prices]"
+          value="1"
+          checked
+          aria-labelledby="breakers-0"
+          aria-describedby="breakers-0-note"
+        />
+        <span class="pd-breaker-one" aria-hidden="true"></span>
+        <span class="pd-breaker-zero" aria-hidden="true"></span>
+        <span class="pd-breaker-lever pd-paint" data-tone="ink" aria-hidden="true"
+          ><span></span><span></span
+        ></span>
+      </span>
+      <span class="pd-breaker-words">
+        <b id="breakers-0">Stock list</b>
+        <small id="breakers-0-note">Every hour</small>
+      </span>
+      <span class="pd-breaker-lamp" aria-hidden="true"></span>
+    </li>
+    <li data-id="bank" data-tripped="password changed">
+      <span class="pd-breaker-switch pd-slot pd-hand">
+        <input
+          type="checkbox"
+          role="switch"
+          name="breakers[bank]"
+          value="1"
+          aria-labelledby="breakers-1"
+          aria-describedby="breakers-1-note"
+        />
+        <span class="pd-breaker-one" aria-hidden="true"></span>
+        <span class="pd-breaker-zero" aria-hidden="true"></span>
+        <span class="pd-breaker-lever pd-paint" data-tone="yellow" aria-hidden="true"
+          ><span></span><span></span
+        ></span>
+      </span>
+      <span class="pd-breaker-words">
+        <b id="breakers-1">Bank statements</b>
+        <small id="breakers-1-note">Stopped: password changed</small>
+      </span>
+      <span class="pd-breaker-lamp" aria-hidden="true"></span>
+    </li>
+    <li data-id="mail" data-note="Mondays to Fridays, 07:00">
+      <span class="pd-breaker-switch pd-slot pd-hand">
+        <input
+          type="checkbox"
+          role="switch"
+          name="breakers[mail]"
+          value="1"
+          aria-labelledby="breakers-2"
+          aria-describedby="breakers-2-note"
+        />
+        <span class="pd-breaker-one" aria-hidden="true"></span>
+        <span class="pd-breaker-zero" aria-hidden="true"></span>
+        <span class="pd-breaker-lever pd-paint" data-tone="ink" aria-hidden="true"
+          ><span></span><span></span
+        ></span>
+      </span>
+      <span class="pd-breaker-words">
+        <b id="breakers-2">Morning report</b>
+        <small id="breakers-2-note">Mondays to Fridays, 07:00</small>
+      </span>
+      <span class="pd-breaker-lamp" aria-hidden="true"></span>
+    </li>
+  </ul>
+</div>

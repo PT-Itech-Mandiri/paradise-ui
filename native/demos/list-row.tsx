@@ -11,7 +11,7 @@ export default function Demo() {
       <List accessibilityLabel="Orders of today">
         <ListRow
           title="SO-1042"
-          text="Acme Refinery"
+          text="North depot"
           leading={<IconBox />}
           trailing={
             <Badge dot variant="info">
@@ -22,7 +22,7 @@ export default function Demo() {
         />
         <ListRow
           title="SO-1043"
-          text="Northwind Pipes, 12 valves of 2 inch and the bolts that go with them"
+          text="East yard, 12 valves of 2 inch and the bolts that go with them"
           leading={<IconAlertTriangle />}
           trailing="3 days"
           onPress={() => toast.add({ title: "SO-1043" })}

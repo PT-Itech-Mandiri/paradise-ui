@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vite-plus/test";
@@ -10,7 +18,7 @@ import { intoHead, loadHtml, showHtml, wear } from "../cli/html";
 import type { Changes } from "../cli/parts";
 import { context, starterOf } from "../cli/starter";
 import { PARTS } from "../html/docs";
-import { HTML_GROUPS, HTML_PARTS } from "../html/items";
+import { HTML_GROUPS, HTML_PARTS, HTML_SCREENS } from "../html/items";
 import { pack } from "../tools/html";
 
 const UI = resolve(import.meta.dirname, "..");
@@ -167,7 +175,7 @@ test("in Laravel a part brings the components it writes, and one somebody change
   process.exitCode = 0;
   expect(text(c, "resources/views/layouts/app.blade.php")).toContain("<x-pd.head />");
   expect(files).not.toContain("resources/views/mail/order.blade.php");
-  await expect(async () => s.add?.(c, ["calendar"])).rejects.toThrow(/no part "calendar"/);
+  await expect(async () => s.add?.(c, ["abacus"])).rejects.toThrow(/no part "abacus"/);
 });
 test("knows what a page without React is made with", () => {
   const at = (files: Record<string, string>) => frameworkAt(app("html", files).root)?.id;
@@ -198,4 +206,73 @@ test("the licence of the letters goes along with them", () => {
   const at = join(dir, "html/paradise/fonts");
   for (const f of ["archivo", "geist-mono"])
     expect(readFileSync(join(at, `OFL-${f}.txt`), "utf8")).toContain("SIL OPEN FONT LICENSE");
+});
+test("every screen of React is there in all three ways", () => {
+  const blocks = readdirSync(join(UI, "registry/paradise/blocks"));
+  expect(Object.keys(HTML_SCREENS).sort()).toEqual(
+    blocks.filter((b) => !b.startsWith("loading-")).sort(),
+  );
+  for (const [id, p] of Object.entries(HTML_SCREENS)) {
+    for (const end of ["html", "php", "blade.php"])
+      expect(existsSync(join(UI, `html/screens/${id}.${end}`)), `${id}.${end}`).toBe(true);
+    // A script in the page itself would not run where a site lets none.
+    for (const end of ["html", "php", "blade.php"])
+      expect(readFileSync(join(UI, `html/screens/${id}.${end}`), "utf8"), id).not.toMatch(
+        /<script>|\son[a-z]+="/,
+      );
+    expect([p.about, ...p.notes].join(" "), id).not.toMatch(/[\u2013\u2014]/);
+  }
+  const d = loadHtml();
+  for (const [id, p] of Object.entries(d.screens))
+    for (const b of p.blade) expect(d.blade[b], `${id} takes ${b}`).toBeDefined();
+});
+test("a screen comes into a project with the files it needs, and a changed one stays", async () => {
+  const html = await starterOf("html");
+  const c = app("html", { "index.html": PAGE });
+  await html.add?.(c, ["orders"]);
+  for (const f of [
+    "screens/orders.html",
+    "screens/orders.js",
+    "screens/orders.css",
+    "screens/app.css",
+  ])
+    expect([...c.changes.keys()]).toContain(f);
+  expect([...c.changes.keys()].filter((f) => f.endsWith(".php"))).toEqual([]);
+  const php = await starterOf("php");
+  const p = app("php", { "index.php": "<?php", "screens/orders.php": "mine" });
+  await php.add?.(p, ["orders"]);
+  expect([...p.changes.keys()]).toContain("screens/_app.php");
+  expect([...p.changes.keys()]).toContain("paradise.php");
+  expect([...p.changes.keys()]).not.toContain("screens/orders.php");
+  expect(p.lines.join()).toMatch(/NOT replaced.*orders\.php/);
+  process.exitCode = 0;
+  const blade = await starterOf("laravel-blade");
+  const l = app("laravel-blade", { "composer.json": '{"require":{"laravel/framework":"^13.0"}}' });
+  await blade.add?.(l, ["orders"]);
+  const files = [...l.changes.keys()];
+  for (const f of [
+    "resources/views/screens/orders.blade.php",
+    "resources/views/components/screen/frame.blade.php",
+    "resources/views/components/pd/data-table/index.blade.php",
+    "resources/views/components/pd/head.blade.php",
+    "public/paradise/screens/orders.js",
+  ])
+    expect(files).toContain(f);
+  expect(l.lines.join()).toContain("Route::view('/screens/orders', 'screens.orders');");
+  expect(showHtml("orders", "php")).toContain("orders.php:");
+});
+test("every file a screen links to is in the app, and only the screens asked for", async () => {
+  const s = await starterOf("html");
+  const bare = app("html", { "index.html": PAGE });
+  await s.setup?.(bare);
+  expect([...bare.changes.keys()].filter((f) => f.includes("screens/"))).toEqual([]);
+  const c = app("html", { "index.html": PAGE });
+  await s.add?.(c, Object.keys(HTML_SCREENS));
+  write(c.root, c.changes);
+  for (const id of Object.keys(HTML_SCREENS)) {
+    const page = readFileSync(join(c.root, `screens/${id}.html`), "utf8");
+    // Links between screens and sources a script fills in are not files that must be there.
+    for (const [, to] of page.matchAll(/<(?:link|script)[^>]*?\s(?:href|src)="([^"#?:]+)"/g))
+      expect(existsSync(join(c.root, "screens", to ?? "")), `${id} links ${to}`).toBe(true);
+  }
 });

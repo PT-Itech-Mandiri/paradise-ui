@@ -1,0 +1,125 @@
+.st-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-box);
+  max-width: 48rem;
+}
+.st-picture {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.st-picture-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+.st-small {
+  margin: 0;
+  font-size: var(--fs-small);
+}
+.st-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+@media (width >= 40rem) {
+  .st-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.st-end-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.st-news .pd-card-body,
+.st-look .pd-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.st-look .pd-card-body {
+  gap: 1.5rem;
+}
+.st-look .pd-card-body fieldset {
+  min-width: 0;
+}
+@media (width >= 40rem) {
+  .st-look .pd-choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+}
+/* The word first, the box at the end. */
+.st-news .pd-card-action .pd-item,
+.st-how .pd-item {
+  grid-template-columns: 1fr auto;
+}
+.st-news .pd-card-action input,
+.st-how input {
+  order: 2;
+}
+.st-how {
+  min-width: 0;
+}
+.st-news .pd-card-body .pd-items[role="group"] {
+  gap: 0.875rem;
+}
+.st-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.st-strong {
+  font-size: var(--fs-control);
+  font-weight: 600;
+}
+.st-at {
+  width: 10rem;
+}
+.st-places {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-box);
+  max-width: 64rem;
+}
+@media (width >= 48rem) {
+  .st-places {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}
+.st-scroll {
+  height: 20rem;
+  padding: 0 max(calc(var(--box-x) - 8px), 0px) 0.75rem;
+}
+.st-own {
+  align-self: flex-start;
+}
+.st-people .pd-list-row-words small {
+  overflow-wrap: anywhere;
+}
+.st-people .st-role {
+  width: 8rem;
+}
+.st-people .pd-list-row-trail {
+  flex-shrink: 0;
+}
+.st-people .pd-card-footer {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+@media (width < 26rem) {
+  .st-people .st-role {
+    width: 7rem;
+  }
+}
+@media (width < 26rem) {
+  .st-people .pd-list-row {
+    gap: 0.5rem;
+    padding-inline: 0.875rem;
+  }
+}

@@ -1,0 +1,95 @@
+/*
+ * One picture or video over the page: <dialog class="pd-dialog pd-lightbox" id="x" aria-label="...">. The script builds the
+ * bar, the stage and the caption from its .pd-lightbox-items, or from the triggers that name it (data-pd-lightbox="x").
+ * data-loop goes from the last on to the first. Without script the list is what the dialog shows.
+ */
+.pd-dialog.pd-lightbox {
+  width: calc(100% - 1rem);
+  max-width: none;
+  height: calc(100dvh - 1rem);
+  max-height: none;
+  overflow: clip;
+  @media (width >= 40rem) {
+    width: calc(100% - 3rem);
+    height: calc(100dvh - 3rem);
+  }
+}
+.pd-lightbox-items {
+  margin: 0;
+  padding: 1.5rem 1.5rem 1.5rem 2.5rem;
+  overflow: auto;
+  .pd-lightbox[data-ready] > & {
+    display: none;
+  }
+}
+.pd-lightbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+}
+.pd-lightbox-count {
+  margin-right: auto;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pd-lightbox-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  background: var(--muted);
+}
+.pd-lightbox-view {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  &:not([data-video]) {
+    touch-action: none;
+  }
+  &[data-zoomed] {
+    cursor: grab;
+  }
+  &[data-zoomed][data-held] {
+    cursor: grabbing;
+  }
+}
+.pd-lightbox-turn {
+  width: 100%;
+  height: 100%;
+  & > :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  & > img {
+    transition: var(--m-fast) var(--ease);
+    transition-property: translate, scale;
+    [data-held] & {
+      transition: none;
+    }
+  }
+}
+.pd-button.pd-lightbox-step {
+  position: absolute;
+  top: calc(50% - var(--h-md) / 2);
+  left: 0.5rem;
+  &[data-side="right"] {
+    right: 0.5rem;
+    left: auto;
+  }
+}
+.pd-lightbox-caption {
+  max-height: 7rem;
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+  color: var(--muted-foreground);
+  font-size: var(--fs-control);
+  text-align: center;
+  &:empty {
+    display: none;
+  }
+}

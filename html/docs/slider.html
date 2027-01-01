@@ -1,0 +1,47 @@
+<div style="display: grid; gap: 1.5rem; max-width: 24rem">
+  <div class="pd-slider" style="--pd-lo: 0; --pd-hi: 0.3333">
+    <label class="pd-slider-label" for="discount">Discount</label>
+    <output class="pd-slider-value" for="discount">5</output>
+    <div class="pd-slider-control">
+      <input
+        class="pd-slider-input"
+        id="discount"
+        name="discount"
+        type="range"
+        min="0"
+        max="15"
+        value="5"
+      />
+    </div>
+  </div>
+  <div
+    class="pd-slider"
+    role="group"
+    aria-labelledby="weight-label"
+    style="--pd-lo: 0.1333; --pd-hi: 0.6"
+  >
+    <label class="pd-slider-label" id="weight-label" for="weight">Weight in tons</label>
+    <output class="pd-slider-value" for="weight">4 – 18</output>
+    <div class="pd-slider-control">
+      <input
+        class="pd-slider-input"
+        id="weight"
+        name="weight[]"
+        type="range"
+        min="0"
+        max="30"
+        value="4"
+        aria-label="Least"
+      />
+      <input
+        class="pd-slider-input"
+        name="weight[]"
+        type="range"
+        min="0"
+        max="30"
+        value="18"
+        aria-label="Most"
+      />
+    </div>
+  </div>
+</div>

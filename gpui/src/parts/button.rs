@@ -4,7 +4,7 @@ use crate::skin::{Skin as _, focus_of, ring};
 use crate::theme::visible;
 use crate::{Icon, Theme};
 use gpui::prelude::*;
-use gpui::{App, ClickEvent, Edges, ElementId, FocusHandle, FontWeight, Hsla, SharedString, Window, div, px, relative};
+use gpui::{App, ClickEvent, Corners, Edges, ElementId, FocusHandle, FontWeight, Hsla, SharedString, Window, div, px, relative};
 use std::rc::Rc;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -44,6 +44,8 @@ pub struct Button {
     /// The number of a page, and whether it is the one that is shown.
     number: Option<bool>,
     focus: Option<FocusHandle>,
+    /// In a [`crate::ButtonGroup`]: which corners meet a neighbour, and so are square and stand flat.
+    joined: Option<Corners<bool>>,
     on_click: Option<Click>,
 }
 impl Button {
@@ -62,6 +64,7 @@ impl Button {
             open: false,
             number: None,
             focus: None,
+            joined: None,
             on_click: None,
         }
     }
@@ -107,6 +110,10 @@ impl Button {
         self.focus = Some(focus.clone());
         self
     }
+    pub(super) fn joined(mut self, corners: Corners<bool>) -> Self {
+        self.joined = Some(corners);
+        self
+    }
     pub fn on_click(mut self, then: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.on_click = Some(Rc::new(then));
         self
@@ -141,6 +148,9 @@ impl Opens for IconButton {
 #[derive(IntoElement)]
 pub struct IconButton(Button);
 impl IconButton {
+    pub(super) fn into_button(self) -> Button {
+        self.0
+    }
     pub fn new(id: impl Into<ElementId>, icon: Icon, label: impl Into<SharedString>) -> Self {
         let mut button = Button::new(id, label).icon(icon).variant(ButtonVariant::Ghost);
         button.only_icon = true;
@@ -208,6 +218,14 @@ impl RenderOnce for Button {
             _ => colours(self.variant, &t),
         };
         let (width, line) = visible(s.bw_control, line);
+        let raised = raised && self.joined.is_none();
+        let corner = |square: bool| if square { px(0.) } else { s.r_control };
+        let corners = self.joined.map(|j| Corners {
+            top_left: corner(j.top_left),
+            top_right: corner(j.top_right),
+            bottom_right: corner(j.bottom_right),
+            bottom_left: corner(j.bottom_left),
+        });
         // GPUI draws a shadow under the ground too. So the ground of a faded button is the finished colour and lets nothing
         // through, and only the shadow is half there.
         let off = |colour| if self.disabled { faded(colour, 0.5, t.colours.card) } else { feel.tone(colour, &t) };
@@ -245,7 +263,11 @@ impl RenderOnce for Button {
             .bottom(sink.height)
             .left(sink.width)
             .right(sink.width)
-            .plate(&Edges::all(width), line, s.r_control, face)
+            .map(|d| match &corners {
+                // Beside a neighbour the ground and the line are one, with square corners there.
+                Some(corners) => d.corners(corners).line(width, line).bg(face),
+                None => d.plate(&Edges::all(width), line, s.r_control, face),
+            })
             .children(rim)
             .shadow(shadows);
         let sized = |i: Icon| i.size(icon).colour(ink);

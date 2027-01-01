@@ -1,0 +1,94 @@
+/*
+ * What is behind a link, for those who rest the mouse on it: <a class="pd-preview-link" data-preview="x" href="..."> and
+ * <span class="pd-preview-card" popover="manual" id="x">. data-side="top" puts it over.
+ */
+.pd-preview-link {
+  border-radius: 2px;
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  outline: none;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+.pd-preview-card {
+  --_gap: 8px;
+  position: fixed;
+  inset: auto;
+  isolation: isolate;
+  width: 18rem;
+  max-width: calc(100vw - 10px);
+  margin: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  border: solid var(--edge);
+  border-width: var(--bw-pop);
+  border-radius: var(--r-pop);
+  background: var(--popover);
+  box-shadow: var(--sh-pop);
+  color: var(--popover-foreground);
+  font-size: var(--fs-control);
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  opacity: 0;
+  scale: var(--m-pop-scale);
+  transform-origin: var(--pd-from, center) top;
+  transition: var(--m-out) var(--ease);
+  transition-property: opacity, translate, scale, display, overlay;
+  transition-behavior: allow-discrete;
+  &[data-at="top"] {
+    transform-origin: var(--pd-from, center) bottom;
+  }
+  &:popover-open {
+    display: block;
+    opacity: 1;
+    scale: 1;
+    transition-duration: var(--m-pop);
+  }
+  &:not(:popover-open) {
+    pointer-events: none;
+  }
+  @starting-style {
+    &:popover-open {
+      opacity: 0;
+      scale: var(--m-pop-scale);
+      translate: 0 calc(var(--m-pop-shift) * -1);
+    }
+    &[data-at="top"]:popover-open {
+      translate: 0 var(--m-pop-shift);
+    }
+  }
+}
+/* A picture beside two lines, made of spans so the card can stand in a paragraph. */
+.pd-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  & > .pd-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--link);
+  }
+  & > span:not(.pd-icon) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  & strong {
+    font-weight: 600;
+  }
+  & small {
+    color: var(--muted-foreground);
+    font-size: inherit;
+  }
+}

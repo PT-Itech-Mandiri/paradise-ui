@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vite-plus/test";
@@ -61,7 +61,7 @@ test("a part brings what it needs, and nothing of the web", () => {
   expect(files).not.toContain("ui/dialog.tsx");
   for (const f of Object.values(d.files))
     expect(f.npm.join()).not.toMatch(/base-ui|tabler|tailwind/);
-  expect(() => filesFor(d, ["tooltip"])).toThrow(/no part "tooltip" for React Native/);
+  expect(() => filesFor(d, ["no-such-part"])).toThrow(/no part "no-such-part" for React Native/);
 });
 test("add puts the theme and the parts in, and twice it changes nothing", async () => {
   const s = await starterOf("expo");
@@ -84,6 +84,32 @@ test("add puts the theme and the parts in, and twice it changes nothing", async 
   await s.setup?.(other);
   expect([...other.changes.keys()]).toEqual(["src/lib/look.ts"]);
   expect(other.changes.get("src/lib/look.ts")).toMatch(/style: "pop",\n\s+accent: "teal"/);
+});
+test("a screen goes into components/, with its data, the frame and the parts it draws", async () => {
+  const s = await starterOf("expo");
+  const c = app(EXPO);
+  await s.add?.(c, ["orders"]);
+  const screen = c.changes.get("src/components/orders/orders.tsx") ?? "";
+  expect(screen).toContain('from "@/components/app-shell"');
+  expect(screen).toContain('from "./data"');
+  expect(screen).not.toContain("registry");
+  for (const f of [
+    "src/components/orders/data.ts",
+    "src/components/orders/order-panel.tsx",
+    "src/components/app-shell.tsx",
+    "src/components/ui/data-table.tsx",
+    "src/lib/layout.tsx",
+  ])
+    expect([...c.changes.keys()]).toContain(f);
+  expect(showNative("orders")).toContain("@/components/orders/orders");
+});
+test("every screen of the web is here, and can be added", () => {
+  const d = loadNative();
+  for (const name of readdirSync(join(import.meta.dirname, "../registry/paradise/blocks"))) {
+    const files = filesFor(d, [name]);
+    expect(files.join()).toContain(`${name}.tsx`);
+    for (const f of files) for (const u of d.files[f]!.uses) expect(files).toContain(u);
+  }
 });
 test("a part somebody changed stays as it is", async () => {
   const s = await starterOf("react-native");

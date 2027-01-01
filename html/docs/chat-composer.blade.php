@@ -1,0 +1,1 @@
+<x-pd.chat-composer />

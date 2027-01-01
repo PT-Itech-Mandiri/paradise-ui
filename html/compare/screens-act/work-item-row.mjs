@@ -1,0 +1,20 @@
+export default async ({ p, ok }) => {
+  const rows = p.locator(".wi-row:visible");
+  const says = () => p.locator("#wi-count").innerText();
+  const pick = (name) => p.locator(".pd-segment", { hasText: name }).click();
+  ok((await says()) === "4 items shown, 1 selected", await says());
+  await p.getByRole("checkbox", { name: "Select SP-415" }).check();
+  ok((await says()) === "4 items shown, 2 selected", "two chosen");
+  await pick("Open");
+  ok((await rows.count()) === 3, "three open");
+  await p.getByRole("button", { name: /SP-415 status: In review/ }).click();
+  ok((await rows.count()) === 2, "a done one leaves the open ones");
+  await pick("Done");
+  ok((await rows.count()) === 2, "two done");
+  await p.getByRole("button", { name: /SP-415 status: Done/ }).click();
+  ok((await says()) === "1 items shown, 2 selected", "back to the backlog");
+  await pick("All");
+  ok((await rows.count()) === 4, "all again");
+  await p.getByRole("button", { name: "New item" }).click();
+  await p.getByText("New work item ready").waitFor();
+};

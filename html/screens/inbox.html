@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en" data-style="lobby" data-accent="red">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inbox</title>
+    <link rel="stylesheet" href="../paradise/paradise.css" />
+    <script src="../paradise/paradise.js"></script>
+    <link rel="stylesheet" href="../paradise/paradise-play.css" />
+    <script src="../paradise/paradise-play.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="inbox.css" />
+    <script src="inbox.js" defer></script>
+  </head>
+  <body>
+    <div class="pd-shell sc-shell-fill">
+      <nav class="pd-sidebar" id="side" popover aria-label="Main">
+        <div class="pd-sidebar-header">
+          <svg
+            class="sc-logo"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="7" r="4" />
+            <circle cx="7" cy="16.5" r="4" />
+            <circle cx="17" cy="16.5" r="4" /></svg
+          ><b class="sc-name">Example Pipe Co.</b>
+        </div>
+        <div class="pd-sidebar-group">
+          <a class="pd-sidebar-item" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span><span>Home</span></a
+          ><a class="pd-sidebar-item" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span>Orders</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >12<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span>Products</span></a
+          ><a class="pd-sidebar-item" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span>Quotations</span></a
+          ><a class="pd-sidebar-item" href="inbox.html" aria-current="page"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span><span>Inbox</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >3<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span>Library</span></a
+          ><a class="pd-sidebar-item" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span>Workspace</span></a
+          >
+        </div>
+        <div class="pd-sidebar-footer">
+          <a class="pd-sidebar-item" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span>Settings</span></a
+          >
+        </div>
+      </nav>
+      <div class="pd-shell-page">
+        <header class="pd-top-bar">
+          <button
+            class="pd-button"
+            type="button"
+            data-variant="ghost"
+            data-size="icon"
+            data-pd-sidebar
+            popovertarget="side"
+            aria-label="Menu"
+          >
+            <span class="pd-icon" aria-hidden="true"></span>
+          </button>
+          <nav class="pd-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li data-short><a class="pd-link" href="dashboard.html" data-quiet>Home</a></li>
+              <li data-short><span aria-current="page">Inbox</span></li>
+            </ol>
+          </nav>
+          <span class="pd-space"></span
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find"
+            data-variant="outline"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span>Search<span
+              class="pd-kbd-group"
+              ><kbd class="pd-kbd">Ctrl</kbd><kbd class="pd-kbd">K</kbd></span
+            ></button
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find-small"
+            aria-label="Search"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span></button
+          ><button
+            class="pd-button sc-news"
+            data-size="icon"
+            aria-label="News, 3 unread"
+            popovertarget="news"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            data-variant="ghost"
+            type="button"
+          >
+            <span data-icon="bell" aria-hidden="true" class="pd-icon"></span
+            ><span class="sc-dot" aria-hidden="true"></span>
+          </button>
+          <div
+            class="pd-popover"
+            id="news"
+            popover
+            role="dialog"
+            tabindex="-1"
+            aria-labelledby="news-title"
+          >
+            <h3 class="pd-popover-title" id="news-title">News</h3>
+            <ol class="pd-timeline">
+              <li class="pd-timeline-item" data-tone="success">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">SO-1042 left the warehouse</p>
+                  <p class="pd-timeline-time">8 minutes ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="primary">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Acme Refinery asked for a new price</p>
+                  <p class="pd-timeline-time">1 hour ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="warning">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Gasket 6 inch is below its least stock</p>
+                  <p class="pd-timeline-time">Yesterday, 16:20</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <button
+            class="pd-button pd-user-menu"
+            id="account-button"
+            popovertarget="account"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Account of Mira Gasket"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span class="pd-avatar" role="img" aria-label="Mira Gasket" data-tone="1" data-size="sm"
+              ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+            >
+          </button>
+          <div
+            class="pd-menu pd-user-popup"
+            id="account"
+            popover
+            role="menu"
+            tabindex="-1"
+            aria-labelledby="account-button"
+          >
+            <div role="group" aria-labelledby="account-who">
+              <div class="pd-menu-label pd-user" id="account-who">
+                <span class="pd-user-name">Mira Gasket</span
+                ><span class="pd-user-email">mira@example.com</span>
+              </div>
+            </div>
+            <hr class="pd-menu-line" role="separator" />
+            <a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="user" aria-hidden="true" class="pd-icon"></span>Profile</a
+            ><a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span>Settings</a
+            >
+            <hr class="pd-menu-line" role="separator" />
+            <a href="sign-in.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="logout" aria-hidden="true" class="pd-icon"></span>Sign out</a
+            >
+          </div>
+        </header>
+        <main class="sc-fill">
+          <div class="ib" id="inbox">
+            <section class="ib-list" aria-label="Conversations">
+              <div class="ib-head">
+                <h1 class="ib-title">Inbox</h1>
+                <div class="pd-input-group">
+                  <span class="pd-input-group-addon"
+                    ><span data-icon="search" aria-hidden="true" class="pd-icon"></span></span
+                  ><input
+                    placeholder="Search people"
+                    aria-label="Search people"
+                    class="pd-input"
+                    id="ib-find"
+                    name="find"
+                    type="search"
+                  />
+                </div>
+                <div
+                  class="pd-segmented ib-which"
+                  role="radiogroup"
+                  aria-label="Which conversations"
+                  data-size="sm"
+                >
+                  <label class="pd-segment"
+                    ><input type="radio" name="which" value="all" checked /><span>All</span></label
+                  ><label class="pd-segment"
+                    ><input type="radio" name="which" value="unread" /><span>Unread</span></label
+                  >
+                </div>
+              </div>
+              <div class="ib-people" role="region" aria-label="People">
+                <div class="ib-ghosts" aria-hidden="true">
+                  <div class="ib-ghost">
+                    <span
+                      class="pd-skeleton"
+                      data-shape="round"
+                      style="width: 2.25rem; height: 2.25rem"
+                      aria-hidden="true"
+                    ></span>
+                    <div>
+                      <span
+                        class="pd-skeleton"
+                        style="width: 66%; height: 0.875rem"
+                        aria-hidden="true"
+                      ></span
+                      ><span class="pd-skeleton" style="height: 0.75rem" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="ib-ghost">
+                    <span
+                      class="pd-skeleton"
+                      data-shape="round"
+                      style="width: 2.25rem; height: 2.25rem"
+                      aria-hidden="true"
+                    ></span>
+                    <div>
+                      <span
+                        class="pd-skeleton"
+                        style="width: 66%; height: 0.875rem"
+                        aria-hidden="true"
+                      ></span
+                      ><span class="pd-skeleton" style="height: 0.75rem" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="ib-ghost">
+                    <span
+                      class="pd-skeleton"
+                      data-shape="round"
+                      style="width: 2.25rem; height: 2.25rem"
+                      aria-hidden="true"
+                    ></span>
+                    <div>
+                      <span
+                        class="pd-skeleton"
+                        style="width: 66%; height: 0.875rem"
+                        aria-hidden="true"
+                      ></span
+                      ><span class="pd-skeleton" style="height: 0.75rem" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="ib-ghost">
+                    <span
+                      class="pd-skeleton"
+                      data-shape="round"
+                      style="width: 2.25rem; height: 2.25rem"
+                      aria-hidden="true"
+                    ></span>
+                    <div>
+                      <span
+                        class="pd-skeleton"
+                        style="width: 66%; height: 0.875rem"
+                        aria-hidden="true"
+                      ></span
+                      ><span class="pd-skeleton" style="height: 0.75rem" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="ib-rows">
+                  <button
+                    type="button"
+                    class="ib-talk"
+                    data-id="acme"
+                    data-name="Acme Refinery"
+                    data-about="SO-1042, seamless pipe"
+                    data-unread
+                    aria-current="true"
+                  >
+                    <span
+                      class="pd-avatar"
+                      role="img"
+                      aria-label="Acme Refinery, online"
+                      data-tone="3"
+                      data-status="online"
+                      ><span class="pd-avatar-letters" aria-hidden="true">AR</span></span
+                    ><span class="ib-words"
+                      ><span class="ib-line ib-top"
+                        ><span class="ib-name">Acme Refinery</span
+                        ><span class="ib-time">10:24</span></span
+                      ><span class="ib-line"
+                        ><span class="ib-last">Can it be here before noon?</span
+                        ><span class="pd-badge ib-count"
+                          >2<span class="pd-sr-only"> unread</span></span
+                        ></span
+                      ></span
+                    ></button
+                  ><button
+                    type="button"
+                    class="ib-talk"
+                    data-id="rudi"
+                    data-name="Rudi Elbow"
+                    data-about="Warehouse"
+                    data-unread
+                  >
+                    <span
+                      class="pd-avatar"
+                      role="img"
+                      aria-label="Rudi Elbow, online"
+                      data-tone="2"
+                      data-status="online"
+                      ><span class="pd-avatar-letters" aria-hidden="true">RE</span></span
+                    ><span class="ib-words"
+                      ><span class="ib-line ib-top"
+                        ><span class="ib-name">Rudi Elbow</span
+                        ><span class="ib-time">09:51</span></span
+                      ><span class="ib-line"
+                        ><span class="ib-last">Rack B is counted</span
+                        ><span class="pd-badge ib-count"
+                          >1<span class="pd-sr-only"> unread</span></span
+                        ></span
+                      ></span
+                    ></button
+                  ><button
+                    type="button"
+                    class="ib-talk"
+                    data-id="contoso"
+                    data-name="Contoso Water"
+                    data-about="QT-331, butterfly valves"
+                  >
+                    <span class="pd-avatar" role="img" aria-label="Contoso Water" data-tone="1"
+                      ><span class="pd-avatar-letters" aria-hidden="true">CW</span></span
+                    ><span class="ib-words"
+                      ><span class="ib-line ib-top"
+                        ><span class="ib-name">Contoso Water</span
+                        ><span class="ib-time">Mon</span></span
+                      ><span class="ib-line"
+                        ><span class="ib-last">You: The offer is on its way</span></span
+                      ></span
+                    ></button
+                  ><button
+                    type="button"
+                    class="ib-talk"
+                    data-id="ada"
+                    data-name="Ada Flange"
+                    data-about="Purchasing"
+                  >
+                    <span
+                      class="pd-avatar"
+                      role="img"
+                      aria-label="Ada Flange, online"
+                      data-tone="4"
+                      data-status="online"
+                      ><span class="pd-avatar-letters" aria-hidden="true">AF</span></span
+                    ><span class="ib-words"
+                      ><span class="ib-line ib-top"
+                        ><span class="ib-name">Ada Flange</span
+                        ><span class="ib-time">Mon</span></span
+                      ><span class="ib-line"
+                        ><span class="ib-last">The 10 inch lands on 11 January</span></span
+                      ></span
+                    ></button
+                  ><button
+                    type="button"
+                    class="ib-talk"
+                    data-id="north"
+                    data-name="Northwind Shipyard"
+                    data-about="SO-1047, flanges"
+                  >
+                    <span class="pd-avatar" role="img" aria-label="Northwind Shipyard" data-tone="2"
+                      ><span class="pd-avatar-letters" aria-hidden="true">NS</span></span
+                    ><span class="ib-words"
+                      ><span class="ib-line ib-top"
+                        ><span class="ib-name">Northwind Shipyard</span
+                        ><span class="ib-time">22 Dec</span></span
+                      ><span class="ib-line"><span class="ib-last">Thank you</span></span></span
+                    ></button
+                  ><button
+                    type="button"
+                    class="ib-talk"
+                    data-id="tail"
+                    data-name="Tailspin Foods"
+                    data-about="New customer"
+                  >
+                    <span class="pd-avatar" role="img" aria-label="Tailspin Foods" data-tone="4"
+                      ><span class="pd-avatar-letters" aria-hidden="true">TF</span></span
+                    ><span class="ib-words"
+                      ><span class="ib-line ib-top"
+                        ><span class="ib-name">Tailspin Foods</span
+                        ><span class="ib-time">21 Dec</span></span
+                      ><span class="ib-line"><span class="ib-last"></span></span
+                    ></span>
+                  </button>
+                </div>
+                <div id="ib-nobody" hidden>
+                  <div class="pd-empty ib-empty">
+                    <svg
+                      viewBox="0 0 160 120"
+                      aria-hidden="true"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="pd-drawing"
+                    >
+                      <path d="M10 104H150" fill="none" />
+                      <path d="M4 44h40v32H4z" fill="var(--card)" />
+                      <path d="M44 44l10-6v44l-10-6z" fill="var(--muted)" />
+                      <path d="M54 28h10v64H54z" fill="var(--card)" />
+                      <path d="M18 44v32" fill="none" />
+                      <path
+                        d="M12 104c0-14 28-14 28 0z"
+                        fill="var(--muted)"
+                        transform="matrix(1 0 0 -1 0 180)"
+                      />
+                      <path d="M26 86.5v17.5M16 104h20" fill="none" />
+                      <g transform="matrix(-1 0 0 1 160 0)">
+                        <path d="M4 44h40v32H4z" fill="var(--card)" />
+                        <path d="M44 44l10-6v44l-10-6z" fill="var(--muted)" />
+                        <path d="M54 28h10v64H54z" fill="var(--card)" />
+                        <path d="M18 44v32" fill="none" />
+                        <path
+                          d="M12 104c0-14 28-14 28 0z"
+                          fill="var(--muted)"
+                          transform="matrix(1 0 0 -1 0 180)"
+                        />
+                        <path d="M26 86.5v17.5M16 104h20" fill="none" />
+                      </g>
+                      <path
+                        d="M68 36h24M68 84h24"
+                        fill="none"
+                        stroke-dasharray="4 5"
+                        opacity="0.75"
+                      />
+                      <path d="M77.5 40h5v40h-5z" fill="var(--primary)" />
+                    </svg>
+                    <p class="pd-empty-title">Nobody here</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="ib-talking" aria-label="Conversation with Acme Refinery">
+              <div class="ib-bar">
+                <button
+                  class="pd-button ib-back"
+                  id="ib-back"
+                  aria-label="Back to the list"
+                  data-variant="ghost"
+                  data-size="icon"
+                  type="button"
+                >
+                  <span data-icon="arrow-left" aria-hidden="true" class="pd-icon"></span></button
+                ><span id="ib-face"
+                  ><span
+                    class="pd-avatar"
+                    role="img"
+                    aria-label="Acme Refinery, online"
+                    data-tone="3"
+                    data-status="online"
+                    ><span class="pd-avatar-letters" aria-hidden="true">AR</span></span
+                  ></span
+                >
+                <div class="ib-who">
+                  <h2 id="ib-name">Acme Refinery</h2>
+                  <p id="ib-about">SO-1042, seamless pipe</p>
+                </div>
+                <button
+                  data-tip="Call"
+                  aria-label="Call"
+                  class="pd-button"
+                  data-variant="ghost"
+                  data-size="icon"
+                  type="button"
+                >
+                  <span data-icon="phone" aria-hidden="true" class="pd-icon"></span></button
+                ><button
+                  data-tip="Add someone"
+                  aria-label="Add someone"
+                  class="pd-button"
+                  data-variant="ghost"
+                  data-size="icon"
+                  type="button"
+                >
+                  <span data-icon="user-plus" aria-hidden="true" class="pd-icon"></span>
+                </button>
+              </div>
+              <div class="ib-messages" role="region" aria-label="Messages" tabindex="0">
+                <div class="ib-wait">
+                  <span class="pd-spinner" role="status" aria-label="Loading"></span>
+                </div>
+                <div class="ib-column">
+                  <div class="ib-thread" data-of="acme">
+                    <div class="pd-separator-label ib-day">
+                      <hr class="pd-separator" />
+                      <span>Today</span><span class="pd-separator" aria-hidden="true"></span>
+                    </div>
+                    <div class="pd-chat-bubble">
+                      <span
+                        class="pd-avatar"
+                        role="img"
+                        aria-label="Acme Refinery"
+                        data-tone="3"
+                        data-size="sm"
+                        ><span class="pd-avatar-letters" aria-hidden="true">AR</span></span
+                      >
+                      <div class="pd-chat-body">
+                        <p class="pd-chat-name">Acme Refinery</p>
+                        <div class="pd-chat-text">
+                          Good morning. Where is our pipe for the yearly stop?
+                        </div>
+                        <p class="pd-chat-meta">10:02</p>
+                      </div>
+                    </div>
+                    <div class="pd-chat-bubble" data-mine data-state="read">
+                      <div class="pd-chat-body">
+                        <div class="pd-chat-text">
+                          Good morning! It is on truck 7 now. I send you the packing list.
+                        </div>
+                        <p class="pd-chat-meta">
+                          10:05<span data-icon="checks" aria-hidden="true" class="pd-icon"></span
+                          ><span class="pd-sr-only">read</span>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="pd-chat-bubble" data-mine data-follow data-state="read">
+                      <div class="pd-chat-body">
+                        <div class="pd-chat-text">
+                          36 pipes, 12.4 tons.
+                          <div class="pd-file-item ib-file" data-kind="pdf">
+                            <span
+                              data-icon="file-type-pdf"
+                              aria-hidden="true"
+                              class="pd-icon"
+                            ></span>
+                            <div class="pd-file-item-body">
+                              <a class="pd-file-item-name" href="inbox.html" download
+                                >SO-1042-packing-list.pdf</a
+                              >
+                              <p class="pd-file-item-under">318 KB</p>
+                            </div>
+                          </div>
+                        </div>
+                        <p class="pd-chat-meta">
+                          10:06<span data-icon="checks" aria-hidden="true" class="pd-icon"></span
+                          ><span class="pd-sr-only">read</span>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="pd-chat-bubble">
+                      <span
+                        class="pd-avatar"
+                        role="img"
+                        aria-label="Acme Refinery"
+                        data-tone="3"
+                        data-size="sm"
+                        ><span class="pd-avatar-letters" aria-hidden="true">AR</span></span
+                      >
+                      <div class="pd-chat-body">
+                        <p class="pd-chat-name">Acme Refinery</p>
+                        <div class="pd-chat-text">
+                          Thanks, that is what we need. The crane is free until 13:00.
+                        </div>
+                        <p class="pd-chat-meta">10:21</p>
+                      </div>
+                    </div>
+                    <div class="pd-chat-bubble" data-follow>
+                      <span class="pd-chat-gap"></span>
+                      <div class="pd-chat-body">
+                        <div class="pd-chat-text">Can it be here before noon?</div>
+                        <p class="pd-chat-meta">10:24</p>
+                      </div>
+                    </div>
+                    <div class="pd-chat-typing ib-typing" role="status">
+                      <span
+                        class="pd-avatar"
+                        role="img"
+                        aria-label="Acme Refinery"
+                        data-tone="3"
+                        data-size="sm"
+                        ><span class="pd-avatar-letters" aria-hidden="true">AR</span></span
+                      ><span class="pd-chat-dots"
+                        ><span class="pd-sr-only">Acme Refinery is writing</span
+                        ><span aria-hidden="true"></span><span aria-hidden="true"></span
+                        ><span aria-hidden="true"></span
+                      ></span>
+                    </div>
+                  </div>
+                  <div class="ib-thread" data-of="rudi" hidden>
+                    <div class="pd-separator-label ib-day">
+                      <hr class="pd-separator" />
+                      <span>Today</span><span class="pd-separator" aria-hidden="true"></span>
+                    </div>
+                    <div class="pd-chat-bubble">
+                      <span
+                        class="pd-avatar"
+                        role="img"
+                        aria-label="Rudi Elbow"
+                        data-tone="2"
+                        data-size="sm"
+                        ><span class="pd-avatar-letters" aria-hidden="true">RE</span></span
+                      >
+                      <div class="pd-chat-body">
+                        <p class="pd-chat-name">Rudi Elbow</p>
+                        <div class="pd-chat-text">
+                          Rack B is counted. 4 pipes more than the list says.
+                        </div>
+                        <p class="pd-chat-meta">09:51</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ib-thread" data-of="contoso" hidden>
+                    <div class="pd-separator-label ib-day">
+                      <hr class="pd-separator" />
+                      <span>Today</span><span class="pd-separator" aria-hidden="true"></span>
+                    </div>
+                    <div class="pd-chat-bubble" data-mine data-state="read">
+                      <div class="pd-chat-body">
+                        <div class="pd-chat-text">The offer is on its way</div>
+                        <p class="pd-chat-meta">
+                          Mon<span data-icon="checks" aria-hidden="true" class="pd-icon"></span
+                          ><span class="pd-sr-only">read</span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ib-thread" data-of="ada" hidden>
+                    <div class="pd-separator-label ib-day">
+                      <hr class="pd-separator" />
+                      <span>Today</span><span class="pd-separator" aria-hidden="true"></span>
+                    </div>
+                    <div class="pd-chat-bubble">
+                      <span
+                        class="pd-avatar"
+                        role="img"
+                        aria-label="Ada Flange"
+                        data-tone="4"
+                        data-size="sm"
+                        ><span class="pd-avatar-letters" aria-hidden="true">AF</span></span
+                      >
+                      <div class="pd-chat-body">
+                        <p class="pd-chat-name">Ada Flange</p>
+                        <div class="pd-chat-text">The 10 inch lands on 11 January</div>
+                        <p class="pd-chat-meta">Mon</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ib-thread" data-of="north" hidden>
+                    <div class="pd-separator-label ib-day">
+                      <hr class="pd-separator" />
+                      <span>Today</span><span class="pd-separator" aria-hidden="true"></span>
+                    </div>
+                    <div class="pd-chat-bubble">
+                      <span
+                        class="pd-avatar"
+                        role="img"
+                        aria-label="Northwind Shipyard"
+                        data-tone="2"
+                        data-size="sm"
+                        ><span class="pd-avatar-letters" aria-hidden="true">NS</span></span
+                      >
+                      <div class="pd-chat-body">
+                        <p class="pd-chat-name">Northwind Shipyard</p>
+                        <div class="pd-chat-text">Thank you</div>
+                        <p class="pd-chat-meta">22 Dec</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ib-thread" data-of="tail" hidden>
+                    <div class="pd-empty ib-empty">
+                      <svg
+                        viewBox="0 0 160 120"
+                        aria-hidden="true"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="pd-drawing"
+                      >
+                        <path d="M10 104H150" fill="none" />
+                        <path d="M4 44h40v32H4z" fill="var(--card)" />
+                        <path d="M44 44l10-6v44l-10-6z" fill="var(--muted)" />
+                        <path d="M54 28h10v64H54z" fill="var(--card)" />
+                        <path d="M18 44v32" fill="none" />
+                        <path
+                          d="M12 104c0-14 28-14 28 0z"
+                          fill="var(--muted)"
+                          transform="matrix(1 0 0 -1 0 180)"
+                        />
+                        <path d="M26 86.5v17.5M16 104h20" fill="none" />
+                        <g transform="matrix(-1 0 0 1 160 0)">
+                          <path d="M4 44h40v32H4z" fill="var(--card)" />
+                          <path d="M44 44l10-6v44l-10-6z" fill="var(--muted)" />
+                          <path d="M54 28h10v64H54z" fill="var(--card)" />
+                          <path d="M18 44v32" fill="none" />
+                          <path
+                            d="M12 104c0-14 28-14 28 0z"
+                            fill="var(--muted)"
+                            transform="matrix(1 0 0 -1 0 180)"
+                          />
+                          <path d="M26 86.5v17.5M16 104h20" fill="none" />
+                        </g>
+                        <path
+                          d="M68 36h24M68 84h24"
+                          fill="none"
+                          stroke-dasharray="4 5"
+                          opacity="0.75"
+                        />
+                        <path d="M77.5 40h5v40h-5z" fill="var(--primary)" />
+                      </svg>
+                      <p class="pd-empty-title">Say hello</p>
+                      <p class="pd-empty-text">You have not written to Tailspin Foods yet.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <form class="ib-write" id="ib-write" method="post">
+                <button
+                  aria-label="Add a file"
+                  class="pd-button"
+                  data-variant="ghost"
+                  data-size="icon"
+                  type="button"
+                >
+                  <span data-icon="paperclip" aria-hidden="true" class="pd-icon"></span></button
+                ><button
+                  class="pd-button ib-smile"
+                  data-size="icon"
+                  aria-label="Faces"
+                  popovertarget="faces"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                  data-variant="ghost"
+                  type="button"
+                >
+                  <span data-icon="mood-smile" aria-hidden="true" class="pd-icon"></span>
+                </button>
+                <div
+                  class="pd-popover"
+                  id="faces"
+                  popover
+                  role="dialog"
+                  tabindex="-1"
+                  data-align="center"
+                  data-side="top"
+                >
+                  <div class="ib-faces">
+                    <button
+                      class="pd-button ib-face"
+                      aria-label="Add 👍"
+                      popovertarget="faces"
+                      popovertargetaction="hide"
+                      data-variant="ghost"
+                      data-size="icon"
+                      type="button"
+                    >
+                      👍</button
+                    ><button
+                      class="pd-button ib-face"
+                      aria-label="Add 🙏"
+                      popovertarget="faces"
+                      popovertargetaction="hide"
+                      data-variant="ghost"
+                      data-size="icon"
+                      type="button"
+                    >
+                      🙏</button
+                    ><button
+                      class="pd-button ib-face"
+                      aria-label="Add ✅"
+                      popovertarget="faces"
+                      popovertargetaction="hide"
+                      data-variant="ghost"
+                      data-size="icon"
+                      type="button"
+                    >
+                      ✅</button
+                    ><button
+                      class="pd-button ib-face"
+                      aria-label="Add 🚚"
+                      popovertarget="faces"
+                      popovertargetaction="hide"
+                      data-variant="ghost"
+                      data-size="icon"
+                      type="button"
+                    >
+                      🚚</button
+                    ><button
+                      class="pd-button ib-face"
+                      aria-label="Add 📦"
+                      popovertarget="faces"
+                      popovertargetaction="hide"
+                      data-variant="ghost"
+                      data-size="icon"
+                      type="button"
+                    >
+                      📦</button
+                    ><button
+                      class="pd-button ib-face"
+                      aria-label="Add 🎉"
+                      popovertarget="faces"
+                      popovertargetaction="hide"
+                      data-variant="ghost"
+                      data-size="icon"
+                      type="button"
+                    >
+                      🎉</button
+                    ><button
+                      class="pd-button ib-face"
+                      aria-label="Add 👀"
+                      popovertarget="faces"
+                      popovertargetaction="hide"
+                      data-variant="ghost"
+                      data-size="icon"
+                      type="button"
+                    >
+                      👀</button
+                    ><button
+                      class="pd-button ib-face"
+                      aria-label="Add 🔧"
+                      popovertarget="faces"
+                      popovertargetaction="hide"
+                      data-variant="ghost"
+                      data-size="icon"
+                      type="button"
+                    >
+                      🔧
+                    </button>
+                  </div>
+                </div>
+                <textarea
+                  class="pd-textarea ib-text"
+                  placeholder="Write a message"
+                  aria-label="Your message"
+                  id="ib-text"
+                  name="message"
+                  rows="1"
+                ></textarea
+                ><button
+                  type="submit"
+                  disabled
+                  id="ib-send"
+                  aria-label="Send"
+                  class="pd-button"
+                  data-size="icon"
+                >
+                  <span data-icon="send" aria-hidden="true" class="pd-icon"></span>
+                </button>
+              </form>
+            </section>
+            <template id="ib-mine"
+              ><div class="pd-chat-bubble ib-new" data-mine data-state="sent">
+                <div class="pd-chat-body">
+                  <div class="pd-chat-text"></div>
+                  <p class="pd-chat-meta">
+                    Now<span data-icon="check" aria-hidden="true" class="pd-icon"></span
+                    ><span class="pd-sr-only">sent</span>
+                  </p>
+                </div>
+              </div></template
+            >
+          </div>
+        </main>
+      </div>
+    </div>
+    <dialog class="pd-dialog pd-command" id="palette" closedby="any" aria-label="Commands">
+      <div class="pd-command-head">
+        <span data-icon="search" aria-hidden="true" class="pd-icon"></span
+        ><input
+          class="pd-command-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-label="Search pages and actions"
+          placeholder="Search pages and actions"
+          autocomplete="off"
+          spellcheck="false"
+        /><kbd class="pd-kbd">Esc</kbd>
+      </div>
+      <p class="pd-command-empty" role="status" hidden>No page or action with that name</p>
+      <div class="pd-command-list" id="palette-list" role="listbox" aria-label="Commands">
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-0">
+          <div class="pd-menu-label" id="palette-group-0">Pages</div>
+          <a class="pd-command-item" role="option" tabindex="-1" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Home</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Orders</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Products</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Quotations</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Inbox</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Library</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Workspace</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Settings</span></a
+          >
+        </div>
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-1">
+          <div class="pd-menu-label" id="palette-group-1">Actions</div>
+          <a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="offer price"
+            href="quotation.html"
+            ><span data-icon="plus" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">New quotation</span><kbd class="pd-kbd">N</kbd></a
+          ><a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="report chart"
+            href="dashboard.html"
+            ><span data-icon="chart-bar" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Sales of this month</span></a
+          >
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+/*
+ * Asks before something that cannot be undone: <dialog class="pd-dialog pd-alert-dialog" role="alertdialog" closedby="closerequest">.
+ * A click beside it does not close it. data-danger colours the picture.
+ */
+.pd-dialog.pd-alert-dialog {
+  max-width: 28rem;
+  gap: 1rem;
+  padding: 1.5rem;
+  overflow-y: auto;
+  & .pd-alert-dialog-head {
+    display: flex;
+    gap: 1rem;
+  }
+  & .pd-alert-dialog-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--r-control);
+    background: var(--info-soft);
+    color: var(--info);
+    & > :is(svg, .pd-icon) {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+  &[data-danger] .pd-alert-dialog-icon {
+    background: var(--destructive-soft);
+    color: var(--destructive);
+  }
+  & .pd-alert-dialog-words {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & .pd-dialog-footer {
+    padding: 0;
+  }
+  /* What is inside comes a moment after its box, the buttons last. */
+  & .pd-alert-dialog-head {
+    transition: var(--m-box) var(--ease-glide) var(--m-beat);
+    transition-property: opacity, translate;
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(var(--m-box-shift) * 0.6);
+    }
+  }
+}

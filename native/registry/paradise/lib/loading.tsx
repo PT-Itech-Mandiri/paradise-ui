@@ -1,6 +1,19 @@
 import * as React from "react";
-import { StyleSheet, type StyleProp, View, type ViewStyle } from "react-native";
-import Animated from "react-native-reanimated";
+import {
+  StyleSheet,
+  type StyleProp,
+  useWindowDimensions,
+  View,
+  type ViewStyle,
+} from "react-native";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
+import { mix } from "@/registry/paradise/lib/colour";
 import { useTheme } from "@/registry/paradise/lib/theme";
 
 export type LoadingProps = {
@@ -91,3 +104,111 @@ export function LoadingGround({
 /** From 0 to 1. A screen that is done is full. */
 export const partOf = (value: number | undefined, done: boolean | undefined) =>
   done ? 1 : value === undefined ? null : Math.min(1, Math.max(0, value / 100));
+
+/** The paint of a handwheel, the same in light and dark. The yellow of a theme is for letters and charts. */
+export const YELLOW = "#f5c400";
+export const DIGITS = { fontVariant: ["tabular-nums" as const] };
+
+/** The size of the screen, or of the part of a page it stands in. The window's until it is measured. */
+export function useRoom() {
+  const window = useWindowDimensions();
+  const [room, setRoom] = React.useState({ width: window.width, height: window.height });
+  const onLayout = (e: { nativeEvent: { layout: { width: number; height: number } } }) => {
+    const { width, height } = e.nativeEvent.layout;
+    setRoom((now) => (now.width === width && now.height === height ? now : { width, height }));
+  };
+  return [room, onLayout] as const;
+}
+/** From 0 to 1, round after round, while `runs`. It stays at `rest` for a reader who wants less movement. */
+export function useRounds(ms: number, runs: boolean, rest = 0) {
+  const t = useTheme();
+  const at = useSharedValue(rest);
+  const moves = runs && !t.still;
+  React.useEffect(() => {
+    if (!moves) return;
+    at.set(0);
+    at.set(withRepeat(withTiming(1, { duration: ms, easing: Easing.linear }), -1));
+    return () => {
+      cancelAnimation(at);
+      at.set(rest);
+    };
+  }, [at, moves, ms, rest]);
+  return at;
+}
+/** Goes smoothly after the value. */
+export function useFollows(part: number | null, ms = 400) {
+  const t = useTheme();
+  const at = useSharedValue(part ?? 0);
+  React.useEffect(() => {
+    const to = part ?? 0;
+    at.set(t.still ? to : withTiming(to, { duration: ms, easing: Easing.out(Easing.cubic) }));
+  }, [at, part, ms, t.still]);
+  return at;
+}
+const FLOW = {
+  from: { transform: [{ translateX: -45 }] },
+  to: { transform: [{ translateX: 112 }] },
+};
+/** The short bar under a logo: it runs, or fills up to a value. */
+export function ShortBar({ part }: { part: number | null }) {
+  const t = useTheme();
+  const full = { height: "100%", borderRadius: 99, backgroundColor: t.colors.primary } as const;
+  return (
+    <View
+      style={{
+        width: 112,
+        height: 6,
+        overflow: "hidden",
+        borderRadius: 99,
+        direction: "ltr",
+        backgroundColor: mix(t.colors.foreground, 0.13, t.colors.background),
+      }}
+    >
+      {part === null ? (
+        <Animated.View
+          key="runs"
+          style={[
+            full,
+            { width: "40%" },
+            t.still
+              ? { transform: [{ translateX: 34 }] }
+              : {
+                  animationName: FLOW,
+                  animationDuration: 1400,
+                  animationIterationCount: "infinite",
+                  animationTimingFunction: "ease-in-out",
+                },
+          ]}
+        />
+      ) : (
+        <Animated.View
+          key="fills"
+          style={[
+            full,
+            {
+              transform: [{ translateX: (part - 1) * 112 }],
+              transitionProperty: "transform",
+              transitionDuration: t.still ? 0 : 400,
+              transitionTimingFunction: "ease-out",
+            },
+          ]}
+        />
+      )}
+    </View>
+  );
+}
+/** What a screen does as it goes: a transition of its size, place or how much it is seen. */
+export function useLeaving(done: boolean | undefined) {
+  const t = useTheme();
+  return (to: { scale?: number; y?: number; opacity?: number }, ms = 400, wait = 200) => {
+    const { scale = 1, y = 0, opacity = 1 } = to;
+    return {
+      opacity: done ? opacity : 1,
+      transform: [{ translateY: done ? y : 0 }, { scale: done ? scale : 1 }],
+      transitionProperty: ["transform", "opacity"],
+      transitionDuration: t.still ? 0 : ms,
+      transitionDelay: t.still || !done ? 0 : wait,
+      transitionTimingFunction: "ease-in",
+    } as const;
+  };
+}

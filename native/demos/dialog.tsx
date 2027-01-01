@@ -18,10 +18,10 @@ export default function Demo() {
   return (
     <View style={{ alignItems: "flex-start" }}>
       <Dialog>
-        <DialogTrigger render={<Button />}>Ask for a price</DialogTrigger>
+        <DialogTrigger render={<Button />}>Request a sample</DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Ask for a price</DialogTitle>
+            <DialogTitle>Request a sample</DialogTitle>
             <DialogDescription>We answer within one working day.</DialogDescription>
           </DialogHeader>
           <DialogBody style={{ gap: 16, paddingBottom: 4 }}>

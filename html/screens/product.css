@@ -1,0 +1,120 @@
+.pr-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-box);
+}
+@media (width >= 64rem) {
+  .pr-top {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+.pr-picture {
+  padding: 0;
+  overflow: hidden;
+}
+.pr-views {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+}
+.pr-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.pr-flange {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pr-flange[hidden] {
+  display: none;
+}
+.pr-buy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.pr-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
+  font-weight: var(--w-title);
+  letter-spacing: var(--track-title);
+  line-height: 1.25;
+}
+.pr-note {
+  margin: 0.25rem 0 0;
+}
+.pr-card {
+  display: flex;
+  gap: 0.75rem;
+}
+.pr-card .pd-glyph {
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--link);
+}
+.pr-card strong,
+.pr-card small {
+  display: block;
+}
+.pr-steel .pd-choices {
+  display: grid;
+  gap: 0.5rem;
+}
+@media (width >= 40rem) {
+  .pr-steel .pd-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pr-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.pr-order .pr-count {
+  width: 10rem;
+}
+.pr-order .pr-add {
+  flex: 1;
+  min-width: 13rem;
+}
+.pr-keep[aria-pressed="true"] .pd-icon {
+  --pd-i: var(--pr-heart);
+}
+.pr-keep {
+  --pr-heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572'/%3E%3C/svg%3E");
+}
+.pr-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-box);
+  align-items: start;
+}
+@media (width >= 64rem) {
+  .pr-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pr-heat {
+  margin-top: 0.75rem;
+}
+.pr-facts .pd-accordion-trigger .pd-glyph {
+  margin-right: 0.625rem;
+}
+.pr-papers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+@media (width >= 40rem) {
+  .pr-papers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pr-size {
+  font-weight: 600;
+}

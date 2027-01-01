@@ -1,0 +1,26 @@
+<form class="pd-chat-composer" aria-label="Message" method="post" enctype="multipart/form-data">
+  <div class="pd-chat-files" role="group" aria-label="Attachments"></div>
+  <textarea
+    class="pd-textarea"
+    name="message"
+    rows="1"
+    aria-label="Message"
+    placeholder="Write a message"
+  ></textarea>
+  <div class="pd-chat-tools">
+    <input type="file" name="files[]" multiple aria-label="Files" />
+    <button
+      type="button"
+      class="pd-button pd-chat-attach"
+      data-variant="ghost"
+      data-size="icon"
+      aria-label="Attach files"
+    >
+      <span class="pd-icon" data-icon="paperclip" aria-hidden="true"></span>
+    </button>
+    <p class="pd-chat-status" role="status"></p>
+    <button type="submit" class="pd-button pd-chat-send">
+      <span class="pd-icon" data-icon="send-2" aria-hidden="true"></span>Send
+    </button>
+  </div>
+</form>

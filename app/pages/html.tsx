@@ -4,7 +4,13 @@ import { ADDRESS } from "@/address";
 import { FRAMEWORKS } from "@/cli/frameworks";
 import { GROUPS, ITEMS } from "@/docs/items";
 import { ICONS } from "@/html/icons";
-import { HTML_GROUPS, HTML_PARTS, type HtmlPart } from "@/html/items";
+import {
+  HTML_GROUPS,
+  HTML_PARTS,
+  HTML_SCREENS,
+  type HtmlPart,
+  type HtmlScreen,
+} from "@/html/items";
 import { useLook } from "@/registry/paradise/lib/theme-switch";
 import { Button } from "@/registry/paradise/ui/button";
 import { Card, CardBody, CardHeader, CardText, CardTitle } from "@/registry/paradise/ui/card";
@@ -25,6 +31,10 @@ import { Code, Copy, CopyButton, Ours, ToolPicker } from "../code";
 import { PICTURES } from "./html-icons";
 
 const CODE = import.meta.glob<string>("../../html/docs/*.{html,php}", {
+  query: "?raw",
+  import: "default",
+});
+const SCREEN_CODE = import.meta.glob<string>("../../html/screens/*.{html,php}", {
   query: "?raw",
   import: "default",
 });
@@ -96,6 +106,28 @@ const Lines = ({ of }: { of: readonly string[] }) => (
 
 /** Room for what opens: a frame cuts off what is larger than it is. */
 const ROOM: Record<string, number> = {
+  "card-inspector": 560,
+  "drawer-stack": 560,
+  "shutter-dialog": 520,
+  "pack-opening": 640,
+  "medal-reveal": 480,
+  "chat-bubble": 300,
+  comment: 260,
+  reactions: 260,
+  "notification-list": 620,
+  "upload-dock": 400,
+  carousel: 480,
+  gallery: 480,
+  lightbox: 520,
+  "file-preview": 720,
+  "image-compare": 300,
+  "code-block": 260,
+  "diff-view": 380,
+  "alert-dialog": 440,
+  "context-menu": 340,
+  "preview-card": 200,
+  menubar: 280,
+  command: 480,
   dialog: 440,
   drawer: 440,
   menu: 340,
@@ -105,15 +137,45 @@ const ROOM: Record<string, number> = {
   toast: 340,
   nav: 340,
   tooltip: 180,
+  combobox: 420,
+  autocomplete: 280,
+  "date-picker": 480,
+  "user-menu": 340,
+  "filter-bar": 300,
+  "column-chooser": 520,
+  "month-calendar": 720,
+  gantt: 320,
+  "sortable-list": 420,
+  kanban: 520,
+  bento: 760,
+  "editable-table": 460,
+  resizable: 280,
+  "data-table": 480,
+  chart: 760,
+  heatmap: 280,
+  stat: 360,
+  tree: 300,
+  timeline: 300,
+  meter: 220,
+  "description-list": 240,
 };
 /** The part itself, without React, in a page of its own. It wears the look at the top of this page. */
-function Preview({ id, title }: { id: string; title: string }) {
+function Preview({
+  id,
+  title,
+  screen = false,
+}: {
+  id: string;
+  title: string;
+  /** A whole screen, as high as a window: it scrolls in itself. */
+  screen?: boolean;
+}) {
   const { look } = useLook();
   const ref = React.useRef<HTMLIFrameElement>(null);
   const [there, setThere] = React.useState<boolean | null>(null);
   const [ready, setReady] = React.useState(false);
-  const [height, setHeight] = React.useState(ROOM[id] ?? 200);
-  const page = `${HOME}parts/${id}.html`;
+  const [height, setHeight] = React.useState(screen ? 640 : (ROOM[id] ?? 200));
+  const page = `${HOME}${screen ? "screens" : "parts"}/${id}.html`;
   React.useEffect(() => {
     let here = true;
     void fetch(page, { method: "HEAD" }).then(
@@ -135,11 +197,11 @@ function Preview({ id, title }: { id: string; title: string }) {
   }, [look, ready]);
   React.useEffect(() => {
     const body = ref.current?.contentDocument?.body;
-    if (!ready || !body) return;
+    if (screen || !ready || !body) return;
     const size = new ResizeObserver(() => setHeight(Math.max(ROOM[id] ?? 0, body.offsetHeight)));
     size.observe(body);
     return () => size.disconnect();
-  }, [ready, id]);
+  }, [ready, id, screen]);
   return (
     <div className="relative overflow-hidden rounded-[min(var(--r-box),18px)] border border-edge bg-background">
       {there === false ? (
@@ -159,7 +221,7 @@ function Preview({ id, title }: { id: string; title: string }) {
               onLoad={(e) => {
                 // As high as the part is before anybody sees it, so nothing under it jumps.
                 const body = e.currentTarget.contentDocument?.body;
-                setHeight(Math.max(ROOM[id] ?? 0, body?.offsetHeight ?? 200));
+                if (!screen) setHeight(Math.max(ROOM[id] ?? 0, body?.offsetHeight ?? 200));
                 setReady(true);
               }}
               style={{ height }}
@@ -174,6 +236,9 @@ function Preview({ id, title }: { id: string; title: string }) {
 }
 const HEAD = (at: string) => `<link rel="stylesheet" href="${at}paradise.css">
 <script src="${at}paradise.js"></script>`;
+
+const PLAY_HEAD = (at: string) => `<link rel="stylesheet" href="${at}paradise-play.css">
+<script src="${at}paradise-play.js"></script>`;
 
 function Part({ id, part }: { id: string; part: HtmlPart }) {
   const [kind, setKind] = useKind();
@@ -218,13 +283,15 @@ function Part({ id, part }: { id: string; part: HtmlPart }) {
       {kind === "html" && (
         <P className="m-0 text-sm text-muted-foreground">
           The page needs paradise.css and paradise.js once: <Link href="#/html">see the start</Link>
-          .
+          .{part.play && " This part also needs paradise-play.css and paradise-play.js after them."}
         </P>
       )}
       {kind === "php" && (
         <P className="m-0 text-sm text-muted-foreground">
           <Ticks>
-            {"`require 'paradise.php';` stands at the top of the page. Every text is escaped."}
+            {part.play
+              ? "`require 'paradise-play.php';` stands at the top of the page. Every text is escaped."
+              : "`require 'paradise.php';` stands at the top of the page. Every text is escaped."}
           </Ticks>
         </P>
       )}
@@ -240,6 +307,60 @@ function Part({ id, part }: { id: string; part: HtmlPart }) {
         <>
           <Heading>Good to know</Heading>
           <Lines of={part.notes} />
+        </>
+      )}
+    </article>
+  );
+}
+
+function Screen({ id, screen }: { id: string; screen: HtmlScreen }) {
+  const [kind, setKind] = useKind();
+  const [code, setCode] = React.useState<Partial<Record<Kind, string>>>({});
+  React.useEffect(() => {
+    let here = true;
+    for (const k of KINDS)
+      void SCREEN_CODE[`../../html/screens/${id}.${k.end}`]?.().then(
+        (text) => here && setCode((c) => ({ ...c, [k.value]: text })),
+      );
+    return () => {
+      here = false;
+    };
+  }, [id]);
+  return (
+    <article className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+      <header>
+        <h1 className="m-0 font-heading text-3xl font-(weight:--w-title) tracking-(--track-title)">
+          {screen.title}
+        </h1>
+        <P className="mt-1 mb-0 max-w-[64ch] text-lg text-muted-foreground">{screen.about}</P>
+        <p className="mt-2 mb-0 flex flex-wrap gap-x-4 gap-y-1">
+          <Link href="#/html">All parts without React</Link>
+          <Link href={`${HOME}screens/${id}.html`}>This one alone on a page</Link>
+        </p>
+      </header>
+      <Preview id={id} title={screen.title} screen />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="m-0 font-heading text-lg font-(weight:--w-title) tracking-(--track-title)">
+          Copy it
+        </h2>
+        <SegmentedControl
+          size="sm"
+          label="Written in"
+          value={kind}
+          onValueChange={setKind}
+          options={KINDS}
+        />
+      </div>
+      <P className="m-0 text-sm text-muted-foreground">
+        A screen has a style and a script of its own, and shares a frame with the others. The
+        command puts in everything it needs:
+      </P>
+      <Ours run={`add ${id}`} />
+      <Code code={code[kind] ?? ""} />
+      {screen.notes.length > 0 && (
+        <>
+          <Heading>Good to know</Heading>
+          <Lines of={screen.notes} />
         </>
       )}
     </article>
@@ -395,6 +516,12 @@ function All() {
         Everything lies in the layer <code className="font-mono text-[0.9em]">paradise</code>, so a
         rule of your own wins without more effort. With Tailwind, load ours first.
       </P>
+      <P>
+        The showpieces and moving controls lie in two files of their own, so a page without them
+        stays small. Put them after the two lines above. Each of the four files also comes small, as
+        paradise.min.css and so on. Their sounds are off until somebody turns them on.
+      </P>
+      <Code code={PLAY_HEAD(WEB)} />
       <Heading>The look</Heading>
       <P>It stands on the html element. Leave a word out and you have Lobby in red.</P>
       <Code code={LOOK} />
@@ -418,6 +545,22 @@ function All() {
       <Code code={VUE} />
       <Heading>Svelte</Heading>
       <Code code={SVELTE} />
+      <section className="flex flex-col gap-3">
+        <Heading>Screens</Heading>
+        <Card>
+          <List>
+            {Object.entries(HTML_SCREENS).map(([id, s]) => (
+              <ListRow
+                key={id}
+                title={s.title}
+                text={s.about}
+                render={<a href={`#/html/${id}`} />}
+                chevron
+              />
+            ))}
+          </List>
+        </Card>
+      </section>
       {HTML_GROUPS.map((group) => (
         <section key={group} className="flex flex-col gap-3">
           <Heading>{GROUPS[group]}</Heading>
@@ -441,7 +584,9 @@ function All() {
       <Heading>A page that loads</Heading>
       <P>
         Loaders and whole loading screens are plain files with no script:{" "}
-        <Link href="#/loading">choose one</Link>.
+        <Link href="#/loading">choose one</Link>. In PHP that is{" "}
+        <code className="font-mono text-[0.9em]">{"pd\\loading_screen('bar')"}</code>, in Blade{" "}
+        <code className="font-mono text-[0.9em]">{'<x-pd.loading-screen screen="bar" />'}</code>.
       </P>
       <Heading>The script</Heading>
       <P>Buttons open dialogs and menus by themselves. This is for your own script.</P>
@@ -484,6 +629,8 @@ function All() {
 export default function Html({ id }: { id: string }) {
   const part = HTML_PARTS[id];
   if (part) return <Part key={id} id={id} part={part} />;
+  const screen = HTML_SCREENS[id];
+  if (screen) return <Screen key={id} id={id} screen={screen} />;
   if (id)
     return (
       <Empty

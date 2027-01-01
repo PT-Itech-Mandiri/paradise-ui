@@ -36,7 +36,11 @@ function alone(id: string) {
     <meta name="robots" content="noindex" />
     <title>${HTML_PARTS[id]?.title} · Paradise UI without React</title>
     <link rel="stylesheet" href="../paradise.css" />
-    <script src="../paradise.js"></script>
+    <script src="../paradise.js"></script>${
+      HTML_PARTS[id]?.play
+        ? `\n    <link rel="stylesheet" href="../paradise-play.css" />\n    <script src="../paradise-play.js"></script>`
+        : ""
+    }
   </head>
   <body${frame ? "" : ' style="padding: 1.5rem"'}>
 ${body}

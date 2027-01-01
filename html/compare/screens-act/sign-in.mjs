@@ -1,0 +1,27 @@
+export default async ({ p, ok }) => {
+  await p.getByRole("button", { name: "Goods" }).click();
+  ok(await p.getByRole("link", { name: /Flanges/ }).isVisible(), "the panel of goods");
+  await p.keyboard.press("Escape");
+  const password = p.locator("#si-password");
+  await p.getByRole("button", { name: "Show the password" }).click();
+  ok((await password.getAttribute("type")) === "text", "password shown");
+  await p.getByRole("button", { name: "Hide the password" }).click();
+  ok((await password.getAttribute("type")) === "password", "password hidden");
+  const mail = p.getByRole("textbox", { name: "Mail" });
+  const go = p.getByRole("button", { name: "Sign in", exact: true });
+  await mail.fill("");
+  await go.click();
+  await p.getByText("Your mail address is missing").waitFor();
+  await mail.fill("mira");
+  await go.click();
+  await p.getByText("That is not a mail address").waitFor();
+  await mail.fill("mira@example.com");
+  await go.click();
+  await p.getByRole("heading", { name: "Your code" }).waitFor();
+  await p.getByRole("button", { name: "Another address" }).click();
+  ok(await go.isVisible(), "back to the first step");
+  await go.click();
+  await p.getByRole("heading", { name: "Your code" }).waitFor();
+  await p.keyboard.type("123456");
+  await p.waitForURL(/screens\/dashboard/);
+};

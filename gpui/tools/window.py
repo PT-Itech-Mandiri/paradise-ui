@@ -14,7 +14,7 @@ with Screen(out, 96) as s:
     # The window stands in the middle: 1180 by 720 on a screen of 1280 by 800.
     ground = s.dot(raw, 60, 740)
     s.said("opens with the ground of its style", sum(ground) > 600, f"{ground} after {time.time() - t:.1f} s")
-    s.press(300, 240)
+    s.press(500, 240)
     for one in "acme":
         s.key(one)
     time.sleep(0.8)

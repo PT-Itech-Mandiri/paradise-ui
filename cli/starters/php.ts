@@ -28,7 +28,7 @@ const setup = (c: Context) => {
 const php: Starter = {
   prepare: isNew,
   setup,
-  add: (c, names) => addHtml(c, names, setup),
+  add: (c, names) => addHtml(c, names, setup, "php"),
   example(c) {
     c.copy("php/files");
     wordsHtml(c, {

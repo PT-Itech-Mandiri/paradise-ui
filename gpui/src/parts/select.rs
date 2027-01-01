@@ -11,11 +11,11 @@ use std::rc::Rc;
 /// One of the choices of a [`Select`].
 #[derive(Clone)]
 pub struct Choice {
-    value: SharedString,
-    label: SharedString,
-    note: Option<SharedString>,
-    icon: Option<Icon>,
-    disabled: bool,
+    pub(super) value: SharedString,
+    pub(super) label: SharedString,
+    pub(super) note: Option<SharedString>,
+    pub(super) icon: Option<Icon>,
+    pub(super) disabled: bool,
 }
 impl Choice {
     pub fn new(value: impl Into<SharedString>, label: impl Into<SharedString>) -> Self {

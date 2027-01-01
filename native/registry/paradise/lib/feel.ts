@@ -49,15 +49,35 @@ const IOS: Record<Feel, () => Promise<void>> = {
   warning: () => Haptics.notificationAsync(Notice.Warning),
   error: () => Haptics.notificationAsync(Notice.Error),
 };
-let quiet = false;
+/** How strong the answer in the hand is. */
+export type Volume = "off" | "low" | "normal" | "loud";
+let volume: Volume = "normal";
+const heard = new Set<() => void>();
+export const feelVolume = () => volume;
+export const setFeelVolume = (next: Volume) => {
+  volume = next;
+  for (const tell of heard) tell();
+};
+export const onFeelVolume = (tell: () => void) => {
+  heard.add(tell);
+  return () => {
+    heard.delete(tell);
+  };
+};
 /** For a switch in the settings of the app. */
-export const setFeel = (on: boolean) => {
-  quiet = !on;
+export const setFeel = (on: boolean) => setFeelVolume(on ? "normal" : "off");
+/** Softer or harder. How something ended stays as it is. */
+const at = (what: Feel): Feel => {
+  if (volume === "normal" || what === "success" || what === "warning" || what === "error")
+    return what;
+  if (volume === "low") return "tick";
+  return what === "stop" || what === "stamp" ? "stamp" : "stop";
 };
 /** A short answer in the hand. Nothing happens in a browser, or on a phone that cannot do it. */
 export function feel(what: Feel) {
-  if (quiet || Platform.OS === "web") return;
+  if (volume === "off" || Platform.OS === "web") return;
+  const how = at(what);
   const done =
-    Platform.OS === "android" ? Haptics.performAndroidHapticsAsync(ANDROID[what]) : IOS[what]();
+    Platform.OS === "android" ? Haptics.performAndroidHapticsAsync(ANDROID[how]) : IOS[how]();
   done.catch(() => {});
 }

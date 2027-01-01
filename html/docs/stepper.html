@@ -1,0 +1,49 @@
+<ol id="order-steps" class="pd-stepper" data-current="1" data-back>
+  <li data-state="done">
+    <button class="pd-step-face" type="button">
+      <span class="pd-step-mark"
+        ><b>1</b><span data-icon="check" aria-hidden="true" class="pd-icon"></span></span
+      ><span class="pd-step-words"
+        ><b>Goods<span class="pd-sr-only pd-step-said"> (done)</span></b></span
+      ></button
+    ><span class="pd-step-line" aria-hidden="true"><span></span></span>
+  </li>
+  <li data-state="now" aria-current="step">
+    <span class="pd-step-face"
+      ><span class="pd-step-mark"
+        ><b>2</b><span data-icon="check" aria-hidden="true" class="pd-icon"></span></span
+      ><span class="pd-step-words"
+        ><b>Delivery<span class="pd-sr-only pd-step-said" hidden> (done)</span></b></span
+      ></span
+    ><span class="pd-step-line" aria-hidden="true"><span></span></span>
+  </li>
+  <li data-state="next">
+    <span class="pd-step-face"
+      ><span class="pd-step-mark"
+        ><b>3</b><span data-icon="check" aria-hidden="true" class="pd-icon"></span></span
+      ><span class="pd-step-words"
+        ><b>Payment<span class="pd-sr-only pd-step-said" hidden> (done)</span></b></span
+      ></span
+    >
+  </li>
+</ol>
+<div class="pd-actions" id="order-keys" style="justify-content: space-between; margin-top: 1.5rem">
+  <button class="pd-button" data-variant="outline" type="button">Back</button>
+  <button class="pd-button" type="button">Next</button>
+</div>
+<script>
+  {
+    const steps = document.getElementById("order-steps");
+    const [back, next] = document.getElementById("order-keys").children;
+    const draw = () => {
+      const at = Number(steps.dataset.current);
+      back.disabled = at === 0;
+      next.disabled = at === steps.children.length;
+      next.textContent = at >= steps.children.length - 1 ? "Order" : "Next";
+    };
+    back.addEventListener("click", () => steps.dataset.current--);
+    next.addEventListener("click", () => steps.dataset.current++);
+    new MutationObserver(draw).observe(steps, { attributes: true });
+    draw();
+  }
+</script>

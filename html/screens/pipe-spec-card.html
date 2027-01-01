@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-style="lobby" data-accent="red">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Product sheets</title>
+    <link rel="stylesheet" href="../paradise/paradise.css" />
+    <script src="../paradise/paradise.js"></script>
+    <link rel="stylesheet" href="../paradise/paradise-play.css" />
+    <script src="../paradise/paradise-play.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="pipe-spec-card.css" />
+    <script src="pipe-spec-card.js" defer></script>
+  </head>
+  <body>
+    <main class="ps-page" data-c="screen">
+      <h1 class="pd-sr-only">Product sheets</h1>
+      <section
+        class="pd-card ps-card"
+        data-specs='{"8-s40":["8\" S40","8\"","SCH 40",219.1,8.18,148,200],"10-s40":["10\" S40","10\"","SCH 40",273,9.27,92,200],"12-s80":["12\" S80","12\"","SCH 80",323.9,17.48,64,120],"16-s80":["16\" S80","16\"","SCH 80",406.4,21.44,24,100]}'
+      >
+        <svg
+          class="ps-drawing"
+          viewBox="0 0 320 180"
+          role="img"
+          aria-label='Cross section of 12" SCH 80 seamless steel pipe, outside diameter 323.9 mm, wall thickness 17.48 mm'
+        >
+          <defs>
+            <pattern id="ps-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path
+                d="M20 0H0V20"
+                fill="none"
+                stroke="currentColor"
+                stroke-opacity="0.12"
+                stroke-width="1"
+              />
+            </pattern>
+            <pattern
+              id="ps-hatch"
+              width="8"
+              height="8"
+              patternTransform="rotate(45)"
+              patternUnits="userSpaceOnUse"
+            >
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="8"
+                stroke="currentColor"
+                stroke-opacity="0.42"
+                stroke-width="1.4"
+              />
+            </pattern>
+          </defs>
+          <rect width="320" height="180" fill="url(#ps-grid)" />
+          <rect
+            x="6"
+            y="6"
+            width="308"
+            height="168"
+            fill="none"
+            stroke="currentColor"
+            stroke-opacity="0.35"
+            stroke-width="1.2"
+          />
+          <line
+            x1="34"
+            y1="96"
+            x2="196"
+            y2="96"
+            stroke="currentColor"
+            stroke-opacity="0.35"
+            stroke-dasharray="8 4 2 4"
+          />
+          <line
+            x1="114"
+            y1="30"
+            x2="114"
+            y2="164"
+            stroke="currentColor"
+            stroke-opacity="0.35"
+            stroke-dasharray="8 4 2 4"
+          />
+          <circle
+            cx="114"
+            cy="96"
+            r="56"
+            fill="url(#ps-hatch)"
+            stroke="currentColor"
+            stroke-width="2.2"
+          />
+          <circle
+            class="ps-bore"
+            cx="114"
+            cy="96"
+            r="48.75"
+            fill="#10202e"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+          <g stroke="#ff8a3c" fill="#ff8a3c" font-size="11" font-weight="700">
+            <line x1="114" y1="40" x2="210" y2="40" stroke-width="1" stroke-opacity="0.7" />
+            <line x1="114" y1="152" x2="210" y2="152" stroke-width="1" stroke-opacity="0.7" />
+            <line x1="202" y1="40" x2="202" y2="152" stroke-width="1.5" />
+            <text class="ps-od" x="214" y="90" stroke="none">OD 323.9</text>
+            <text class="ps-wt" x="214" y="106" stroke="none" fill="#dcebff" opacity="0.85">
+              WT 17.48 mm
+            </text>
+            <line class="ps-wall" x1="162.75" y1="96" x2="170" y2="96" stroke-width="2.4" />
+            <text x="214" y="130" stroke="none" fill="#f5c400">BEVEL 37.5°</text>
+          </g>
+          <text x="16" y="22" fill="currentColor" opacity="0.82" font-size="10">
+            ASME B36.10M · SMLS BE 6M
+          </text>
+        </svg>
+        <header class="pd-card-header ps-head">
+          <h2 class="pd-card-title ps-title">Seamless Line Pipe 12&quot; SCH 80</h2>
+          <p class="pd-card-text ps-code">
+            PIPE SA/A106-B API-5L-B B36.10 SMLS BE 6M 323.9x17.48MM (12&quot; SCH 80)
+          </p>
+          <div class="pd-card-action">
+            <span class="pd-badge ps-stock" data-variant="success" data-dot>64 in yard</span>
+          </div>
+        </header>
+        <div class="pd-card-body sc-col ps-body">
+          <div class="ps-pick">
+            <span class="pd-badge ps-kind" data-variant="info"
+              ><svg class="pd-glyph" viewBox="-52 -52 104 104" aria-hidden="true">
+                <path
+                  d="M11.5 -36.8L11.5 -36.8A14.5 23 -36 0 1 36.8 -26.7A14.5 23 -36 0 1 38.5 0.3L-13.1 38.0A14.5 23 -36 0 1 -38.4 27.9A14.5 23 -36 0 1 -40.2 0.7ZM31.9 -23.2L31.9 -23.2A8.5 16 -36 0 0 13.4 -26.9A8.5 16 -36 0 0 29.7 -4.5A8.5 16 -36 0 0 31.9 -23.2ZZ"
+                ></path></svg
+              >Carbon steel seamless</span
+            >
+            <div
+              class="pd-segmented"
+              role="radiogroup"
+              aria-label="Nominal pipe size"
+              data-size="sm"
+            >
+              <label class="pd-segment"
+                ><input type="radio" name="size" value="8-s40" /><span>8&quot; S40</span></label
+              ><label class="pd-segment"
+                ><input type="radio" name="size" value="10-s40" /><span>10&quot; S40</span></label
+              ><label class="pd-segment"
+                ><input type="radio" name="size" value="12-s80" checked /><span
+                  >12&quot; S80</span
+                ></label
+              ><label class="pd-segment"
+                ><input type="radio" name="size" value="16-s80" /><span>16&quot; S80</span></label
+              >
+            </div>
+          </div>
+          <dl class="pd-description-list" data-columns="2">
+            <div>
+              <dt>Outside diameter</dt>
+              <dd>323.9 mm</dd>
+            </div>
+            <div>
+              <dt>Wall thickness</dt>
+              <dd>17.48 mm</dd>
+            </div>
+            <div>
+              <dt>Mass per metre</dt>
+              <dd>132.09 kg/m</dd>
+            </div>
+            <div>
+              <dt>6 m joint mass</dt>
+              <dd>792.6 kg</dd>
+            </div>
+          </dl>
+          <div class="ps-bay">
+            <div class="ps-bay-line">
+              <span class="ps-bay-name"
+                ><span data-icon="ruler-2" aria-hidden="true" class="pd-icon"></span>Bay 2 stock
+                allocation</span
+              ><span class="sc-num ps-pieces">64 / 120 pcs</span>
+            </div>
+            <div
+              class="pd-meter"
+              role="meter"
+              aria-label="Stock level"
+              aria-valuemin="0"
+              aria-valuemax="120"
+              aria-valuenow="64"
+              data-tone="success"
+              style="--pd-value: 53.33"
+            >
+              <span class="pd-meter-label" aria-hidden="true">Stock level</span
+              ><span class="pd-meter-value" aria-hidden="true">53%</span>
+              <div class="pd-meter-track"></div>
+            </div>
+          </div>
+        </div>
+        <footer class="pd-card-footer ps-foot">
+          <button class="pd-button ps-add" type="button">
+            <span data-icon="plus" aria-hidden="true" class="pd-icon"></span>Add to quotation</button
+          ><button class="pd-button ps-cert" data-variant="outline" type="button">
+            <svg class="pd-glyph" viewBox="-52 -52 104 104" aria-hidden="true">
+              <path
+                d="M43.3 -41.8L43.3 -41.8A3.6 3.6 0 0 1 47 -38.2L47 16.5A3.6 3.6 0 0 1 43.3 20.1L35.0 20.1A3.7 3.7 0 0 0 31.9 21.7L31.9 21.7A3.7 3.7 0 0 0 30.7 24.9L32.1 37.8A3.6 3.6 0 0 1 26.7 41.3L26.7 41.3A91.0 91.0 0 0 0 21.6 38.2L21.6 38.2A3.6 3.6 0 0 0 18.0 38.3L18.0 38.3A89.1 89.1 0 0 1 13.0 41.4L13.0 41.4A3.6 3.6 0 0 1 7.8 37.8L9.2 24.9A3.8 3.8 0 0 0 7.9 21.6L7.9 21.6A3.6 3.6 0 0 0 4.9 20.1L-43.4 20.1A3.6 3.6 0 0 1 -47 16.5L-47 -38.2A3.6 3.6 0 0 1 -43.4 -41.8ZM25 11.2L25 11.2L25 11.1L25 11.0L25 10.9L24.9 10.8L24.9 10.8A5 5 0 0 0 17.3 6.9A5 5 0 0 0 17.5 15.5A5 5 0 0 0 24.9 11.2ZM36.4 20.1L36.4 20.1A18.7 18.7 0 0 0 20.0 -7.6A18.7 18.7 0 0 0 3.5 20.1M-32 -26.8L-32 -26.8L32 -26.8M-32 -11.8L-32 -11.8L-7 -11.8M-32 3.1L-32 3.1L-12 3.1"
+              ></path></svg
+            >Mill cert
+          </button>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>

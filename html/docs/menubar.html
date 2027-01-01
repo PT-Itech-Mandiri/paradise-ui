@@ -1,0 +1,66 @@
+<div class="pd-menubar" role="menubar" aria-label="Document">
+  <button
+    class="pd-menubar-trigger"
+    type="button"
+    role="menuitem"
+    id="bar-file-button"
+    popovertarget="bar-file"
+    aria-haspopup="menu"
+    aria-expanded="false"
+  >
+    File
+  </button>
+  <div class="pd-menu" id="bar-file" popover data-align="start">
+    <button class="pd-menu-item" type="button">New <kbd class="pd-menu-keys">Ctrl N</kbd></button>
+    <button class="pd-menu-item" type="button">Save <kbd class="pd-menu-keys">Ctrl S</kbd></button>
+    <hr class="pd-menu-line" />
+    <button class="pd-menu-item" type="button">Print <kbd class="pd-menu-keys">Ctrl P</kbd></button>
+  </div>
+  <button
+    class="pd-menubar-trigger"
+    type="button"
+    role="menuitem"
+    id="bar-view-button"
+    popovertarget="bar-view"
+    aria-haspopup="menu"
+    aria-expanded="false"
+  >
+    View
+  </button>
+  <div class="pd-menu" id="bar-view" popover data-align="start">
+    <div role="group" aria-label="Size">
+      <button
+        class="pd-menu-item"
+        type="button"
+        role="menuitemradio"
+        aria-checked="false"
+        value="50"
+      >
+        Half
+      </button>
+      <button
+        class="pd-menu-item"
+        type="button"
+        role="menuitemradio"
+        aria-checked="true"
+        value="100"
+      >
+        As printed
+      </button>
+    </div>
+  </div>
+  <button
+    class="pd-menubar-trigger"
+    type="button"
+    role="menuitem"
+    id="bar-help-button"
+    popovertarget="bar-help"
+    aria-haspopup="menu"
+    aria-expanded="false"
+  >
+    Help
+  </button>
+  <div class="pd-menu" id="bar-help" popover data-align="start">
+    <button class="pd-menu-item" type="button">Keys</button>
+  </div>
+</div>

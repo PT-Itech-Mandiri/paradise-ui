@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en" data-style="lobby" data-accent="red">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in</title>
+    <link rel="stylesheet" href="../paradise/paradise.css" />
+    <script src="../paradise/paradise.js"></script>
+    <link rel="stylesheet" href="../paradise/paradise-play.css" />
+    <script src="../paradise/paradise-play.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="sign-in.css" />
+    <script src="sign-in.js" defer></script>
+  </head>
+  <body>
+    <div class="si-page" data-c="screen">
+      <div class="si-side">
+        <header class="si-head">
+          <span class="si-brand"
+            ><svg class="pd-glyph si-logo" viewBox="-52 -52 104 104" aria-hidden="true" data-filled>
+              <path
+                d="M16.1 41.1L16.1 41.1A22.7 22.7 0 0 1 3.8 32.2L3.8 32.2A5.0 5.0 0 0 0 -4.2 32.7L-4.2 32.7A22.6 22.6 0 0 1 -42.3 30.5A22.6 22.6 0 0 1 -24.3 -3.0L-24.3 -3.0A5.0 5.0 0 0 0 -20.6 -10.2L-20.6 -10.2A22.6 22.6 0 0 1 0.2 -42.0A22.6 22.6 0 0 1 20.3 -9.7L20.3 -9.7A5.0 5.0 0 0 0 24.8 -2.9L24.8 -2.9A22.5 22.5 0 0 1 44.8 23.6A22.5 22.5 0 0 1 16.6 41.3ZM34.0 19.1L34.0 19.1L34.0 19.1L34.0 19.0L34.0 19.0L34.0 18.7L34.0 18.7L34.0 18.7L34.0 18.6L34.0 18.4A11.4 11.4 0 0 0 16.2 9.9A11.4 11.4 0 0 0 17.1 29.6A11.4 11.4 0 0 0 34.0 19.4ZM11.4 -20.2L11.4 -20.2L11.4 -20.2L11.4 -20.2L11.4 -20.3L11.4 -20.5L11.4 -20.6L11.4 -20.6L11.4 -20.6L11.4 -20.9A11.4 11.4 0 0 0 -6.6 -28.8A11.4 11.4 0 0 0 -5.0 -9.1A11.4 11.4 0 0 0 11.4 -19.9ZM-11.1 19.1L-11.1 19.1L-11.1 19.1L-11.1 19.0L-11.1 19.0L-11.1 18.7L-11.1 18.7L-11.1 18.7L-11.1 18.6L-11.1 18.4A11.4 11.4 0 0 0 -28.9 9.9A11.4 11.4 0 0 0 -28.0 29.6A11.4 11.4 0 0 0 -11.1 19.4Z"
+              ></path></svg
+            ><span class="si-name">Example Pipe Co.</span></span
+          >
+          <nav class="pd-nav si-nav" aria-label="Site">
+            <ul class="pd-nav-list">
+              <li>
+                <button
+                  class="pd-nav-link"
+                  type="button"
+                  popovertarget="nav-Goods"
+                  aria-expanded="false"
+                >
+                  Goods
+                </button>
+                <div class="pd-popover pd-nav-panel" id="nav-Goods" popover data-align="center">
+                  <ul class="pd-nav-grid">
+                    <li>
+                      <a class="pd-nav-card" href="product.html"
+                        ><svg class="pd-glyph" viewBox="-52 -52 104 104" aria-hidden="true">
+                          <path
+                            d="M-38.2 -25.5L-38.2 -25.5L-38.2 -25.6L-37.4 -26.7L-37.3 -26.8L-36.5 -27.9A45.9 45.9 0 0 1 41.8 -18.9A45.9 45.9 0 0 1 -3.0 45.8A45.9 45.9 0 0 1 -39.0 -24.3ZM18.4 -33.3L18.4 -33.3L18.4 -33.3L18.4 -33.4L18.4 -33.5L18.4 -33.6L18.4 -33.6A4.7 4.7 0 0 0 11.1 -37.1A4.7 4.7 0 0 0 11.5 -29.1A4.7 4.7 0 0 0 18.4 -33.2ZM-9.0 -33.3L-9.0 -33.3L-9.0 -33.3L-9.0 -33.4L-9.0 -33.5L-9.0 -33.6L-9.0 -33.6A4.7 4.7 0 0 0 -16.3 -37.1A4.7 4.7 0 0 0 -16.0 -29.1A4.7 4.7 0 0 0 -9.0 -33.2ZM37.9 -13.8L37.9 -13.8L37.9 -13.8L37.9 -13.9L37.9 -14.0L37.9 -14.1L37.9 -14.1A4.7 4.7 0 0 0 30.6 -17.7A4.7 4.7 0 0 0 31.0 -9.6A4.7 4.7 0 0 0 37.9 -13.7ZM-28.5 -13.8L-28.5 -13.8L-28.5 -13.8L-28.5 -13.9L-28.5 -14.0L-28.5 -14.1L-28.5 -14.1A4.7 4.7 0 0 0 -35.8 -17.7A4.7 4.7 0 0 0 -35.5 -9.6A4.7 4.7 0 0 0 -28.5 -13.7ZM14.5 0.0L14.5 0.0L14.5 -0.0L14.4 -0.4L14.4 -0.5L14.4 -0.9A14.4 14.4 0 0 0 -7.6 -12.3A14.4 14.4 0 0 0 -7.2 12.5A14.4 14.4 0 0 0 14.4 0.4ZM37.9 13.7L37.9 13.7L37.9 13.6L37.9 13.5L37.9 13.5L37.9 13.4L37.9 13.3A4.7 4.7 0 0 0 30.6 9.8A4.7 4.7 0 0 0 31.0 17.9A4.7 4.7 0 0 0 37.9 13.8ZM-28.5 13.7L-28.5 13.7L-28.5 13.6L-28.5 13.5L-28.5 13.5L-28.5 13.4L-28.5 13.3A4.7 4.7 0 0 0 -35.8 9.8A4.7 4.7 0 0 0 -35.5 17.9A4.7 4.7 0 0 0 -28.5 13.8ZM-9.0 33.2L-9.0 33.2L-9.0 33.1L-9.0 33.0L-9.0 32.9L-9.0 32.9L-9.0 32.8A4.7 4.7 0 0 0 -16.3 29.3A4.7 4.7 0 0 0 -16.0 37.3A4.7 4.7 0 0 0 -9.0 33.2ZM18.4 33.2L18.4 33.2L18.4 33.1L18.4 33.0L18.4 32.9L18.4 32.9L18.4 32.8A4.7 4.7 0 0 0 11.1 29.3A4.7 4.7 0 0 0 11.5 37.3A4.7 4.7 0 0 0 18.4 33.2Z"
+                          ></path></svg
+                        ><span
+                          ><span class="pd-nav-title">Flanges</span
+                          ><span class="pd-nav-text">Weld neck, slip on, blind</span></span
+                        ></a
+                      >
+                    </li>
+                    <li>
+                      <a class="pd-nav-card" href="product.html"
+                        ><svg class="pd-glyph" viewBox="-52 -52 104 104" aria-hidden="true">
+                          <path
+                            d="M22 -45L22 -45A5 5 0 0 1 27 -40L27 -40A5 5 0 0 1 22 -35L9 -35A4 4 0 0 0 5 -31L5 -26A4 4 0 0 0 9 -22L12 -22A4 4 0 0 1 16 -18L16 -12A9 9 0 0 0 25 -3L29 -3A4 4 0 0 0 33 -7L33 -7A4 4 0 0 1 37 -11L41 -11A4 4 0 0 1 45 -7L45 35A4 4 0 0 1 41 39L37 39A4 4 0 0 1 33 35L33 35A4 4 0 0 0 29 31L-29 31A4 4 0 0 0 -33 35L-33 35A4 4 0 0 1 -37 39L-41 39A4 4 0 0 1 -45 35L-45 -7A4 4 0 0 1 -41 -11L-37 -11A4 4 0 0 1 -33 -7L-33 -7A4 4 0 0 0 -29 -3L-25 -3A9 9 0 0 0 -16 -12L-16 -18A4 4 0 0 1 -12 -22L-9 -22A4 4 0 0 0 -5 -26L-5 -31A4 4 0 0 0 -9 -35L-22 -35A5 5 0 0 1 -27 -40L-27 -40A5 5 0 0 1 -22 -45Z"
+                          ></path></svg
+                        ><span
+                          ><span class="pd-nav-title">Valves</span
+                          ><span class="pd-nav-text">Gate, ball, butterfly</span></span
+                        ></a
+                      >
+                    </li>
+                  </ul>
+                </div>
+              </li>
+              <li>
+                <button
+                  class="pd-nav-link"
+                  type="button"
+                  popovertarget="nav-Service"
+                  aria-expanded="false"
+                >
+                  Service
+                </button>
+                <div class="pd-popover pd-nav-panel" id="nav-Service" popover data-align="center">
+                  <ul class="pd-nav-grid">
+                    <li>
+                      <a class="pd-nav-card" href="orders.html"
+                        ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+                        ><span
+                          ><span class="pd-nav-title">Delivery</span
+                          ><span class="pd-nav-text">Our trucks, six days a week</span></span
+                        ></a
+                      >
+                    </li>
+                    <li>
+                      <a class="pd-nav-card" href="orders.html"
+                        ><svg class="pd-glyph" viewBox="-52 -52 104 104" aria-hidden="true">
+                          <path
+                            d="M-43.4 40.6L-43.4 40.6A3.6 3.6 0 0 1 -47 37.0L-47 -10.3A3.6 3.6 0 0 1 -45.2 -13.3L-1.8 -40.1A3.6 3.6 0 0 1 1.8 -40.1L45.2 -13.3A3.6 3.6 0 0 1 47 -10.3L47 37.0A3.6 3.6 0 0 1 43.3 40.6ZM-27 40.6L-27 40.6L-27 -3.3L27 -3.3L27 40.6M-27 11.6L-27 11.6L27 11.6M-27 26.1L-27 26.1L27 26.1"
+                          ></path></svg
+                        ><span
+                          ><span class="pd-nav-title">Storage</span
+                          ><span class="pd-nav-text">We keep it until you need it</span></span
+                        ></a
+                      >
+                    </li>
+                  </ul>
+                </div>
+              </li>
+              <li><a class="pd-nav-link" href="sign-in.html">Help</a></li>
+            </ul>
+          </nav>
+        </header>
+        <main class="si-main">
+          <form id="si-first" class="pd-form si-step" method="post">
+            <div>
+              <h1 class="si-title">Sign in</h1>
+              <p class="si-lead">Welcome back to the yard.</p>
+            </div>
+            <div class="pd-field">
+              <label class="pd-label" for="mail">Mail</label>
+              <div class="pd-input-group">
+                <span class="pd-input-group-addon"
+                  ><span data-icon="mail" aria-hidden="true" class="pd-icon"></span></span
+                ><input
+                  required
+                  autocomplete="username"
+                  placeholder="name@example.com"
+                  class="pd-input"
+                  id="mail"
+                  name="mail"
+                  type="email"
+                  value="mira@example.com"
+                />
+              </div>
+              <p class="pd-error" id="mail-error"></p>
+            </div>
+            <div class="pd-field">
+              <div class="si-line">
+                <label class="pd-label" for="si-password">Password</label
+                ><a class="pd-link si-forgot" href="sign-in.html">Forgotten?</a>
+              </div>
+              <div class="pd-input-group">
+                <span class="pd-input-group-addon"
+                  ><span data-icon="lock" aria-hidden="true" class="pd-icon"></span></span
+                ><input
+                  class="pd-input"
+                  id="si-password"
+                  name="password"
+                  type="password"
+                  value="not a real one"
+                  required
+                  minlength="8"
+                  autocomplete="current-password"
+                /><button
+                  id="si-seen"
+                  aria-pressed="false"
+                  aria-label="Show the password"
+                  class="pd-button"
+                  data-variant="ghost"
+                  data-size="icon-sm"
+                  type="button"
+                >
+                  <span data-icon="eye" aria-hidden="true" class="pd-icon"></span>
+                </button>
+              </div>
+              <p class="pd-error" id="si-password-error"></p>
+            </div>
+            <div class="pd-item">
+              <input
+                class="pd-checkbox"
+                id="stay"
+                name="stay"
+                type="checkbox"
+                value="1"
+                checked
+              /><label class="pd-label" for="stay">Stay signed in on this computer</label>
+            </div>
+            <button type="submit" class="pd-button" data-size="lg">Sign in</button>
+            <div class="pd-separator-label">
+              <hr class="pd-separator" />
+              <span>or</span><span class="pd-separator" aria-hidden="true"></span>
+            </div>
+            <button class="pd-button" data-variant="outline" data-size="lg" type="button">
+              <span data-icon="mail" aria-hidden="true" class="pd-icon"></span>Send me a link
+            </button>
+          </form>
+          <form
+            id="si-second"
+            class="pd-form si-step"
+            hidden
+            data-next="dashboard.html"
+            method="post"
+          >
+            <div>
+              <h1 class="si-title">Your code</h1>
+              <p class="si-lead">We sent six numbers to mira@example.com.</p>
+            </div>
+            <div class="pd-field">
+              <label class="pd-label" for="code">Code</label>
+              <div class="pd-otp" data-split="3">
+                <div class="pd-otp-boxes"></div>
+                <input
+                  required
+                  class="pd-input pd-otp-value"
+                  id="code"
+                  name="code"
+                  aria-describedby="code-help"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                />
+              </div>
+              <p class="pd-help" id="code-help">It works for ten minutes.</p>
+              <p class="pd-error" id="code-error"></p>
+            </div>
+            <button type="submit" class="pd-button" data-size="lg">Go on</button
+            ><button id="si-back" class="pd-button" data-variant="ghost" type="button">
+              <span data-icon="arrow-left" aria-hidden="true" class="pd-icon"></span>Another address
+            </button>
+          </form>
+        </main>
+      </div>
+      <aside class="si-art" aria-hidden="true">
+        <svg class="pd-glyph si-art-flange" viewBox="-52 -52 104 104" aria-hidden="true">
+          <path
+            d="M-38.2 -25.5L-38.2 -25.5L-38.2 -25.6L-37.4 -26.7L-37.3 -26.8L-36.5 -27.9A45.9 45.9 0 0 1 41.8 -18.9A45.9 45.9 0 0 1 -3.0 45.8A45.9 45.9 0 0 1 -39.0 -24.3ZM18.4 -33.3L18.4 -33.3L18.4 -33.3L18.4 -33.4L18.4 -33.5L18.4 -33.6L18.4 -33.6A4.7 4.7 0 0 0 11.1 -37.1A4.7 4.7 0 0 0 11.5 -29.1A4.7 4.7 0 0 0 18.4 -33.2ZM-9.0 -33.3L-9.0 -33.3L-9.0 -33.3L-9.0 -33.4L-9.0 -33.5L-9.0 -33.6L-9.0 -33.6A4.7 4.7 0 0 0 -16.3 -37.1A4.7 4.7 0 0 0 -16.0 -29.1A4.7 4.7 0 0 0 -9.0 -33.2ZM37.9 -13.8L37.9 -13.8L37.9 -13.8L37.9 -13.9L37.9 -14.0L37.9 -14.1L37.9 -14.1A4.7 4.7 0 0 0 30.6 -17.7A4.7 4.7 0 0 0 31.0 -9.6A4.7 4.7 0 0 0 37.9 -13.7ZM-28.5 -13.8L-28.5 -13.8L-28.5 -13.8L-28.5 -13.9L-28.5 -14.0L-28.5 -14.1L-28.5 -14.1A4.7 4.7 0 0 0 -35.8 -17.7A4.7 4.7 0 0 0 -35.5 -9.6A4.7 4.7 0 0 0 -28.5 -13.7ZM14.5 0.0L14.5 0.0L14.5 -0.0L14.4 -0.4L14.4 -0.5L14.4 -0.9A14.4 14.4 0 0 0 -7.6 -12.3A14.4 14.4 0 0 0 -7.2 12.5A14.4 14.4 0 0 0 14.4 0.4ZM37.9 13.7L37.9 13.7L37.9 13.6L37.9 13.5L37.9 13.5L37.9 13.4L37.9 13.3A4.7 4.7 0 0 0 30.6 9.8A4.7 4.7 0 0 0 31.0 17.9A4.7 4.7 0 0 0 37.9 13.8ZM-28.5 13.7L-28.5 13.7L-28.5 13.6L-28.5 13.5L-28.5 13.5L-28.5 13.4L-28.5 13.3A4.7 4.7 0 0 0 -35.8 9.8A4.7 4.7 0 0 0 -35.5 17.9A4.7 4.7 0 0 0 -28.5 13.8ZM-9.0 33.2L-9.0 33.2L-9.0 33.1L-9.0 33.0L-9.0 32.9L-9.0 32.9L-9.0 32.8A4.7 4.7 0 0 0 -16.3 29.3A4.7 4.7 0 0 0 -16.0 37.3A4.7 4.7 0 0 0 -9.0 33.2ZM18.4 33.2L18.4 33.2L18.4 33.1L18.4 33.0L18.4 32.9L18.4 32.9L18.4 32.8A4.7 4.7 0 0 0 11.1 29.3A4.7 4.7 0 0 0 11.5 37.3A4.7 4.7 0 0 0 18.4 33.2Z"
+          ></path>
+        </svg>
+        <div class="si-art-floor"></div>
+        <svg
+          viewBox="0 0 320 256"
+          aria-hidden="true"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="pd-drawing"
+        >
+          <path d="M8 248H312" fill="none" />
+          <path
+            d="M58 236V104a40 40 0 0 1 40-40h124a40 40 0 0 1 40 40v132"
+            fill="none"
+            stroke-linecap="butt"
+            stroke-width="36"
+          />
+          <path
+            d="M58 236V104a40 40 0 0 1 40-40h124a40 40 0 0 1 40 40v132"
+            fill="none"
+            stroke="var(--card)"
+            stroke-linecap="butt"
+            stroke-width="32"
+          />
+          <path d="M40 104h36M98 46v36M222 46v36M244 104h36" fill="none" />
+          <path d="M31 236h54v12H31zM235 236h54v12h-54z" fill="var(--muted)" />
+          <g transform="translate(58 168) rotate(90)">
+            <path d="M-9-27h9v54h-9zM0-27h9v54H0z" fill="var(--card)" />
+            <path d="M-13-21h4v8h-4zM9-21h4v8H9zM-13 13h4v8h-4zM9 13h4v8H9z" fill="var(--muted)" />
+          </g>
+          <path
+            d="M134 42c8 0 10-8 18-8h16c8 0 10 8 18 8v44c-8 0-10 10-26 10s-18-10-26-10z"
+            fill="var(--muted)"
+          />
+          <g transform="translate(130 64)">
+            <path d="M-9-27h9v54h-9zM0-27h9v54H0z" fill="var(--card)" />
+            <path d="M-13-21h4v8h-4zM9-21h4v8H9zM-13 13h4v8h-4zM9 13h4v8H9z" fill="var(--muted)" />
+          </g>
+          <g transform="translate(190 64)">
+            <path d="M-9-27h9v54h-9zM0-27h9v54H0z" fill="var(--card)" />
+            <path d="M-13-21h4v8h-4zM9-21h4v8H9zM-13 13h4v8h-4zM9 13h4v8H9z" fill="var(--muted)" />
+          </g>
+          <g transform="translate(160 54) scale(.9)">
+            <path d="M-5-46h10v26H-5z" fill="var(--card)" />
+            <path d="M-12-22h24l5 13h-34z" fill="var(--muted)" />
+            <path d="M-21-9h42v9h-42z" fill="var(--card)" />
+            <path d="M-30-56h60a5 5 0 0 1 0 10h-60a5 5 0 0 1 0-10z" fill="var(--primary)" />
+            <path d="M-5-62H5v6H-5z" fill="var(--muted)" />
+          </g>
+          <circle cx="262" cy="152" r="23" fill="var(--card)" />
+          <circle cx="262" cy="152" r="16" fill="var(--muted)" />
+          <path d="M262 152l8-9" fill="none" stroke="var(--primary)" stroke-width="3.5" />
+          <path d="M262 152v.01" stroke-width="6" />
+          <g transform="translate(108 198)">
+            <path d="M0 0h76v50H0z" fill="var(--card)" />
+            <path d="M10 17h56M10 33h56" fill="none" />
+            <path d="M0 0h10v50H0zM66 0h10v50H66z" fill="var(--muted)" />
+            <path d="M5 8v.01M5 25v.01M5 42v.01M71 8v.01M71 25v.01M71 42v.01" stroke-width="3" />
+          </g>
+          <path d="M134 218h24v10h-24z" fill="var(--primary)" />
+          <g fill="var(--muted)">
+            <circle cx="204" cy="231" r="16" />
+            <circle cx="204" cy="231" r="11" fill="var(--card)" />
+          </g>
+          <g fill="var(--muted)">
+            <circle cx="146" cy="181" r="16" />
+            <circle cx="146" cy="181" r="11" fill="var(--card)" />
+          </g>
+        </svg>
+      </aside>
+    </div>
+  </body>
+</html>
