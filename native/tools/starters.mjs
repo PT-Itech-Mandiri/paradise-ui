@@ -16,6 +16,18 @@ for (const [i, id] of ["expo", "react-native"].entries()) {
   try {
     await p.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle" });
     await take("orders");
+    await seen("ten on a page", p.getByText("1–10 of 47 orders"));
+    await p.getByRole("button", { name: "Next page" }).tap();
+    await seen("page 2", p.getByText("11–20 of 47 orders"));
+    await take("page 2");
+    await p.screenshot({ path: `${OUT}/starter-pages-${id}.png` });
+    const list = p.getByRole("button", { name: /SO-/ });
+    await list.last().scrollIntoViewIfNeeded();
+    await p.getByRole("button", { name: "Page 5" }).tap();
+    await seen("last page", p.getByText("41–47 of 47 orders"));
+    console.log(id, "| at its top |", (await list.first().boundingBox()).y > 120);
+    await p.getByLabel("Search orders").first().fill("SO-10");
+    await seen("a search starts at page 1", p.getByText("1–10 of 43 orders"));
     await p.getByLabel("Search orders").first().fill("zzz");
     await seen("empty", p.getByText("No order fits"));
     await take("nothing fits");

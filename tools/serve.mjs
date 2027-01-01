@@ -22,7 +22,7 @@ export const serve = (port) =>
     const s = createServer(async (req, res) => {
       const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
       const at = path.startsWith("/ui/")
-        ? path.slice(4) || "index.html"
+        ? path.slice(4).replace(/(^|\/)$/, "$1index.html")
         : path.startsWith("/r/")
           ? path.slice(1)
           : null;

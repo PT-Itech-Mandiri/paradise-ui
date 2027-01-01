@@ -8,7 +8,6 @@ import { Empty } from "@/registry/paradise/ui/empty";
 import { Field, FieldItem, FieldLabel } from "@/registry/paradise/ui/field";
 import { Link } from "@/registry/paradise/ui/link";
 import { List, ListRow } from "@/registry/paradise/ui/list-row";
-import { Skeleton } from "@/registry/paradise/ui/skeleton";
 import { Switch } from "@/registry/paradise/ui/switch";
 import {
   Table,
@@ -50,24 +49,13 @@ function Untried() {
     </Alert>
   );
 }
-const HOME = `${import.meta.env.BASE_URL}native/index.html`;
+const HOME = `${import.meta.env.BASE_URL}native/`;
 /** The real parts for React Native, drawn by react-native-web in a frame. They follow the look at the top of this page. */
 function Preview({ id }: { id: string }) {
   const { look } = useLook();
   const [rtl, setRtl] = React.useState(false);
   // It starts in the look of now. After that it hears of every change by itself.
   const [first] = React.useState(look);
-  const [there, setThere] = React.useState<boolean | null>(null);
-  React.useEffect(() => {
-    let here = true;
-    void fetch(HOME, { method: "HEAD" }).then(
-      (r) => here && setThere(r.ok),
-      () => here && setThere(false),
-    );
-    return () => {
-      here = false;
-    };
-  }, []);
   const q = new URLSearchParams({
     part: id,
     style: first.style,
@@ -79,11 +67,7 @@ function Preview({ id }: { id: string }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="h-[600px] w-full max-w-[390px] overflow-hidden rounded-[min(var(--r-box),18px)] border border-edge bg-background">
-        {there === null ? (
-          <div className="p-5">
-            <Skeleton className="h-10 w-40" />
-          </div>
-        ) : there ? (
+        {import.meta.env.PROD ? (
           <iframe
             key={String(rtl)}
             title={`${PARTS[id]?.title} for React Native`}
@@ -91,7 +75,7 @@ function Preview({ id }: { id: string }) {
             className="block size-full border-0"
           />
         ) : (
-          <Empty title="No preview in this copy">Build it with: pnpm native</Empty>
+          <Empty title="No preview while you work on it">It comes with: pnpm build</Empty>
         )}
       </div>
       <Field>

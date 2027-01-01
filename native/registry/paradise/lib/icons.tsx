@@ -37,6 +37,7 @@ export const IconBox = drawn(
 );
 export const IconCheck = drawn("M5 12l5 5l10 -10");
 export const IconChevronDown = drawn("M6 9l6 6l6 -6");
+export const IconChevronLeft = drawn("M15 6l-6 6l6 6");
 export const IconChevronRight = drawn("M9 6l6 6l-6 6");
 export const IconChevronsRight = drawn("M7 7l5 5l-5 5M13 7l5 5l-5 5");
 export const IconCircleCheck = drawn("M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9 12l2 2l4 -4");

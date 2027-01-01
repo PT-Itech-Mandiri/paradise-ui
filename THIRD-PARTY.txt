@@ -1,6 +1,7 @@
 Paradise UI is built on the work of others. These are their notices. Their terms count for their
 parts, and ours in LICENSE for the rest. Apps that Paradise UI starts are made by the command of
-their framework, which brings its own terms along.
+their framework, which brings its own terms along. The previews of the phone parts have their own
+list beside them, in native/THIRD-PARTY.txt.
 
 ================================================================================
 @babel/runtime (MIT)  https://github.com/babel/babel
