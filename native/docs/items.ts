@@ -391,10 +391,11 @@ export const PARTS: Record<string, NativePart> = {
       ["total", "number", "", "How many there are on all pages"],
       ["size", "number", "", "How many on one page"],
       ["noun", "string", "rows", "What is counted, as more than one"],
+      ["onSizeChange, sizes", "function, number[]", "10, 25, 50", "A choice of how many on a page"],
     ],
     differs: [
       "Every number is 44 points to touch. A phone shows five places, a tablet seven, and a narrow column only the current page.",
-      "There is no choice of how many on a page.",
+      "The choice of how many on a page is left out on a narrow screen, as on the web.",
       "Go back to page 1 when the search or the filter changes, and scroll the list to its top when the page does.",
     ],
   },
@@ -1077,6 +1078,264 @@ export const PARTS: Record<string, NativePart> = {
     differs: [
       "A screen reader moves the area with its actions: hue in steps of ten, saturation too. The keys work in a browser.",
       "`style` instead of `className`.",
+    ],
+  },
+  table: {
+    title: "Table",
+    about: "Rows and columns with a head that stays and a box that scrolls.",
+    group: "data",
+    props: [
+      ["label", "string", "", "Read aloud"],
+      ["inset", "number", "card padding", "Room before the first and after the last column"],
+      ["stickFirst", "boolean", "false", "The first column stays while the rest scrolls sideways"],
+    ],
+    differs: [
+      "`TableRow` instead of `<tr>`, also in the head and the footer.",
+      "Columns take their width from the words in them. For a cell that holds something else, give `width`.",
+      "A table wider than the screen scrolls sideways. Give the table `style={{ maxHeight }}` to keep the head while it scrolls down.",
+      "On a phone a screen reader reads cell by cell, each text with the name of its column. It has no table commands.",
+      "`stickFirst` does not hold the column from right to left. Rows do not light up under a mouse.",
+    ],
+  },
+  "data-table": {
+    title: "Data table",
+    about: "Rows that sort, can be chosen, open and come in numbered pages.",
+    group: "data",
+    props: [
+      ["size", "number", "10", "Rows on a page"],
+      ["boxStyle", "ViewStyle", "", "Of the box that scrolls"],
+    ],
+    differs: [
+      "A column takes `width` where the web takes `className`.",
+      "The choice of rows on a page is left out on a narrow screen, as on the web.",
+      "Rows do not glide to their new place when sorted.",
+    ],
+  },
+  "description-list": {
+    title: "Description list",
+    about: "Facts with their names, in one to three columns.",
+    group: "data",
+    props: [["columns", "1 | 2 | 3", "1", "Beside each other where there is room"]],
+    differs: ["Each fact in words is read with its name in one go."],
+  },
+  stat: {
+    title: "Stat",
+    about: "One number that matters, with its change and whether that is good.",
+    group: "data",
+    differs: ["A new figure slides in as a whole, not digit by digit."],
+  },
+  timeline: {
+    title: "Timeline",
+    about: "What happened, on one line.",
+    group: "data",
+    differs: ["`title` given as words is drawn for you; anything else is drawn as it is."],
+  },
+  tree: {
+    title: "Tree",
+    about: "Folders in folders, by touch, keys or screen reader.",
+    group: "data",
+    differs: [
+      "A screen reader on a phone has actions to open and close a folder, and hears the level.",
+      "The keys work in a browser only.",
+    ],
+  },
+  chart: {
+    title: "Chart",
+    about: "Bars, lines, areas, a ring, ranked bars and a sparkline.",
+    group: "data",
+    differs: [
+      "`color` is `chart-1` to `chart-5` or a colour of the theme, not a CSS variable.",
+      "A finger on the chart, or a mouse over it, shows the numbers. They stay until another place is touched.",
+      "A screen reader hears the numbers as one sentence, not as a table.",
+      "The plot runs from left to right in every language.",
+      "Drawn with react-native-svg.",
+    ],
+  },
+  meter: {
+    title: "Meter",
+    about: "How full something is.",
+    group: "data",
+    differs: ["Without `valueText` it shows the share between `min` and `max` in percent."],
+  },
+  "filter-bar": {
+    title: "Filter bar",
+    about: "The filters that are on, a button to add one and one to clear them.",
+    group: "data",
+    differs: [
+      "`onPress` instead of `onClick`.",
+      "The menu opens at the button as a window over the app.",
+    ],
+  },
+  "column-chooser": {
+    title: "Column chooser",
+    about: "Which columns are shown, and in what order.",
+    group: "data",
+    differs: [
+      "A row is dragged by its grip only. A screen reader moves it with the actions Move up and Move down.",
+    ],
+  },
+  "editable-table": {
+    title: "Editable table",
+    about: "Cells changed where they stand, rows put in order, rows in groups.",
+    group: "data",
+    differs: [
+      "A phone has no escape key: leaving a cell keeps what is typed, unless it is not a number where one is needed.",
+      "A finger carries a row within the page that is shown. To another page it goes with the keys or a screen reader.",
+      "From right to left the first column does not stay while the rest scrolls sideways.",
+      "Rows do not glide to their new place.",
+    ],
+  },
+  carousel: {
+    title: "Carousel",
+    about: "Slides that snap into place, by swipe, drag, buttons, numbers or arrow keys.",
+    group: "data",
+    props: [
+      ["label", "string", "", "Read out as the name of the carousel"],
+      ["index, defaultIndex, onIndexChange", "number", "0", "The slide in view"],
+      ["loop", "boolean", "false", "From the last on to the first"],
+      ["autoplay", "number", "0", "Milliseconds on each slide"],
+      ["CarouselSlide size", "number", "1", "Part of the box it fills"],
+    ],
+    differs: [
+      "Slides are moved by a finger or the mouse, not scrolled, so the wheel and the trackpad do nothing. A slide takes `size` where the web takes a class. It waits under the mouse and with the focus inside only in a browser; with less movement asked for it does not move by itself. The highlight of the numbers does not glide.",
+    ],
+  },
+  gallery: {
+    title: "Gallery",
+    about: "Pictures and videos in a grid that open large.",
+    group: "data",
+    props: [
+      ["label, items", "string, MediaItem[]", "", "Its name, and src, alt, type, caption of each"],
+      ["size", "number", "", "Numbered pages of this many items"],
+      ["page, defaultPage, onPageChange", "number", "1", ""],
+      ["noun", "string", "items", "What the pages count"],
+    ],
+    differs: ["On a phone a video without a `poster` or `thumb` has a plain tile."],
+  },
+  lightbox: {
+    title: "Lightbox",
+    about: "One picture or video over the page, with zoom, pan, download and caption.",
+    group: "overlay",
+    props: [
+      ["items", "MediaItem[]", "", "src, alt, type, caption, poster, name"],
+      ["index, defaultIndex, onIndexChange", "number", "0", "Which one is shown"],
+      ["loop", "boolean", "false", "From the last on to the first"],
+      ["open, defaultOpen, onOpenChange", "boolean", "false", ""],
+    ],
+    differs: [
+      "A phone has no video player here: it shows the poster and opens the video in the player of the phone. Download opens the address on a phone, and is left out for a `data:` one. A double tap zooms where the web takes a double click. A screen reader goes on with the Previous and Next buttons.",
+    ],
+  },
+  "image-compare": {
+    title: "Image compare",
+    about: "Two pictures over each other, with a line to pull between them.",
+    group: "data",
+    props: [
+      ["before, after", "{ src, alt, label? }", "", "The two pictures"],
+      ["value, defaultValue, onValueChange", "number", "50", "How much of the first one shows"],
+      ["label", "string", "Compare the two pictures", ""],
+      ["disabled", "boolean", "false", ""],
+    ],
+    differs: [
+      "A screen reader moves the line in steps of 10. From right to left the first picture shows from the right.",
+    ],
+  },
+  "chat-bubble": {
+    title: "Chat bubble",
+    about: "One message, yours or theirs, and someone who is writing.",
+    group: "message",
+    props: [
+      ["mine", "boolean", "false", ""],
+      ["first", "boolean", "true", "Starts a run of the same person"],
+      ["state", "sent | read", "", ""],
+    ],
+    differs: [],
+  },
+  "chat-composer": {
+    title: "Chat composer",
+    about: "A box that grows, sends on Enter and holds attached files.",
+    group: "message",
+    props: [
+      ["onSend", "({ text, files }) => unknown", "", "A promise is waited for"],
+      ["value, defaultValue, onValueChange", "string", "", ""],
+      ["files, defaultFiles, onFilesChange", "Attachment[]", "", "name, uri, size, mimeType"],
+      ["accept", "string", "", "Kinds of files, by MIME type"],
+      ["attach", "boolean", "true", ""],
+      ["disabled", "boolean", "false", ""],
+    ],
+    differs: [
+      "A file is `{ name, uri, size, mimeType }` from the file picker of the phone, not a `File`. On a phone Return starts a line and the button sends; Enter sends only in a browser.",
+    ],
+  },
+  comment: {
+    title: "Comment",
+    about: "A remark under a piece of work, with replies inside it.",
+    group: "message",
+    props: [["replies", "ReactNode", "", ""]],
+    differs: [],
+  },
+  reactions: {
+    title: "Reactions",
+    about: "A key for each reaction with its count, and a small picker to add one.",
+    group: "message",
+    props: [
+      ["reactions, onReactionsChange", "Reaction[]", "", "emoji, count and mine of each"],
+      ["choices", "ReactionChoice[]", "REACTIONS", "What the picker offers"],
+      ["disabled", "boolean", "false", ""],
+    ],
+    differs: ["A count changes at once, without turning over."],
+  },
+  "notification-list": {
+    title: "Notification list",
+    about: "Notices by day, read or not, in numbered pages.",
+    group: "message",
+    props: [
+      ["items, onItemsChange", "Notice[]", "", "id, title, text, at, read and icon of each"],
+      ["onOpen", "(item) => void", "", "A line was pressed"],
+      ["size", "number", "10", "Lines on a page"],
+      ["now", "Date", "", "What counts as today"],
+      ["empty", "ReactNode", "", "When there is nothing"],
+    ],
+    differs: ["The days are named in English."],
+  },
+  "sortable-list": {
+    title: "Sortable list",
+    about: "Lines put in order by dragging, or with space and the arrows.",
+    group: "data",
+    props: [
+      ["items, onItemsChange", "Item[]", "", "The lines, and the lines in their new order"],
+      ["itemId, itemName", "(item) => string", "", "Which one it is, and what is read out"],
+      ["size", "number", "", "Numbered pages of this many lines"],
+      ["disabled", "boolean", "false", ""],
+    ],
+    differs: [
+      "A line is dragged by its grip only, also with a mouse. A line on the way shows where it will go, and the others move when it is let go. The page does not scroll along with it. A screen reader has Move up and Move down.",
+    ],
+  },
+  kanban: {
+    title: "Kanban board",
+    about: "Cards in columns, moved within and between them by mouse, finger or keys.",
+    group: "data",
+    props: [
+      ["columns, onColumnsChange", "KanbanColumn[]", "", "id, title, limit and cards of each"],
+      ["cardName", "(card) => string", "", "What is read out"],
+      ["empty", "ReactNode", "No cards", "In a column with nothing"],
+      ["disabled", "boolean", "false", ""],
+    ],
+    differs: [
+      "A card is dragged by its grip only. A line shows where it will go, and the board scrolls sideways along with it, but a column and the page do not scroll along. A screen reader has actions to move it up, down and to the next column.",
+    ],
+  },
+  bento: {
+    title: "Bento grid",
+    about: "Tiles of different sizes that follow the room they get, and can be rearranged.",
+    group: "layout",
+    props: [
+      ["items", "{ id, name, cols?, rows? }[]", "", "cols 1, 2 or 4; rows 1 or 2"],
+      ["onItemsChange", "(items, move) => void", "", "With it the tiles can be moved"],
+    ],
+    differs: [
+      "A tile is dragged by its grip only. A ring shows the place it will take, and the others move when it is let go. What is in a tile keeps its own height and does not stretch to fill it.",
     ],
   },
 };
