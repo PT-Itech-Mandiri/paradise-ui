@@ -32,6 +32,7 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     about: "A line to write in, with a picture in front and a state for what is wrong.",
     size: [376, 150],
     differs: [
+      "Tab puts the cursor before the text that is there. In a browser it chooses all of it.",
       "What is in it lives in an Entity<InputState>, not in a value and onChange.",
       "The label is only read aloud. Put your own words over the field to show them.",
     ],
