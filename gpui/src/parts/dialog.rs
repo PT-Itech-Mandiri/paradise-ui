@@ -146,7 +146,8 @@ impl RenderOnce for Dialog {
         let behind = open && index + 1 < stack.len();
         let dim = transition((key, "dim"), if behind { 1_f32 } else { 0. }, t.fast(), window, cx);
         if !at.should_render() {
-            return div().into_any_element();
+            // Out of the way, or it would take a gap between what stands beside it until it opens.
+            return div().absolute().into_any_element();
         }
         let leaving = at.phase == PresencePhase::Exiting;
         let way = |far: Pixels, progress: f32| if leaving { px(0.) } else { far * (1. - progress) };
@@ -198,6 +199,7 @@ impl RenderOnce for Dialog {
                         .flex()
                         .flex_col()
                         .min_h_0()
+                        .gap(px(16.))
                         .overflow_y_scroll()
                         .px(px(24.))
                         .py(px(8.))

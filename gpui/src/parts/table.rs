@@ -58,6 +58,7 @@ pub struct Table {
     label: SharedString,
     columns: Vec<Column>,
     cell: Cell,
+    top: bool,
     on_choose: Option<Choose>,
     on_sort: Option<Choose>,
 }
@@ -73,12 +74,18 @@ impl Table {
             label: label.into(),
             columns: vec![],
             cell: Rc::new(move |row, column, window, cx| cell(row, column, window, cx).into_any_element()),
+            top: false,
             on_choose: None,
             on_sort: None,
         }
     }
     pub fn column(mut self, column: Column) -> Self {
         self.columns.push(column);
+        self
+    }
+    /// It is the first thing in its card, so its head follows the round corners there. GPUI cuts off only in straight lines.
+    pub fn top(mut self) -> Self {
+        self.top = true;
         self
     }
     /// A press on a row, or Enter on it.
@@ -114,6 +121,35 @@ fn place(column: &Column, i: usize, count: usize, t: &Theme) -> Div {
             }
         })
 }
+/// GPUI cuts off only in straight lines, so what is drawn near the foot of a round card has to follow its corners itself.
+struct Foot {
+    /// The corners of the card, inside its line.
+    corner: Pixels,
+    /// How high the room for the rows is, and how far they are scrolled.
+    room: Pixels,
+    gone: Pixels,
+}
+impl Foot {
+    /// Of a row: how much of it is in sight, and how round it ends there.
+    fn ground(&self, top: Pixels, high: Pixels) -> (Pixels, Pixels) {
+        // Before the first picture nobody knows the room.
+        if self.room <= px(0.) {
+            return (high, px(0.));
+        }
+        let seen = (self.room - self.gone - top).clamp(px(0.), high);
+        (seen, (self.corner - (self.room - self.gone - top - seen)).max(px(0.)))
+    }
+    /// How far a line at this height has to keep from the sides, and nothing where it is out of sight.
+    fn line(&self, y: Pixels) -> Option<Pixels> {
+        let up = self.room - self.gone - y;
+        if self.room <= px(0.) || up >= self.corner {
+            return Some(px(0.));
+        }
+        let r = f32::from(self.corner);
+        let far = r - f32::from(up);
+        (up > px(0.)).then(|| px(r - (r * r - far * far).max(0.).sqrt()))
+    }
+}
 impl RenderOnce for Table {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = Theme::of(cx);
@@ -122,6 +158,8 @@ impl RenderOnce for Table {
         let (count, focus, scroll) = self.state.read(cx).parts();
         let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
         let wide = self.columns.len();
+        // As round as the card is on the inside of its line.
+        let high = if self.top { (s.r_box - s.bw_box.top).max(px(0.)) } else { px(0.) };
         let head = div()
             .id("head")
             .role(Role::Row)
@@ -129,6 +167,7 @@ impl RenderOnce for Table {
             .flex_none()
             .w_full()
             .h(m.h_row * 0.88)
+            .corners(&Corners { top_left: high, top_right: high, ..Corners::default() })
             .bg(s.th_bg)
             .border_b(s.row_line)
             .border_color(c.border)
@@ -143,11 +182,10 @@ impl RenderOnce for Table {
                 };
                 let then = self.on_sort.clone();
                 let (icon, colour) = match now {
-                    Some(Sort::Up) => (Icon::ChevronUp, c.foreground),
-                    Some(Sort::Down) => (Icon::ChevronDown, c.foreground),
-                    None => (Icon::Selector, c.muted_foreground),
+                    Some(Sort::Up) => (Icon::ChevronUp, s.th_ink),
+                    Some(Sort::Down) => (Icon::ChevronDown, s.th_ink),
+                    None => (Icon::Selector, s.th_ink.opacity(0.6)),
                 };
-                let over = c.foreground;
                 one.child(
                     div()
                         .id("sort")
@@ -163,7 +201,6 @@ impl RenderOnce for Table {
                         .gap(px(4.))
                         .rounded(px(3.))
                         .cursor_pointer()
-                        .hover(move |d| d.text_color(over))
                         .focus_visible(|d| d.bg(c.accent).text_color(c.accent_foreground))
                         .child(column.name.clone())
                         .child(icon.size(px(14.)).colour(colour))
@@ -178,9 +215,16 @@ impl RenderOnce for Table {
         let (keys, choose) = go_with_keys(&self.state, self.on_choose.clone());
         let pressed = self.on_choose.is_some();
         let (state, columns, cell) = (self.state.clone(), Rc::new(self.columns), self.cell);
+        let seen = scroll.clone();
         let rows = uniform_list("rows", count, move |range, window, cx| {
             let t = Theme::of(cx);
             let (at, chosen, focused) = state.read(cx).now(window);
+            let high = t.metrics.h_row;
+            let foot = {
+                let handle = &seen.0.borrow().base_handle;
+                let corner = (t.shape.r_box - t.shape.bw_box.top).max(px(0.));
+                Foot { corner, room: handle.bounds().size.height, gone: handle.offset().y }
+            };
             range
                 .map(|i| {
                     let (c, s) = (&t.colours, &t.shape);
@@ -194,8 +238,9 @@ impl RenderOnce for Table {
                         crate::colour::CLEAR
                     };
                     let (over, choose) = (c.accent, choose.clone());
-                    // The last row follows the corners of the card it is in: GPUI cuts off only in straight lines.
-                    let low = if last { (s.r_box - s.bw_box.top).max(px(0.)) } else { px(0.) };
+                    let top = high * i as f32;
+                    let (seen, round) = foot.ground(top, high);
+                    let corners = Corners { bottom_left: round, bottom_right: round, ..Corners::default() };
                     let cells: Vec<_> = columns
                         .iter()
                         .enumerate()
@@ -212,24 +257,38 @@ impl RenderOnce for Table {
                         .role(Role::Row)
                         .aria_row_index(i + 1)
                         .aria_selected(is)
+                        .group("row")
                         .relative()
                         .flex()
                         .w_full()
-                        .h(t.metrics.h_row)
-                        .corners(&Corners { bottom_left: low, bottom_right: low, ..Corners::default() })
-                        .bg(ground)
-                        .when(!last, |d| d.border_b_1().border_color(c.border))
-                        .hover(move |d| d.bg(over))
+                        .h(high)
+                        .child(
+                            div()
+                                .absolute()
+                                .top_0()
+                                .left_0()
+                                .right_0()
+                                .h(seen)
+                                .corners(&corners)
+                                .bg(ground)
+                                .group_hover("row", move |d| d.bg(over)),
+                        )
+                        .children(foot.line(top + high).filter(|_| !last).map(|far| {
+                            div().absolute().bottom_0().left(far).right(far).h(px(1.)).bg(c.border)
+                        }))
                         .when(pressed, |d| d.cursor_pointer().on_click(move |_, window, cx| choose(i, window, cx)))
                         .children(cells)
                         .when(focused && at == i, |d| {
                             d.child(
                                 div()
                                     .absolute()
-                                    .inset_0()
+                                    .top_0()
+                                    .left_0()
+                                    .right_0()
+                                    .h(seen)
                                     .border_2()
                                     .border_color(c.ring)
-                                    .corners(&Corners { bottom_left: low, bottom_right: low, ..Corners::default() }),
+                                    .corners(&corners),
                             )
                         })
                 })
@@ -264,5 +323,23 @@ impl RenderOnce for Table {
                     .child(rows)
                     .when(ringed && count == 0, |d| d.child(ring(&t, px(0.), px(-2.)))),
             )
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn a_row_follows_the_corner_of_its_card() {
+        // Five rows of 40 in a room of 190: the last one is cut off after 30.
+        let foot = Foot { corner: px(20.), room: px(190.), gone: px(0.) };
+        assert_eq!(foot.ground(px(0.), px(40.)), (px(40.), px(0.)));
+        assert_eq!(foot.ground(px(160.), px(40.)), (px(30.), px(20.)));
+        // Scrolled by 25 it ends 5 under the edge of the row before it, which has a part of the corner too.
+        let foot = Foot { gone: px(-25.), ..foot };
+        assert_eq!(foot.ground(px(160.), px(40.)), (px(40.), px(5.)));
+        assert_eq!(foot.ground(px(200.), px(40.)), (px(15.), px(20.)));
+        assert_eq!(foot.line(px(100.)), Some(px(0.)));
+        assert!(foot.line(px(210.)).is_some_and(|far| far > px(5.) && far < px(20.)));
+        assert_eq!(foot.line(px(240.)), None);
     }
 }

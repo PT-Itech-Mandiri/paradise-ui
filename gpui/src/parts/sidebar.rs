@@ -50,11 +50,12 @@ pub struct Sidebar {
     header: Option<AnyElement>,
     parts: Vec<Part>,
     footer: Option<AnyElement>,
+    fold: Option<Then>,
 }
 impl Sidebar {
     /// `label` is read aloud, such as "Pages".
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
-        Self { id: id.into(), label: label.into(), narrow: false, header: None, parts: vec![], footer: None }
+        Self { id: id.into(), label: label.into(), narrow: false, header: None, parts: vec![], footer: None, fold: None }
     }
     /// Folded to the pictures. You keep the value, so you can save it.
     pub fn narrow(mut self, narrow: bool) -> Self {
@@ -68,6 +69,11 @@ impl Sidebar {
     }
     pub fn footer(mut self, one: impl IntoElement) -> Self {
         self.footer = Some(one.into_any_element());
+        self
+    }
+    /// A line at the foot that folds it and opens it again. Turn your value for [`Sidebar::narrow`] round there.
+    pub fn on_fold(mut self, then: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.fold = Some(Rc::new(then));
         self
     }
     /// The name of the pages under it.
@@ -107,6 +113,11 @@ impl RenderOnce for Sidebar {
                 Part::Item(item) => draw(item, narrow, &t, window, cx),
             })
             .collect();
+        let fold = self.fold.map(|then| {
+            let words = if narrow { "Open the menu" } else { "Fold the menu" };
+            let one = SidebarItem { then: Some(then), ..SidebarItem::new((self.id.clone(), "fold"), words, Icon::Sidebar) };
+            div().flex_none().pt(px(12.)).child(draw(one, narrow, &t, window, cx))
+        });
         div()
             .id(self.id)
             .role(Role::Navigation)
@@ -147,6 +158,7 @@ impl RenderOnce for Sidebar {
                     .children(parts),
             )
             .children(self.footer.map(|one| div().flex_none().pt(px(12.)).child(one)))
+            .children(fold)
     }
 }
 fn draw(item: SidebarItem, narrow: bool, t: &Theme, window: &mut Window, cx: &mut App) -> AnyElement {
@@ -170,6 +182,8 @@ fn draw(item: SidebarItem, narrow: bool, t: &Theme, window: &mut Window, cx: &mu
         .h(m.h_item)
         .rounded(corner)
         .text_size(m.fs_control)
+        // A button has lines without room, and the words are cut where their line ends.
+        .line_height(m.fs_control * 1.4)
         .font_weight(if item.active { FontWeight::BOLD } else { FontWeight::MEDIUM })
         .text_color(ink)
         .whitespace_nowrap()

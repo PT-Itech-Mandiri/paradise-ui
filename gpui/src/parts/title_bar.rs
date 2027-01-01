@@ -26,10 +26,16 @@ pub fn own_title_bar(options: WindowOptions) -> WindowOptions {
 pub struct TitleBar {
     title: SharedString,
     children: Vec<AnyElement>,
+    buttons: Option<bool>,
 }
 impl TitleBar {
     pub fn new(title: impl Into<SharedString>) -> Self {
-        Self { title: title.into(), children: vec![] }
+        Self { title: title.into(), children: vec![], buttons: None }
+    }
+    /// Shows the buttons of the window or leaves them out, whatever the system says. On a Mac they are always its own.
+    pub fn buttons(mut self, shown: bool) -> Self {
+        self.buttons = Some(shown);
+        self
     }
 }
 /// Buttons or tabs before the ones of the window.
@@ -48,7 +54,8 @@ impl RenderOnce for TitleBar {
         if window.is_fullscreen() {
             return div().into_any_element();
         }
-        let ours = WINDOWS || matches!(window.window_decorations(), Decorations::Client { .. });
+        let ours =
+            self.buttons.unwrap_or_else(|| WINDOWS || matches!(window.window_decorations(), Decorations::Client { .. }));
         // The window starts to move with the first movement, not with the press, or a second press would never come.
         let held = window.use_keyed_state("title-bar", cx, |_, _| Rc::new(Cell::new(false))).read(cx).clone();
         let (down, up, go) = (held.clone(), held.clone(), held);

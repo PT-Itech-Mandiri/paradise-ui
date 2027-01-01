@@ -328,7 +328,9 @@ impl Render for More {
 struct Hint;
 impl Render for Hint {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        Tooltip::new("copy-tip", "Copy the number", IconButton::new("copy", Icon::Copy, "Copy the number")).keys("Ctrl+C")
+        div()
+            .pl(px(66.))
+            .child(Tooltip::new("copy-tip", "Copy the number", IconButton::new("copy", Icon::Copy, "Copy the number")).keys("Ctrl+C"))
     }
 }
 // end
@@ -408,6 +410,7 @@ impl Render for Orders {
                 _ => Badge::new("Sent").dot().variant(BadgeVariant::Success).into_any_element(),
             }
         })
+        .top()
         .column(Column::new("Order").width(px(140.)).sort(way))
         .column(Column::new("Customer"))
         .column(Column::new("Tons").width(px(90.)).end())
@@ -477,6 +480,7 @@ struct Frame {
 }
 impl Render for Frame {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let fold = cx.entity();
         let item = |id: &'static str, name: &'static str, icon: Icon| {
             let this = cx.entity();
             SidebarItem::new(id, name, icon).active(self.page == id).on_click(move |_, cx| {
@@ -495,16 +499,17 @@ impl Render for Frame {
                 .item(item("calendar", "Calendar", Icon::Calendar))
                 .group("Office")
                 .item(item("settings", "Settings", Icon::Settings))
-                .footer(
-                    IconButton::new("fold", Icon::Sidebar, "Fold the menu").on_click(cx.listener(|this, _, _, cx| {
+                .on_fold(move |_, cx| {
+                    fold.update(cx, |this, cx| {
                         this.narrow = !this.narrow;
                         cx.notify();
-                    })),
-                ),
+                    })
+                }),
         )
     }
 }
 // end
+#[allow(dead_code)]
 // part: title-bar
 struct WithBar;
 impl Render for WithBar {
@@ -521,6 +526,19 @@ impl Render for WithBar {
 // ui::open(ui::own_title_bar(WindowOptions::default()), cx, |_, cx| cx.new(|_| WithBar)).detach_and_log_err(cx);
 // end
 
+/// The same with the buttons it has in a window: without a screen no system is there to ask for them.
+struct BarInWindow;
+impl Render for BarInWindow {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let search = IconButton::new("search", Icon::Search, "Search").size(ButtonSize::Small);
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .child(TitleBar::new("Orders").buttons(true).child(search))
+            .child(div().p(px(24.)).child("The page"))
+    }
+}
 /// Something in the middle of a window, as on a page.
 struct Middle<V>(Entity<V>);
 impl<V: Render> Render for Middle<V> {
@@ -647,8 +665,8 @@ fn main() {
     let more = m.part("work-menu-letter", (320., 330.), |_, cx| cx.new(|_| More { due: true, last: "".into() }), |s| s.keys("tab enter up enter"));
     is("up goes round to the last", m.cx.update(|cx| more.read(cx).last.to_string()), "delete".into());
 
-    m.part("tooltip", (260., 130.), |_, cx| cx.new(|_| Hint), |s| {
-        s.over(48., 48.);
+    m.part("tooltip", (230., 130.), |_, cx| cx.new(|_| Hint), |s| {
+        s.over(114., 48.);
         s.settle(14);
     });
     let list = m.part("list", (436., 246.), |_, cx| cx.new(Customers::new), |s| {
@@ -677,8 +695,10 @@ fn main() {
     });
     let frame = m.part("sidebar", (300., 386.), |_, cx| cx.new(|_| Frame { page: "orders".into(), narrow: false }), NOTHING);
     is("the sidebar is wide", m.cx.update(|cx| frame.read(cx).narrow), false);
+    let frame = m.part("work-sidebar-fold", (300., 386.), |_, cx| cx.new(|_| Frame { page: "orders".into(), narrow: false }), |s| s.press(100., 328.));
+    is("a press at the foot folds it", m.cx.update(|cx| frame.read(cx).narrow), true);
     m.part("sidebar-narrow", (300., 386.), |_, cx| cx.new(|_| Frame { page: "orders".into(), narrow: true }), NOTHING);
-    m.part("title-bar", (560., 150.), |_, cx| cx.new(|_| WithBar), NOTHING);
+    m.part("title-bar", (560., 150.), |_, cx| cx.new(|_| BarInWindow), NOTHING);
     println!("all parts drawn");
     assert_eq!(WRONG.load(std::sync::atomic::Ordering::Relaxed), 0, "wrong");
 }

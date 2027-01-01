@@ -99,13 +99,9 @@ impl OrdersPage {
                 .gap(px(6.))
                 .child(div().font_weight(FontWeight::SEMIBOLD).child(label))
                 .child(field.label(label).invalid(wrong.is_some()))
-                .child(
-                    div()
-                        .h(t.metrics.fs_small * 1.5)
-                        .text_size(t.metrics.fs_small)
-                        .text_color(t.colours.destructive)
-                        .children(wrong),
-                )
+                .children(wrong.map(|wrong| {
+                    div().text_size(t.metrics.fs_small).text_color(t.colours.destructive).child(wrong)
+                }))
         };
         let (this, new) = (cx.entity(), self.new.clone());
         Dialog::new(&self.new, "New order")

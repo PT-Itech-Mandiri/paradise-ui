@@ -51,7 +51,7 @@ impl ListState {
     }
     /// The line of the keys, the chosen one, and whether the keys are here.
     pub(super) fn now(&self, window: &Window) -> (usize, Option<usize>, bool) {
-        (self.at, self.chosen, self.focus.is_focused(window))
+        (self.at, self.chosen, self.focus.is_focused(window) && window.last_input_was_keyboard())
     }
     fn go(&mut self, line: usize, cx: &mut Context<Self>) {
         self.at = line.min(self.count.saturating_sub(1));

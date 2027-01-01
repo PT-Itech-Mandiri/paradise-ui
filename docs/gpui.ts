@@ -102,7 +102,7 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
   tooltip: {
     title: "Tooltip",
     about: "The name of a button that has only a picture.",
-    size: [260, 130],
+    size: [230, 130],
     differs: [],
   },
   tabs: {
@@ -123,6 +123,7 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     size: [676, 336],
     differs: [
       "Sorting is yours: it tells you which head was pressed.",
+      "At the top of a card it needs `.top()`, because GPUI does not cut at round corners.",
       "Columns cannot be moved, widened or hidden, and there are no ticks in front of the rows.",
     ],
     web: "data-table",
