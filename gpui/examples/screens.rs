@@ -21,6 +21,8 @@ mod settings;
 mod shots;
 #[path = "screens/sign_in.rs"]
 mod sign_in;
+#[path = "screens/workspace.rs"]
+mod workspace;
 
 use app_shell::Navigator;
 use gpui::prelude::*;
@@ -42,6 +44,7 @@ const SCREENS: &[Screen] = &[
     ("quotation", (1280., 1900.), |w, cx| view(w, cx, quotation::Quotation::new)),
     ("settings", (1280., 900.), |w, cx| view(w, cx, settings::Settings::new)),
     ("sign-in", (1280., 800.), |w, cx| view(w, cx, sign_in::SignIn::new)),
+    ("workspace", (1280., 1500.), |w, cx| view(w, cx, workspace::Workspace::new)),
     ("library", (1280., 1900.), |w, cx| view(w, cx, library::Library::new)),
 ];
 

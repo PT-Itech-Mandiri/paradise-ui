@@ -66,11 +66,12 @@ pub struct AppShell {
     crumbs: Vec<(SharedString, Option<&'static str>)>,
     fill: bool,
     account: Option<AnyElement>,
+    floor: Vec<AnyElement>,
     children: Vec<AnyElement>,
 }
 impl AppShell {
     pub fn new(shell: &Entity<Shell>, page: &'static str) -> Self {
-        Self { shell: shell.clone(), page, crumbs: vec![], fill: false, account: None, children: vec![] }
+        Self { shell: shell.clone(), page, crumbs: vec![], fill: false, account: None, floor: vec![], children: vec![] }
     }
     /// One step of the way to this page. With a page to go to it is a link.
     pub fn crumb(mut self, words: impl Into<SharedString>, to: Option<&'static str>) -> Self {
@@ -83,9 +84,13 @@ impl AppShell {
         self
     }
     /// Your own account button in place of the one here.
-    #[allow(dead_code)]
     pub fn account(mut self, one: impl IntoElement) -> Self {
         self.account = Some(one.into_any_element());
+        self
+    }
+    /// What stays at the foot of the window while the page scrolls: a save bar or a bar of sections.
+    pub fn floor(mut self, one: impl IntoElement) -> Self {
+        self.floor.push(one.into_any_element());
         self
     }
 }
@@ -232,7 +237,7 @@ impl RenderOnce for AppShell {
                 }
             })
             .child(side)
-            .child(col(0.).flex_1().min_w_0().min_h_0().child(bar).child(body))
+            .child(col(0.).flex_1().min_w_0().min_h_0().child(bar).child(body).children(self.floor))
             .child(Command::new(&find, &query).group("Pages", pages).group("Actions", actions))
     }
 }
