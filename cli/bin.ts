@@ -356,7 +356,10 @@ async function main() {
       });
       if (command === "init") await starter.setup?.(c);
       else if (starter.add) await starter.add(c, rest);
-      else throw new Stop(`Parts cannot be added one by one with ${known.name}. ${known.added}`);
+      else
+        throw new Stop(
+          `With ${known.name} every part is already in the project, so there is nothing to add.`,
+        );
       const p = {
         root: at,
         has: (f: string) => existsSync(join(at, f)),
