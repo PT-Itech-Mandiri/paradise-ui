@@ -1,0 +1,62 @@
+<div
+  style="display: flex; flex-direction: column; align-items: center; gap: 2rem; padding-top: 5rem"
+>
+  <nav
+    class="pd-dock"
+    id="places"
+    aria-label="Places"
+    style="--size: 46px; --most: 1.55"
+    data-most="1.55"
+  >
+    <ul>
+      <li data-id="Home">
+        <button class="pd-dock-item" type="button" aria-current="page">
+          <span class="pd-icon" data-icon="home" aria-hidden="true"></span
+          ><span class="pd-dock-word">Home</span>
+        </button>
+      </li>
+      <li data-id="Notes">
+        <button class="pd-dock-item" type="button">
+          <span class="pd-icon" data-icon="notes" aria-hidden="true"></span
+          ><span class="pd-dock-word">Notes</span>
+        </button>
+      </li>
+      <li data-id="Plans">
+        <button class="pd-dock-item" type="button">
+          <span class="pd-icon" data-icon="calendar" aria-hidden="true"></span
+          ><span class="pd-dock-word">Plans</span>
+        </button>
+      </li>
+      <li data-id="Books">
+        <button class="pd-dock-item" type="button">
+          <span class="pd-icon" data-icon="books" aria-hidden="true"></span
+          ><span class="pd-dock-word">Books</span>
+        </button>
+      </li>
+      <li data-id="Map">
+        <button class="pd-dock-item" type="button">
+          <span class="pd-icon" data-icon="map-2" aria-hidden="true"></span
+          ><span class="pd-dock-word">Map</span>
+        </button>
+      </li>
+      <li data-id="Music">
+        <button class="pd-dock-item" type="button">
+          <span class="pd-icon" data-icon="music" aria-hidden="true"></span
+          ><span class="pd-dock-word">Music</span>
+        </button>
+      </li>
+      <li data-id="Camera">
+        <button class="pd-dock-item" type="button">
+          <span class="pd-icon" data-icon="camera" aria-hidden="true"></span
+          ><span class="pd-dock-word">Camera</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</div>
+<p style="text-align: center">You are at <span id="at">Home</span></p>
+<script>
+  document.getElementById("places").addEventListener("pd:change", (e) => {
+    document.getElementById("at").textContent = e.detail.id;
+  });
+</script>

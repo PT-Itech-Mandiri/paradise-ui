@@ -1,0 +1,66 @@
+<button type="button" class="pd-button" commandfor="bay" command="show-modal">
+  Open bay shutter
+</button>
+<dialog
+  class="pd-shutter"
+  closedby="any"
+  id="bay"
+  aria-labelledby="bay-title"
+  aria-describedby="bay-text"
+  data-hood="navy"
+>
+  <div class="pd-shutter-hood">
+    <span
+      ><span class="pd-shutter-bolt" aria-hidden="true"></span
+      ><span class="pd-shutter-bay">BAY 04</span></span
+    >
+    <span>
+      <span class="pd-shutter-caution" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="pd-shutter-x"
+        aria-label="Close shutter"
+        commandfor="bay"
+        command="close"
+      >
+        <span class="pd-icon" data-icon="x" aria-hidden="true"></span>
+      </button>
+      <span class="pd-shutter-bolt" aria-hidden="true"></span>
+    </span>
+  </div>
+  <div class="pd-shutter-clip">
+    <div class="pd-shutter-roll">
+      <div class="pd-shutter-door">
+        <div class="pd-shutter-slats" aria-hidden="true"></div>
+        <div class="pd-shutter-scroll">
+          <div class="pd-shutter-header">
+            <h2 id="bay-title">Dispatch gate clearance</h2>
+            <p id="bay-text">
+              Confirm that the mill certificate and packing list are strapped to bundle 14 before
+              lifting the shutter.
+            </p>
+          </div>
+          <div class="pd-shutter-body">
+            <p>The truck is parked at the west bay with 18 seamless joints loaded.</p>
+          </div>
+          <div class="pd-shutter-footer">
+            <button
+              type="button"
+              class="pd-button"
+              data-size="sm"
+              data-variant="outline"
+              commandfor="bay"
+              command="close"
+            >
+              Hold
+            </button>
+            <button type="button" class="pd-button" data-size="sm" commandfor="bay" command="close">
+              Clear bay
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="pd-shutter-rail" aria-hidden="true"></div>
+    </div>
+  </div>
+</dialog>

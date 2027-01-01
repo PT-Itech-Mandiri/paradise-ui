@@ -1,0 +1,1773 @@
+/* ---- Scenes: list rows, glyphs, a drawn tick, a dock, a bin, drawers, a shutter, full page stories, a book and packs. */
+/* @icons books camera map-2 music notes arrow-back-up player-pause player-play */
+
+/* ---- Drawn tick: a mask moves over the tick, so it costs nothing to run. data-on draws it. */
+.pd-drawn-tick {
+  position: relative;
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  overflow: hidden;
+  > span {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    translate: -100% 0;
+    > svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      translate: 100% 0;
+    }
+  }
+  > span,
+  > span > svg {
+    transition: translate var(--m-fast) ease-out;
+  }
+  &[data-on] > span,
+  &[data-on] > span > svg {
+    translate: 0 0;
+    transition: translate var(--m-box) cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-drawn-tick > span,
+  .pd-drawn-tick > span > svg {
+    transition: none !important;
+  }
+}
+
+/* ---- Glyph: one of our own drawings, outlined, or filled with data-filled. */
+.pd-glyph {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  > path {
+    fill-rule: evenodd;
+  }
+  &[data-filled] {
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
+/* ---- List rows */
+.pd-list {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  > li + li {
+    border-top: var(--row-line) solid var(--border);
+  }
+}
+.pd-list-row {
+  position: relative;
+  display: flex;
+  min-height: var(--h-row);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: max(6px, calc(var(--pad-cell) * 0.6)) var(--box-x);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  @media (pointer: coarse) {
+    min-height: max(var(--h-row), 2.75rem);
+  }
+  &:is(a, button) {
+    cursor: pointer;
+    outline: none;
+    transition: background-color var(--m-fast);
+    &:hover,
+    &:active {
+      background: var(--accent);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+  }
+  &:disabled,
+  &[data-disabled],
+  &:has(input:disabled) {
+    opacity: 0.5;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    background: transparent;
+  }
+}
+.pd-list-row-lead {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  > :is(svg, .pd-icon) {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+.pd-list-row-words {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  > :is(b, label) {
+    font-size: calc(var(--fs-control) + 1px);
+    font-weight: 600;
+    line-height: 1.375;
+  }
+  > small {
+    font-size: var(--fs-small);
+    color: var(--muted-foreground);
+  }
+  /* The label lies over the whole row, so a press beside the words counts too. */
+  > label {
+    cursor: pointer;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
+.pd-list-row-trail {
+  flex-shrink: 0;
+  font-size: var(--fs-small);
+  color: var(--muted-foreground);
+}
+.pd-list-row > .pd-list-row-chevron {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  [dir="rtl"] & {
+    scale: -1 1;
+  }
+}
+.pd-list-row[data-control] > :is(input, .pd-switch) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Dock: a bar of icons that grow under the pointer. */
+.pd-dock {
+  --size: 46px;
+  --most: 1.55;
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  isolation: isolate;
+  padding: 6px 8px;
+  user-select: none;
+  > ul {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  > ul > li {
+    display: flex;
+    min-width: 0;
+    justify-content: center;
+    width: calc(var(--size) + 8px);
+  }
+}
+.pd-dock-bar,
+.pd-dock:not([data-ready]) {
+  border: max(1px, var(--bw-pop)) solid var(--edge);
+  background: var(--popover);
+}
+.pd-dock:not([data-ready]) {
+  border-radius: min(var(--r-box), 20px);
+}
+/* Drawn in three parts, so that it gets wider without its corners being pulled out of shape. */
+.pd-dock-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  &[data-end="left"] {
+    left: 0;
+    width: 22px;
+    border-right-width: 0;
+    border-radius: min(var(--r-box), 20px) 0 0 min(var(--r-box), 20px);
+  }
+  &[data-end="middle"] {
+    left: 18px;
+    right: 18px;
+    border-inline-width: 0;
+    border-radius: 1px;
+    transform-origin: left;
+  }
+  &[data-end="right"] {
+    right: 0;
+    width: 22px;
+    border-left-width: 0;
+    border-radius: 0 min(var(--r-box), 20px) min(var(--r-box), 20px) 0;
+  }
+  &[data-end="flat"] {
+    display: none;
+    inset-inline: 0;
+    border-radius: min(var(--r-box), 20px);
+  }
+}
+.pd-dock-item {
+  position: relative;
+  display: flex;
+  width: var(--size);
+  height: var(--size);
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: min(var(--r-control), 12px);
+  background: var(--muted);
+  color: var(--foreground);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transform-origin: bottom;
+  will-change: transform;
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  &[aria-current] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  > :is(svg, .pd-icon) {
+    width: 52%;
+    height: 52%;
+  }
+}
+.pd-dock-word {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  padding: 2px 0.5rem;
+  border-radius: var(--r-tag);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  scale: calc(1 / var(--most));
+  transition: opacity var(--m-fast);
+  .pd-dock-item:is(:hover, :focus-visible) > & {
+    opacity: 1;
+  }
+}
+@media (pointer: coarse) {
+  .pd-dock > ul {
+    width: 100%;
+  }
+  .pd-dock > ul > li {
+    flex: 1;
+  }
+  .pd-dock-bar[data-end]:not([data-end="flat"]) {
+    display: none;
+  }
+  .pd-dock-bar[data-end="flat"] {
+    display: block;
+  }
+  .pd-dock-item {
+    background: transparent;
+    > :is(svg, .pd-icon) {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+    &[aria-current] {
+      background: transparent;
+      color: var(--primary);
+    }
+  }
+  .pd-dock-word {
+    position: static;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0;
+    background: transparent;
+    color: currentColor;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ---- Drawer stack: drawers on rails. Without the script every drawer stands open under its front. */
+.pd-drawers {
+  width: 100%;
+  max-width: 28rem;
+  box-sizing: border-box;
+  padding: 0.625rem;
+  border-radius: max(4px, min(var(--r-control) * 1.2, 14px));
+}
+.pd-drawers-slot {
+  position: relative;
+  padding: 4px 4px 0;
+  border-radius: max(3px, min(var(--r-control) * 0.8, 9px));
+}
+.pd-drawer-one {
+  position: relative;
+  padding-bottom: 4px;
+  > h3 {
+    position: relative;
+    margin: 0;
+  }
+}
+.pd-drawer-front {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 53px;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: max(3px, min(var(--r-control) * 0.8, 8px));
+  background: var(--body);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--body) 92%, white),
+    inset 0 -3px 0 var(--body-dim),
+    0 2px 3px rgb(0 0 0 / 0.28);
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  cursor: grab;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  &:active {
+    cursor: grabbing;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+/* A card in a frame, as on an archive */
+.pd-drawer-card {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.25rem 0.625rem;
+  border-radius: 3px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 2px #7b8089,
+    inset 0 1px 2px rgb(0 0 0 / 0.25);
+  color: var(--card-foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-drawer-note {
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground) 75%, transparent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-drawer-grip {
+  width: 4rem;
+  height: 15px;
+  flex-shrink: 0;
+  margin-left: auto;
+  border-radius: 3px 3px 9px 9px;
+  background: #5d626a;
+  box-shadow:
+    inset 0 -4px 0 #42464d,
+    0 3px 4px rgb(0 0 0 / 0.3);
+}
+.pd-drawer-run {
+  margin: 0 6px;
+}
+.pd-drawer-tray {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: 0.625rem 0.5rem 0.5rem;
+  border-radius: 0 0 8px 8px;
+}
+.pd-drawer-inside {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 0.875rem;
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--card-foreground);
+  font-size: 0.875rem;
+  > * {
+    margin: 0;
+  }
+}
+/* With the script the cabinet is as high as it will ever get, and the drawers lie on each other. */
+.pd-drawers[data-ready] {
+  .pd-drawers-slot {
+    overflow: hidden;
+    height: calc(var(--count) * 56px + var(--room) + 4px);
+    padding: 0;
+  }
+  .pd-drawers-box {
+    position: absolute;
+    inset: 4px 4px 0;
+  }
+  .pd-drawer-one {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--at) * 56px);
+    z-index: calc(20 - var(--at));
+    padding: 0;
+  }
+  .pd-drawer-run {
+    position: absolute;
+    inset-inline: 6px;
+    top: 50px;
+    overflow: hidden;
+    height: calc(var(--room) + 4px);
+    margin: 0;
+  }
+  .pd-drawer-tray {
+    height: 100%;
+    will-change: transform;
+  }
+}
+
+/* ---- Shutter dialog: a dialog as the rolling door of a warehouse. data-hood: navy, red, yellow or steel. */
+.pd-shutter {
+  --hood: #22426f;
+  --hood-shade: #182d52;
+  --hood-ink: #fff;
+  position: fixed;
+  inset: 0;
+  flex-direction: column;
+  width: calc(100% - 2rem);
+  max-width: 32rem;
+  height: fit-content;
+  max-height: calc(100dvh - 2.5rem);
+  box-sizing: border-box;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  outline: none;
+  opacity: 0;
+  transition: var(--m-out) var(--ease) calc(var(--m-out) * 0.8 * var(--m-stay));
+  transition-property: opacity, display, overlay;
+  transition-behavior: allow-discrete;
+  &[data-hood="red"] {
+    --hood: #dc1920;
+    --hood-shade: #9b1533;
+  }
+  &[data-hood="yellow"] {
+    --hood: #f5c400;
+    --hood-shade: #bd8f10;
+    --hood-ink: #15181e;
+  }
+  &[data-hood="steel"] {
+    --hood: #8d939d;
+    --hood-shade: #6c6a80;
+  }
+  &::backdrop {
+    background: rgb(20 18 30 / 0.5);
+    opacity: 0;
+    transition: var(--m-out) var(--ease-glide);
+    transition-property: opacity, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+  &[open] {
+    display: flex;
+    opacity: 1;
+    transition-delay: 0s;
+    &::backdrop {
+      opacity: 1;
+      transition-duration: var(--m-box);
+    }
+  }
+  &:not([open]) {
+    pointer-events: none;
+  }
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}
+html:has(.pd-shutter:modal) {
+  overflow: hidden;
+}
+.pd-shutter-hood {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 16px 16px 0 0;
+  background: var(--hood);
+  box-shadow:
+    inset 0 -4px 0 var(--hood-shade),
+    0 6px 0 rgb(44 30 82 / 0.22);
+  color: var(--hood-ink);
+  > span {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+}
+.pd-shutter-bolt {
+  display: inline-flex;
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #aeb2ba;
+  box-shadow: 0 1px 0 rgb(20 16 38 / 0.4);
+  &::after {
+    content: "";
+    width: 0.5rem;
+    height: 1.5px;
+    rotate: -45deg;
+    background: #6d6a86;
+  }
+}
+.pd-shutter-bay {
+  padding: 2px 0.5rem;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.2);
+  font-family: var(--font-geist-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pd-shutter-caution {
+  display: none;
+  width: 3.5rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: repeating-linear-gradient(-45deg, #f5c400 0 6px, #15181e 6px 12px);
+  @media (width >= 40rem) {
+    display: block;
+  }
+}
+.pd-shutter-x {
+  position: relative;
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.2);
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--m-fast) var(--ease),
+    scale var(--m-fast) var(--ease);
+  &:hover {
+    background: rgb(0 0 0 / 0.35);
+  }
+  &:active {
+    scale: 0.9;
+  }
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  > .pd-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+/* What is above the edge of the hood is still rolled up in it. The clip leaves room for the shadow. */
+.pd-shutter-clip {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  clip-path: inset(0 -3rem -4rem);
+}
+.pd-shutter-roll {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  translate: 0 calc(-1 * var(--m-away));
+  transition: translate calc(var(--m-out) * 1.5) var(--ease-glide);
+  .pd-shutter[open] & {
+    translate: 0 0;
+    transition-duration: calc(var(--m-box) * 1.25);
+  }
+  @starting-style {
+    .pd-shutter[open] & {
+      translate: 0 calc(-1 * var(--m-away));
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-shutter-roll {
+    translate: 0 0 !important;
+    transition: none !important;
+  }
+}
+.pd-shutter-door {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  margin: 0 0.5rem;
+  overflow: hidden;
+  border-inline: 6px solid #8b909a;
+  background: #fbf6ec;
+  box-shadow: 0 14px 34px rgb(28 20 56 / 0.3);
+  color: #15181e;
+  .dark & {
+    border-color: #4b5160;
+    background: #222834;
+    color: #f7f3ea;
+  }
+  .pd-shutter-door-text {
+    color: var(--muted-foreground);
+  }
+}
+.pd-shutter-slats {
+  height: 1.25rem;
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-bottom: 2px solid #c7c0b2;
+  background: repeating-linear-gradient(180deg, transparent 0 4px, rgb(44 30 82 / 0.14) 4px 6px)
+    #e7e1d4;
+  .dark & {
+    border-color: #343b49;
+    background-color: #2c3342;
+  }
+}
+.pd-shutter-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pd-shutter-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem 1.5rem 0.5rem;
+  > h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+  > p {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.625;
+  }
+}
+.pd-shutter-body {
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  > p {
+    margin: 0;
+  }
+}
+.pd-shutter-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.625rem;
+  padding: 0.75rem 1.5rem 1.25rem;
+  @media (width >= 40rem) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+/* The heavy rail at its foot, with the handle. */
+.pd-shutter-rail {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0.25rem;
+  border-radius: 0 0 12px 12px;
+  background: #9aa0a8;
+  box-shadow:
+    inset 0 -4px 0 #76748b,
+    0 6px 14px rgb(44 30 82 / 0.25);
+  &::after {
+    content: "";
+    width: 4rem;
+    height: 0.625rem;
+    border-radius: 999px;
+    background: #3a3452;
+  }
+}
+
+/* ---- Story player: full pages that follow each other. The script adds the bars and the buttons. */
+.pd-stories {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: #f4f1ea;
+  outline: none;
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition: var(--m-box) var(--ease);
+  transition-property: opacity, translate, display, overlay;
+  transition-behavior: allow-discrete;
+  @media (width >= 40rem) {
+    padding: 1.5rem;
+  }
+  &::backdrop {
+    background: #14121e;
+    opacity: 0;
+    transition: var(--m-box);
+    transition-property: opacity, display, overlay;
+    transition-behavior: allow-discrete;
+    @media (width >= 40rem) {
+      background: rgb(20 18 30 / 0.9);
+    }
+  }
+  &[open] {
+    display: flex;
+    opacity: 1;
+    translate: 0 0;
+    &::backdrop {
+      opacity: 1;
+    }
+  }
+  &:not([open]) {
+    pointer-events: none;
+  }
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      translate: 0 1.5rem;
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+  .pd-button {
+    --_ink: #f4f1ea;
+    --_over: rgb(244 241 234 / 0.14);
+    color: #f4f1ea;
+    &:hover {
+      background: rgb(244 241 234 / 0.14);
+    }
+    &:focus-visible {
+      outline-color: #f4f1ea;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-stories,
+  .pd-stories::backdrop,
+  .pd-stories .pd-story {
+    transition: none !important;
+  }
+}
+html:has(.pd-stories:modal) {
+  overflow: hidden;
+}
+/* Without the script the pages stand under each other. */
+.pd-stories:not([data-ready])[open] {
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow-y: auto;
+  > .pd-story {
+    width: min(100%, 24rem);
+    flex-shrink: 0;
+    aspect-ratio: 9 / 16;
+  }
+}
+.pd-stories-side {
+  flex-shrink: 0;
+  @media (width < 40rem) {
+    display: none !important;
+  }
+}
+.pd-stories-column {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  will-change: transform;
+  @media (width >= 40rem) {
+    width: auto;
+    max-height: 760px;
+    aspect-ratio: 9 / 16;
+  }
+}
+.pd-stories-head {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.75rem 0.5rem;
+  @media (width >= 40rem) {
+    padding-inline: 0;
+    padding-top: 0;
+  }
+}
+.pd-stories-bars {
+  display: flex;
+  gap: 0.25rem;
+  > span {
+    height: 0.25rem;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(244 241 234 / 0.3);
+    > span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: #f4f1ea;
+      transform-origin: left;
+    }
+  }
+}
+.pd-stories-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.25rem;
+  > p {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    margin: 0;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.pd-stories-pages {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  background: #14121e;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  @media (width >= 40rem) {
+    border-radius: min(var(--r-box), 18px);
+  }
+  > .pd-story {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--card);
+    color: var(--card-foreground);
+    transition: translate calc(var(--m-box) * 1.7) var(--ease);
+    will-change: transform;
+    /* The next one comes over this one from the side, and leaves the same way when one goes back. */
+    &[data-side="after"] {
+      translate: 100% 0;
+    }
+    &[data-side="before"] {
+      translate: -25% 0;
+    }
+    &[data-side="far"] {
+      display: none;
+    }
+  }
+}
+.pd-stories-said {
+  @media (width >= 40rem) {
+    display: none;
+  }
+}
+
+/* ---- Drag to bin */
+.pd-bin {
+  --w: 92px;
+  --h: 92px;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  user-select: none;
+}
+.pd-bin-things {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  > li {
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+  }
+}
+.pd-bin-stage {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+  > .pd-bin-things {
+    display: contents;
+  }
+  .pd-bin-things > li {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    cursor: grab;
+    touch-action: none;
+    will-change: transform;
+  }
+}
+.pd-bin-empty {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  display: grid;
+  margin: 0;
+  place-items: center;
+  color: var(--muted-foreground);
+}
+.pd-bin-behind,
+.pd-bin-front {
+  position: absolute;
+  left: 50%;
+  z-index: 1;
+  width: 124px;
+  height: 152px;
+  margin-left: -62px;
+  transform-origin: bottom;
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+.pd-bin-front {
+  z-index: 8;
+  pointer-events: none;
+  color: var(--foreground);
+}
+.pd-bin-lid {
+  transform-origin: 110px 40px;
+}
+.pd-bin-throw {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--m-fast);
+  > .pd-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    opacity: 1;
+  }
+  li:hover > & {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    opacity: 1;
+  }
+  li[data-air] > & {
+    opacity: 0 !important;
+  }
+}
+.pd-bin-foot {
+  display: flex;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+  > p {
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--muted-foreground);
+  }
+}
+
+/* ---- Flip book. Without the script its pages stand under each other. */
+.pd-book {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+.pd-book:not([data-ready]) > :is(.pd-book-cover, .pd-book-page) {
+  display: flex;
+  width: min(100%, 25rem);
+  min-height: 20rem;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.pd-book:not([data-ready]) > .pd-book-cover {
+  background: var(--cover, var(--primary));
+  color: var(--ink, var(--primary-foreground));
+}
+.pd-book[data-ready] {
+  user-select: none;
+}
+.pd-book-stand {
+  position: relative;
+  width: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .pd-book:not([data-two]) & {
+    overflow-x: clip;
+  }
+}
+/* The closed hand. On the book itself it would be handed down to every page and cost a frame. */
+.pd-book-grip {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  cursor: grabbing;
+}
+.pd-book-paper {
+  position: absolute;
+  will-change: transform;
+}
+.pd-book-ground {
+  position: absolute;
+  z-index: 0;
+  border-radius: 10px;
+  box-shadow: 0 14px 26px rgb(30 20 14 / 0.28);
+}
+.pd-book-side {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  background: var(--card);
+  color: var(--card-foreground);
+  will-change: transform;
+  &:is([data-kind="cover"], [data-kind="inside"]) {
+    background:
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.045) 0 1px, #0000 1px 3px),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 1px, #0000 1px 3px),
+      var(--cover, var(--primary));
+  }
+  > .pd-book-cover {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    color: var(--ink, var(--primary-foreground));
+  }
+  > .pd-book-page {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+}
+.pd-book-hinge,
+.pd-book-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pd-book-hinge {
+  background: linear-gradient(
+    var(--deg),
+    rgb(0 0 0 / 0.2),
+    rgb(0 0 0 / 0.05) 3.2%,
+    #0000 3.4% 6%,
+    rgb(0 0 0 / 0.2) 6.5%,
+    rgb(0 0 0 / 0.02) 7.6%,
+    #0000 8%
+  );
+}
+.pd-book-shade {
+  background: linear-gradient(
+    var(--deg),
+    rgb(20 12 8 / 0.2),
+    rgb(20 12 8 / 0.07) 4%,
+    rgb(20 12 8 / 0.02) 11%,
+    #0000 17%
+  );
+}
+.pd-book-inside {
+  position: absolute;
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in oklab, var(--cover, var(--primary)) 30%, var(--card)) 1.5px,
+        #0000 2px
+      )
+      0 0 / 16px 16px,
+    color-mix(in oklab, var(--cover, var(--primary)) 16%, var(--card));
+}
+.pd-book-number {
+  position: absolute;
+  bottom: 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.pd-book-edges {
+  position: absolute;
+  z-index: 2;
+  top: 1px;
+  width: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--card) 0 1px,
+    color-mix(in oklab, var(--card) 72%, #5b4a3c) 1px 1.7px
+  );
+}
+.pd-book-cast {
+  position: absolute;
+  top: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  > span {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    will-change: transform, opacity;
+    background: linear-gradient(
+      var(--deg),
+      rgb(18 10 6 / 0.36),
+      rgb(18 10 6 / 0.3) 62%,
+      rgb(18 10 6 / 0.13) 84%,
+      #0000
+    );
+  }
+}
+.pd-book-blank {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  overflow: hidden;
+  visibility: hidden;
+  > span {
+    position: absolute;
+    inset: 0;
+    background: var(--card);
+  }
+}
+.pd-book-air {
+  position: absolute;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+  perspective: 2300px;
+  perspective-origin: 0% 46%;
+  > div {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+}
+.pd-book-tab {
+  position: absolute;
+  z-index: -1;
+  display: flex;
+  width: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0 6px 6px 0;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  writing-mode: vertical-rl;
+  cursor: pointer;
+  transition:
+    translate calc(var(--m-box) * 1.4) var(--ease),
+    opacity calc(var(--m-box) * 1.4) var(--ease);
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  > span {
+    max-height: 100%;
+    overflow: hidden;
+    padding-left: 0.25rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &[data-passed] {
+    border-radius: 6px 0 0 6px;
+    writing-mode: sideways-lr;
+    > span {
+      padding: 0 0.25rem 0 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-book-tab {
+    transition: none;
+  }
+}
+.pd-book-foot {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  > select {
+    width: 9rem;
+    @media (width < 40rem) {
+      width: 7rem;
+    }
+  }
+  > span {
+    min-width: 9rem;
+    color: var(--muted-foreground);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    @media (width < 40rem) {
+      min-width: 6rem;
+    }
+  }
+}
+/* What is stamped on a cover. */
+.pd-book-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 9% 9% 9% 14%;
+  > div:first-child {
+    min-height: 0;
+    flex: 1;
+  }
+  h3,
+  p {
+    margin: 0;
+  }
+  h3 {
+    font-family: var(--font-heading);
+    font-size: clamp(20px, 2.1em, 34px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  p {
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+}
+/* A page with a heading and room at the foot for its number. */
+.pd-book-sheet {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1rem 2rem;
+}
+.pd-book-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  > :first-child {
+    overflow: hidden;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 0.875rem;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  > span {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+/* Places on a page, as many as fit in columns and rows. */
+.pd-book-slots {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  place-content: space-evenly;
+  place-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  grid-template-columns: repeat(
+    var(--cols),
+    min(
+      calc((var(--page-w, 20rem) - 32px - (var(--cols) - 1) * 8px) / var(--cols)),
+      calc((var(--page-h, 27rem) - 92px - (var(--rows) - 1) * 8px) / var(--rows) * var(--ratio))
+    )
+  );
+  > li {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--ratio);
+  }
+}
+.pd-book-empty {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--border);
+  border-radius: 6%;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Pack opening. Without the script each pack shows its front and its cards side by side. */
+.pd-packs:not([data-ready]) {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  .pd-pack-front {
+    width: 10rem;
+    aspect-ratio: 2 / 3;
+  }
+  .pd-pack-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    > li {
+      width: 8rem;
+      aspect-ratio: 5 / 7;
+    }
+  }
+  .pd-pack-back {
+    display: none;
+  }
+}
+.pd-pack-front {
+  display: flex;
+  flex-direction: column;
+}
+.pd-packs[data-ready] {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: var(--stage, 580px);
+  overflow: hidden;
+  border-radius: min(var(--r-box), 18px);
+  background: var(--muted);
+  color: var(--foreground);
+  user-select: none;
+  > .pd-pack,
+  > .pd-pack-back {
+    display: none;
+  }
+}
+.pd-packs-night,
+.pd-packs-sun,
+.pd-packs-glow,
+.pd-packs-deal,
+.pd-packs-hand {
+  position: absolute;
+}
+.pd-packs-night {
+  inset: 0;
+  background: #15121c;
+  opacity: 0;
+  transition: opacity calc(var(--m-box) * 2.2);
+}
+.pd-packs-sun {
+  top: 50%;
+  left: 50%;
+  scale: 0.12;
+  opacity: 0;
+  transition:
+    scale calc(var(--m-box) * 4) cubic-bezier(0.2, 1, 0.3, 1),
+    opacity calc(var(--m-box) * 4) cubic-bezier(0.2, 1, 0.3, 1);
+  > span {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: repeating-conic-gradient(
+      var(--glow) 0 9deg,
+      color-mix(in oklab, var(--glow) 52%, #15121c) 9deg 18deg
+    );
+    mask-image: radial-gradient(circle, #000 22%, rgb(0 0 0 / 0.55) 42%, #0000 68%);
+    &[data-run] {
+      animation: pd-packs-turn 46s linear infinite;
+    }
+  }
+}
+@keyframes pd-packs-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+.pd-packs-glow {
+  top: 50%;
+  left: 50%;
+  border-radius: 18px;
+  animation: pd-packs-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pd-packs-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+.pd-packs-deal {
+  inset: 0;
+}
+/* Only the outer one: the packs and cards in the two inside it lie over each other by number. */
+.pd-packs > .pd-packs-deal {
+  isolation: isolate;
+}
+.pd-packs-hand {
+  z-index: 9;
+  inset: 0;
+  pointer-events: none;
+  cursor: grabbing;
+}
+.pd-packs-bits {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  z-index: 6;
+  height: 0;
+  pointer-events: none;
+  > i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    will-change: transform, opacity;
+  }
+}
+.pd-packs-end {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  > li {
+    position: absolute;
+  }
+  button {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6% / 4.3%;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+  }
+}
+.pd-packs-name {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  display: flex;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 1;
+  transition: opacity calc(var(--m-box) * 1.4) var(--ease) calc(var(--m-box) * 1.4);
+  @starting-style {
+    opacity: 0;
+  }
+  > i {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+  }
+  > em {
+    padding: 0 0.375rem;
+    border-radius: var(--r-tag);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 10px;
+    font-style: normal;
+  }
+}
+.pd-packs-controls {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.875rem;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+}
+.pd-packs-words {
+  position: absolute;
+  inset-inline: 0;
+  top: 0.75rem;
+  z-index: 8;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--m-fast);
+  > span:last-child:not(:first-child) {
+    display: block;
+    font-weight: 400;
+  }
+  &[data-big] {
+    color: #fff;
+  }
+}
+.pd-packs-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  transition:
+    translate calc(var(--m-box) * 2.2) var(--ease),
+    rotate calc(var(--m-box) * 2.2) var(--ease),
+    scale calc(var(--m-box) * 2.2) var(--ease);
+  .pd-packs-full {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-packs-night,
+  .pd-packs-sun,
+  .pd-packs-wrap {
+    transition: none;
+  }
+  .pd-packs-sun > span,
+  .pd-packs-glow {
+    animation: none !important;
+  }
+  .pd-packs-wrap[data-open] {
+    display: none;
+  }
+}
+.pd-packs-shadow {
+  position: absolute;
+  inset: 14% 4% 2%;
+  box-shadow: 0 18px 30px rgb(20 12 20 / 0.34);
+  transition: opacity var(--m-fast);
+}
+/* Matte: light falls on it, nothing shines. */
+.pd-packs-print {
+  position: absolute;
+  inset: 0;
+  > .pd-pack-front {
+    position: absolute;
+    inset: 0;
+  }
+  > i {
+    position: absolute;
+    pointer-events: none;
+  }
+  > i:nth-of-type(1) {
+    inset: 0;
+    background:
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.28),
+        rgb(0 0 0 / 0.07) 7%,
+        #0000 22%,
+        #0000 52%,
+        rgb(0 0 0 / 0.06) 86%,
+        rgb(0 0 0 / 0.26)
+      ),
+      linear-gradient(180deg, #0000 70%, rgb(0 0 0 / 0.14));
+  }
+  > i:nth-of-type(2),
+  > i:nth-of-type(3) {
+    inset-inline: 0;
+    height: 7%;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.24) 0 1.5px,
+        rgb(0 0 0 / 0.08) 1.5px 3px,
+        #0000 3px 5px
+      ),
+      rgb(0 0 0 / 0.08);
+  }
+  > i:nth-of-type(2) {
+    top: 0;
+    box-shadow: 0 1.5px 0 rgb(0 0 0 / 0.22);
+  }
+  > i:nth-of-type(3) {
+    bottom: 0;
+    box-shadow: 0 -1.5px 0 rgb(0 0 0 / 0.22);
+  }
+}
+.pd-packs-foil {
+  position: absolute;
+  inset: 0;
+  background: #d9dade;
+}
+.pd-packs-grab {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.pd-packs-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  will-change: transform;
+  > .pd-packs-turner {
+    position: absolute;
+    inset: 0;
+    perspective: 1100px;
+    > div {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+      > div {
+        position: absolute;
+        inset: 0;
+        border-radius: 6% / 4.3%;
+        box-shadow: 0 4px 12px rgb(20 12 20 / 0.26);
+        backface-visibility: hidden;
+      }
+      > div:last-child {
+        rotate: y 180deg;
+      }
+    }
+  }
+}
