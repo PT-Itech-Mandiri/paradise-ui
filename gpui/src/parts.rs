@@ -205,6 +205,14 @@ pub use lightbox::{Lightbox, LightboxState, Media};
 // (kept apart)
 
 // ---- shows: its modules and what they give away, in this block only ----
+mod drag_to_bin;
+mod paper_tray;
+pub use drag_to_bin::DragToBin;
+pub use paper_tray::{PaperTray, TrayFile};
+mod medal_reveal;
+mod tilt_card;
+pub use medal_reveal::{MedalReveal, Metal};
+pub use tilt_card::TiltCard;
 mod stamp_pad;
 mod tear_ticket;
 pub use stamp_pad::{StampOption, StampPad};

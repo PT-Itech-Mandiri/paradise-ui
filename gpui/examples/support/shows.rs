@@ -180,6 +180,102 @@ impl Render for Order {
 }
 // end
 
+// part: tilt-card
+struct Posters;
+impl Render for Posters {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let poster = |id: &'static str, low: bool| {
+            let name = div().absolute().left(px(16.)).right(px(16.)).text_size(px(22.)).font_weight(FontWeight::EXTRA_BOLD);
+            let name = if low { name.bottom(px(16.)) } else { name.top(px(16.)) };
+            TiltCard::new(id, prints::name(id))
+                .size(px(200.), px(280.))
+                .ground(prints::ground(id))
+                .foil(id == "comet")
+                .layer(34., prints::art(id, false).size_full().rounded(px(18.)))
+                .layer(52., div().size_full().child(name.text_color(gpui::rgb(0xF7ECD8)).child(prints::name(id))))
+        };
+        div().flex().gap(px(28.)).child(poster("comet", false)).child(poster("owl", true)).child(poster("whale", true))
+    }
+}
+// end
+// part: medal-reveal
+struct Medals {
+    round: usize,
+}
+impl Render for Medals {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let medals = [
+            (Metal::Gold, "Hundred days", "Something done on a hundred days in a row.", 0x25395F, 0xCF3F2E, "100"),
+            (Metal::Silver, "Second wind", "Came back after a month away.", 0x1D5653, 0x9CC5C9, "II"),
+            (Metal::Bronze, "First mountain", "The first list that was finished.", 0x34512F, 0xE8AA32, "I"),
+        ];
+        let (metal, name, note, one, other, mark) = medals[self.round % medals.len()];
+        div()
+            .w(px(400.))
+            .flex()
+            .flex_col()
+            .items_center()
+            .gap(px(20.))
+            .child(
+                // Another id hangs the next medal from the top again.
+                MedalReveal::new(("medal", self.round), name)
+                    .note(note)
+                    .metal(metal)
+                    .ribbon(gpui::rgb(one).into(), gpui::rgb(other).into())
+                    .mark(div().text_size(px(34.)).font_weight(FontWeight::EXTRA_BOLD).child(mark)),
+            )
+            .child(Button::new("next", "Give the next medal").on_click(cx.listener(|this, _, _, cx| {
+                this.round += 1;
+                cx.notify();
+            })))
+    }
+}
+// end
+// part: paper-tray
+struct Papers {
+    files: Vec<TrayFile>,
+}
+impl Render for Papers {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let me = cx.entity();
+        div().w(px(384.)).child(
+            PaperTray::new("papers", "Supplier papers")
+                .accept(["pdf", "xlsx", "png", "jpg"])
+                .max(6)
+                .files(self.files.clone())
+                .on_change(move |files, _, cx| {
+                    me.update(cx, |this: &mut Papers, cx| {
+                        this.files = files.clone();
+                        cx.notify();
+                    })
+                }),
+        )
+    }
+}
+// end
+// part: drag-to-bin
+struct Sorting;
+impl Render for Sorting {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        // A small print with a white edge, as from a photo booth.
+        let photos = ["lighthouse", "lemon", "moon", "whale", "tulip", "comet", "snail"]
+            .map(|id| {
+                ShowCard::new(id, prints::name(id), move |size, _| {
+                    div()
+                        .w(size.width)
+                        .h(size.height)
+                        .p(px(6.))
+                        .rounded(px(4.))
+                        .bg(gpui::rgb(0xF7ECD8))
+                        .child(prints::art(id, true).size_full().rounded(px(2.)))
+                })
+            })
+            .to_vec();
+        div().w(px(700.)).child(DragToBin::new("prints", "Prints", photos).cell(84., 98.).empty("All thrown away"))
+    }
+}
+// end
+
 pub fn demos() -> Vec<Demo> {
     vec![
         Demo::new("card-fan", (760., 420.), |_, _| Fan { open: true, chosen: Some("moon".into()) }),
@@ -189,5 +285,11 @@ pub fn demos() -> Vec<Demo> {
         Demo::new("stamp-pad", (330., 330.), |_, _| Quote { answer: Some("yes".into()) }),
         Demo::new("swipe-deck", (480., 450.), |_, _| Keeping),
         Demo::new("drawer-stack", (488., 420.), |_, _| Order { open: Some("papers".into()) }),
+        Demo::new("tilt-card", (700., 330.), |_, _| Posters),
+        Demo::new("medal-reveal", (440., 490.), |_, _| Medals { round: 0 }),
+        Demo::new("paper-tray", (424., 320.), |_, _| Papers {
+            files: vec![TrayFile::new("invoice-1042.pdf", 182_000), TrayFile::new("packing-list.xlsx", 64_000)],
+        }),
+        Demo::new("drag-to-bin", (740., 420.), |_, _| Sorting),
     ]
 }

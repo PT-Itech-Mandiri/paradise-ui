@@ -51,4 +51,37 @@ export const SHOWS: Record<string, GpuiPart> = {
     size: [488, 420],
     differs: ["No sounds."],
   },
+  "tilt-card": {
+    title: "Tilt card",
+    about: "A card with weight: what lies deeper moves further under the pointer.",
+    size: [700, 330],
+    differs: [
+      "It does not turn in space: the layers and the shadow move, which gives the depth.",
+      "The foil is laid over the card, not blended into it. A finger does not turn the card.",
+    ],
+  },
+  "medal-reveal": {
+    title: "Medal reveal",
+    about: "A medal that drops on its ribbon, swings, comes to rest, and then has its name.",
+    size: [440, 490],
+    differs: [
+      "What is struck into the medal stays upright while it swings.",
+      "It drops when it is first drawn, not when it comes into sight. The ribbon stops it without a bounce.",
+    ],
+  },
+  "paper-tray": {
+    title: "Paper tray",
+    about: "An in-tray for files. Drop them on it or press it, and the sheets fall in.",
+    size: [424, 320],
+    differs: [
+      "The front goes lower rather than leaning towards you. No sounds.",
+      "Which files fit is said by their ending, not by their kind.",
+    ],
+  },
+  "drag-to-bin": {
+    title: "Drag to bin",
+    about: "Throw things away by hand. The lid opens as you come near, and the last can be taken back.",
+    size: [740, 420],
+    differs: ["Things do not turn as they are carried or fall. No sounds."],
+  },
 };

@@ -33,7 +33,6 @@ fn place(id: &str) -> usize {
 pub fn name(id: &str) -> &'static str {
     PRINTS[place(id)].1
 }
-#[allow(dead_code)]
 pub fn ground(id: &str) -> gpui::Hsla {
     gpui::rgb(PRINTS[place(id)].2).into()
 }

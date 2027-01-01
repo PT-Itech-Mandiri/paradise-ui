@@ -1,4 +1,6 @@
 //! The showpieces pressed and typed on. Used by `parts.rs` only.
+// `Kept` hands the drawing function what it holds, a Vec included.
+#![allow(clippy::ptr_arg)]
 use super::checks::Kept;
 use super::shows::prints;
 use super::{Maker, is};
@@ -87,6 +89,29 @@ fn cabinet(open: &Option<SharedString>, cx: &mut Context<Kept<Option<SharedStrin
     DrawerStack::new("cabinet", "Order", trays).room(60.).open(open.clone()).on_change(keep(cx)).into_any_element()
 }
 
+fn tray(files: &Vec<TrayFile>, cx: &mut Context<Kept<Vec<TrayFile>>>) -> AnyElement {
+    PaperTray::new("tray", "Papers").files(files.clone()).on_change(keep(cx)).into_any_element()
+}
+fn sorting(gone: &Vec<SharedString>, cx: &mut Context<Kept<Vec<SharedString>>>) -> AnyElement {
+    let (removed, restored) = (cx.entity(), cx.entity());
+    let _ = gone;
+    DragToBin::new("bin", "Prints", prints::cards(&["moon", "lemon"]))
+        .cell(70., 80.)
+        .on_remove(move |id, _, cx| {
+            removed.update(cx, |this, cx| {
+                this.value.push(id.clone());
+                cx.notify();
+            })
+        })
+        .on_restore(move |_, _, cx| {
+            restored.update(cx, |this, cx| {
+                this.value.pop();
+                cx.notify();
+            })
+        })
+        .into_any_element()
+}
+
 pub fn shoot(m: &mut Maker) {
     macro_rules! kept {
         ($name:expr, $value:expr, $draw:path, $keys:expr) => {{
@@ -107,4 +132,34 @@ pub fn shoot(m: &mut Maker) {
     let sides: Vec<DeckSide> = all.iter().map(|c| c.1).collect();
     is("the arrows decide and backspace takes one back", sides, vec![DeckSide::Right, DeckSide::Left]);
     is("Enter pulls a drawer out", kept!("drawer-stack", None, cabinet, "tab enter"), Some("a".into()));
-}
+    // Taking a paper out is the button under the tray.
+    let files = vec![TrayFile::new("a.pdf", 1000), TrayFile::new("b.pdf", 2000)];
+    is("the button under the tray takes a paper out", kept!("paper-tray", files, tray, "tab tab enter").len(), 1);
+    // Let the fall happen.
+    let bin = m.part("work-drag-to-bin", (476., 420.), |_, cx| cx.new(|_| Kept::new(Vec::new(), sorting)), |s| {
+        s.keys("tab enter");
+        s.settle(60);
+    });
+    is("Enter on the cross throws it in the bin", m.cx.update(|cx| bin.read(cx).value.clone()), vec![SharedString::from("moon")]);
+    let bin = m.part("work-drag-to-bin-back", (476., 420.), |_, cx| cx.new(|_| Kept::new(Vec::new(), sorting)), |s| {
+        s.keys("tab delete");
+        s.settle(60);
+        s.keys("ctrl-z");
+        s.settle(60);
+    });
+    is("Ctrl+Z takes it out again", m.cx.update(|cx| bin.read(cx).value.len()), 0);
+    let medal = m.part("work-medal-reveal", (300., 320.), |_, cx| {
+        cx.new(|_| Kept::new(0_usize, |landed: &usize, cx| {
+            let (me, next) = (cx.entity(), landed + 1);
+            MedalReveal::new("medal", "First")
+                .size(100.)
+                .on_land(move |_, cx| {
+                    me.update(cx, |this, cx| {
+                        this.value = next;
+                        cx.notify();
+                    })
+                })
+                .into_any_element()
+        }))
+    }, |s| s.settle(90));
+    is("a medal lands once", m.cx.update(|cx| medal.read(cx).value), 1);}
