@@ -136,7 +136,9 @@ function CustomerField({
         </ComboboxContent>
       </Combobox>
       <FieldHelp>
-        {value ? `Pays in ${value.pays.toLowerCase()}` : "Its terms come along"}
+        {value
+          ? `Pays ${value.pays.toLowerCase().replace(/^(\d)/, "in $1")}`
+          : "Its terms come along"}
       </FieldHelp>
       <FieldError match="valueMissing">Choose a customer</FieldError>
     </Field>

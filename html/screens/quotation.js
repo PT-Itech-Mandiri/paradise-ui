@@ -27,7 +27,9 @@
   const chosen = () => everyone.find((o) => o.value === field.value);
   function terms() {
     const c = chosen();
-    help.textContent = c ? `Pays in ${c.dataset.pays.toLowerCase()}` : "Its terms come along";
+    help.textContent = c
+      ? `Pays ${c.dataset.pays.toLowerCase().replace(/^(\d)/, "in $1")}`
+      : "Its terms come along";
   }
   function empty() {
     if (!field.value && !looked) {
