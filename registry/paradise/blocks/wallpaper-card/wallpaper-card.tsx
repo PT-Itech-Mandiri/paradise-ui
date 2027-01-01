@@ -107,7 +107,7 @@ function Screen({ pair, format }: { pair: Pair; format: (typeof FORMATS)[number]
         >
           <svg
             aria-hidden
-            viewBox={phone ? "0 0 60 120" : "0 0 120 72"}
+            viewBox={phone ? "20 0 60 120" : "0 0 120 72"}
             preserveAspectRatio="xMidYMid slice"
             className="size-full"
           >
@@ -115,7 +115,7 @@ function Screen({ pair, format }: { pair: Pair; format: (typeof FORMATS)[number]
             {TILES.map((d, i) => (
               <path key={d} d={d} fill={i % 3 === 1 ? pair.accent : pair.shape} />
             ))}
-            <circle cx={60} cy={60} r={9} fill={pair.on} />
+            <circle cx={60} cy={60} r={phone ? 7 : 9} fill={pair.on} />
           </svg>
           {format === "live" && (
             <IconPlayerPlayFilled
@@ -154,7 +154,7 @@ export function WallpaperCard() {
         <svg
           aria-hidden
           viewBox="0 0 360 200"
-          className="pointer-events-none absolute inset-0 size-full *:transition-[fill,stroke] *:duration-(--m-box)"
+          className="pointer-events-none absolute inset-0 size-full [&>circle]:transition-[fill,stroke] [&>circle]:duration-(--m-box) [&>path]:transition-[fill,stroke] [&>path]:duration-(--m-box) [&>rect]:transition-[fill,stroke] [&>rect]:duration-(--m-box)"
           preserveAspectRatio="xMidYMid slice"
         >
           <circle cx="54" cy="48" r="36" fill={pair.shape} />
@@ -172,9 +172,10 @@ export function WallpaperCard() {
           <circle cx="204" cy="148" r="14" fill={pair.accent} />
         </svg>
         <div className="relative z-1 flex flex-col gap-1 pb-5">
-          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-black/20 px-2.5 py-0.5 font-mono text-[11px] font-bold">
+          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-black/20 px-2.5 py-0.5 font-mono text-[11px] font-bold whitespace-nowrap">
             <IconPhoto className="size-3" aria-hidden />
-            {fmt.size} · {fmt.tag}
+            {fmt.size}
+            <span className="max-[26rem]:hidden">· {fmt.tag}</span>
           </span>
           <p className="font-heading text-xl font-extrabold tracking-tight">Lobby Mosaic</p>
           <Turn on={pair.id} way="fade" className="text-xs opacity-85">

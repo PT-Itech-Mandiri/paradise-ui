@@ -6,7 +6,7 @@ import { site } from "./browser.mjs";
 
 const args = process.argv.slice(2);
 const styles = (
-  args.find((a) => /lobby|steel|outline|pop|console|space|foundry|brand/.test(a)) ??
+  args.find((a) => /lobby|steel|outline|pop|console|linen|foundry|brand/.test(a)) ??
   "lobby,steel,outline,pop,console"
 ).split(",");
 const want = (a) =>
@@ -27,7 +27,22 @@ const check = (ok, what) => {
 if (want("axe"))
   for (const style of styles)
     for (const mode of ["light", "dark"])
-      for (const path of [...SCREENS, "board", "start", "licence", "themes", "feel", "products"]) {
+      for (const path of [
+        ...SCREENS,
+        "board",
+        "start",
+        "licence",
+        "themes",
+        "feel",
+        "products",
+        "colours",
+        "type",
+        "loading",
+        "sizes",
+        "motion",
+        "system",
+        "starts/loading-bar-steps/hold",
+      ]) {
         const p = await go(path, { style, mode }, { width: 1440, height: 900 }, { wait: 900 });
         await p.evaluate(axe);
         const r = await p.evaluate(() => axe.run(document, { resultTypes: ["violations"] }));
@@ -54,6 +69,12 @@ if (want("narrow"))
       "start",
       "licence",
       "themes",
+      "colours",
+      "type",
+      "loading",
+      "sizes",
+      "motion",
+      "system",
       "feel",
       "view/phones",
       "components/data-table",

@@ -29,6 +29,8 @@ export function closure(data: Data, names: Iterable<string>): string[] {
 }
 /** Where a file of a part goes in this project. */
 export function target(p: Project, to: string) {
+  // Sent along as it is, such as the licence of the fonts.
+  if (to.startsWith("public/")) return to;
   if (!p.alias) throw new Stop("This project has no alias for its parts.");
   const at = to.indexOf("/");
   const kind = to.slice(0, at) as "ui" | "lib" | "hooks" | "components";

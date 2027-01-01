@@ -66,9 +66,9 @@ function Sheet({
             <IconFileText className="size-4.5 shrink-0" stroke={2} />
             <span className="truncate text-[13px] font-bold">{file.name}</span>
           </span>
-          <span className="flex flex-col gap-1.5 *:h-[3px] *:rounded-full *:bg-border dark:*:bg-[#a79f8e]">
-            <span className="w-full" />
-            <span className="w-4/5" />
+          <span className="flex flex-col gap-1.5">
+            <span className="w-full h-[3px] rounded-full bg-border dark:bg-[#a79f8e]" />
+            <span className="w-4/5 h-[3px] rounded-full bg-border dark:bg-[#a79f8e]" />
           </span>
         </>
       )}

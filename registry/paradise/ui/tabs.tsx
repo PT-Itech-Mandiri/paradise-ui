@@ -90,7 +90,7 @@ export function TabPanel({ className, ...props }: Primitive.Panel.Props) {
     <Primitive.Panel
       data-slot="tab-panel"
       className={cn(
-        "min-w-0 rounded-(--r-item) transition-[opacity,translate] duration-(--m-pop) ease-(--ease-glide) data-starting-style:opacity-0 data-starting-style:data-[activation-direction=left]:-translate-x-(--m-slide) data-starting-style:data-[activation-direction=right]:translate-x-(--m-slide) data-ending-style:hidden",
+        "min-w-0 rounded-(--r-item) transition-[opacity,translate] duration-(--m-pop) ease-(--ease-glide) starting:not-data-[activation-direction=none]:opacity-0 starting:data-[activation-direction=left]:-translate-x-(--m-slide) starting:data-[activation-direction=right]:translate-x-(--m-slide) [&[inert]]:hidden",
         focus,
         className,
       )}

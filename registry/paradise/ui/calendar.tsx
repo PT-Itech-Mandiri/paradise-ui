@@ -7,7 +7,7 @@ import { focus, pressSmall } from "@/registry/paradise/lib/look";
 import { Turn } from "@/registry/paradise/lib/motion";
 
 const arrow = cn(
-  "flex size-(--h-sm) cursor-pointer items-center justify-center rounded-(--r-control) text-muted-foreground hover:bg-accent hover:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-35 pointer-coarse:size-11 [&_svg]:size-4.5",
+  "pointer-events-auto flex size-(--h-sm) cursor-pointer items-center justify-center rounded-(--r-control) text-muted-foreground hover:bg-accent hover:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-35 pointer-coarse:size-11 [&_svg]:size-4.5",
   focus,
   pressSmall,
 );
@@ -46,7 +46,7 @@ export function Calendar({
         month: "flex flex-col gap-2",
         month_caption:
           "flex h-(--h-sm) items-center justify-center font-heading font-(weight:--w-title) pointer-coarse:h-11",
-        nav: "absolute inset-x-0 top-0 z-1 flex items-center justify-between pointer-events-none *:pointer-events-auto",
+        nav: "absolute inset-x-0 top-0 z-1 flex items-center justify-between pointer-events-none",
         button_previous: arrow,
         button_next: arrow,
         month_grid: "border-separate border-spacing-y-0.5 border-spacing-x-0",

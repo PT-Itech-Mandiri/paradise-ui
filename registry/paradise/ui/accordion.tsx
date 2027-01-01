@@ -9,12 +9,20 @@ export function Accordion<Value>({ className, ...props }: Primitive.Root.Props<V
   return (
     <Primitive.Root
       data-slot="accordion"
-      className={cn("w-full divide-y divide-border border-y border-border", className)}
+      className={cn("w-full border-y border-border", className)}
       {...props}
     />
   );
 }
-export const AccordionItem = Primitive.Item;
+export function AccordionItem({ className, ...props }: Primitive.Item.Props) {
+  return (
+    <Primitive.Item
+      data-slot="accordion-item"
+      className={cn("border-border not-last:border-b", className)}
+      {...props}
+    />
+  );
+}
 export function AccordionTrigger({
   className,
   children,

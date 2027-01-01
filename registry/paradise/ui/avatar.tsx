@@ -88,18 +88,14 @@ export function AvatarGroup({
 }) {
   const more = names.length - max;
   return (
-    <div
-      data-slot="avatar-group"
-      className={cn("flex -space-x-2 *:ring-2 *:ring-card", className)}
-      {...props}
-    >
+    <div data-slot="avatar-group" className={cn("flex", className)} {...props}>
       {names.slice(0, max).map((n) => (
-        <Avatar key={n} name={n} size={size} />
+        <Avatar key={n} name={n} size={size} className="not-first:-ms-2 ring-2 ring-card" />
       ))}
       {more > 0 && (
         <span
           className={cn(
-            "flex items-center justify-center rounded-full bg-muted font-bold tabular-nums",
+            "-ms-2 flex items-center justify-center rounded-full bg-muted font-bold tabular-nums ring-2 ring-card",
             SIZE[size],
             more > 99 && "w-auto pr-2 pl-3",
           )}

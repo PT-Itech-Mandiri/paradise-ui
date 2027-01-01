@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test } from "vite-plus/test";
@@ -12,8 +13,9 @@ const names = (dir: string) => readdirSync(join(SRC, dir)).map((f) => f.replace(
 const text = (p: string) => readFileSync(p, "utf8");
 const EVERY = names("ui");
 /** The controls you feel and the lobby art have a page of their own and are not in the screens. */
-const ART = EVERY.filter((u) => ["feel", "lobby"].includes(ITEMS[u]?.group ?? ""));
-const UI = EVERY.filter((u) => !ART.includes(u));
+const ART = EVERY.filter((u) => ["feel", "lobby", "loading"].includes(ITEMS[u]?.group ?? ""));
+const ALONE = new Set(["spinner", "progress", "skeleton"]);
+const UI = EVERY.filter((u) => !ART.includes(u) || ALONE.has(u));
 /** Files of the screens and of the frame they stand in. */
 const screens = [
   join(SRC, "components/app-shell.tsx"),
@@ -35,7 +37,7 @@ test("the screens together use every component", () => {
 });
 test("the art and the controls are all on their page", () => {
   const page = text(join(ROOT, "app/pages/feel.tsx"));
-  const inside = new Set(["drawn-tick"]);
+  const inside = new Set(["drawn-tick", ...ART.filter((u) => ITEMS[u]?.group === "loading")]);
   expect(ART.filter((u) => !inside.has(u) && !page.includes(`/ui/${u}"`))).toEqual([]);
 });
 test("every component has words, an example and a place on the board", () => {
@@ -72,6 +74,9 @@ test("a prop that is written down exists", () => {
   }
   expect(wrong).toEqual([]);
 });
+test("what is made from another file is not old", () => {
+  expect(() => execFileSync("node", ["tools/made.ts", "check"], { cwd: ROOT })).not.toThrow();
+});
 test("words and lines are far enough from their ground", () => {
   const bad = contrastReport().filter((r) => r.ratio < r.least);
   expect(
@@ -92,9 +97,9 @@ test("no component reads a value that the core does not have", () => {
     const s = text(f);
     const local = new Set([...s.matchAll(/\[--([\w-]+):/g)].map((m) => m[1]));
     for (const [, v = ""] of s.matchAll(/(?:var\(|[\w\]]-\(|:)--([\w-]+)[),]/g)) {
-      // Set by Base UI on the element.
+      // Set by Base UI on the element, or by the frame of a loader.
       const given =
-        /^(toast|drawer|active-tab|popup|positioner|anchor|available|transform-origin|accordion|collapsible|chart-\$)/.test(
+        /^(toast|drawer|active-tab|popup|positioner|anchor|available|transform-origin|accordion|collapsible|chart-\$|l-\d)/.test(
           v,
         );
       if (!given && !local.has(v) && !own.has(v) && !shadcn.has(v))

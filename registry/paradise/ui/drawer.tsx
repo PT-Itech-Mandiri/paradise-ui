@@ -25,17 +25,17 @@ const PLACE: Record<Side, { view: string; panel: string }> = {
   right: {
     view: "items-stretch justify-end",
     panel:
-      "h-full w-[calc(100%-2.5rem)] max-w-md rounded-l-(--r-box) border-l-(length:--bw-pop) translate-x-(--drawer-swipe-movement-x) data-starting-style:translate-x-(--m-away) data-ending-style:translate-x-(--m-away)",
+      "h-full w-[calc(100%-2.5rem)] max-w-md rounded-l-(--r-box) border-l-(length:--bw-pop) translate-x-(--drawer-swipe-movement-x) starting:translate-x-(--m-away) data-closed:translate-x-(--m-away)",
   },
   left: {
     view: "items-stretch justify-start",
     panel:
-      "h-full w-[calc(100%-2.5rem)] max-w-80 rounded-r-(--r-box) border-r-(length:--bw-pop) translate-x-(--drawer-swipe-movement-x) data-starting-style:-translate-x-(--m-away) data-ending-style:-translate-x-(--m-away)",
+      "h-full w-[calc(100%-2.5rem)] max-w-80 rounded-r-(--r-box) border-r-(length:--bw-pop) translate-x-(--drawer-swipe-movement-x) starting:-translate-x-(--m-away) data-closed:-translate-x-(--m-away)",
   },
   bottom: {
     view: "items-end justify-center",
     panel:
-      "max-h-[88dvh] w-full max-w-xl rounded-t-(--r-box) border-t-(length:--bw-pop) translate-y-(--drawer-swipe-movement-y) data-starting-style:translate-y-(--m-away) data-ending-style:translate-y-(--m-away) pb-[env(safe-area-inset-bottom)]",
+      "max-h-[88dvh] w-full max-w-xl rounded-t-(--r-box) border-t-(length:--bw-pop) translate-y-(--drawer-swipe-movement-y) starting:translate-y-(--m-away) data-closed:translate-y-(--m-away) pb-[env(safe-area-inset-bottom)]",
   },
 };
 export function DrawerContent({
@@ -48,17 +48,14 @@ export function DrawerContent({
   const side = React.use(SideContext);
   return (
     <Primitive.Portal>
-      <Primitive.Backdrop className="fixed inset-0 z-50 min-h-dvh data-ending-style:pointer-events-none bg-[rgb(20_18_30/0.5)] opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-[calc(var(--m-box)*1.2)] ease-(--ease-glide) data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--m-out)*1.7*var(--drawer-swipe-strength,1))] data-starting-style:opacity-0 data-swiping:duration-0" />
+      <Primitive.Backdrop className="fixed inset-0 z-50 min-h-dvh data-closed:pointer-events-none bg-[rgb(20_18_30/0.5)] opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-[calc(var(--m-box)*1.2)] ease-(--ease-glide) data-closed:opacity-0 data-closed:duration-[calc(var(--m-out)*1.7*var(--drawer-swipe-strength,1))] starting:opacity-0 data-swiping:duration-0" />
       <Primitive.Viewport
-        className={cn(
-          "fixed inset-0 z-50 flex data-ending-style:pointer-events-none",
-          PLACE[side].view,
-        )}
+        className={cn("fixed inset-0 z-50 flex data-closed:pointer-events-none", PLACE[side].view)}
       >
         <Primitive.Popup
           data-slot="drawer-content"
           className={cn(
-            "relative flex flex-col data-ending-style:pointer-events-none border-solid border-edge bg-popover text-popover-foreground shadow-[0_0_40px_rgb(20_18_30/0.25)] outline-none transition-[translate,opacity] duration-[calc(var(--m-box)*1.2)] ease-(--ease-glide) data-starting-style:opacity-(--m-stay) data-ending-style:opacity-(--m-stay) data-ending-style:duration-[calc(var(--m-out)*1.7*var(--drawer-swipe-strength,1))] data-swiping:duration-0 data-swiping:select-none",
+            "relative flex flex-col data-closed:pointer-events-none border-solid border-edge bg-popover text-popover-foreground shadow-[0_0_40px_rgb(20_18_30/0.25)] outline-none transition-[translate,opacity] duration-[calc(var(--m-box)*1.2)] ease-(--ease-glide) starting:opacity-(--m-stay) data-closed:opacity-(--m-stay) data-closed:duration-[calc(var(--m-out)*1.7*var(--drawer-swipe-strength,1))] data-swiping:duration-0 data-swiping:select-none",
             PLACE[side].panel,
             className,
           )}
@@ -133,7 +130,11 @@ export function DrawerFooter({ className, ...props }: React.ComponentProps<"div"
   return (
     <div
       data-slot="drawer-footer"
-      className={cn("flex gap-2 border-t border-border p-5 *:flex-1", beat, className)}
+      className={cn(
+        "flex gap-2 border-t border-border p-5 [&>a]:flex-1 [&>button]:flex-1",
+        beat,
+        className,
+      )}
       {...props}
     />
   );

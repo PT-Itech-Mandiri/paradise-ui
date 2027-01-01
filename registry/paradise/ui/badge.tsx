@@ -9,7 +9,7 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground",
-        neutral: "bg-muted text-foreground",
+        neutral: "bg-tag text-foreground",
         outline: "border-edge bg-transparent text-foreground",
         success: "bg-success-soft text-success",
         warning: "bg-warning-soft text-warning",

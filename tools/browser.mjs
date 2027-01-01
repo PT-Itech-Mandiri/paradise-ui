@@ -42,11 +42,10 @@ export async function site(PORT = 4471) {
       ...look,
     });
     if (o.before) await p.addInitScript(...o.before);
-    await p.goto(`http://127.0.0.1:${PORT}/ui/#/${path}`, {
-      // With frames in it a page never counts as idle here, though it asks for nothing any more.
-      waitUntil: path.startsWith("view/") ? "load" : "networkidle",
-      timeout: 60000,
-    });
+    await p.goto(`http://127.0.0.1:${PORT}/ui/#/${path}`, { timeout: 60000 });
+    // With frames in it a page may never count as idle, though it asks for nothing any more. What must be there is waited for below.
+    if (!path.startsWith("view/"))
+      await p.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
     await p
       .waitForFunction(
         () =>

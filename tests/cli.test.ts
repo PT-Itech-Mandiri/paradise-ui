@@ -526,6 +526,16 @@ test("the prompts name only parts and commands that exist, in plain words", () =
     expect(llmsFull(DATA, DATA.examples)).toContain(`Part \`${a}\``);
   expect(llms(DATA)).toMatch(/^# Paradise UI\n\n> /);
 });
+test("fonts, sizes and colours can be asked for by name, and the licence of the fonts comes along", () => {
+  const p = project(shop());
+  const c = init(p, DATA, {}).changes;
+  const r = add(p, DATA, ["foundations"], c);
+  expect(c.get("public/licences/fonts.txt")).toContain("SIL OPEN FONT LICENSE");
+  expect(r.npm.filter((n) => n.startsWith("@fontsource-variable/"))).toHaveLength(4);
+  const css = c.get("src/paradise.css") ?? "";
+  for (const one of ["--color-pd-red-600:", "--text-6xl:", "--spacing:", "@utility type-title"])
+    expect(css).toContain(one);
+});
 test("the showcase gives the same prompts as the command", () => {
   for (const k of PROMPTS)
     expect(promptFor(k, WORDS, LOOK)).toBe(promptFor(k, wordsFor(DATA), LOOK));
@@ -535,11 +545,13 @@ test("the showcase gives the same prompts as the command", () => {
   expect(one).toContain("add dialog");
   expect(one).toContain("`size`");
 });
-test("the showcase and the command read one list of parts, and fonts by themselves are in neither", () => {
+test("the showcase and the command read one list of parts, and letters in place of the usual ones are in neither", () => {
   expect(Object.keys(DATA.parts)).toEqual(PART_IDS);
   expect(WORDS.parts.map((p) => p.id)).toEqual(PART_IDS);
   expect([...PART_IDS, ...OTHER_LETTERS].sort()).toEqual(Object.keys(ITEMS).sort());
-  expect(OTHER_LETTERS).toContain("font");
+  expect(OTHER_LETTERS).toEqual(["font-geist", "font-bricolage"]);
+  for (const id of ["fonts", "font", "font-heading", "font-mono", "font-serif"])
+    expect(PART_IDS).toContain(id);
 });
 test("a theme file has every movement of the registry, and less of them for who asked for that", () => {
   const css = themeCss(DATA, LOOK);

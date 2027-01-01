@@ -4,10 +4,8 @@ import { ACCENT_IDS, STYLE_IDS } from "../themes/colours.ts";
 import { DENSITY_IDS, STYLES } from "../themes/shape.ts";
 import { GROUPS, ITEMS } from "./items.ts";
 
-/** Fonts by themselves. The usual ones come with the theme, and only shadcn's command sets others. */
-export const OTHER_LETTERS: readonly string[] = Object.keys(ITEMS).filter((id) =>
-  /^font(-|$)/.test(id),
-);
+/** Letters in place of the usual ones. Only shadcn's command sets them; the usual four are parts, and come with the theme too. */
+export const OTHER_LETTERS: readonly string[] = ["font-geist", "font-bricolage"];
 /** Every part our own command knows. The showcase and `tools/cli.ts` both read this list and keep none of their own. */
 export const PART_IDS = Object.keys(ITEMS).filter((id) => !OTHER_LETTERS.includes(id));
 /** What the prompts are written from, for the showcase. A test holds them against the prompts of the command. */

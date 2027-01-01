@@ -29,7 +29,7 @@ export function Tooltip({
           <Primitive.Popup
             data-slot="tooltip"
             className={cn(
-              "flex max-w-64 origin-(--transform-origin) items-center gap-2 rounded-[min(var(--r-control),9px)] bg-foreground px-2.5 py-1.5 text-(length:--fs-small) leading-snug font-medium text-background transition-[opacity,scale] duration-(--m-fast) ease-(--ease) data-ending-style:opacity-0 data-ending-style:duration-(--m-out) data-instant:duration-0! data-starting-style:scale-(--m-pop-scale) data-starting-style:opacity-0 wrap-anywhere",
+              "flex max-w-64 origin-(--transform-origin) items-center gap-2 rounded-[min(var(--r-control),9px)] bg-foreground px-2.5 py-1.5 text-(length:--fs-small) leading-snug font-medium text-background transition-[opacity,scale]! duration-(--pop-time)! ease-(--ease)! [--pop-time:var(--m-fast)] data-closed:opacity-0 data-closed:[--pop-time:var(--m-out)] data-instant:[--pop-time:0ms]! starting:scale-(--m-pop-scale) starting:opacity-0 wrap-anywhere",
             )}
           >
             {label}

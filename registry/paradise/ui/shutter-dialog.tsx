@@ -24,7 +24,7 @@ const HOOD: Record<ShutterTone, { hood: string; shade: string; text: string }> =
 
 /** The door comes out of its hood, and goes back into it quicker. What is written on it comes along. */
 const roller =
-  "transition-[translate] duration-[calc(var(--m-box)*1.25)] ease-(--ease-glide) in-data-starting-style:-translate-y-(--m-away) in-data-ending-style:-translate-y-(--m-away) in-data-ending-style:duration-[calc(var(--m-out)*1.5)]";
+  "transition-[translate] duration-[calc(var(--m-box)*1.25)] ease-(--ease-glide) starting:-translate-y-(--m-away) in-data-closed:-translate-y-(--m-away) in-data-closed:duration-[calc(var(--m-out)*1.5)]";
 /** A dialog as the rolling door of a warehouse, in the flat colours of the lobby. */
 export function ShutterDialogContent({
   className,
@@ -49,7 +49,7 @@ export function ShutterDialogContent({
         data-slot="shutter-dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] max-w-lg -translate-1/2 flex-col outline-none",
-          "data-ending-style:pointer-events-none transition-opacity duration-(--m-out) data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:delay-[calc(var(--m-out)*0.8*var(--m-stay))]",
+          "data-closed:pointer-events-none transition-opacity duration-(--m-out) starting:opacity-0 data-closed:opacity-0 data-closed:delay-[calc(var(--m-out)*0.8*var(--m-stay))]",
           className,
         )}
         {...props}

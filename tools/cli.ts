@@ -22,7 +22,16 @@ import { llms, llmsFull } from "../cli/llms.ts";
 import { GROUPS, ITEMS } from "../docs/items.ts";
 import { PART_IDS } from "../docs/words.ts";
 import { ACCENT_IDS, accentColours, STYLE_IDS } from "../themes/colours.ts";
-import { CORE_CSS, FONT_VARS, OWN_COLOURS, ruleCss, styleVars } from "../themes/css.ts";
+import {
+  CORE_CSS,
+  FACES,
+  FONT_PACKAGES,
+  OWN_COLOURS,
+  ruleCss,
+  scaleNames,
+  styleVars,
+} from "../themes/css.ts";
+import { themeVars, typeUtilities } from "../themes/foundations.ts";
 import { DENSITY, DENSITY_IDS, STYLE_DENSITY, STYLES } from "../themes/shape.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -37,6 +46,7 @@ type Item = {
   dependencies?: string[];
   registryDependencies?: string[];
   files?: { path: string; type: string; target?: string }[];
+  font?: { dependency?: string };
 };
 /** The names shadcn's own theme gives to Tailwind. */
 const SHADCN_COLOURS =
@@ -66,7 +76,10 @@ export function data(): Data {
       title: doc.title,
       about: doc.about,
       group: doc.group,
-      npm: i.dependencies ?? [],
+      npm: [
+        ...(i.dependencies ?? []),
+        ...[i.font?.dependency ?? []].flat().map((f) => `${f}@${pkg.dependencies[f] ?? "latest"}`),
+      ],
       needs: (i.registryDependencies ?? []).map((d) => d.replace(`${NAMESPACE}/`, "")),
       files,
       exports: facts.flatMap((f) => f.exports),
@@ -105,8 +118,9 @@ export function data(): Data {
     })),
     densities: DENSITY_IDS.map((id) => ({ id, vars: strip(DENSITY[id]) })),
     theme: {
-      "font-sans": '"Plus Jakarta Sans Variable", sans-serif',
-      ...FONT_VARS,
+      ...FACES,
+      ...themeVars(),
+      ...scaleNames(),
       ...Object.fromEntries(
         [...SHADCN_COLOURS, ...OWN_COLOURS].map((c) => [`color-${c}`, `var(--${c})`]),
       ),
@@ -118,13 +132,9 @@ export function data(): Data {
       "radius-3xl": "calc(var(--radius) * 2.2)",
       "radius-4xl": "calc(var(--radius) * 2.6)",
     },
+    utilities: ruleCss(typeUtilities()),
     motion: ruleCss(CORE_CSS),
-    fonts: Object.fromEntries(
-      ["@fontsource-variable/plus-jakarta-sans", "@fontsource-variable/geist-mono"].map((f) => [
-        f,
-        pkg.dependencies[f] ?? "latest",
-      ]),
-    ),
+    fonts: Object.fromEntries(FONT_PACKAGES.map((f) => [f, pkg.dependencies[f] ?? "latest"])),
     versions: {
       ...pkg.dependencies,
       "@tailwindcss/vite": pkg.devDependencies["@tailwindcss/vite"] ?? "",

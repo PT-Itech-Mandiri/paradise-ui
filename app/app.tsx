@@ -1,19 +1,24 @@
 import {
   IconBrandCss3,
   IconBriefcase,
+  IconColorSwatch,
+  IconComponents,
   IconDeviceDesktop,
   IconDeviceMobile,
   IconHandClick,
   IconLayoutDashboard,
   IconLayoutGrid,
   IconLicense,
+  IconLoader,
   IconPalette,
   IconRocket,
+  IconRuler2,
   IconSearch,
+  IconTypography,
+  IconWaveSine,
 } from "@tabler/icons-react";
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
-import { mark } from "@/registry/paradise/lib/glyphs";
 import { Turn } from "@/registry/paradise/lib/motion";
 import { FeelProvider } from "@/registry/paradise/lib/click-sound";
 import { Button } from "@/registry/paradise/ui/button";
@@ -35,10 +40,18 @@ import { TopBar, TopBarSpace } from "@/registry/paradise/ui/top-bar";
 import { TooltipProvider } from "@/registry/paradise/ui/tooltip";
 import { ToolProvider } from "./code";
 import { Look, LookBar } from "./look";
+import { mark } from "./mark";
 import { SCREENS } from "./screens";
 
 const Home = React.lazy(() => import("./pages/home"));
 const Start = React.lazy(() => import("./pages/start"));
+const Colours = React.lazy(() => import("./pages/colours"));
+const Type = React.lazy(() => import("./pages/type"));
+const Loading = React.lazy(() => import("./pages/loading"));
+const Motion = React.lazy(() => import("./pages/motion"));
+const Sizes = React.lazy(() => import("./pages/sizes"));
+const System = React.lazy(() => import("./pages/system"));
+const LoadingDemo = React.lazy(() => import("./pages/loading-demo"));
 const Licence = React.lazy(() => import("./pages/licence"));
 const Themes = React.lazy(() => import("./pages/themes"));
 const Board = React.lazy(() => import("./pages/board"));
@@ -77,14 +90,32 @@ const PAGES = [
   { path: "licence", label: "Licence", icon: <IconLicense /> },
 ];
 
+const FOUNDATIONS = [
+  { path: "system", label: "Design system", icon: <IconComponents /> },
+  { path: "colours", label: "Colours", icon: <IconColorSwatch /> },
+  { path: "type", label: "Type", icon: <IconTypography /> },
+  { path: "sizes", label: "Sizes", icon: <IconRuler2 /> },
+  { path: "motion", label: "Motion", icon: <IconWaveSine /> },
+  { path: "loading", label: "Loading", icon: <IconLoader /> },
+];
+
 export function App() {
-  const [area = "", id = ""] = usePath();
+  const [area = "", id = "", hold = ""] = usePath();
   // A screen alone, as an app would show it. The page `view` puts it in a frame.
   const Screen = area === "screens" ? SCREENS[id]?.Screen : undefined;
   if (Screen)
     return (
       <Look>
         <Screen key={id} />
+      </Look>
+    );
+  // A loading screen over a page, for the frame on the page "Loading". `/hold` keeps it there.
+  if (area === "starts")
+    return (
+      <Look>
+        <React.Suspense>
+          <LoadingDemo id={id} hold={hold === "hold"} />
+        </React.Suspense>
       </Look>
     );
   return (
@@ -109,7 +140,12 @@ function Shell({ area, id }: { area: string; id: string }) {
     return [
       {
         label: "Pages",
-        items: PAGES.map((p) => ({ id: p.path, label: p.label, icon: p.icon, run: go(p.path) })),
+        items: [...PAGES, ...FOUNDATIONS].map((p) => ({
+          id: p.path,
+          label: p.label,
+          icon: p.icon,
+          run: go(p.path),
+        })),
       },
       {
         label: "Screens",
@@ -138,7 +174,7 @@ function Shell({ area, id }: { area: string; id: string }) {
         ? ITEMS[id]?.title
         : area === "view"
           ? SCREENS[id]?.label
-          : PAGES.find((p) => p.path === area)?.label;
+          : [...PAGES, ...FOUNDATIONS].find((p) => p.path === area)?.label;
     document.title = title ? `${title} · Paradise UI` : "Paradise UI";
   }, [area, id]);
   const page =
@@ -148,6 +184,18 @@ function Shell({ area, id }: { area: string; id: string }) {
       <View key={id} id={id} />
     ) : area === "start" ? (
       <Start />
+    ) : area === "colours" ? (
+      <Colours />
+    ) : area === "type" ? (
+      <Type />
+    ) : area === "system" ? (
+      <System />
+    ) : area === "sizes" ? (
+      <Sizes />
+    ) : area === "motion" ? (
+      <Motion />
+    ) : area === "loading" ? (
+      <Loading />
     ) : area === "licence" ? (
       <Licence />
     ) : area === "themes" ? (
@@ -174,6 +222,13 @@ function Shell({ area, id }: { area: string; id: string }) {
         </SidebarHeader>
         <SidebarGroup>
           {PAGES.map((p) => (
+            <SidebarItem key={p.path} href={`#/${p.path}`} icon={p.icon} active={area === p.path}>
+              {p.label}
+            </SidebarItem>
+          ))}
+        </SidebarGroup>
+        <SidebarGroup label="Foundations">
+          {FOUNDATIONS.map((p) => (
             <SidebarItem key={p.path} href={`#/${p.path}`} icon={p.icon} active={area === p.path}>
               {p.label}
             </SidebarItem>

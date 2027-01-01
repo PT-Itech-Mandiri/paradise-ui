@@ -14,7 +14,7 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 import * as React from "react";
-import { mark } from "@/registry/paradise/lib/glyphs";
+import { pipestack } from "@/registry/paradise/lib/glyphs";
 import { Avatar } from "@/registry/paradise/ui/avatar";
 import { CountBadge } from "@/registry/paradise/ui/badge";
 import { Breadcrumb } from "@/registry/paradise/ui/breadcrumb";
@@ -90,12 +90,17 @@ export function AppShell({
   crumbs = [],
   children,
   fill = false,
+  logo = <Glyph icon={pipestack} filled className="size-8" />,
+  name = "Example Pipe Co.",
 }: {
   page: string;
   crumbs?: readonly { label: string; href?: string }[];
   children: React.ReactNode;
   /** The page is as tall as the window and its parts scroll. */
   fill?: boolean;
+  /** Your logo, 32 pixels high, and the name beside it. */
+  logo?: React.ReactNode;
+  name?: string;
 }) {
   const [find, setFind] = React.useState(false);
   const groups = React.useMemo(
@@ -135,9 +140,9 @@ export function AppShell({
       <SidebarProvider className={fill ? "h-dvh" : undefined}>
         <Sidebar>
           <SidebarHeader>
-            <Glyph icon={mark} filled className="size-8" />
+            {logo}
             <span className="leading-tight font-heading font-(weight:--w-title) group-data-narrow/sidebar:hidden">
-              Example Pipe Co.
+              {name}
             </span>
           </SidebarHeader>
           <SidebarGroup>
