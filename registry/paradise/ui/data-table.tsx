@@ -172,10 +172,11 @@ export function DataTable<Row>({
                       type="button"
                       onClick={() => turn(c.id)}
                       className={cn(
-                        "group/sort inline-flex cursor-pointer items-center gap-1 rounded-(--r-item) py-1 font-semibold",
+                        "group/sort inline-flex cursor-pointer items-center gap-1 rounded-(--r-item) py-0.5 font-semibold",
                         c.align === "end" && "flex-row-reverse",
                         focus,
-                        "focus-visible:outline-current",
+                        // A head may be low, and what scrolls cuts off what stands out of it.
+                        "focus-visible:outline-offset-1 focus-visible:outline-current",
                       )}
                     >
                       {c.head}
@@ -247,7 +248,7 @@ export function DataTable<Row>({
                             aria-expanded={isOpen}
                             aria-label={`More of ${rowName?.(r) ?? id}`}
                             onClick={() => fold(id)}
-                            className="-my-1 aria-expanded:bg-transparent"
+                            className="-my-1 focus-visible:-outline-offset-1 aria-expanded:bg-transparent"
                           >
                             <IconChevronRight
                               aria-hidden

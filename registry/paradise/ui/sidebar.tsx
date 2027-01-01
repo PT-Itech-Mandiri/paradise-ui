@@ -225,7 +225,7 @@ export function SidebarItem({
         className: cn(
           "relative flex min-h-(--h-item) cursor-pointer items-center gap-2.5 rounded-[min(var(--r-control),12px)] px-2.5 text-(length:--fs-control) font-medium text-inherit no-underline transition-colors duration-(--m-fast) hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring pointer-coarse:min-h-11 [&_svg]:size-5 [&_svg]:shrink-0",
           active &&
-            "bg-sidebar-primary font-bold text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-(--side-mark) before:rounded-full before:bg-primary group-data-glides/sidebar:bg-transparent group-data-glides/sidebar:before:hidden",
+            "bg-sidebar-primary font-bold text-sidebar-primary-foreground focus-visible:outline-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-(--side-mark) before:rounded-full before:bg-primary group-data-glides/sidebar:bg-transparent group-data-glides/sidebar:before:hidden",
           small && "justify-center px-0",
           className,
         ),

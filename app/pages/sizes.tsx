@@ -106,7 +106,7 @@ function Heights() {
       />
       <div
         data-density={density}
-        className="flex min-h-52 flex-wrap items-center gap-x-8 gap-y-5 rounded-[min(var(--r-box),18px)] border border-edge bg-card p-6"
+        className="flex min-h-34 flex-wrap items-center gap-x-8 gap-y-5 rounded-[min(var(--r-box),18px)] border border-edge bg-card p-6"
       >
         <Measure value={px("h-sm")}>
           <Button size="sm" variant="outline">
@@ -157,7 +157,7 @@ function Heights() {
                 {name}
                 <span className="block text-xs text-muted-foreground">
                   <Mono>--{k}</Mono>
-                  {where && <span className="max-sm:hidden"> {where}</span>}
+                  {where && <span className="ml-2.5 max-sm:hidden">{where}</span>}
                 </span>
               </TableCell>
               {DENSITY_IDS.map((id) => (
@@ -236,7 +236,7 @@ function Layers() {
         <li
           key={z}
           className={cn(
-            "relative flex min-h-16 flex-wrap items-center gap-x-4 rounded-[min(var(--r-pop),12px)] px-4 py-2.5 not-first:-mt-2.5 sm:w-[62%]",
+            "relative flex min-h-18 items-start gap-x-4 rounded-[min(var(--r-pop),12px)] px-4 pt-3 pb-5 not-first:-mt-3 sm:w-[62%]",
             SURFACE[z],
           )}
           style={{ marginLeft: `calc(${i} * min(4.5%, 34px))`, zIndex: i }}
@@ -320,7 +320,7 @@ export default function Sizes() {
       </Part>
       <Part
         title="Corners"
-        about={`They belong to the style. This is ${style}. What lies inside something is less round than what is round it.`}
+        about={`They belong to the style. This is ${style}. What lies inside is less round than what holds it.`}
       >
         <Corners vars={vars} />
       </Part>
