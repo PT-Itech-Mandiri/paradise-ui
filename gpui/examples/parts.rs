@@ -1,5 +1,11 @@
 //! One small view for each part. The docs show the picture of each and the code between its two marks, so what is written
 //! there has been compiled and drawn: `cargo run --example parts -- <folder> <style,style>`.
+#[path = "support/basics.rs"]
+mod basics;
+#[path = "support/demo.rs"]
+mod demo;
+#[path = "support/everyday.rs"]
+mod everyday;
 #[path = "support/shots.rs"]
 mod shots;
 
@@ -600,6 +606,12 @@ impl Render for BarInWindow {
             .child(div().p(px(24.)).child("The page"))
     }
 }
+struct Held(gpui::AnyView);
+impl Render for Held {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.0.clone()
+    }
+}
 /// Something in the middle of a window, as on a page.
 struct Middle<V>(Entity<V>);
 impl<V: Render> Render for Middle<V> {
@@ -655,6 +667,19 @@ fn main() {
     std::fs::create_dir_all(&to).expect("the folder");
     let looks = styles.split(',').map(|id| StyleId::from_id(id).unwrap_or_else(|| panic!("no style {id}"))).flat_map(|s| [(s, Mode::Light), (s, Mode::Dark)]).collect();
     let mut m = Maker { cx: headless(), to, looks };
+    // `ONLY=tag,kbd` draws those alone, without the work below.
+    let only = std::env::var("ONLY").ok();
+    for one in everyday::demos() {
+        if only.as_ref().is_none_or(|o| o.split(',').any(|o| o == one.name)) {
+            m.part(one.name, one.size, |window, cx| {
+                let view = (one.make)(window, cx);
+                cx.new(|_| Held(view))
+            }, NOTHING);
+        }
+    }
+    if only.is_some() {
+        return;
+    }
 
     m.part("button", (830., 100.), |_, cx| cx.new(|_| Buttons { sent: 0 }), NOTHING);
     m.part("icon-button", (260., 100.), |_, cx| cx.new(|_| Tools), NOTHING);

@@ -1,4 +1,7 @@
-import code from "../gpui/examples/parts.rs?raw";
+import parts from "../gpui/examples/parts.rs?raw";
+import basics from "../gpui/examples/support/basics.rs?raw";
+
+const code = [parts, basics].join("\n");
 
 /** The parts of paradise-gpui for the page "GPUI". The Rust of each is the one its picture was drawn from. */
 export type GpuiPart = {
@@ -175,6 +178,120 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
       "The web has none. On a Mac the system keeps its own three buttons and they stand on this bar.",
       "Tried in a window on Linux only.",
     ],
+  },
+  accordion: {
+    title: "Accordion",
+    about: "Parts of a page that open and close under their names.",
+    size: [476, 300],
+    differs: ["You keep which ones are open, in `open` and `on_change`.", "The arrow keys do not go from one name to the next. Tab does."],
+  },
+  avatar: {
+    title: "Avatar",
+    about: "A face, or the first letters of a name in a colour that stays with it. Several stand over each other.",
+    size: [340, 190],
+    differs: ["`status(true)` is online and `status(false)` is away.", "A picture that cannot be read leaves the round empty. On the web the letters come instead."],
+  },
+  breadcrumb: {
+    title: "Breadcrumb",
+    about: "Where this page is.",
+    size: [360, 80],
+    differs: ["A narrow window does not hide the pages in the middle. They are cut short."],
+  },
+  empty: {
+    title: "Empty",
+    about: "Nothing here yet: why, and what to do about it. It comes with the drawings from the yard.",
+    size: [476, 380],
+    differs: [],
+  },
+  field: {
+    title: "Field",
+    about: "One question of a form, with its words, help and what is wrong. `FieldSet` and `FieldGroup` put several together.",
+    size: [396, 290],
+    differs: ["The words and the control are not tied for a screen reader by themselves: give the control its `label` too.", "Errors do not show by themselves. Say them with `error`, and mark the control `invalid`."],
+  },
+  skeleton: {
+    title: "Skeleton",
+    about: "Holds the place of what is loading, and breathes.",
+    size: [376, 110],
+    differs: [],
+  },
+  separator: {
+    title: "Separator",
+    about: "A line between two things.",
+    size: [376, 200],
+    differs: [],
+  },
+  kbd: {
+    title: "Kbd",
+    about: "A key of the keyboard.",
+    size: [380, 80],
+    differs: ["`Kbd::keys` is what `KbdGroup` is on the web."],
+  },
+  link: {
+    title: "Link",
+    about: "A link in text.",
+    size: [420, 80],
+    differs: ["`href` opens the browser of the system. Your own pages go through `on_click`.", "A link cannot wrap in the middle of a line of text."],
+  },
+  tag: {
+    title: "Tag",
+    about: "Something a person put there and can take away.",
+    size: [416, 100],
+    differs: ["The tags behind a removed one jump to its place. On the web they glide."],
+  },
+  stat: {
+    title: "Stat",
+    about: "One number that matters.",
+    size: [536, 200],
+    differs: ["The number does not roll over when it changes.", "The value is words: format it yourself."],
+  },
+  "description-list": {
+    title: "Description list",
+    about: "Facts with their names.",
+    size: [476, 300],
+    differs: ["Columns stay columns in a narrow window."],
+  },
+  collapsible: {
+    title: "Collapsible",
+    about: "More under a line, shown when asked for.",
+    size: [376, 150],
+    differs: [],
+  },
+  toggle: {
+    title: "Toggle",
+    about: "On or off, such as bold in an editor.",
+    size: [420, 90],
+    differs: [],
+  },
+  "toggle-group": {
+    title: "Toggle group",
+    about: "Toggles in a row, one or several on.",
+    size: [360, 100],
+    differs: ["The mark does not glide from one to the next.", "Tab goes from one to the next, not the arrow keys."],
+  },
+  "button-group": {
+    title: "Button group",
+    about: "Buttons that belong together.",
+    size: [440, 95],
+    differs: ["The group stands still: its buttons do not go down under the hand, they only darken."],
+  },
+  "segmented-control": {
+    title: "Segmented control",
+    about: "One of a few short choices, all in sight.",
+    size: [340, 95],
+    differs: [],
+  },
+  "input-group": {
+    title: "Input group",
+    about: "A field with a picture, a unit or a button inside its line.",
+    size: [376, 145],
+    differs: [],
+  },
+  "number-field": {
+    title: "Number field",
+    about: "A number with steps.",
+    size: [276, 95],
+    differs: ["What stands in it is text in an `InputState`. Read the number with `NumberField::read`.", "It cannot be dragged to change the number, and it writes no thousands separators."],
   },
 };
 /** The lines between the two marks of a part. */
