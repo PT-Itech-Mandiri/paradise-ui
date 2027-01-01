@@ -185,6 +185,26 @@ export const SHOWPIECES: Record<string, ItemDoc> = {
       ["onMoment", "(next | back | pause | play | end) => void", "", "For sounds of your own"],
     ],
   ),
+  heatmap: piece(
+    "Heatmap",
+    "A year of days as squares that grow with what was done. Arrow keys go from day to day, and weeks there is no room for are a page away.",
+    [
+      ["label", "string", "", "What is counted, read aloud"],
+      ["days", "Record<string, number>", "", "How much on which day, by dates like 2026-03-04"],
+      ["end", "string", "", "The last day"],
+      ["weeks", "number", "53", ""],
+      [
+        "steps",
+        "[number, number, number, number]",
+        "1, 3, 6, 10",
+        "From how many on a square grows",
+      ],
+      ["unit", "[string, string]", "entry, entries", "One and several"],
+      ["weekStart", "number", "1", "0 for Sunday, 1 for Monday"],
+      ["locale", "string", "en-GB", ""],
+      ["onPick", "(day, count) => void", "", ""],
+    ],
+  ),
   "use-tilt": {
     title: "useTilt",
     about:
