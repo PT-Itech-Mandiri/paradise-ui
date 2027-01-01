@@ -301,6 +301,38 @@ pub use top_bar::{PageHeader, TopBar};
 // (kept apart)
 
 // ---- shows: its modules and what they give away, in this block only ----
+mod flip_book;
+mod pack_opening;
+pub use pack_opening::{Pack, PackCard, PackOpening, Rarity};
+pub use flip_book::{BookCover, BookPage, FlipBook};
+mod card_inspector;
+mod story_player;
+pub use card_inspector::CardInspector;
+pub use story_player::{Story, StoryPlayer};
+mod drag_to_bin;
+mod paper_tray;
+pub use drag_to_bin::DragToBin;
+pub use paper_tray::{PaperTray, TrayFile};
+mod medal_reveal;
+mod tilt_card;
+pub use medal_reveal::{MedalReveal, Metal};
+pub use tilt_card::TiltCard;
+mod stamp_pad;
+mod tear_ticket;
+pub use stamp_pad::{StampOption, StampPad};
+pub use tear_ticket::TearTicket;
+mod drawer_stack;
+mod swipe_deck;
+pub use drawer_stack::{DrawerStack, DrawerTray};
+pub use swipe_deck::{DeckSide, SwipeDeck};
+mod card_fan;
+mod card_stack;
+mod show_kit;
+mod tactile_card;
+pub use card_fan::CardFan;
+pub use card_stack::CardStack;
+pub use show_kit::{CardFace, Paint, ShowCard};
+pub use tactile_card::TactileCard;
 // end of shows
 // (kept apart)
 // (kept apart)
