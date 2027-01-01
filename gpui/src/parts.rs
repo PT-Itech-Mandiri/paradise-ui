@@ -187,6 +187,38 @@ pub use gallery::Gallery;
 pub use lightbox::{Lightbox, LightboxState, Media};
 
 // ---- loaders: its modules and what they give away, in this block only ----
+mod loader_base;
+mod loader_bar;
+mod loader_dots;
+mod loader_fitting;
+mod loader_flange;
+mod loader_gauge;
+mod loader_kawung;
+mod loader_loop;
+mod loader_nut;
+mod loader_ring;
+mod loader_wheel;
+pub use loader_base::{Loader, LoaderSize, LoaderTone};
+pub use loader_bar::LoaderBar;
+pub use loader_dots::LoaderDots;
+pub use loader_fitting::LoaderFitting;
+pub use loader_flange::LoaderFlange;
+pub use loader_gauge::LoaderGauge;
+pub use loader_kawung::LoaderKawung;
+pub use loader_loop::LoaderLoop;
+pub use loader_nut::LoaderNut;
+pub use loader_ring::LoaderRing;
+pub use loader_wheel::LoaderWheel;
+mod count_up;
+mod drawn_tick;
+mod glyph;
+mod pipe_frame;
+mod pipe_progress;
+pub use count_up::CountUp;
+pub use drawn_tick::DrawnTick;
+pub use glyph::{Glyph, GlyphPaths, glyphs};
+pub use pipe_frame::{PipeFrame, PipeTone, SignTone};
+pub use pipe_progress::{LiquidTone, PipeProgress};
 // end of loaders
 // (kept apart)
 // (kept apart)
