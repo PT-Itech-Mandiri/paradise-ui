@@ -8,5 +8,5 @@ This desktop app is made with Tauri 2 and built from Paradise UI as plain HTML: 
 - Words from people go into the page with `textContent`, never with `innerHTML`.
 - The policy in `src-tauri/tauri.conf.json` lets in no inline script and no other server. Put scripts into files. Add an address there only when the app needs it.
 - Everything the page asks of the system needs its line in `src-tauri/capabilities/default.json`. Ask for the smallest one.
-- Lists come in numbered pages, never "Show more". No emojis and no em dashes.
+- Lists come in numbered pages, never "Show more": `Paradise.pages(box, { page, total, size, noun, go })` draws them, as in `src/app.js`. No emojis and no em dashes.
 - Before you say it is done: `{{tauri}} build --no-bundle`, and look at it at 1080 and 360 pixels in light and dark.

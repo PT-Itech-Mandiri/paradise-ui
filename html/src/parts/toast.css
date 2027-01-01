@@ -1,0 +1,160 @@
+/*
+ * News that leaves by itself: Paradise.toast({ title: "Saved", variant: "success" }). From a server: <div data-pd-toast
+ * data-variant="success" hidden>Saved</div>. The newest lies in front, the others look out behind it; under the mouse or with the
+ * focus in them they stand over each other.
+ */
+.pd-toasts {
+  position: fixed;
+  inset: auto 1rem max(1rem, env(safe-area-inset-bottom)) 1rem;
+  width: auto;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: inherit;
+  @media (width >= 40rem) {
+    inset: auto 1.5rem 1.5rem auto;
+    width: 23rem;
+  }
+}
+.pd-toast {
+  --_gap: 0.75rem;
+  --_scale: calc(max(0, 1 - var(--pd-i) * 0.06));
+  --_h: var(--pd-front);
+  --_y: calc(var(--pd-i) * -0.7rem - (1 - var(--_scale)) * var(--_h));
+  position: absolute;
+  z-index: calc(1000 - var(--pd-i));
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--_h);
+  border: solid var(--edge);
+  border-width: var(--bw-pop);
+  border-radius: min(var(--r-pop), 14px);
+  background: var(--popover);
+  box-shadow: var(--sh-pop);
+  color: var(--popover-foreground);
+  outline: none;
+  user-select: none;
+  touch-action: none;
+  transform-origin: bottom;
+  transform: translate(var(--pd-dx, 0px), calc(var(--_y) + var(--pd-dy, 0px))) scale(var(--_scale));
+  transition: calc(var(--m-box) * 1.2) var(--ease-glide);
+  transition-property: transform, opacity, height;
+  /* So the way from one to the next does not lead out of them. */
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: calc(var(--_gap) + 1px);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .pd-toasts[data-expanded] & {
+    --_scale: 1;
+    --_h: var(--pd-h);
+    --_y: calc(var(--pd-under) * -1 - var(--pd-i) * var(--_gap));
+  }
+  &[data-over] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  @starting-style {
+    opacity: 0;
+    transform: translateY(calc(var(--m-away) * 1.2));
+  }
+  &[data-leaving] {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(calc(var(--m-away) * 1.2));
+    transition-duration: var(--m-box);
+  }
+  &[data-leaving="right"] {
+    transform: translate(calc(var(--pd-dx, 0px) + 120%), var(--_y));
+  }
+  &[data-swiping] {
+    transition-duration: 0s;
+  }
+}
+.pd-toasts[data-still] .pd-toast {
+  transition: none;
+}
+.pd-toast-inside {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.875rem;
+  overflow: hidden;
+  transition: opacity var(--m-pop);
+  .pd-toast[data-behind] > & {
+    opacity: 0;
+  }
+  .pd-toasts[data-expanded] .pd-toast > & {
+    opacity: 1;
+  }
+  & > :is(.pd-icon, .pd-spinner) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  & > .pd-button {
+    margin-block: -0.25rem;
+  }
+  & > .pd-button[data-size="icon-sm"] {
+    margin: -0.375rem -0.375rem -0.375rem 0;
+    color: var(--muted-foreground);
+  }
+}
+.pd-toast-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-control);
+  & > :first-child {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+  & > :last-child:not(:first-child) {
+    margin: 0;
+    color: var(--muted-foreground);
+    line-height: 1.375;
+  }
+}
+/* On a phone a long text gets the whole width, and its button goes under it. */
+@media (width < 40rem) {
+  .pd-toast[data-long] > .pd-toast-inside {
+    flex-wrap: wrap;
+    & > .pd-button:not([data-size="icon-sm"]) {
+      order: 1;
+      flex: 1 0 calc(100% - 2rem);
+      margin: 0 0 0 2rem;
+    }
+  }
+}
+.pd-toast {
+  &[data-variant="success"] {
+    --_tone: var(--success);
+  }
+  &[data-variant="destructive"] {
+    --_tone: var(--destructive);
+  }
+  &[data-variant="warning"] {
+    --_tone: var(--warning);
+  }
+  &[data-variant="info"] {
+    --_tone: var(--info);
+  }
+  &[data-variant="loading"] {
+    --_tone: var(--muted-foreground);
+  }
+}
+.pd-toast-inside > :is(.pd-icon, .pd-spinner) {
+  color: var(--_tone);
+}

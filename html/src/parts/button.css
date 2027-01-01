@@ -1,12 +1,22 @@
-/* Button. data-variant: secondary, outline, ghost, destructive, link. data-size: sm, lg, icon, icon-sm, icon-lg. */
+/*
+ * Button. data-variant: secondary, outline, ghost, destructive, link. data-size: sm, lg, icon, icon-sm, icon-lg.
+ * data-state="done" or "error" shows how the work ended. A cap stands on its own side, a darker tone of what it is made of
+ * (--_face), and goes in with a press; in most styles that side has no height.
+ */
 .pd-button {
-  --_bg: var(--primary);
+  --_face: var(--primary);
+  --_bg: var(--_face);
   --_over: var(--primary-hover);
   --_ink: var(--primary-foreground);
   --_line: var(--fill-line);
-  --_sh: var(--sh-control);
-  --_sh-over: var(--sh-lift);
-  --_lift: var(--lift-shift);
+  --_rim: inset 0 var(--rim) 0 color-mix(in oklab, var(--_face) 90%, white);
+  --_side: color-mix(in oklab, var(--_face) 72%, black);
+  --_sh: var(--_rim), 0 var(--wall) 0 var(--_side), var(--sh-control);
+  --_sh-over: var(--_rim), 0 var(--wall) 0 var(--_side), var(--sh-lift);
+  --_sh-down:
+    inset 0 0 0 0 transparent, 0 max(0px, var(--wall) - var(--m-press-drop)) 0 var(--_side),
+    var(--sh-press);
+  --_lift: var(--m-lift-shift);
   --_icon: 1.125rem;
   position: relative;
   display: inline-flex;
@@ -14,6 +24,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  max-width: 100%;
   height: var(--h-md);
   margin: 0;
   padding: 0 var(--pad-control);
@@ -30,8 +41,10 @@
   cursor: pointer;
   user-select: none;
   outline: none;
-  transition: var(--t-fast) var(--ease);
-  transition-property: background-color, border-color, color, box-shadow, translate, scale, opacity;
+  transition: var(--m-fast) var(--ease);
+  transition-property:
+    background-color, border-color, color, box-shadow, translate, scale, opacity, filter,
+    -webkit-text-fill-color;
 
   &:focus-visible {
     outline: 2px solid var(--ring);
@@ -43,6 +56,12 @@
     height: var(--_icon);
     pointer-events: none;
   }
+  /* Words that may be longer than the button go in a <span> and end in dots. */
+  & > span:not(.pd-icon) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   @media (hover: hover) {
     &:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       background: var(--_over);
@@ -53,9 +72,11 @@
     }
   }
   &:active:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
-    translate: var(--press-shift) var(--press-shift);
-    scale: var(--press-scale);
-    box-shadow: none;
+    translate: var(--m-press-shift) var(--m-press-drop);
+    scale: var(--m-press-scale);
+    filter: brightness(var(--press-tone));
+    box-shadow: var(--_sh-down);
+    transition-duration: var(--m-press);
   }
   &:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
@@ -63,18 +84,18 @@
   }
 
   &[data-variant="secondary"] {
-    --_bg: var(--secondary);
+    --_face: var(--secondary);
     --_ink: var(--secondary-foreground);
     --_over: color-mix(in oklab, var(--secondary) 90%, var(--foreground));
   }
   &[data-variant="outline"] {
-    --_bg: var(--card);
+    --_face: var(--raise);
     --_ink: var(--card-foreground);
     --_over: var(--accent);
     --_line: var(--edge);
   }
   &[data-variant="destructive"] {
-    --_bg: var(--destructive-soft);
+    --_face: var(--destructive-soft);
     --_ink: var(--destructive);
     --_over: color-mix(in oklab, var(--destructive-soft) 88%, var(--destructive));
   }
@@ -85,6 +106,7 @@
     --_line: transparent;
     --_sh: none;
     --_sh-over: none;
+    --_sh-down: none;
     --_lift: 0px;
   }
   /* The button for dark mode says it is pressed, and its picture shows it. */
@@ -139,9 +161,26 @@
   /* Busy: the width and the focus stay, the words make room for a turning ring. The script stops a second press. */
   &:is([aria-busy="true"], [data-loading]) {
     cursor: progress;
+    &::before {
+      --pd-i: var(--pd-i-loader-2);
+      animation: pd-turn 1s linear infinite;
+    }
+  }
+  /* How it ended. Take the attribute away and the words come back. */
+  &[data-state="done"]::before {
+    --pd-i: var(--pd-i-tick);
+  }
+  &[data-state="error"] {
+    animation: pd-shake calc(var(--m-box) * 1.2) ease-out;
+    &::before {
+      --pd-i: var(--pd-i-x);
+    }
+  }
+  &:is([aria-busy="true"], [data-loading], [data-state="done"], [data-state="error"]) {
     -webkit-text-fill-color: transparent;
     & > * {
       opacity: 0;
+      scale: var(--m-tick);
     }
     &::before {
       content: "";
@@ -149,9 +188,18 @@
       width: 1.125rem;
       height: 1.125rem;
       background: currentColor;
-      mask: var(--pd-i-loader-2) center / contain no-repeat;
-      animation: pd-turn 1s linear infinite;
+      mask: var(--pd-i) center / contain no-repeat;
+      transition: var(--m-fast) var(--ease);
+      transition-property: opacity, scale;
+      @starting-style {
+        opacity: 0;
+        scale: var(--m-tick);
+      }
     }
+  }
+  & > * {
+    transition: var(--m-fast) var(--ease);
+    transition-property: opacity, scale;
   }
   /* At least 44 pixels to touch, without looking larger. */
   @media (pointer: coarse) {
@@ -168,9 +216,6 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    transition: none;
-    translate: none !important;
-    scale: none !important;
     &::before {
       animation-duration: 3s !important;
     }

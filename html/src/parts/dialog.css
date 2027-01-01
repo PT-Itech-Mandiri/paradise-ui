@@ -18,27 +18,44 @@
   color: var(--popover-foreground);
   outline: none;
   opacity: 0;
-  transition: var(--t-pop) var(--ease);
-  transition-property: opacity, scale, display, overlay;
+  scale: var(--m-box-scale);
+  transition: var(--m-out) var(--ease);
+  transition-property: opacity, scale, translate, filter, display, overlay;
   transition-behavior: allow-discrete;
   &::backdrop {
     background: rgb(20 18 30 / 0.5);
     opacity: 0;
-    transition: var(--t-pop);
+    transition: var(--m-out) var(--ease-glide);
     transition-property: opacity, display, overlay;
     transition-behavior: allow-discrete;
   }
   &[open] {
     display: flex;
     opacity: 1;
+    scale: 1;
+    transition-duration:
+      calc(var(--m-box) * 0.5), var(--m-box), var(--m-box), var(--m-box), var(--m-box), var(--m-box);
     &::backdrop {
       opacity: 1;
+      transition-duration: var(--m-box);
     }
+  }
+  &:not([open]) {
+    pointer-events: none;
+  }
+  /* One over the other: the one behind steps back and gets darker. The script counts them. */
+  &[data-behind][open] {
+    scale: calc(1 - 0.05 * var(--pd-behind, 1) * var(--m-stay));
+    filter: brightness(0.9);
+  }
+  &[data-moving] {
+    overflow: clip;
   }
   @starting-style {
     &[open] {
       opacity: 0;
-      scale: var(--pop-scale);
+      scale: var(--m-box-scale);
+      translate: 0 var(--m-box-shift);
       &::backdrop {
         opacity: 0;
       }
@@ -83,23 +100,60 @@ html:has(.pd-dialog:modal) {
   line-height: 1.625;
 }
 /* The part that scrolls when the screen is short. */
-.pd-dialog-body {
+:is(.pd-dialog-body, .pd-drawer-body) {
   /* Not `flex: 1`: its base of 0% counts as no height at all in WebKit, and the fields would be squeezed away. */
   flex: 1 1 auto;
   min-height: 0;
   padding: 0.5rem 1.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* A line at the edge where there is more. Two flat grounds go along and cover it at the end. */
+  background:
+    linear-gradient(var(--popover), var(--popover)) top / 100% 6px local,
+    linear-gradient(var(--popover), var(--popover)) bottom / 100% 6px local,
+    linear-gradient(var(--border), var(--border)) top / 100% 1px scroll,
+    linear-gradient(var(--border), var(--border)) bottom / 100% 1px scroll;
+  background-repeat: no-repeat;
+  [data-moving] & {
+    overflow: hidden;
+  }
+  /* A long text can be scrolled with the keys. */
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
 }
 .pd-dialog-footer {
   display: flex;
   flex-direction: column-reverse;
   gap: 0.5rem;
   padding: 1rem 1.5rem 1.5rem;
-  @media (width >= 40rem) {
+  /* Beside each other as well over a phone's keyboard, or there would be no room left to read in. */
+  @media (width >= 40rem), (height < 24rem) {
     flex-direction: row;
     justify-content: flex-end;
   }
+  /* On a phone they stand over each other, and long words may take two lines. */
+  @media (width < 40rem) {
+    & .pd-button:not([data-size^="icon"]) {
+      height: auto;
+      min-height: var(--h-md);
+      padding-block: 0.375rem;
+      white-space: normal;
+    }
+  }
+}
+/* What is inside comes a moment after its box, the buttons last. */
+:is(.pd-dialog-header, .pd-dialog-body, .pd-drawer-body, .pd-dialog-footer) {
+  transition: var(--m-box) var(--ease-glide) var(--m-beat);
+  transition-property: opacity, translate;
+  @starting-style {
+    opacity: 0;
+    translate: 0 calc(var(--m-box-shift) * 0.6);
+  }
+}
+.pd-dialog-footer {
+  transition-delay: calc(var(--m-beat) * 2);
 }
 .pd-dialog-close {
   position: absolute;

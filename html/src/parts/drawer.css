@@ -1,0 +1,134 @@
+/* A panel from the side: <dialog class="pd-drawer" data-side="right|left|bottom" id="x">, opened as a dialog is. A finger can swipe it away. */
+.pd-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  flex-direction: column;
+  width: calc(100% - 2.5rem);
+  max-width: 28rem;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0 solid var(--edge);
+  border-left-width: var(--bw-pop);
+  border-radius: var(--r-box) 0 0 var(--r-box);
+  background: var(--popover);
+  box-shadow: 0 0 40px rgb(20 18 30 / 0.25);
+  color: var(--popover-foreground);
+  outline: none;
+  touch-action: pan-y;
+  --_away: var(--m-away) 0;
+  translate: var(--_away);
+  opacity: var(--m-stay);
+  transition: calc(var(--m-out) * 1.7) var(--ease-glide);
+  transition-property: translate, opacity, display, overlay;
+  transition-behavior: allow-discrete;
+  &::backdrop {
+    background: rgb(20 18 30 / 0.5);
+    opacity: 0;
+    transition: calc(var(--m-out) * 1.7) var(--ease-glide);
+    transition-property: opacity, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+  &[open] {
+    display: flex;
+    translate: var(--pd-swipe, 0);
+    opacity: 1;
+    transition-duration: calc(var(--m-box) * 1.2);
+    &::backdrop {
+      opacity: 1;
+      transition-duration: calc(var(--m-box) * 1.2);
+    }
+  }
+  &:not([open]) {
+    pointer-events: none;
+  }
+  @starting-style {
+    &[open] {
+      translate: var(--_away);
+      opacity: var(--m-stay);
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+  &[data-side="left"] {
+    --_away: calc(var(--m-away) * -1) 0;
+    inset: 0 auto 0 0;
+    max-width: 20rem;
+    border-width: 0 var(--bw-pop) 0 0;
+    border-radius: 0 var(--r-box) var(--r-box) 0;
+  }
+  &[data-side="bottom"] {
+    --_away: 0 var(--m-away);
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 36rem;
+    height: fit-content;
+    max-height: 88dvh;
+    margin-inline: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: var(--bw-pop) 0 0;
+    border-radius: var(--r-box) var(--r-box) 0 0;
+    /* The handle. */
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: 2.75rem;
+      height: 0.375rem;
+      margin: 0.625rem auto 0;
+      border-radius: 999px;
+      background: color-mix(in oklab, var(--input) 50%, transparent);
+    }
+    &,
+    & .pd-drawer-header {
+      touch-action: none;
+    }
+    & .pd-drawer-body {
+      touch-action: pan-y;
+    }
+  }
+  &[data-swiping] {
+    transition-duration: 0s;
+    user-select: none;
+  }
+  & > form {
+    display: contents;
+  }
+}
+html:has(.pd-drawer:modal) {
+  overflow: hidden;
+}
+.pd-drawer-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem 3.5rem 0.75rem 1.25rem;
+}
+/* Title, text, the line at the edge and the cross are those of a dialog. */
+.pd-drawer-text {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fs-control);
+}
+.pd-drawer-body {
+  padding-inline: 1.25rem;
+}
+.pd-drawer-footer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border-top: 1px solid var(--border);
+  & > :is(a, button) {
+    flex: 1;
+  }
+}
+:is(.pd-drawer-header, .pd-drawer-footer) {
+  transition: var(--m-box) var(--ease-glide) var(--m-beat);
+  transition-property: opacity, translate;
+  @starting-style {
+    opacity: 0;
+    translate: 0 calc(var(--m-box-shift) * 0.6);
+  }
+}

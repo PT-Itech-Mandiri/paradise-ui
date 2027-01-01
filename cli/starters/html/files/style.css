@@ -36,3 +36,7 @@
 .orders td {
   white-space: nowrap;
 }
+/* The pages under a table, and the panel of a tab with both in it. */
+.orders .pages:not([hidden]) {
+  padding: calc(var(--pad-box) * 0.5) var(--box-x);
+}

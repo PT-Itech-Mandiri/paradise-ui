@@ -47,3 +47,15 @@
   align-items: center;
   gap: 0.5rem;
 }
+/* Things under each other, and choices beside each other where there is room. */
+.pd-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+.pd-choices {
+  display: grid;
+  gap: 0.5rem;
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}

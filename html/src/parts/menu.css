@@ -31,13 +31,13 @@
     pointer-events: none;
   }
   &:focus {
-    background: var(--accent);
+    background: var(--pd-row, var(--accent));
     color: var(--accent-foreground);
   }
   &[data-variant="destructive"] {
     color: var(--destructive);
     &:focus {
-      background: var(--destructive-soft);
+      background: var(--pd-row, var(--destructive-soft));
     }
   }
   &:is(:disabled, [aria-disabled="true"]) {

@@ -1,0 +1,47 @@
+/** What paradise.js puts on the page, for TypeScript. */
+type ParadiseLook = {
+  style: string;
+  accent: string;
+  density: string | null;
+  mode: "light" | "dark";
+};
+type ParadiseVariant = "info" | "success" | "warning" | "destructive" | "loading";
+type ParadiseToast = {
+  title: string;
+  text?: string;
+  variant?: ParadiseVariant;
+  action?: { label: string; run: () => void };
+  /** How long it stays, in milliseconds. 0 stays until somebody closes it. */
+  time?: number;
+  /** The same id again changes the one that is there. */
+  id?: string;
+};
+interface Paradise {
+  /** A dialog, a drawer or a popover, by its id or itself. */
+  open(what: string | Element): void;
+  close(what: string | Element): void;
+  look(next: Partial<ParadiseLook>): void;
+  wearing(): ParadiseLook;
+  toast(what: string | ParadiseToast): {
+    id: string;
+    update(what: Partial<ParadiseToast>): void;
+    close(): void;
+  };
+  /** Numbered pages in a box of their own. Call it again with the new page. */
+  pages(
+    box: Element,
+    how: {
+      page: number;
+      total: number;
+      size?: number;
+      noun?: string;
+      go?: (page: number) => void;
+    },
+  ): void;
+  /** The words of the script, to translate. */
+  words: Record<string, unknown>;
+}
+declare const Paradise: Paradise;
+interface Window {
+  Paradise: Paradise;
+}
