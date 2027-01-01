@@ -109,6 +109,45 @@ export function shade(nx: number, ny: number, nz: number) {
   return Math.min(1, Math.max(0, 1 - light));
 }
 
+/** The colour of a shade at the full. */
+const SHADE = "rgb(8 6 14)";
+const CLEAR = "rgb(8 6 14/0)";
+/**
+ * A picture that is dark along fold `a` and clear along fold `b`, on a box `w` by `h` whose corner is at `left`. The dark
+ * runs along the folds, also when they meet in a point, so two pieces are equally dark all along the fold between them.
+ */
+export function slope(a: Fold, b: Fold, left: number, w: number, h: number): string {
+  const stops = (p: number, q: number, unit: string) =>
+    p < q
+      ? `${SHADE} ${p.toFixed(3)}${unit},${CLEAR} ${q.toFixed(3)}${unit}`
+      : `${CLEAR} ${q.toFixed(3)}${unit},${SHADE} ${p.toFixed(3)}${unit}`;
+  if (a.x === b.x && a.y === b.y) {
+    // They meet above the page or under it.
+    const under = a.y > 0;
+    const turn = ({ dx, dy }: Fold) =>
+      ((under ? Math.atan2(-dx, dy) : Math.PI - Math.atan2(dx, dy)) * 180) / Math.PI;
+    // Begins well before both, for a gradient cannot go through its own beginning.
+    const from = Math.min(turn(a), turn(b)) - 90;
+    return `conic-gradient(from ${from.toFixed(3)}deg at ${(a.x - left).toFixed(2)}px ${a.y.toFixed(2)}px,${stops(turn(a) - from, turn(b) - from, "deg")})`;
+  }
+  // Side by side. A gradient begins where its line through the middle of the box leaves the corners.
+  const [nx, ny] = [a.dy, -a.dx];
+  const start = (w / 2) * nx + (h / 2) * ny - (Math.abs(w * nx) + Math.abs(h * ny)) / 2;
+  const along = (f: Fold) => (f.x - left) * nx + f.y * ny - start;
+  const deg = (Math.atan2(nx, -ny) * 180) / Math.PI;
+  return `linear-gradient(${deg.toFixed(3)}deg,${stops(along(a), along(b), "px")})`;
+}
+/**
+ * How strong the three shades of a piece are that is `a` dark at one fold and `b` at the other: an even one, one that is
+ * dark at the first fold and one that is dark at the second. One slope at most is there, for two on each other would be
+ * lighter in the middle of every piece, and the page would show its bands.
+ */
+export function shades(a: number, b: number): [even: number, first: number, second: number] {
+  const low = Math.min(a, b);
+  const more = (Math.max(a, b) - low) / Math.max(0.001, 1 - low);
+  return a > b ? [low, more, 0] : [low, 0, more];
+}
+
 type Box = readonly [left: number, top: number, right: number, bottom: number];
 const APART = "text,foreignObject,defs,clipPath,mask,pattern,symbol,marker,filter";
 /** Where each part of the drawings on a face is, so that a piece takes only those it shows. */
@@ -124,6 +163,24 @@ function drawings(face: HTMLElement): (Box | null)[] {
     const [x, y] = [(r.left - o.left) / scale, (r.top - o.top) / scale];
     return [x, y, x + r.width / scale, y + r.height / scale];
   });
+}
+/** Where the shading of the last piece ends: the outer edge, as a fold like the others. */
+function edge(folds: readonly Fold[], w: number, h: number): Fold {
+  const f = folds.at(-1)!;
+  if (folds.length < 2 || folds[0]!.x !== f.x) return { ...f, x: w };
+  const [dx, dy] = [w - f.x, Math.abs(h / 2 - f.y)];
+  const long = Math.hypot(dx, dy);
+  return { ...f, dx: (f.y > 0 ? -dx : dx) / long, dy: dy / long };
+}
+/** Shows a shade as strong as `v`. */
+function fade(e: HTMLElement, v: number) {
+  const s = e.style;
+  if (v < 0.003) {
+    if (s.visibility !== "hidden") s.visibility = "hidden";
+    return;
+  }
+  if (s.visibility) s.visibility = "";
+  s.opacity = v.toFixed(3);
 }
 /** How far a line, a shadow or a little turn of the whole may reach over the box of a drawing. */
 const OVER = 24;
@@ -151,6 +208,12 @@ function copyOf(from: HTMLElement, drawn: (Box | null)[], window: Box): HTMLElem
   return copy;
 }
 
+/** Does it when the browser has nothing else to do. */
+export const idle = (f: () => void): void => {
+  if (typeof requestIdleCallback === "function") requestIdleCallback(f, { timeout: 900 });
+  else setTimeout(f, 30);
+};
+
 export type SheetOptions = {
   w: number;
   h: number;
@@ -164,12 +227,16 @@ export type SheetOptions = {
   dark?: number;
   /** Prints the side in front a few pieces at a time as well. Until `ready` the original has to stay where it is. */
   patient?: boolean;
+  /** Pieces that may still be printed in this frame, for sheets that share it. */
+  left?: () => boolean;
 };
 type Side = {
   el: HTMLElement;
   from: number;
-  near: HTMLElement;
-  far: HTMLElement;
+  back: boolean;
+  /** The even shade, the one of the fold before the piece and the one of the fold after it, each made when it is needed. */
+  dark: (HTMLElement | undefined)[];
+  shade: (n: number) => HTMLElement;
   print: (() => void) | null;
   shown: boolean;
 };
@@ -184,7 +251,8 @@ export class Sheet {
   readonly #sides: [front: Side, back: Side][];
   readonly #places: Place[];
   readonly #at: Float64Array;
-  readonly #drawn: [front: (Box | null)[], back: (Box | null)[]];
+  readonly #drawn: [front?: (Box | null)[], back?: (Box | null)[]] = [];
+  #rests = false;
   /** Whether everything that faces the reader is printed. */
   ready = false;
   constructor(host: HTMLElement, o: SheetOptions) {
@@ -196,23 +264,23 @@ export class Sheet {
       "position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none";
     this.#places = folds.map(() => new Float64Array(12));
     this.#at = new Float64Array(folds.length + 1);
-    this.#drawn = [drawings(o.front), drawings(o.back)];
     // The shading reaches a hair further than the paper: at the soft edge of a piece both are half there, and a light
     // line would show at every fold.
-    const shades = pieces(w, h, folds, o.shape, 0.75);
+    const over = pieces(w, h, folds, o.shape, 0.75);
+    const other = (s: Point[]) => s.map(([x, y]) => [w - x, y] as const);
+    const turned = (f: Fold) => ({ ...f, x: w - f.x, dx: -f.dx });
     this.#sides = pieces(w, h, folds, o.shape).map((shape, k) => {
-      const lean = Math.atan2(folds[k]!.dx, folds[k]!.dy);
-      const dark = shades[k] ?? shape;
-      const other = (s: Point[]) => s.map(([x, y]) => [w - x, y] as const);
+      const dark = over[k] ?? shape;
+      const [a, b] = [folds[k]!, folds[k + 1] ?? edge(folds, w, h)];
       return [
-        this.#side(shape, dark, o.front, lean),
-        this.#side(other(shape), other(dark), o.back, -lean, true),
+        this.#side(shape, dark, a, b, o.front),
+        this.#side(other(shape), other(dark), turned(a), turned(b), o.back, true),
       ];
     });
     host.append(this.el);
   }
-  #side(shape: Point[], shaded: Point[], face: HTMLElement, lean: number, back = false): Side {
-    const { w, h, dark = 0.5 } = this.o;
+  #side(shape: Point[], shaded: Point[], a: Fold, b: Fold, face: HTMLElement, back = false): Side {
+    const { w, h } = this.o;
     const xs = shape.map((p) => p[0]);
     const ys = shape.map((p) => p[1]);
     const from = Math.floor(Math.min(...xs));
@@ -231,35 +299,36 @@ export class Sheet {
     );
     const paint = box(`left:0;width:${wide}px;contain:strict;${line(shape)}`);
     const print = () => {
-      const copy = copyOf(face, this.#drawn[back ? 1 : 0], [
-        from,
-        Math.min(...ys),
-        from + wide,
-        Math.max(...ys),
-      ]);
+      const drawn = (this.#drawn[back ? 1 : 0] ??= drawings(face));
+      const copy = copyOf(face, drawn, [from, Math.min(...ys), from + wide, Math.max(...ys)]);
       // Not quite 1: it is drawn as one picture and then cut. Cut shape by shape, the paper under a picture would show as
       // a light line at every fold.
       copy.style.cssText += `;position:absolute;left:${-from}px;top:0;width:${w}px;height:${h}px;transform:none;z-index:auto;opacity:0.999;will-change:auto`;
       paint.append(copy);
     };
-    // Two slopes, one for each fold beside the piece: where two pieces meet they are equally dark.
-    const slope = (deg: number) =>
-      box(
-        `left:0;width:${wide}px;${line(shaded)};opacity:0;will-change:opacity;background:linear-gradient(${deg}deg,rgb(8 6 14/${dark}),rgb(8 6 14/0))`,
-      );
-    const turn = (lean * 180) / Math.PI;
-    const [near, far] = [slope(90 - turn), slope(270 - turn)];
-    el.append(paint, near, far);
+    el.append(paint);
     this.el.append(el);
-    return { el, from, near: back ? far : near, far: back ? near : far, print, shown: true };
+    const dark: Side["dark"] = [undefined, undefined, undefined];
+    const shade = (n: number) => {
+      const ground = n ? slope(n === 1 ? a : b, n === 1 ? b : a, from, wide, h) : SHADE;
+      const e = box(
+        `left:0;width:${wide}px;${line(shaded)};opacity:0;visibility:hidden;will-change:opacity;background:${ground}`,
+      );
+      el.append(e);
+      dark[n] = e;
+      return e;
+    };
+    return { el, from, back, dark, shade, print, shown: true };
   }
   /** Bends the paper by `angles[k]` at fold k. */
   bend(angles: ArrayLike<number>) {
-    const { w } = this.o;
+    const { w, dark = 0.5 } = this.o;
     const places = bend(this.o.folds, angles, this.#places);
     const n = places.length;
     let ahead = 2;
-    let now = this.o.patient ? 4 : Number.POSITIVE_INFINITY;
+    let now = 4;
+    let looked = false;
+    const may = this.o.left ?? (() => !this.o.patient || now-- > 0);
     this.ready = true;
     for (const [i, sign] of [
       [0, 1],
@@ -276,9 +345,16 @@ export class Sheet {
         // What faces away is not drawn: a phone has no room for both sides of a large page at once. It is there a few
         // frames before anyone can see it.
         const near = m[8]! * sign > -0.4;
-        if (side.print && (near ? now-- > 0 : this.ready && ahead-- > 0)) {
-          side.print();
-          side.print = null;
+        if (side.print && !this.#rests && (near ? may() : this.ready && ahead-- > 0)) {
+          if (this.o.patient && !this.#drawn[i]) {
+            // To look where everything is on a page is work enough for a frame.
+            this.#drawn[i] = drawings(i ? this.o.back : this.o.front);
+            looked = true;
+          }
+          if (!looked) {
+            side.print();
+            side.print = null;
+          }
         }
         if (near && side.print) this.ready = false;
         if (side.shown !== near) {
@@ -288,8 +364,12 @@ export class Sheet {
         const own = this.#at[k]!;
         const first = k ? (own + this.#at[k - 1]!) / 2 : own;
         const last = k < n - 1 ? (own + this.#at[k + 1]!) / 2 : own;
-        side.near.style.opacity = first.toFixed(3);
-        side.far.style.opacity = last.toFixed(3);
+        if (near)
+          shades(first * dark, last * dark).forEach((v, n) => {
+            // Not drawn while there is none of it: every shade is a picture to keep.
+            const e = side.dark[n] ?? (v < 0.003 ? undefined : side.shade(n));
+            if (e) fade(e, v);
+          });
         const x = i ? w - side.from : side.from;
         const f = (v: number) => (Math.abs(v) < 1e-6 ? "0" : v.toFixed(5));
         side.el.style.transform = `matrix3d(${f(m[0]! * sign)},${f(m[1]! * sign)},${f(m[2]! * sign)},0,${f(m[3]!)},${f(m[4]!)},${f(m[5]!)},0,${f(m[6]! * sign)},${f(m[7]! * sign)},${f(m[8]! * sign)},0,${(m[0]! * x + m[9]!).toFixed(3)},${(m[1]! * x + m[10]!).toFixed(3)},${(m[2]! * x + m[11]!).toFixed(3)},1)`;
@@ -298,6 +378,44 @@ export class Sheet {
     // Half printed it would stand out in the shadow of another leaf. Not 0: then nothing would be painted ahead.
     if (this.o.patient) this.el.style.opacity = this.ready ? "" : "0.001";
     return places;
+  }
+  /**
+   * Lies at `angles` where nobody sees it and waits to be bent. Then `print` it whenever there is time, and it moves at
+   * once when it is needed.
+   */
+  rest(angles: ArrayLike<number>) {
+    this.#rests = true;
+    this.bend(angles);
+    this.#rests = false;
+    this.el.style.opacity = "0.001";
+  }
+  /** Whether both sides are printed. */
+  get whole() {
+    return this.#sides.every(([a, b]) => !a.print && !b.print);
+  }
+  /**
+   * Does a little of what is still to do: looks where the drawings on a side are, prints up to `n` pieces, those in front
+   * first, or makes some shades. Says whether everything is there.
+   */
+  print(n: number): boolean {
+    const all = this.#sides.flat();
+    const todo = all
+      .filter((s) => s.print)
+      .sort((a, b) => Number(b.shown) - Number(a.shown))
+      .slice(0, n);
+    const side = todo[0]?.back ? 1 : 0;
+    if (todo.length && !this.#drawn[side]) {
+      this.#drawn[side] = drawings(side ? this.o.back : this.o.front);
+      return false;
+    }
+    for (const s of todo) {
+      s.print?.();
+      s.print = null;
+    }
+    if (todo.length) return false;
+    const bare = all.filter((s) => !s.dark[0]).slice(0, n * 4);
+    for (const s of bare) for (const k of [0, 1, 2]) if (!s.dark[k]) s.shade(k);
+    return !bare.length;
   }
   remove() {
     this.el.remove();

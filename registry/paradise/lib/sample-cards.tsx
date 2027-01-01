@@ -237,13 +237,7 @@ export const SAMPLES: readonly Sample[] = [
           fill={C.red}
           d="M113 134c42 0 62 18 62 38 0 24-28 40-62 40s-62-16-62-40c0-20 20-38 62-38Z"
         />
-        <path
-          fill="none"
-          stroke={C.ink}
-          strokeWidth="5"
-          strokeLinecap="round"
-          d="M96 182q17 13 34 0"
-        />
+        <path fill="none" stroke={C.ink} strokeWidth="5" strokeLinecap="round" d="M100 187h26" />
         <path fill={C.pink} d="M66 160q8-13 26-15-14 8-16 21Z" />
       </>
     ),
@@ -410,7 +404,7 @@ export const SAMPLES: readonly Sample[] = [
           stroke={C.ink}
           strokeWidth="3.500"
           strokeLinecap="round"
-          d="M196 130q8 6 14-2"
+          d="M198 131h11"
         />
         <circle cx="98" cy="140" r="64" fill={C.gold} />
         <path
@@ -560,17 +554,8 @@ export const SAMPLES: readonly Sample[] = [
       <>
         {spokes(84, 178, 12, 44, 60, 4, C.gold)}
         <circle cx="84" cy="178" r="41" fill={C.red} />
-        <circle cx="84" cy="178" r="31" fill={C.gold} />
-        <circle cx="84" cy="178" r="20" fill={C.cream} />
-        <circle cx="77" cy="175" r="3" fill={C.ink} />
-        <circle cx="91" cy="175" r="3" fill={C.ink} />
-        <path
-          fill="none"
-          stroke={C.ink}
-          strokeWidth="2.500"
-          strokeLinecap="round"
-          d="M78 184q6 6 12 0"
-        />
+        <circle cx="81" cy="181" r="31" fill={C.gold} />
+        <circle cx="77" cy="185" r="19" fill={C.cream} />
       </>
     ),
   },

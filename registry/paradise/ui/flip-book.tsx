@@ -4,6 +4,7 @@ import { cn } from "cn";
 import * as React from "react";
 import { flushSync } from "react-dom";
 import { useMedia } from "@/registry/paradise/hooks/use-media";
+import { useWidth } from "@/registry/paradise/hooks/use-width";
 import { focus } from "@/registry/paradise/lib/look";
 import { EYE, type Move, PageTurner, type TurnMoment } from "@/registry/paradise/lib/page-turn";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
@@ -70,20 +71,6 @@ export function wayTo(from: number, to: number): number[] {
   );
 }
 
-function useWidth(ref: React.RefObject<HTMLElement | null>) {
-  const [width, setWidth] = React.useState(0);
-  React.useLayoutEffect(() => {
-    const e = ref.current;
-    if (!e) return;
-    const read = () => setWidth(Math.round(e.clientWidth));
-    read();
-    if (typeof ResizeObserver === "undefined") return;
-    const o = new ResizeObserver(read);
-    o.observe(e);
-    return () => o.disconnect();
-  }, [ref]);
-  return width;
-}
 const CLOTH =
   "repeating-linear-gradient(0deg,rgb(0 0 0/0.045) 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,rgb(0 0 0/0.06) 0 1px,#0000 1px 3px)";
 const hinge = (deg: number) =>
@@ -133,7 +120,8 @@ export function FlipBook({
   maxPage?: number;
   view?: "auto" | "one" | "two";
 }) {
-  const pages = React.Children.toArray(children);
+  // The same as long as the children are: then a turn draws no page anew.
+  const pages = React.useMemo(() => React.Children.toArray(children), [children]);
   const count = pages.length;
   const covers = cover !== undefined;
   const root = React.useRef<HTMLDivElement>(null);
@@ -191,6 +179,8 @@ export function FlipBook({
     held: boolean;
   } | null>(null);
   const noClick = React.useRef(false);
+  /** Views whose pages were asked for. */
+  const asks = React.useRef(new Set<number>());
   const peeking = React.useRef(false);
   const grip = React.useRef<HTMLSpanElement>(null);
 
@@ -281,6 +271,9 @@ export function FlipBook({
     if (r) r.style.opacity = near(between((v) => (opened && v === p.last ? 0 : 1)));
   }, []);
 
+  /** Whether the pages of a view are in the document. */
+  const there = (v: number) =>
+    v >= plan.first && v <= plan.last && plan.at(v).every((i) => i === null || find(i));
   /** Makes sure that the pages of these views are there before a leaf needs them. */
   const bring = (views: readonly number[]) => {
     if (views.every((v) => near.includes(v))) return;
@@ -307,29 +300,82 @@ export function FlipBook({
       onMoment: (m) => {
         now.current.onMoment?.(m);
         // The pages round the open ones come once a leaf lies down.
+        if (m === "land" && !t.moving) asks.current.clear();
         if (m === "land" && !t.moving)
           React.startTransition(() => setNear([t.view - 1, t.view, t.view + 1]));
       },
     });
     turner.current = t;
     t.land();
+    const v = now.current.view;
+    React.startTransition(() => setNear([v - 1, v, v + 1]));
     return () => {
       t.stop();
       turner.current = null;
     };
     // A book of another size is laid down anew.
   }, [plan, two, w, h, width > 0, show]);
-  // After every draw: new pages take their places.
+  // After every draw: new pages take their places, and the leaves beside them are printed while nothing happens.
+  const ahead = React.useRef(() => {});
+  React.useLayoutEffect(() => {
+    ahead.current = () => !calm && turner.current?.prepare(there);
+  });
   React.useLayoutEffect(() => {
     const t = turner.current;
-    if (t && !t.moving) t.land(view);
-  }, [near, view]);
+    if (!t || t.moving) return;
+    t.land(view);
+    ahead.current();
+  }, [near, view, plan, two, w, h, width > 0]);
+  // What was printed is thrown away when something on a page changes, and done again once it is quiet.
+  React.useEffect(() => {
+    const e = book.current;
+    if (!e || typeof MutationObserver === "undefined") return;
+    let later: ReturnType<typeof setTimeout> | undefined;
+    const changed = () => {
+      turner.current?.forget();
+      clearTimeout(later);
+      later = setTimeout(() => ahead.current(), 300);
+    };
+    const o = new MutationObserver((list) => {
+      const onPage = ({ target }: MutationRecord) => {
+        const side = (target instanceof Element ? target : target.parentElement)?.closest(
+          "[data-side-no]",
+        );
+        // The copies on the leaves have the mark as well.
+        return !!side && side !== target && side.parentElement === e;
+      };
+      if (list.some(onPage)) changed();
+    });
+    o.observe(e, { subtree: true, childList: true, characterData: true, attributes: true });
+    e.addEventListener("change", changed);
+    return () => {
+      o.disconnect();
+      e.removeEventListener("change", changed);
+      clearTimeout(later);
+    };
+  }, []);
 
+  /** Whether the pages of a view are there. If not, they come as soon as there is time, and nothing waits for them. */
+  const ready = (v: number) => {
+    if (there(v)) return true;
+    if (!asks.current.has(v)) {
+      asks.current.add(v);
+      React.startTransition(() => setNear((old) => [...old, v]));
+    }
+    return false;
+  };
   const tell = (v: number) => {
     const p = pageOf(v);
     setPage(p);
     if (calm || !turner.current) setNear([v - 1, v, v + 1]);
     onPageChange?.(p);
+  };
+  /** Someone does something else before the last pages came by: then they lie there at once. */
+  const settle = () => {
+    const t = turner.current;
+    if (!t?.riffling) return;
+    bring([t.view]);
+    t.land();
   };
   const can = (dir: 1 | -1) => {
     const v = (turner.current?.view ?? view) + dir;
@@ -341,20 +387,25 @@ export function FlipBook({
     // Not measured yet: there is nothing to turn, so the pages are simply there.
     if (!t) return tell(view + dir);
     const to = t.view + dir;
-    bring([t.view, to]);
-    if (calm) t.land(to);
-    else t.turn(dir, corner);
+    if (calm) {
+      bring([to]);
+      t.land(to);
+    } else t.press(dir, ready, corner);
     tell(to);
   };
   const goTo = (to: number) => {
     const t = turner.current;
+    settle();
     if (to === (t?.view ?? view) || to < plan.first || to > plan.last) return;
     if (!t) return tell(to);
     if (Math.abs(to - t.view) === 1) return step(to > t.view ? 1 : -1);
-    const path = wayTo(t.view, to);
-    bring([t.view, ...path]);
-    if (calm) t.land(to);
-    else t.riffle(path);
+    if (calm) {
+      bring([to]);
+      t.land(to);
+      return tell(to);
+    }
+    // Page by page: all of them at once would hold up the first leaf.
+    t.riffle(wayTo(t.view, to), ready);
     tell(to);
   };
   // The page was changed from outside.
@@ -396,6 +447,8 @@ export function FlipBook({
         const { x, y } = placeOf(e);
         const over =
           x > w - 52 && x < w + BOARD && Math.abs(y - 0.5) > 0.2 && Math.abs(y - 0.5) < 0.52;
+        // The leaves are printed for the corner the hand is near to.
+        if (Math.abs(y - 0.5) > 0.1 && t.lean(y < 0.5)) ahead.current();
         if (over === peeking.current || (over && (t.moving || !can(1)))) return;
         peeking.current = over;
         if (over) bring([t.view, t.view + 1]);
@@ -414,6 +467,7 @@ export function FlipBook({
           // A pointer the browser no longer follows; the pull works without.
         }
         const dir = gone < 0 ? 1 : -1;
+        settle();
         if (calm || !can(dir)) return;
         const at = placeOf(e);
         const start = at.x - gone;
@@ -495,7 +549,9 @@ export function FlipBook({
 
   // What is in the document: the open views, those beside them, and the insides of the covers, which lie under all.
   const drawn = new Set<number>(covers && two ? [1, plan.sides.length - 2] : []);
-  for (const v of [...near, view])
+  // A riffle asks for its pages one after the other, the last ones too.
+  const seenNow = turner.current?.riffling ? near : [...near, view];
+  for (const v of seenNow)
     for (const i of plan.at(v)) if (i !== null && i >= 0 && i < plan.sides.length) drawn.add(i);
   const open = new Set<number | null>(plan.at(view));
   const inside = "color-mix(in oklab, var(--cover) 16%, var(--card))";
@@ -717,7 +773,7 @@ export function FlipBook({
                 aria-current={section === s ? "true" : undefined}
                 onClick={() => goTo(viewOf(s.page))}
                 className={cn(
-                  "absolute -z-1 flex w-9 cursor-pointer items-center justify-center text-[11px] font-bold text-white transition-[translate,opacity] duration-300 ease-(--ease) motion-reduce:transition-none",
+                  "absolute -z-1 flex w-9 cursor-pointer items-center justify-center text-[11px] font-bold text-white transition-[translate,opacity] duration-[calc(var(--m-box)*1.4)] ease-(--ease) motion-reduce:transition-none",
                   passed
                     ? "rounded-l-md [writing-mode:sideways-lr]"
                     : "rounded-r-md [writing-mode:vertical-rl]",

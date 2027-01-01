@@ -1,8 +1,10 @@
 "use client";
 import { cn } from "cn";
 import * as React from "react";
+import { flushSync } from "react-dom";
+import { useWidth } from "@/registry/paradise/hooks/use-width";
 import { focus } from "@/registry/paradise/lib/look";
-import { type Fold, Sheet } from "@/registry/paradise/lib/paper";
+import { type Fold, idle, Sheet } from "@/registry/paradise/lib/paper";
 import { calm, Spring } from "@/registry/paradise/lib/spring";
 import { useTilt } from "@/registry/paradise/hooks/use-tilt";
 import { Button } from "@/registry/paradise/ui/button";
@@ -10,11 +12,11 @@ import { Pagination } from "@/registry/paradise/ui/pagination";
 
 export type PackCard = {
   id: string;
-  /** Read aloud, and written under the card at the end. */
+  /** Read aloud. What one sees of it is on the card. */
   name: string;
   rarity?: string;
   face: React.ReactNode;
-  /** A mark beside the name at the end, such as "New". */
+  /** A mark beside the rarity at the end, such as "New". */
   mark?: string;
 };
 export type Pack = {
@@ -53,6 +55,8 @@ export function flow(
     : { ...s, phase: "end", up: false };
 }
 type Seat = { x: number; y: number; scale: number; turn: number };
+/** In the pack. */
+const SEALED: Seat = { x: 0, y: -8, scale: 0.86, turn: 0 };
 /** Rows for the cards at the end: as large as the room allows, the last row in the middle. */
 export function spread(
   n: number,
@@ -170,8 +174,35 @@ function Wrapper({ front }: { front: React.ReactNode }) {
   );
 }
 type Size = { w: number; h: number };
+/**
+ * Feels the hand for what it lies on. The open hand and the like are handed down to everything in an element, and on a
+ * picture of some hundred shapes that would cost a frame each time they change.
+ */
+const Grab = () => (
+  <span aria-hidden className="pointer-events-auto absolute inset-0 cursor-grab touch-none" />
+);
+/** What a card is told is often the same again. Then it is not drawn anew: on each step only those that do something else are. */
+function same<T extends object>(a: T, b: T): boolean {
+  const keys = Object.keys(a) as (keyof T)[];
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((k) => {
+      const [x, y] = [a[k], b[k]];
+      if (Object.is(x, y)) return true;
+      // Places and sizes are made anew, with the same numbers in them.
+      return (
+        (k === "seat" || k === "size") &&
+        typeof x === "object" &&
+        typeof y === "object" &&
+        !!x &&
+        !!y &&
+        same(x, y)
+      );
+    })
+  );
+}
 /** A sealed pack. Pull along its upper edge from either side and the foil comes off in a strip; it stays as far torn as you left it. */
-function Sealed({
+const Sealed = React.memo(function Sealed({
   pack,
   size,
   seat,
@@ -202,9 +233,13 @@ function Sealed({
   );
   const face = React.useRef<HTMLDivElement>(null);
   const mirrored = React.useRef<HTMLDivElement>(null);
+  /** What is printed on the strips is there a moment after the pack itself. */
+  const [printed, setPrinted] = React.useState(false);
   const inner = React.useRef<HTMLDivElement>(null);
   const top = React.useRef<HTMLDivElement>(null);
-  const host = React.useRef<HTMLDivElement>(null);
+  /** One strip for each side to pull from, printed before anyone does. */
+  const hosts = React.useRef<Record<1 | -1, HTMLDivElement | null>>({ 1: null, [-1]: null });
+  const ready = React.useRef(new Map<1 | -1, Sheet>());
   const wrap = React.useRef<HTMLDivElement>(null);
   const body = React.useRef<HTMLDivElement>(null);
   const fell = React.useRef(false);
@@ -236,6 +271,8 @@ function Sealed({
       strip.current?.part.stop();
       strip.current?.sheet.remove();
       strip.current = null;
+      for (const s of ready.current.values()) s.remove();
+      ready.current.clear();
       if (top.current) top.current.style.opacity = "";
       if (wrap.current) wrap.current.style.transform = "";
     },
@@ -272,7 +309,7 @@ function Sealed({
     latest.current.onOpen();
     // The strip is in the hand; the hand lets it go.
     const to = s.dir;
-    host.current?.animate(
+    hosts.current[to]?.animate(
       [
         { transform: `scaleX(${to}) translate3d(0,0,0)`, opacity: 1 },
         {
@@ -294,21 +331,50 @@ function Sealed({
       { duration: 1050, easing: "cubic-bezier(.2,.8,.4,1)", fill: "forwards" },
     );
   };
+  const strips = (dir: 1 | -1) => {
+    const [host, front, back] = [
+      hosts.current[dir],
+      dir > 0 ? face.current : mirrored.current,
+      inner.current,
+    ];
+    if (!host || !front || !back) return null;
+    const shape =
+      dir > 0 ? shapes.strip : shapes.strip.map(([x, y]) => [w - x, y] as const).reverse();
+    const folds = stripFolds(w);
+    return new Sheet(host, { w, h, folds, front, back, shape, dark: 0.42, patient: true });
+  };
+  // While nobody pulls and the browser has nothing else to do, the strips are printed a piece at a time.
+  React.useEffect(() => {
+    if (seat || open || calm()) return;
+    let on = true;
+    const more = () => {
+      if (!on || strip.current) return;
+      if (!printed) return React.startTransition(() => setPrinted(true));
+      for (const dir of [-1, 1] as const) {
+        const there = ready.current.get(dir);
+        if (there?.print(1)) continue;
+        if (!there) {
+          const sheet = strips(dir);
+          if (!sheet) return;
+          sheet.rest(curl(0));
+          ready.current.set(dir, sheet);
+        }
+        return idle(more);
+      }
+    };
+    idle(more);
+    return () => {
+      on = false;
+    };
+  }, [seat, open, printed, w, h]);
   /** `dir` 1 tears from the right to the left, -1 from the left to the right. */
   const begin = (dir: 1 | -1) => {
-    if (strip.current || !host.current || !face.current || !mirrored.current || !inner.current)
-      return strip.current;
-    const sheet = new Sheet(host.current, {
-      w,
-      h,
-      folds: stripFolds(w),
-      front: dir > 0 ? face.current : mirrored.current,
-      back: inner.current,
-      shape: dir > 0 ? shapes.strip : shapes.strip.map(([x, y]) => [w - x, y] as const).reverse(),
-      dark: 0.42,
-    });
+    if (strip.current) return strip.current;
+    if (!printed) flushSync(() => setPrinted(true));
+    const sheet = ready.current.get(dir) ?? strips(dir);
+    if (!sheet) return null;
+    ready.current.delete(dir);
     sheet.bend(curl(0));
-    host.current.style.transform = `scaleX(${dir})`;
     const s = {
       sheet,
       dir,
@@ -327,9 +393,17 @@ function Sealed({
     };
     strip.current = s;
     // The strip lies exactly on what it takes the place of; that goes once the strip was painted.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => top.current && (top.current.style.opacity = "0")),
-    );
+    const painted = () => {
+      if (strip.current !== s) return;
+      if (!sheet.ready) {
+        sheet.bend(curl(s.part.at));
+        return requestAnimationFrame(painted);
+      }
+      requestAnimationFrame(() => {
+        if (top.current && strip.current === s) top.current.style.opacity = "0";
+      });
+    };
+    requestAnimationFrame(painted);
     return s;
   };
   const whole = (dir: 1 | -1 = -1) => {
@@ -393,8 +467,7 @@ function Sealed({
       ref={tilt.area}
       data-slot="pack"
       className={cn(
-        "absolute top-1/2 left-1/2 touch-none transition-[translate,rotate,scale] duration-500 ease-(--ease) motion-reduce:transition-none",
-        seat === 0 && !open ? "cursor-grab" : "pointer-events-none",
+        "pointer-events-none absolute top-1/2 left-1/2 transition-[translate,rotate,scale] duration-[calc(var(--m-box)*2.2)] ease-(--ease) motion-reduce:transition-none",
         open && "motion-reduce:hidden",
       )}
       style={{
@@ -405,6 +478,7 @@ function Sealed({
         translate: `${seat * step + (away ? far : 0)}px ${seat * -7}px`,
         rotate: `${seat * 5 + (away ? 9 : 0)}deg`,
         scale: String(1 - seat * 0.05),
+        opacity: seat > 2 ? 0 : 1,
       }}
       {...hand}
     >
@@ -413,7 +487,7 @@ function Sealed({
           <span
             aria-hidden
             className={cn(
-              "absolute inset-x-[4%] top-[14%] bottom-[2%] transition-opacity duration-150",
+              "absolute inset-x-[4%] top-[14%] bottom-[2%] transition-opacity duration-(--m-fast)",
               open && "opacity-0",
             )}
             style={{ boxShadow: "0 18px 30px rgb(20 12 20/0.34)" }}
@@ -437,52 +511,65 @@ function Sealed({
           {/* Whole until it is touched: the tear does not show before it is there. */}
           <div
             ref={top}
-            className={cn("absolute inset-0", open && "invisible")}
+            className={cn("absolute inset-0", open && "opacity-0")}
             style={{ clipPath: outline(shapes.whole) }}
           >
             <Wrapper front={pack.front} />
           </div>
           {seat === 0 && (
             <>
-              <div className="invisible absolute inset-0" aria-hidden>
-                <div ref={face} className="absolute inset-0">
-                  <Wrapper front={pack.front} />
-                </div>
-                <div ref={mirrored} className="absolute inset-0">
-                  <div className="absolute inset-0 -scale-x-100">
+              {printed && (
+                <div className="invisible absolute inset-0" aria-hidden>
+                  <div ref={face} className="absolute inset-0">
                     <Wrapper front={pack.front} />
                   </div>
+                  <div ref={mirrored} className="absolute inset-0">
+                    <div className="absolute inset-0 -scale-x-100">
+                      <Wrapper front={pack.front} />
+                    </div>
+                  </div>
+                  <div
+                    ref={inner}
+                    className="absolute inset-0"
+                    style={{
+                      background: `${RIDGES} 0 0/100% 7% no-repeat,linear-gradient(90deg,#b4b7be,#cfd1d6 30%,#bfc2c8 62%,#aeb1b8)`,
+                    }}
+                  />
                 </div>
-                <div
-                  ref={inner}
-                  className="absolute inset-0"
-                  style={{
-                    background: `${RIDGES} 0 0/100% 7% no-repeat,linear-gradient(90deg,#b4b7be,#cfd1d6 30%,#bfc2c8 62%,#aeb1b8)`,
-                  }}
-                />
-              </div>
+              )}
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{ perspective: 900, perspectiveOrigin: "50% 20%" }}
               >
-                <div ref={host} className="absolute inset-0 [transform-style:preserve-3d]" />
+                {([1, -1] as const).map((dir) => (
+                  <div
+                    key={dir}
+                    ref={(e) => {
+                      hosts.current[dir] = e;
+                    }}
+                    className="absolute inset-0 [transform-style:preserve-3d]"
+                    style={{ transform: `scaleX(${dir})` }}
+                  />
+                ))}
               </div>
             </>
           )}
         </div>
       </div>
+      {seat === 0 && !open && <Grab />}
     </div>
   );
-}
+}, same);
 const SOFT = { stiffness: 190, damping: 23 };
 type Mover = { x: Spring; y: Spring; scale: Spring; turn: Spring; flip: Spring };
 /** One card on its way from the pack to the pile, to the row and to its place at the end. */
-function Card({
+const Card = React.memo(function Card({
   card,
   back,
   size,
   seat,
   open,
+  ahead,
   fade,
   order,
   flipped,
@@ -497,6 +584,7 @@ function Card({
   size: Size;
   seat: Seat;
   open: boolean;
+  ahead: boolean;
   fade: boolean;
   order: number;
   flipped: boolean;
@@ -630,17 +718,15 @@ function Card({
     <div
       ref={el}
       data-slot="pack-card"
-      className={cn(
-        "absolute top-1/2 left-1/2 will-change-transform",
-        hold ? "cursor-grab touch-none" : "pointer-events-none",
-      )}
+      className={cn("pointer-events-none absolute top-1/2 left-1/2 will-change-transform")}
       style={{
         width: size.w,
         height: size.h,
         marginLeft: -size.w / 2,
         marginTop: -size.h / 2,
         zIndex: order,
-        opacity: open ? 1 : 0,
+        // The first ones are painted before the pack is torn.
+        opacity: open ? 1 : ahead ? 0.001 : 0,
         transition: fade ? "opacity 160ms" : "none",
       }}
       {...hand}
@@ -655,9 +741,10 @@ function Card({
           </div>
         </div>
       </div>
+      {hold && <Grab />}
     </div>
   );
-}
+}, same);
 /** Bits of cut paper that fly up and come down. */
 function burst(host: HTMLElement | null, color: string, count: number, reach: number) {
   if (!host || calm() || !host.animate) return;
@@ -754,18 +841,9 @@ export function PackOpening({
   const letGo = () => {
     if (grip.current) grip.current.style.pointerEvents = "none";
   };
-  const [width, setWidth] = React.useState(0);
-  React.useLayoutEffect(() => {
-    const e = stage.current;
-    if (!e) return;
-    const read = () => setWidth(e.clientWidth);
-    read();
-    if (typeof ResizeObserver === "undefined") return;
-    const o = new ResizeObserver(read);
-    o.observe(e);
-    return () => o.disconnect();
-  }, []);
+  const width = useWidth(stage);
   const [index, setIndex] = React.useState(0);
+  const soon = React.useDeferredValue(index);
   const [s, setS] = React.useState<Flow>({ phase: "sealed", at: 0, up: false });
   const [auto, setAuto] = React.useState(0);
   const [round, setRound] = React.useState(0);
@@ -781,6 +859,8 @@ export function PackOpening({
   const h = Math.round(Math.min(height - 210, 372, (W * 0.6) / cardRatio));
   const card = { w: Math.round(h * cardRatio), h };
   const wrapper = { w: Math.round(card.w * 1.06), h: Math.round(card.h * 1.13) };
+  // Half the width of the last pack behind, which is smaller and leans.
+  const reach = 0.45 * (wrapper.w * 0.985 + wrapper.h * 0.174);
   const tiny = Math.min(0.17, (W - 40) / Math.max(1, n) / card.w - 0.02);
   const perPage = narrow ? 9 : 12;
   const shown = cards.slice((page - 1) * perPage, page * perPage);
@@ -788,7 +868,7 @@ export function PackOpening({
   const seats = spread(shown.length, W - (narrow ? 24 : 56), height - 118 - (many ? 44 : 0), card);
   const topOf = -46;
   const seatOf = (i: number): Seat => {
-    if (s.phase === "sealed") return { x: 0, y: -8, scale: 0.86, turn: 0 };
+    if (s.phase === "sealed") return SEALED;
     if (s.phase === "end") {
       const seat = seats[i - (page - 1) * perPage];
       return seat ? { ...seat, y: seat.y - 26 } : { x: 0, y: height * 0.7, scale: 0.3, turn: 0 };
@@ -840,6 +920,17 @@ export function PackOpening({
     if (pack) onOpen?.(pack);
     go("open");
   };
+  // The same function for as long as the packs are there.
+  const act = React.useRef({ go, opened, say });
+  React.useLayoutEffect(() => {
+    act.current = { go, opened, say };
+  });
+  const [hands] = React.useState(() => ({
+    turn: () => act.current.go("turn"),
+    next: () => act.current.go("next"),
+    open: () => act.current.opened(),
+    say: (m: PackMoment) => act.current.say(m),
+  }));
   const nextPack = () => {
     setS({ phase: "sealed", at: 0, up: false });
     setIndex(index + 1);
@@ -899,12 +990,12 @@ export function PackOpening({
       {/* The room grows dark behind a rare one, and a sun of paper comes up. */}
       <span
         aria-hidden
-        className="absolute inset-0 bg-[#15121c] transition-opacity duration-500 motion-reduce:transition-none"
+        className="absolute inset-0 bg-[#15121c] transition-opacity duration-[calc(var(--m-box)*2.2)] motion-reduce:transition-none"
         style={{ opacity: big ? (level > 2 ? 0.86 : 0.62) : 0 }}
       />
       <span
         aria-hidden
-        className="absolute top-1/2 left-1/2 transition-[scale,opacity] duration-900 ease-[cubic-bezier(.2,1.1,.3,1)] motion-reduce:transition-none"
+        className="absolute top-1/2 left-1/2 transition-[scale,opacity] duration-[calc(var(--m-box)*4)] ease-[cubic-bezier(.2,1.1,.3,1)] motion-reduce:transition-none"
         style={{
           width: h * 3,
           height: h * 3,
@@ -937,74 +1028,82 @@ export function PackOpening({
           }}
         />
       )}
-      {width > 0 &&
-        packs
-          .slice(index, index + 3)
-          .map((p, seat) => (
-            <Sealed
-              key={`${round} ${p.id}`}
-              pack={p}
-              size={wrapper}
-              seat={seat}
-              step={Math.min(wrapper.w * 0.17, (W - wrapper.w) / 4 - 6)}
-              off={W / 2 + wrapper.w * 0.8}
-              open={s.phase !== "sealed" && seat === 0}
-              away={s.phase !== "sealed" && seat > 0}
-              auto={seat ? 0 : auto}
-              onOpen={opened}
-              onMoment={say}
-            />
-          ))}
-      <div className="absolute inset-0" aria-hidden key={`${round} ${pack?.id}`}>
+      {/* Packs and cards: what lies over what in here is nothing to the buttons. */}
+      <div className="absolute inset-0 isolate">
         {width > 0 &&
-          cards.map((c, i) => (
-            <Card
-              key={c.id}
-              card={c}
-              back={back}
-              size={card}
-              seat={seatOf(i)}
-              open={
-                s.phase === "cards"
-                  ? i < s.at + 3
-                  : s.phase === "end"
-                    ? !!seats[i - (page - 1) * perPage]
-                    : false
-              }
-              fade={s.phase === "end"}
-              // The pile keeps its order while it is laid out: the card on top stays on top.
-              order={i < s.at ? (s.phase === "end" ? 20 + i : 40 + n + i) : 40 + n - i}
-              flipped={
-                s.phase === "end" || (s.phase === "cards" && (i < s.at || (i === s.at && s.up)))
-              }
-              level={kind(c)?.level ?? 0}
-              hold={s.phase === "cards" && i === s.at}
-              wait={s.phase === "end" ? (i % perPage) * 38 : 0}
-              onTurn={() => go("turn")}
-              onNext={() => go("next")}
-            />
-          ))}
+          packs
+            // The fourth is not seen yet. It is there early, so that nothing is made while the next pack comes forward.
+            .slice(index, soon + 4)
+            .map((p, seat) => (
+              <Sealed
+                key={`${round} ${p.id}`}
+                pack={p}
+                size={wrapper}
+                seat={seat}
+                step={Math.max(0, Math.min(wrapper.w * 0.17, (W / 2 - reach - 6) / 2))}
+                off={W / 2 + wrapper.w * 0.8}
+                open={s.phase !== "sealed" && seat === 0}
+                away={s.phase !== "sealed" && seat > 0}
+                auto={seat ? 0 : auto}
+                onOpen={hands.open}
+                onMoment={hands.say}
+              />
+            ))}
+        {/* The cards of this pack, and those of the next one ahead of time. */}
+        {(soon === index ? [index, index + 1] : [index]).map((which) => {
+          const one = packs[which];
+          const on = which === index;
+          const sealed = s.phase === "sealed" || !on;
+          return (
+            <div className="absolute inset-0" aria-hidden key={`${round} ${one?.id ?? "none"}`}>
+              {width > 0 &&
+                one?.cards.map((c, i) => (
+                  <Card
+                    key={c.id}
+                    card={c}
+                    back={back}
+                    size={card}
+                    seat={sealed ? SEALED : seatOf(i)}
+                    open={
+                      !sealed &&
+                      (s.phase === "cards" ? i < s.at + 3 : !!seats[i - (page - 1) * perPage])
+                    }
+                    ahead={sealed && on && i < 3}
+                    fade={on && s.phase === "end"}
+                    // The pile keeps its order while it is laid out: the card on top stays on top.
+                    order={on && i < s.at ? (s.phase === "end" ? 20 + i : 40 + n + i) : 40 + n - i}
+                    flipped={!sealed && (s.phase === "end" || i < s.at || (i === s.at && s.up))}
+                    level={kind(c)?.level ?? 0}
+                    hold={on && s.phase === "cards" && i === s.at}
+                    wait={on && s.phase === "end" ? (i % perPage) * 38 : 0}
+                    onTurn={hands.turn}
+                    onNext={hands.next}
+                  />
+                ))}
+            </div>
+          );
+        })}
       </div>
       <span
         ref={grip}
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-97 cursor-grabbing"
+        className="pointer-events-none absolute inset-0 z-9 cursor-grabbing"
       />
       <div
         ref={bits}
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-1/2 z-90 h-0"
+        className="pointer-events-none absolute inset-x-0 top-1/2 z-6 h-0"
         style={{ marginTop: topOf }}
       />
       {s.phase === "end" && (
-        <ul aria-label={words} className="absolute inset-0 z-95 list-none">
+        <ul aria-label={words} className="absolute inset-0 z-7 list-none">
           {shown.map((c, i) => {
             const seat = seats[i];
             if (!seat) return null;
             const r = kind(c);
             const [cw, ch] = [card.w * seat.scale, card.h * seat.scale];
             const text = (
-              <span className="absolute inset-x-0 top-full flex h-7 items-center justify-center gap-1.5 text-xs font-bold transition-opacity delay-300 duration-300 starting:opacity-0">
+              <span className="absolute inset-x-0 top-full flex h-7 items-center justify-center gap-1.5 text-xs font-bold transition-opacity delay-[calc(var(--m-box)*1.4)] duration-[calc(var(--m-box)*1.4)] starting:opacity-0">
                 {r && (
                   <span
                     aria-hidden
@@ -1012,8 +1111,9 @@ export function PackOpening({
                     style={{ background: r.color }}
                   />
                 )}
-                <span className="truncate">{c.name}</span>
-                {r && <span className="sr-only">, {r.label}</span>}
+                {/* The name is on the card. */}
+                <span className="sr-only">{r ? `${c.name}, ` : c.name}</span>
+                {r && <span className="truncate">{r.label}</span>}
                 {c.mark && (
                   <span className="rounded-(--r-tag) bg-primary px-1.5 text-[10px] text-primary-foreground">
                     {c.mark}
@@ -1045,7 +1145,7 @@ export function PackOpening({
           })}
         </ul>
       )}
-      <div className="absolute inset-x-0 bottom-3.5 z-96 flex flex-col items-center gap-2 px-3">
+      <div className="absolute inset-x-0 bottom-3.5 z-8 flex flex-col items-center gap-2 px-3">
         {s.phase === "end" && many && (
           <Pagination page={page} total={n} size={perPage} onPageChange={setPage} noun="cards" />
         )}
@@ -1060,7 +1160,7 @@ export function PackOpening({
       </div>
       <p
         className={cn(
-          "absolute inset-x-0 top-3 z-96 text-center text-(length:--fs-small) font-semibold tabular-nums transition-colors",
+          "absolute inset-x-0 top-3 z-8 text-center text-(length:--fs-small) font-semibold tabular-nums transition-colors",
           big ? "text-white" : "text-muted-foreground",
         )}
       >

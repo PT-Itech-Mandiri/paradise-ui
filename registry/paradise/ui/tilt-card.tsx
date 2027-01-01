@@ -8,6 +8,49 @@ type Layer = { el: HTMLElement; depth: number };
 const Layers = React.createContext<Set<Layer> | null>(null);
 
 /**
+ * A quiet film of colour that is printed on a card. `film` gets clearer the further the card is turned, `sheet` slides under
+ * it. With `picture` only the dark parts of that picture are foil.
+ */
+export function Foil({
+  film,
+  sheet,
+  picture,
+}: {
+  film: React.Ref<HTMLSpanElement>;
+  sheet: React.Ref<HTMLSpanElement>;
+  picture?: string;
+}) {
+  return (
+    <span
+      ref={film}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 overflow-hidden opacity-0 mix-blend-soft-light will-change-[opacity]"
+      style={picture ? { maskImage: `url("${picture}")`, maskSize: "100% 100%" } : undefined}
+    >
+      <span
+        ref={sheet}
+        className="absolute -inset-[45%] will-change-transform"
+        style={{
+          background:
+            "repeating-linear-gradient(112deg,#f6b9c6 0,#f8dca4 9%,#e6efab 17%,#a9e0c4 26%,#a4cdee 35%,#c4b5ef 43%,#f6b9c6 50%)",
+        }}
+      />
+    </span>
+  );
+}
+/** How the film lies when the card is turned to x and y, both from -1 to 1. */
+export function drawFoil(
+  film: HTMLElement | null,
+  sheet: HTMLElement | null,
+  x: number,
+  y: number,
+) {
+  if (!film || !sheet) return;
+  film.style.opacity = (Math.min(1, Math.hypot(x, y)) * 0.42).toFixed(3);
+  sheet.style.transform = `translate3d(${(x * 24).toFixed(2)}%,${(y * 18).toFixed(2)}%,0)`;
+}
+
+/**
  * A card with weight: it gives way under the mouse or a finger, has an edge, and what stands in a `TiltLayer` moves as far
  * as it is deep. `foil` prints a quiet film of colour on it that only shows while the card is turned.
  */
@@ -53,10 +96,7 @@ export function TiltCard({
         shadow.current.style.transform = `translate3d(${(-x * 11).toFixed(2)}px,${(6 - y * 9 + lift * 8).toFixed(2)}px,0) scale(${(0.96 + lift * 0.02).toFixed(3)})`;
         shadow.current.style.opacity = (0.5 + lift * 0.5).toFixed(3);
       }
-      if (film.current && sheet.current) {
-        film.current.style.opacity = (Math.min(1, Math.hypot(x, y)) * 0.42).toFixed(3);
-        sheet.current.style.transform = `translate3d(${(x * 24).toFixed(2)}%,${(y * 18).toFixed(2)}%,0)`;
-      }
+      drawFoil(film.current, sheet.current, x, y);
       onTilt?.(x, y, lift);
     },
   });
@@ -99,25 +139,7 @@ export function TiltCard({
         >
           <Layers value={layers}>{children}</Layers>
           {foil && (
-            <span
-              ref={film}
-              aria-hidden
-              className="pointer-events-none absolute inset-0 overflow-hidden opacity-0 mix-blend-soft-light will-change-[opacity]"
-              style={
-                typeof foil === "string"
-                  ? { maskImage: `url("${foil}")`, maskSize: "100% 100%" }
-                  : undefined
-              }
-            >
-              <span
-                ref={sheet}
-                className="absolute -inset-[45%] will-change-transform"
-                style={{
-                  background:
-                    "repeating-linear-gradient(112deg,#f6b9c6 0,#f8dca4 9%,#e6efab 17%,#a9e0c4 26%,#a4cdee 35%,#c4b5ef 43%,#f6b9c6 50%)",
-                }}
-              />
-            </span>
+            <Foil film={film} sheet={sheet} picture={typeof foil === "string" ? foil : undefined} />
           )}
         </div>
       </div>
