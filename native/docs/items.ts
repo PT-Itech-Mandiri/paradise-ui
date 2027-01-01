@@ -16,8 +16,11 @@ export type NativePart = {
     | "overlay"
     | "data"
     | "time"
-    | "feel";
+    | "feel"
+    | "screens";
   props?: readonly Prop[];
+  /** A screen that takes the whole window. */
+  full?: boolean;
   /** What is not as on the web. */
   differs: readonly string[];
 };
@@ -32,6 +35,7 @@ export const NATIVE_GROUPS: Record<NativePart["group"], string> = {
   data: "Data",
   time: "Dates and files",
   feel: "Controls you feel",
+  screens: "Screens",
 };
 const LABEL =
   "A label gives its words to the control by itself. Outside a field the control needs `accessibilityLabel`, where the web takes `aria-label`.";
@@ -2148,6 +2152,55 @@ export const PARTS: Record<string, NativePart> = {
     differs: [
       "The holes are half holes cut out of the top of the stub.",
       "A press, with a finger or a screen reader, tears it too. Ticks in the hand while it gives way.",
+    ],
+  },
+  dashboard: {
+    title: "Dashboard",
+    about: "The first screen of a trading office: orders, stock, late deliveries.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "`onNavigate` takes the place of the links.",
+      "One column on a phone; two and four where there is room.",
+    ],
+  },
+  orders: {
+    title: "Orders",
+    about: "A table with filters, choices and the order beside it.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "The order opens in a drawer on a phone and beside the table on a wide tablet.",
+      "A narrow screen leaves out goods, day and weight.",
+      "`onNavigate` takes the place of the links.",
+    ],
+  },
+  inbox: {
+    title: "Inbox",
+    about: "Conversations and the one that is open.",
+    group: "screens",
+    full: true,
+    props: [["onNavigate", "(page: string) => void", "", "Give it your router"]],
+    differs: [
+      "A phone shows the list or one conversation, a tablet both.",
+      "Faces are only there where both show.",
+      "In a browser Enter sends. On a phone Return starts a line.",
+    ],
+  },
+  settings: {
+    title: "Settings",
+    about: "Profile, notices, looks and who may do what.",
+    group: "screens",
+    full: true,
+    props: [
+      ["onNavigate", "(page: string) => void", "", "Give it your router"],
+      ["onMode", "(mode) => void", "", "Hears the choice of light or dark"],
+    ],
+    differs: [
+      "Light or dark changes the look of the app by itself.",
+      "Change picture is a button only: hand it your picture picker.",
     ],
   },
 };

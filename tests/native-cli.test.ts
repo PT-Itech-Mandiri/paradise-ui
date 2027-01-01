@@ -85,6 +85,24 @@ test("add puts the theme and the parts in, and twice it changes nothing", async 
   expect([...other.changes.keys()]).toEqual(["src/lib/look.ts"]);
   expect(other.changes.get("src/lib/look.ts")).toMatch(/style: "pop",\n\s+accent: "teal"/);
 });
+test("a screen goes into components/, with its data, the frame and the parts it draws", async () => {
+  const s = await starterOf("expo");
+  const c = app(EXPO);
+  await s.add?.(c, ["orders"]);
+  const screen = c.changes.get("src/components/orders/orders.tsx") ?? "";
+  expect(screen).toContain('from "@/components/app-shell"');
+  expect(screen).toContain('from "./data"');
+  expect(screen).not.toContain("registry");
+  for (const f of [
+    "src/components/orders/data.ts",
+    "src/components/orders/order-panel.tsx",
+    "src/components/app-shell.tsx",
+    "src/components/ui/data-table.tsx",
+    "src/lib/layout.tsx",
+  ])
+    expect([...c.changes.keys()]).toContain(f);
+  expect(showNative("orders")).toContain("@/components/orders/orders");
+});
 test("a part somebody changed stays as it is", async () => {
   const s = await starterOf("react-native");
   const own = "export const Button = 1;\n";

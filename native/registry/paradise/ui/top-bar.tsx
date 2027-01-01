@@ -107,7 +107,17 @@ export function PageHeader({
         )}
       </View>
       {children && (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 8,
+            // Without it a row of buttons wider than a phone is cut off instead of going on below.
+            flexShrink: 1,
+            maxWidth: "100%",
+          }}
+        >
           {children}
         </View>
       )}

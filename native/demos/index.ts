@@ -35,6 +35,7 @@ import commentDemo from "./comment";
 import contextMenuDemo from "./context-menu";
 import copyButtonDemo from "./copy-button";
 import countUpDemo from "./count-up";
+import dashboardDemo from "./dashboard";
 import dataTableDemo from "./data-table";
 import datePickerDemo from "./date-picker";
 import descriptionListDemo from "./description-list";
@@ -64,6 +65,7 @@ import heatmapDemo from "./heatmap";
 import holdButtonDemo from "./hold-button";
 import iconButtonDemo from "./icon-button";
 import imageCompareDemo from "./image-compare";
+import inboxDemo from "./inbox";
 import inputDemo from "./input";
 import inputGroupDemo from "./input-group";
 import kanbanDemo from "./kanban";
@@ -93,6 +95,7 @@ import monthCalendarDemo from "./month-calendar";
 import navigationMenuDemo from "./navigation-menu";
 import notificationListDemo from "./notification-list";
 import numberFieldDemo from "./number-field";
+import ordersDemo from "./orders";
 import otpFieldDemo from "./otp-field";
 import packOpeningDemo from "./pack-opening";
 import paginationDemo from "./pagination";
@@ -119,6 +122,7 @@ import scrollAreaDemo from "./scroll-area";
 import segmentedControlDemo from "./segmented-control";
 import selectDemo from "./select";
 import separatorDemo from "./separator";
+import settingsDemo from "./settings";
 import shutterDialogDemo from "./shutter-dialog";
 import sidebarDemo from "./sidebar";
 import skeletonDemo from "./skeleton";
@@ -318,4 +322,8 @@ export const DEMOS: Record<string, ComponentType> = {
   "shutter-dialog": shutterDialogDemo,
   "story-player": storyPlayerDemo,
   "tear-ticket": tearTicketDemo,
+  dashboard: dashboardDemo,
+  orders: ordersDemo,
+  inbox: inboxDemo,
+  settings: settingsDemo,
 };

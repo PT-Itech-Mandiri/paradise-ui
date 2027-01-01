@@ -7,7 +7,9 @@ import { PARTS } from "@/docs/items";
 import { useParadiseFonts } from "@/registry/paradise/lib/fonts";
 import { type Look, letters, LookProvider, useLook, useTheme } from "@/registry/paradise/lib/theme";
 import { STYLE_NAMES, type StyleId } from "@/registry/paradise/lib/themes";
+import { IconArrowLeft } from "@/registry/paradise/lib/icons";
 import { Card } from "@/registry/paradise/ui/card";
+import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { List, ListRow } from "@/registry/paradise/ui/list-row";
 import { Switch } from "@/registry/paradise/ui/switch";
 import { Tab, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
@@ -62,9 +64,35 @@ function Choice() {
     </View>
   );
 }
+/** A screen brings its own scrolling and its own messages. */
+function Whole({ id, onBack }: { id: string; onBack?: () => void }) {
+  const Screen = DEMOS[id]!;
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View testID="stage" style={{ flex: 1 }}>
+      <Screen />
+      {onBack && (
+        <View style={{ position: "absolute", end: 12, bottom: insets.bottom + 12 }}>
+          <IconButton
+            label="All parts"
+            variant="outline"
+            onPress={onBack}
+            style={{ backgroundColor: t.colors.card }}
+          >
+            <IconArrowLeft />
+          </IconButton>
+        </View>
+      )}
+    </View>
+  );
+}
 function Page() {
   const insets = useSafeAreaInsets();
   const One = part ? DEMOS[part] : undefined;
+  const [screen, setScreen] = React.useState<string | null>(null);
+  if (part && PARTS[part]?.full) return <Whole id={part} />;
+  if (screen) return <Whole id={screen} onBack={() => setScreen(null)} />;
   return (
     <ScrollView
       automaticallyAdjustKeyboardInsets
@@ -86,14 +114,35 @@ function Page() {
       ) : (
         <>
           <Choice />
-          {Object.entries(DEMOS).map(([id, Demo]) => (
-            <View key={id} testID={`part-${id}`} style={{ gap: 14 }}>
-              <Heading>{PARTS[id]?.title ?? id}</Heading>
-              <Demo />
-            </View>
-          ))}
+          <View style={{ gap: 14 }}>
+            <Heading>Screens</Heading>
+            <Card>
+              <List>
+                {Object.entries(PARTS)
+                  .filter(([, p]) => p.full)
+                  .map(([id, p]) => (
+                    <ListRow
+                      key={id}
+                      title={p.title}
+                      text={p.about}
+                      onPress={() => setScreen(id)}
+                    />
+                  ))}
+              </List>
+            </Card>
+          </View>
+          {Object.entries(DEMOS)
+            .filter(([id]) => !PARTS[id]?.full)
+            .map(([id, Demo]) => (
+              <View key={id} testID={`part-${id}`} style={{ gap: 14 }}>
+                <Heading>{PARTS[id]?.title ?? id}</Heading>
+                <Demo />
+              </View>
+            ))}
+          <Toaster />
         </>
       )}
+      {One && <Toaster />}
     </ScrollView>
   );
 }
@@ -123,7 +172,6 @@ export default function App() {
         <Bar />
         <Follow />
         <Page />
-        <Toaster />
       </LookProvider>
     </SafeAreaProvider>
   );

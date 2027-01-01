@@ -20,7 +20,7 @@ export type NativeData = {
       exports: string[];
     }
   >;
-  /** By `ui/button.tsx` or `lib/theme.tsx`. `uses` are others of these, `npm` packages as `name@range`. */
+  /** By `ui/button.tsx`, `lib/theme.tsx` or `blocks/inbox/data.ts`. `uses` are others of these, `npm` packages as `name@range`. */
   files: Record<string, { text: string; uses: string[]; npm: string[] }>;
   examples: Record<string, string>;
   versions: Record<string, string>;
@@ -54,7 +54,11 @@ export function filesFor(d: NativeData, names: string[]): string[] {
   }
   return filesFrom(
     d,
-    names.map((n) => `ui/${n}.tsx`),
+    names.flatMap((n) =>
+      d.files[`ui/${n}.tsx`]
+        ? [`ui/${n}.tsx`]
+        : Object.keys(d.files).filter((f) => f.startsWith(`blocks/${n}/`)),
+    ),
   );
 }
 /** Where the parts go, from the alias `@/*` in tsconfig.json: `src/` in an app of Expo. */
@@ -95,7 +99,9 @@ function alias(c: Context): string {
 const fit = (text: string) =>
   text
     .replaceAll("@/registry/paradise/ui/", "@/components/ui/")
-    .replaceAll("@/registry/paradise/lib/", "@/lib/");
+    .replaceAll("@/registry/paradise/lib/", "@/lib/")
+    .replaceAll("@/registry/paradise/components/", "@/components/")
+    .replaceAll("@/registry/paradise/blocks/", "@/components/");
 /** A font or a picture goes in as it is. */
 const putFitted = (c: Context, f: string, text: string | Uint8Array) =>
   c.put(f, typeof text === "string" ? fit(text) : text);
@@ -110,7 +116,7 @@ function put(c: Context, root: string, names: string[]) {
     const file = d.files[f];
     if (!file) throw new Stop(`${f} is missing in this copy of paradise-ui.`);
     c.need(...file.npm);
-    const to = root + f.replace(/^ui\//, "components/ui/");
+    const to = root + f.replace(/^ui\//, "components/ui/").replace(/^blocks\//, "components/");
     const text = fit(file.text);
     if (!c.has(to)) {
       c.put(to, text);
@@ -226,7 +232,7 @@ export function showNative(name: string) {
     "",
     p.about,
     "",
-    `Part \`${name}\`, from \`@/components/ui/${name}\`: ${p.exports.join(", ")}`,
+    `Part \`${name}\`, from \`@/components/${d.files[`ui/${name}.tsx`] ? "ui" : name}/${name}\`: ${p.exports.join(", ")}`,
     "",
     ...(p.props ?? []).map(
       ([n, type, without, note]) =>
