@@ -225,6 +225,36 @@ pub use pipe_progress::{LiquidTone, PipeProgress};
 // (kept apart)
 
 // ---- keys: its modules and what they give away, in this block only ----
+mod download_morph_button;
+mod guard_button;
+mod hold_button;
+mod key_bank;
+mod key_paint;
+mod magnetic_pill;
+mod press_checkbox;
+mod pull_cord;
+mod push_button;
+mod rocker_switch;
+mod slide_unlock;
+mod sound_key;
+mod spring_tabs;
+mod throttle_lever;
+mod toggle_switch_3d;
+pub use download_morph_button::{DownloadMorphButton, DownloadReport};
+pub use guard_button::GuardButton;
+pub use hold_button::HoldButton;
+pub use key_bank::{BankKey, KeyBank};
+pub use key_paint::CapTone;
+pub use magnetic_pill::MagneticPill;
+pub use press_checkbox::PressCheckbox;
+pub use pull_cord::PullCord;
+pub use push_button::{PushButton, PushSize, PushState};
+pub use rocker_switch::RockerSwitch;
+pub use slide_unlock::SlideUnlock;
+pub use sound_key::{SoundKey, Volume};
+pub use spring_tabs::{SpringTab, SpringTabs};
+pub use throttle_lever::ThrottleLever;
+pub use toggle_switch_3d::ToggleSwitch3D;
 // end of keys
 // (kept apart)
 // (kept apart)
