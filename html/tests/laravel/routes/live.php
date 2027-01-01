@@ -35,3 +35,16 @@ Route::get('/parts/{one?}', function (?string $one = null) {
 
     return view('parts-page', ['parts' => $parts]);
 });
+
+/** What Laravel writes by itself: links() of every kind of paginator, and the views that Livewire asks for. */
+Route::get('/links', function () {
+    $orders = new LengthAwarePaginator([], 287, 25, 4, ['path' => '/']);
+    $simple = new Illuminate\Pagination\Paginator(range(1, 26), 25, 2, ['path' => '/']);
+
+    return response()->json([
+        'links' => (string) $orders->links(data: ['noun' => 'orders']),
+        'simple' => (string) $simple->links(),
+        'livewire' => view('livewire::tailwind', ['paginator' => $orders])->render(),
+        'livewire simple' => view('livewire::simple-tailwind', ['paginator' => $simple])->render(),
+    ]);
+});

@@ -170,9 +170,11 @@
   const DIALOG = ".pd-dialog, .pd-drawer";
   const isDialog = (el) => el instanceof HTMLDialogElement && el.matches(DIALOG);
   const someDialog = () => document.querySelector(":is(.pd-dialog, .pd-drawer):modal");
+  /** Its button goes along: that is where the browser puts it. */
+  const from = (popover) => ({ source: opener(popover) ?? undefined });
   const open = (what) => {
     const d = typeof what === "string" ? byId(what) : what;
-    if (!(d instanceof HTMLDialogElement)) d?.showPopover?.();
+    if (!(d instanceof HTMLDialogElement)) d?.showPopover?.(from(d));
     else if (!d.open) d.showModal();
   };
   const close = (what) => {
@@ -517,7 +519,7 @@
         if (!p) return shown?.isConnected && shown.hidePopover();
         openers.set(p, b);
         hovered = performance.now();
-        if (!p.matches(":popover-open")) p.showPopover();
+        if (!p.matches(":popover-open")) p.showPopover(from(p));
       },
       p ? 50 : 200,
     );

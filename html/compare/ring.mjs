@@ -1,6 +1,6 @@
 // ring.mjs [chromium|firefox]: presses Tab through the page, the dialog and every small part, in four looks. At each stop two
 // pictures, one with the ring made transparent: the same picture means that nothing was drawn, whatever the styles say.
-import { go, launch, serve } from "./lib.mjs";
+import { go, launch, serve, url } from "./lib.mjs";
 import { html } from "./states.mjs";
 
 const b = await launch();
@@ -14,6 +14,8 @@ const LOOKS = [
   ["console", "light"],
 ];
 const VIEWS = {
+  parts: async (p) => void (await p.goto(url("html", "parts.html"), { waitUntil: "load" })),
+  sidebar: async (p) => void (await p.goto(url("html", "sidebar.html"), { waitUntil: "load" })),
   page: async () => undefined,
   // The first field has the focus from the start: there and back, so the keys have brought it.
   dialog: async (p) => {
@@ -25,24 +27,26 @@ const VIEWS = {
 };
 async function walk(view, style, mode) {
   const p = await go(b, "html", { style, mode });
+  await VIEWS[view](p);
   await p.addStyleTag({
     content:
       "*,*::before,*::after{transition:none!important;animation:none!important}html.bare *,html.bare *::after{outline-color:transparent!important}",
   });
-  await VIEWS[view](p);
   await p.mouse.move(2, 2);
   const been = new Set();
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 130; i++) {
     if (i || view !== "dialog") await p.keyboard.press("Tab");
     const at = await p.evaluate(() => {
       const e = document.activeElement;
       if (!e || e === document.body || e === document.documentElement) return null;
       e.dataset.stop ??= String(document.querySelectorAll("[data-stop]").length);
       e.scrollIntoView({ block: "center", behavior: "instant" });
-      const r = e.getBoundingClientRect();
       // The frame round a table draws the ring for the box in it
       const frame = e.parentElement.matches(".pd-table-frame") && e.parentElement;
-      const s = frame ? getComputedStyle(frame, "::after") : getComputedStyle(e);
+      // A choice on a card and a place for files draw it round the whole of it
+      const card = getComputedStyle(e).outlineStyle === "none" && e.closest(".pd-choice, .pd-file");
+      const r = (card || e).getBoundingClientRect();
+      const s = frame ? getComputedStyle(frame, "::after") : getComputedStyle(card || e);
       const name =
         e.getAttribute("aria-label") || e.name || e.textContent.trim().slice(0, 20) || e.tagName;
       return {
@@ -80,7 +84,7 @@ async function walk(view, style, mode) {
     );
   }
   // Buttons, tabs, the box of the table, fields and selects of the page; two fields and three buttons of the dialog; every state.
-  const least = { page: 12, dialog: 5, states: 36 }[view];
+  const least = { page: 12, dialog: 5, states: 36, parts: 50, sidebar: 4 }[view];
   if (been.size < least) {
     bad++;
     console.log(

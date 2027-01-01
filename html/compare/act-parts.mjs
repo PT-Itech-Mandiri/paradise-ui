@@ -173,6 +173,15 @@ async function most(kind) {
     `${kind}: Escape closes it`,
     await focus(p),
   );
+  await p.evaluate(() => Paradise.open("sch"));
+  await p.waitForTimeout(260);
+  const again = await bubble.boundingBox();
+  ok(
+    again && Math.abs(again.x - c.x) < 1.5 && Math.abs(again.y - c.y) < 1.5,
+    `${kind}: a script opens it in the same place`,
+    [c, again],
+  );
+  await p.evaluate(() => Paradise.close("sch"));
   // Drawer
   const show = s("drawer").getByRole("button", { name: "Show the order" });
   const drawer = s("drawer").locator("dialog");
@@ -204,7 +213,12 @@ async function most(kind) {
   await goods.hover();
   await p.waitForTimeout(500);
   const panel = nav.locator(".pd-nav-panel").first();
-  ok(await panel.isVisible(), `${kind}: a panel opens under the mouse`);
+  const [w, n] = [await goods.boundingBox(), await panel.boundingBox()];
+  ok(
+    n && Math.abs(n.y - w.y - w.height - 8) < 4 && n.x < w.x + w.width && n.x + n.width > w.x,
+    `${kind}: a panel opens under the mouse, below its word`,
+    [w, n],
+  );
   await panel.hover();
   await p.waitForTimeout(500);
   ok(await panel.isVisible(), `${kind}: and stays while the mouse is in it`);
@@ -463,6 +477,22 @@ async function pages(kind) {
   );
   await p.context().close();
 }
+/** Laravel's own links() writes our pages. */
+async function links(kind) {
+  if (kind !== "blade") return;
+  const all = await fetch(url("blade", "links")).then((r) => r.json());
+  for (const [name, html] of Object.entries(all)) {
+    const counted = !name.includes("simple");
+    ok(
+      html.includes('class="pd-pagination"') &&
+        html.includes("wire:click") === name.startsWith("livewire") &&
+        html.includes('aria-current="page"') === counted &&
+        (!counted || html.includes("76–100 of 287")),
+      `${kind}: ${name} writes our pages`,
+      html.slice(0, 400),
+    );
+  }
+}
 async function phone(kind) {
   for (const one of ["", "sidebar", "toast"]) {
     const p = await go(
@@ -484,14 +514,19 @@ async function phone(kind) {
     await p.context().close();
   }
 }
+const runs = kinds.flatMap((k) =>
+  [most, select, toast, sidebar, pages, links, phone].map((run) => [k, run]),
+);
+// A few at a time: a machine that is out of breath lets a toast leave before it is looked at.
 await Promise.all(
-  kinds.flatMap((k) =>
-    [most, select, toast, sidebar, pages, phone].map((run) =>
-      run(k).catch((e) =>
+  Array.from({ length: 5 }, async () => {
+    for (let job = runs.shift(); job; job = runs.shift()) {
+      const [k, run] = job;
+      await run(k).catch((e) =>
         ok(false, `${k}: ${run.name} stopped`, e.message.split("\n").slice(0, 3).join(" ")),
-      ),
-    ),
-  ),
+      );
+    }
+  }),
 );
 await b.close();
 stop();

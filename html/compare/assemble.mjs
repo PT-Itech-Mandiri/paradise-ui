@@ -34,6 +34,7 @@ ${head}
 <style>${readFileSync(`${UI}/html/compare/parts.css`, "utf8")}</style>
 </head>
 <body>
+<h1 class="pd-sr-only">Parts</h1>
 ${body}
 </body>
 </html>
@@ -46,7 +47,7 @@ const many = (one) =>
     .map((p) => box(p, one(p)))
     .join("\n")}\n</main>`;
 const alone = (p, one) =>
-  `<div data-ready data-part="${p}" style="min-height: 1px">\n${one(p)}\n</div>`;
+  `<${p === "sidebar" ? "div" : "main"} data-ready data-part="${p}" style="min-height: 1px">\n${one(p)}\n</${p === "sidebar" ? "div" : "main"}>`;
 writeFileSync(`${TRY}/html/parts.html`, page(OWN, many(whole)));
 writeFileSync(
   `${TRY}/php/parts.php`,

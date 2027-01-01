@@ -11,11 +11,34 @@ let runs = 0;
 const LOOKS = ["lobby", "steel", "outline", "pop", "console", "linen", "foundry", "brand"].flatMap(
   (s) => ["light", "dark"].map((m) => [s, m]),
 );
+const PATH = {
+  html: (one) => `${one}.html`,
+  php: (one) => `${one}.php`,
+  blade: (one) => (one === "parts" ? one : `parts/${one}`),
+};
+/** The page and what to press there. Without a name nothing is pressed. */
+const VIEWS = [
+  ["", "Save customer"],
+  ["", "Actions"],
+  ["", "New order"],
+  ["parts"],
+  ["parts", "Show the order"],
+  ["parts", "What is SCH 40?"],
+  ["parts", "Goods"],
+  ["sidebar"],
+  ["toast"],
+];
+const jobs = kinds.flatMap((kind) => VIEWS.map((v) => [kind, ...v]));
 await Promise.all(
-  kinds.flatMap((kind) =>
-    ["Save customer", "Actions", "New order"].map(async (press) => {
-      const p = await go(b, kind);
-      await p.getByRole("button", { name: press }).click();
+  Array.from({ length: 4 }, async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) {
+      const [kind, path, press] = job;
+      const p = await go(b, kind, {}, { path: path && PATH[kind](path) });
+      if (press) {
+        // By keys: what the mouse opens goes with it.
+        await p.getByRole("button", { name: press, exact: true }).focus();
+        await p.keyboard.press("Enter");
+      }
       await p.waitForTimeout(500);
       await p.addStyleTag({ content: "*,*::before,*::after{transition:none!important}" });
       await p.evaluate(axe);
@@ -33,11 +56,11 @@ await Promise.all(
         runs++;
         if (!found.length) continue;
         bad++;
-        console.log(`FAIL axe ${kind} ${look.join(" ")} after "${press}": ${found.join("; ")}`);
+        console.log(`FAIL axe ${kind} ${look.join(" ")} on ${path || "the page"} after "${press ?? "nothing"}": ${found.join("; ")}`);
       }
       await p.context().close();
-    }),
-  ),
+    }
+  }),
 );
 await b.close();
 stop();
