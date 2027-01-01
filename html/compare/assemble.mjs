@@ -15,7 +15,10 @@ const TRY = `${UI}/dist/html-try`;
 rmSync(TRY, { recursive: true, force: true });
 for (const k of ["html", "php"]) {
   fill(k, `${TRY}/${k}`);
-  cpSync(`${UI}/dist/html`, `${TRY}/${k}/paradise`, { recursive: true, filter: (f) => !f.endsWith(".zip") });
+  cpSync(`${UI}/dist/html`, `${TRY}/${k}/paradise`, {
+    recursive: true,
+    filter: (f) => !f.endsWith(".zip"),
+  });
 }
 cpSync(`${UI}/html/php/paradise.php`, `${TRY}/php/paradise.php`);
 const app = `${TOOLS}/laravel`;
@@ -29,7 +32,10 @@ if (existsSync(app)) {
   const live = `${UI}/html/tests/laravel`;
   if (existsSync(live)) {
     cpSync(live, app, { recursive: true });
-    writeFileSync(`${app}/routes/web.php`, `${readFileSync(`${app}/routes/orders.php`)}\nrequire __DIR__.'/live.php';\n`);
+    writeFileSync(
+      `${app}/routes/web.php`,
+      `${readFileSync(`${app}/routes/orders.php`)}\nrequire __DIR__.'/live.php';\n`,
+    );
   }
 }
 console.log("starters are together");

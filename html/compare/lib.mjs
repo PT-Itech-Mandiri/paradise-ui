@@ -50,10 +50,19 @@ async function php(dir, port, args = [], version = "php85") {
   };
   process.on("exit", end);
   for (const s of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(s, () => process.exit(1));
-  p.stderr.on("data", (d) => /error|warning|notice|deprecated/i.test(d) && console.log(`php: ${d}`));
+  p.stderr.on(
+    "data",
+    (d) => /error|warning|notice|deprecated/i.test(d) && console.log(`php: ${d}`),
+  );
   for (let i = 0; i < 50; i++) {
     await new Promise((r) => setTimeout(r, 100));
-    if (await fetch(`http://127.0.0.1:${port}/`).then(() => true, () => false)) break;
+    if (
+      await fetch(`http://127.0.0.1:${port}/`).then(
+        () => true,
+        () => false,
+      )
+    )
+      break;
   }
   return end;
 }
@@ -64,28 +73,40 @@ export async function serve(...kinds) {
   if (kinds.includes("php"))
     stop.push(await php(`${UI}/dist/html-try/php`, PORT.php, [], process.env.PD_PHP ?? "php85"));
   if (kinds.includes("blade"))
-    stop.push(await php(`${TOOLS}/laravel/public`, PORT.blade, [
-      `${TOOLS}/laravel/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`,
-    ]));
+    stop.push(
+      await php(`${TOOLS}/laravel/public`, PORT.blade, [
+        `${TOOLS}/laravel/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`,
+      ]),
+    );
   return () => stop.forEach((s) => s());
 }
 /** chromium, firefox, old-chromium or old-firefox: the last two are from before commandfor and a select that can be styled. */
 export async function launch(kind = process.env.ENGINE || "chromium") {
   if (kind.startsWith("old-")) {
     const [, engine] = kind.split("-");
-    const pw = await import(pathToFileURL(`${TOOLS}/old/node_modules/playwright-core/index.mjs`).href);
-    const at = { chromium: "chromium/chrome-linux/chrome", firefox: "firefox/firefox/firefox" }[engine];
+    const pw = await import(
+      pathToFileURL(`${TOOLS}/old/node_modules/playwright-core/index.mjs`).href
+    );
+    const at = { chromium: "chromium/chrome-linux/chrome", firefox: "firefox/firefox/firefox" }[
+      engine
+    ];
     return pw[engine].launch({ executablePath: `${TOOLS}/old/${at}` });
   }
   if (kind === "firefox") {
     const base = [`${TOOLS}/browsers`, `${homedir()}/.cache/ms-playwright`].find(
       (d) => existsSync(d) && readdirSync(d).some((f) => f.startsWith("firefox-")),
     );
-    const dir = readdirSync(base).filter((d) => d.startsWith("firefox-")).sort().at(-1);
+    const dir = readdirSync(base)
+      .filter((d) => d.startsWith("firefox-"))
+      .sort()
+      .at(-1);
     return firefox.launch({ executablePath: `${base}/${dir}/firefox/firefox` });
   }
   const base = `${homedir()}/.cache/ms-playwright/`;
-  const dir = `${base}${readdirSync(base).filter((d) => d.startsWith("chromium_headless_shell")).sort().at(-1)}/`;
+  const dir = `${base}${readdirSync(base)
+    .filter((d) => d.startsWith("chromium_headless_shell"))
+    .sort()
+    .at(-1)}/`;
   const sub = readdirSync(dir).find((d) => existsSync(`${dir}${d}/chrome-headless-shell`));
   return chromium.launch({
     executablePath: `${dir}${sub}/chrome-headless-shell`,
@@ -104,14 +125,25 @@ export async function go(b, kind, look = {}, o = {}) {
   // A shared machine can stand still for half a minute.
   p.setDefaultTimeout(90000);
   p.on("pageerror", (e) => console.log(`ERR ${kind}: ${e.message}`));
-  p.on("console", (m) => m.type() === "error" && !/42[02]/.test(m.text()) && console.log(`LOG ${kind}: ${m.text().slice(0, 200)}`));
-  await c.addInitScript((l) => localStorage.getItem("paradise-look") ?? localStorage.setItem("paradise-look", JSON.stringify(l)), {
-    style: "lobby",
-    accent: "red",
-    density: null,
-    mode: "light",
-    ...look,
-  });
+  p.on(
+    "console",
+    (m) =>
+      m.type() === "error" &&
+      !/42[02]/.test(m.text()) &&
+      console.log(`LOG ${kind}: ${m.text().slice(0, 200)}`),
+  );
+  await c.addInitScript(
+    (l) =>
+      localStorage.getItem("paradise-look") ??
+      localStorage.setItem("paradise-look", JSON.stringify(l)),
+    {
+      style: "lobby",
+      accent: "red",
+      density: null,
+      mode: "light",
+      ...look,
+    },
+  );
   await p.goto(o.url ?? url(kind, o.path), { waitUntil: "load" });
   await p.waitForSelector(".pd-table td, [data-slot=table-cell], [data-c], [data-ready]");
   await p.evaluate(() => document.fonts.ready);

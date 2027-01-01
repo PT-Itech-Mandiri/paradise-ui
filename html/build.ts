@@ -25,7 +25,9 @@ function values() {
   // What is the same in every style stands once. It says [data-style] as well, so a style on a part of the page counts anew with
   // the values of that part.
   const same = (mode: "light" | "dark") =>
-    Object.fromEntries(Object.entries(first.css[mode]).filter(([k, v]) => STYLES.every((s) => s.css[mode][k] === v)));
+    Object.fromEntries(
+      Object.entries(first.css[mode]).filter(([k, v]) => STYLES.every((s) => s.css[mode][k] === v)),
+    );
   const own = (css: Record<string, string>, rest: Record<string, string>) =>
     Object.fromEntries(Object.entries(css).filter(([k]) => !(k in rest)));
   const [light, night] = [same("light"), same("dark")];
@@ -120,7 +122,13 @@ const css = [
 ].join("\n");
 // A browser that does not know one selector of a list throws the whole rule away. These three are young, so outside @supports
 // they never share a list with what every browser has to show.
-for (const [, before, list] of css.replaceAll(/\/\*[^]*?\*\//g, "").replaceAll(/@supports \(appearance: base-select\) ?\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*\})*\}/g, "").matchAll(/([{};]|^)([^{};]*::(?:picker|checkmark)[^{};]*)\{/g))
+for (const [, before, list] of css
+  .replaceAll(/\/\*[^]*?\*\//g, "")
+  .replaceAll(
+    /@supports \(appearance: base-select\) ?\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*\})*\}/g,
+    "",
+  )
+  .matchAll(/([{};]|^)([^{};]*::(?:picker|checkmark)[^{};]*)\{/g))
   if (list?.includes(",") && list.split(",").some((s) => !/::(picker|checkmark)/.test(s)))
     throw new Error(`Old browsers drop this whole rule: ${before}${list}`);
 writeFileSync(join(OUT, "paradise.css"), `${css}\n`);

@@ -11,7 +11,15 @@ ${VARIANTS.map(
   ${button(v, "disabled", "disabled", "Save")}${button(v, "loading", 'aria-busy="true"', "Save")}
 </div>`,
 ).join("")}
-<div style="display:flex;flex-wrap:wrap;gap:12px">${["default", "neutral", "outline", "success", "warning", "info", "destructive"]
+<div style="display:flex;flex-wrap:wrap;gap:12px">${[
+  "default",
+  "neutral",
+  "outline",
+  "success",
+  "warning",
+  "info",
+  "destructive",
+]
   .map((t) => `<span class="pd-badge" data-dot data-variant="${t}" data-c="badge-${t}">${t}</span>`)
   .join("")}</div>
 <div style="display:grid;gap:12px;width:320px">

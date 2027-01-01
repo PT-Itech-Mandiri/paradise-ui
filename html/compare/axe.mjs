@@ -8,7 +8,9 @@ const b = await launch();
 const stop = await serve(...kinds);
 let bad = 0;
 let runs = 0;
-const LOOKS = ["lobby", "steel", "outline", "pop", "console", "linen", "foundry", "brand"].flatMap((s) => ["light", "dark"].map((m) => [s, m]));
+const LOOKS = ["lobby", "steel", "outline", "pop", "console", "linen", "foundry", "brand"].flatMap(
+  (s) => ["light", "dark"].map((m) => [s, m]),
+);
 await Promise.all(
   kinds.flatMap((kind) =>
     ["Save customer", "Actions", "New order"].map(async (press) => {
@@ -23,7 +25,10 @@ await Promise.all(
           document.documentElement.classList.toggle("dark", m === "dark");
           await new Promise((r) => setTimeout(r, 40));
           const { violations } = await axe.run(document, { resultTypes: ["violations"] });
-          return violations.map((x) => `${x.id} (${x.nodes.length}) ${x.nodes[0].target} ${x.nodes[0].any[0]?.message ?? x.nodes[0].all[0]?.message ?? ""}`);
+          return violations.map(
+            (x) =>
+              `${x.id} (${x.nodes.length}) ${x.nodes[0].target} ${x.nodes[0].any[0]?.message ?? x.nodes[0].all[0]?.message ?? ""}`,
+          );
         }, look);
         runs++;
         if (!found.length) continue;

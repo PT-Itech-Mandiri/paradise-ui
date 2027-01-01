@@ -8,7 +8,8 @@
   appearance: none;
   box-shadow: var(--sh-pick);
   padding-right: calc(var(--pad-field) + 1.375rem);
-  background: var(--pd-i-select-field) right calc(var(--pad-field) - 2px) center / 1.125rem no-repeat var(--field);
+  background: var(--pd-i-select-field) right calc(var(--pad-field) - 2px) center / 1.125rem
+    no-repeat var(--field);
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;

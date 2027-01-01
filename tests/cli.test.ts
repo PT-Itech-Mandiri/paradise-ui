@@ -498,8 +498,8 @@ test("knows what a project is made with", () => {
 test("the theme gives every value the style has, once", () => {
   const root = shop();
   const r = init(project(root), DATA, LOOK);
-  const css = r.changes.get("src/paradise.css") ?? "";
-  const names = new Set(valuesOf(css).map((v) => v.name));
+  const css = r.changes.get("src/paradise.css");
+  const names = new Set(valuesOf(typeof css === "string" ? css : "").map((v) => v.name));
   const steel = DATA.styles.find((s) => s.id === "steel");
   expect(
     Object.keys(steel?.light ?? {}).filter((n) => !names.has(n) && !names.has(`--${n}`)),

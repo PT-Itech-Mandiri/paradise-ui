@@ -27,7 +27,11 @@ const select = async (p) => {
   await p.keyboard.press("ArrowDown");
 };
 async function shot(kind, look, width, act, how = {}) {
-  const p = await go(b, kind, look, { width, height: how.height ?? 760, path: kind === "react" && act === wrong ? "#wrong" : "" });
+  const p = await go(b, kind, look, {
+    width,
+    height: how.height ?? 760,
+    path: kind === "react" && act === wrong ? "#wrong" : "",
+  });
   await act?.(p, kind);
   await p.waitForTimeout(350);
   const data = await p.screenshot({ fullPage: how.full ?? false });
@@ -45,28 +49,59 @@ async function sheet(file, cells, columns, width) {
   await p.close();
   console.log(`${to}.png`);
 }
-if (sorts.includes("react")) await Promise.all(styles.map(async (style) => {
-  for (const width of [1440, 360]) {
-    const cells = [];
-    for (const mode of ["light", "dark"])
-      for (const kind of ["react", "html"])
-        cells.push([`${NAME[kind]}, ${style} ${mode}`, await shot(kind, { style, mode }, width, wrong, { full: true })]);
-    await sheet(`first-${style}-${width}`, cells, width === 360 ? 4 : 2, width);
-  }
-  const open = [];
-  for (const [mode, act] of [["light", click("New order")], ["dark", click("New order")], ["light", click("Actions")], ["dark", click("Actions")], ["light", select], ["dark", select]])
-    for (const kind of ["react", "html"]) open.push([`${NAME[kind]}, ${style} ${mode}`, await shot(kind, { style, mode }, 1100, act, { height: 720 })]);
-  await sheet(`open-${style}`, open, 4, 1100);
-}));
+if (sorts.includes("react"))
+  await Promise.all(
+    styles.map(async (style) => {
+      for (const width of [1440, 360]) {
+        const cells = [];
+        for (const mode of ["light", "dark"])
+          for (const kind of ["react", "html"])
+            cells.push([
+              `${NAME[kind]}, ${style} ${mode}`,
+              await shot(kind, { style, mode }, width, wrong, { full: true }),
+            ]);
+        await sheet(`first-${style}-${width}`, cells, width === 360 ? 4 : 2, width);
+      }
+      const open = [];
+      for (const [mode, act] of [
+        ["light", click("New order")],
+        ["dark", click("New order")],
+        ["light", click("Actions")],
+        ["dark", click("Actions")],
+        ["light", select],
+        ["dark", select],
+      ])
+        for (const kind of ["react", "html"])
+          open.push([
+            `${NAME[kind]}, ${style} ${mode}`,
+            await shot(kind, { style, mode }, 1100, act, { height: 720 }),
+          ]);
+      await sheet(`open-${style}`, open, 4, 1100);
+    }),
+  );
 if (sorts.includes("php")) {
-const cells = [];
-for (const [style, mode] of [[styles[0], "light"], [styles.at(-1), "dark"]])
-  for (const kind of ["php", "blade"]) cells.push([`${NAME[kind]}, ${style} ${mode}`, await shot(kind, { style, mode }, 1440, wrong, { full: true })]);
-await sheet("first-php-blade-1440", cells, 2, 1440);
-const small = [];
-for (const [style, mode] of [[styles[0], "light"], [styles.at(-1), "dark"]])
-  for (const kind of ["php", "blade"]) small.push([`${NAME[kind]}, ${style} ${mode}`, await shot(kind, { style, mode }, 360, wrong, { full: true })]);
-await sheet("first-php-blade-360", small, 4, 360);
+  const cells = [];
+  for (const [style, mode] of [
+    [styles[0], "light"],
+    [styles.at(-1), "dark"],
+  ])
+    for (const kind of ["php", "blade"])
+      cells.push([
+        `${NAME[kind]}, ${style} ${mode}`,
+        await shot(kind, { style, mode }, 1440, wrong, { full: true }),
+      ]);
+  await sheet("first-php-blade-1440", cells, 2, 1440);
+  const small = [];
+  for (const [style, mode] of [
+    [styles[0], "light"],
+    [styles.at(-1), "dark"],
+  ])
+    for (const kind of ["php", "blade"])
+      small.push([
+        `${NAME[kind]}, ${style} ${mode}`,
+        await shot(kind, { style, mode }, 360, wrong, { full: true }),
+      ]);
+  await sheet("first-php-blade-360", small, 4, 360);
 }
 await b.close();
 stop();

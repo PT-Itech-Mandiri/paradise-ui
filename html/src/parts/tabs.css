@@ -29,7 +29,13 @@
     mask-image: linear-gradient(to right, transparent, #000 2rem);
   }
   &[data-before][data-after] {
-    mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 2rem,
+      #000 calc(100% - 2rem),
+      transparent
+    );
   }
   @media (width >= 40rem) {
     width: fit-content;

@@ -6,7 +6,13 @@ import { html } from "./states.mjs";
 const b = await launch();
 const stop = await serve("html");
 let [bad, seen] = [0, 0];
-const LOOKS = [["lobby", "light"], ["lobby", "dark"], ["steel", "light"], ["pop", "dark"], ["console", "light"]];
+const LOOKS = [
+  ["lobby", "light"],
+  ["lobby", "dark"],
+  ["steel", "light"],
+  ["pop", "dark"],
+  ["console", "light"],
+];
 const VIEWS = {
   page: async () => undefined,
   // The first field has the focus from the start: there and back, so the keys have brought it.
@@ -19,7 +25,10 @@ const VIEWS = {
 };
 async function walk(view, style, mode) {
   const p = await go(b, "html", { style, mode });
-  await p.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}html.bare *,html.bare *::after{outline-color:transparent!important}" });
+  await p.addStyleTag({
+    content:
+      "*,*::before,*::after{transition:none!important;animation:none!important}html.bare *,html.bare *::after{outline-color:transparent!important}",
+  });
   await VIEWS[view](p);
   await p.mouse.move(2, 2);
   const been = new Set();
@@ -34,8 +43,16 @@ async function walk(view, style, mode) {
       // The frame round a table draws the ring for the box in it
       const frame = e.parentElement.matches(".pd-table-frame") && e.parentElement;
       const s = frame ? getComputedStyle(frame, "::after") : getComputedStyle(e);
-      const name = e.getAttribute("aria-label") || e.name || e.textContent.trim().slice(0, 20) || e.tagName;
-      return { id: e.dataset.stop, name: `${e.className.split(" ")[0]} "${name}" ${e.dataset.c ?? ""}`, frame: !!frame, r: [r.x, r.y, r.width, r.height], line: `${s.outlineStyle} ${s.outlineWidth}`, kind: e.type ?? e.tagName };
+      const name =
+        e.getAttribute("aria-label") || e.name || e.textContent.trim().slice(0, 20) || e.tagName;
+      return {
+        id: e.dataset.stop,
+        name: `${e.className.split(" ")[0]} "${name}" ${e.dataset.c ?? ""}`,
+        frame: !!frame,
+        r: [r.x, r.y, r.width, r.height],
+        line: `${s.outlineStyle} ${s.outlineWidth}`,
+        kind: e.type ?? e.tagName,
+      };
     });
     if (!at) continue;
     if (been.has(at.id)) break;
@@ -43,7 +60,12 @@ async function walk(view, style, mode) {
     const [x, y, w, h] = at.r;
     const left = Math.max(0, x - 6);
     const top = Math.max(0, y - 6);
-    const clip = { x: left, y: top, width: Math.min(1440, x + w + 6) - left, height: Math.min(900, y + h + 6) - top };
+    const clip = {
+      x: left,
+      y: top,
+      width: Math.min(1440, x + w + 6) - left,
+      height: Math.min(900, y + h + 6) - top,
+    };
     // On a table only its upper edge counts: that is where the head could lie over it.
     if (at.frame) clip.height = 12;
     const drawn = await p.screenshot({ clip });
@@ -53,17 +75,22 @@ async function walk(view, style, mode) {
     seen++;
     if (!drawn.equals(bare) && at.line === "solid 2px") continue;
     bad++;
-    console.log(`FAIL ${style} ${mode} ${view} ${at.name}: ${drawn.equals(bare) ? "no ring drawn" : "a ring"}, ${at.line}`);
+    console.log(
+      `FAIL ${style} ${mode} ${view} ${at.name}: ${drawn.equals(bare) ? "no ring drawn" : "a ring"}, ${at.line}`,
+    );
   }
   // Buttons, tabs, the box of the table, fields and selects of the page; two fields and three buttons of the dialog; every state.
   const least = { page: 12, dialog: 5, states: 36 }[view];
   if (been.size < least) {
     bad++;
-    console.log(`FAIL ${style} ${mode} ${view}: Tab stopped at ${been.size} places, ${least} expected`);
+    console.log(
+      `FAIL ${style} ${mode} ${view}: Tab stopped at ${been.size} places, ${least} expected`,
+    );
   }
   await p.context().close();
 }
-for (const [style, mode] of LOOKS) await Promise.all(Object.keys(VIEWS).map((v) => walk(v, style, mode)));
+for (const [style, mode] of LOOKS)
+  await Promise.all(Object.keys(VIEWS).map((v) => walk(v, style, mode)));
 await b.close();
 stop();
 console.log(`${seen} stops of the Tab key, ${bad} without a ring`);

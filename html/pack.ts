@@ -55,18 +55,32 @@ if (process.argv[1] === import.meta.filename) {
   for (const f of readdirSync(OUT, { recursive: true, withFileTypes: true }))
     if (f.isFile() && /\.(css|js|woff2|txt)$/.test(f.name)) {
       const from = join(f.parentPath, f.name);
-      files.set(`my-page/paradise/${relative(OUT, from).replaceAll("\\", "/")}`, readFileSync(from));
+      files.set(
+        `my-page/paradise/${relative(OUT, from).replaceAll("\\", "/")}`,
+        readFileSync(from),
+      );
     }
   const data = zip(files);
   writeFileSync(join(OUT, "paradise-html.zip"), data);
   // One file: the same page with its style and script inside, and ours from the web.
-  const one = (page.get("index.html") ?? "")
+  const words = (f: string) => {
+    const text = page.get(f);
+    if (typeof text !== "string") throw new Error(`The starter has no ${f}`);
+    return text;
+  };
+  const one = words("index.html")
     .replace(/ *<!--\n\s+Paradise UI lies[\s\S]*?-->\n/, "")
     .replaceAll('"paradise/', `"${WEB}/`)
-    .replace(/ *<link rel="stylesheet" href="style.css" \/>\n/, () => `    <style>\n${page.get("style.css")}    </style>\n`)
+    .replace(
+      / *<link rel="stylesheet" href="style.css" \/>\n/,
+      () => `    <style>\n${words("style.css")}    </style>\n`,
+    )
     .replace(/ *<script src="app.js" defer><\/script>\n/, "")
-    .replace("  </body>", () => `    <script>\n${page.get("app.js")}    </script>\n  </body>`);
-  if (/"(style\.css|app\.js|paradise\/)/.test(one)) throw new Error("snippet.html still needs a file beside it");
+    .replace("  </body>", () => `    <script>\n${words("app.js")}    </script>\n  </body>`);
+  if (/"(style\.css|app\.js|paradise\/)/.test(one))
+    throw new Error("snippet.html still needs a file beside it");
   writeFileSync(join(OUT, "snippet.html"), one);
-  console.log(`paradise-html.zip ${(data.length / 1024).toFixed(0)} KB, ${files.size} files; snippet.html ${(one.length / 1024).toFixed(0)} KB`);
+  console.log(
+    `paradise-html.zip ${(data.length / 1024).toFixed(0)} KB, ${files.size} files; snippet.html ${(one.length / 1024).toFixed(0)} KB`,
+  );
 }

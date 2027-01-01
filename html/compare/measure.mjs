@@ -2,7 +2,9 @@
 // computed values that make the look. Prints what differs.
 import { go, launch, serve } from "./lib.mjs";
 
-const styles = (process.argv[2] ?? "lobby,steel,outline,pop,console,linen,foundry,brand").split(",");
+const styles = (process.argv[2] ?? "lobby,steel,outline,pop,console,linen,foundry,brand").split(
+  ",",
+);
 const kinds = (process.argv[3] ?? "html,php,blade").split(",");
 const PAIRS = {
   "[data-slot=top-bar]": ".pd-top-bar",
@@ -52,13 +54,24 @@ const read = (sel) =>
         .join();
       return {
         words: e.textContent.trim().slice(0, 24),
-        x: r.x, y: r.y, w: r.width, h: r.height,
+        x: r.x,
+        y: r.y,
+        w: r.width,
+        h: r.height,
         look: {
           // React keeps the grey of "Choose one" on the words inside, a <select> has it itself.
           color: getComputedStyle(e.querySelector("[data-placeholder]") ?? e).color,
           background: s.backgroundColor,
-          line: sides.map((d) => (Number.parseFloat(s[`border${d}Width`]) ? `${s[`border${d}Width`]} ${s[`border${d}Color`]}` : "0")).join(),
-          radius: [s.borderTopLeftRadius, s.borderBottomRightRadius].map((v) => (v.includes("e+") ? "999px" : v)).join(),
+          line: sides
+            .map((d) =>
+              Number.parseFloat(s[`border${d}Width`])
+                ? `${s[`border${d}Width`]} ${s[`border${d}Color`]}`
+                : "0",
+            )
+            .join(),
+          radius: [s.borderTopLeftRadius, s.borderBottomRightRadius]
+            .map((v) => (v.includes("e+") ? "999px" : v))
+            .join(),
           shadow,
           font: `${s.fontSize} ${s.fontWeight} ${s.letterSpacing} ${s.fontFamily.split(",")[0]}`,
           opacity: s.opacity,
@@ -79,8 +92,11 @@ function hold(what, react, ours) {
   react.forEach((a, i) => {
     const o = ours[i];
     seen++;
-    const diff = ["x", "y", "w", "h"].filter((k) => Math.abs(a[k] - o[k]) > 1).map((k) => `${k} ${a[k].toFixed(1)} is ${o[k].toFixed(1)}`);
-    for (const k of Object.keys(a.look)) if (a.look[k] !== o.look[k]) diff.push(`${k} ${a.look[k]} is ${o.look[k]}`);
+    const diff = ["x", "y", "w", "h"]
+      .filter((k) => Math.abs(a[k] - o[k]) > 1)
+      .map((k) => `${k} ${a[k].toFixed(1)} is ${o[k].toFixed(1)}`);
+    for (const k of Object.keys(a.look))
+      if (a.look[k] !== o.look[k]) diff.push(`${k} ${a.look[k]} is ${o.look[k]}`);
     if (!diff.length) return;
     bad++;
     const text = diff.join("; ");
@@ -89,23 +105,39 @@ function hold(what, react, ours) {
     console.log(`FAIL ${what} "${a.words}": ${text}`);
   });
 }
-const all = async (p, side) => Object.fromEntries(await Promise.all(Object.entries(PAIRS).map(async ([r, h]) => [r, await p.evaluate(read, side === "react" ? r : h)])));
+const all = async (p, side) =>
+  Object.fromEntries(
+    await Promise.all(
+      Object.entries(PAIRS).map(async ([r, h]) => [
+        r,
+        await p.evaluate(read, side === "react" ? r : h),
+      ]),
+    ),
+  );
 /** Another look on the same page: both sides read it from <html>. Nothing moves, so what is read is where it ends. */
 const wear = (p, style, mode) =>
-  p.evaluate(([s, m]) => {
-    const r = document.documentElement;
-    if (globalThis.Paradise) Paradise.look({ style: s, mode: m });
-    else {
-      r.dataset.style = s;
-      r.classList.toggle("dark", m === "dark");
-    }
-    // Another style makes the parts under an open popup another size. Popups placed by script hear of that by a resize.
-    dispatchEvent(new Event("resize"));
-    return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
-  }, [style, mode]);
+  p.evaluate(
+    ([s, m]) => {
+      const r = document.documentElement;
+      if (globalThis.Paradise) Paradise.look({ style: s, mode: m });
+      else {
+        r.dataset.style = s;
+        r.classList.toggle("dark", m === "dark");
+      }
+      // Another style makes the parts under an open popup another size. Popups placed by script hear of that by a resize.
+      dispatchEvent(new Event("resize"));
+      return new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      );
+    },
+    [style, mode],
+  );
 // Nor does the browser scroll along when a style makes the page above longer: React holds the scroll while its list is open.
 const calm = (p) =>
-  p.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important;overflow-anchor:none!important}" });
+  p.addStyleTag({
+    content:
+      "*,*::before,*::after{transition:none!important;animation:none!important;overflow-anchor:none!important}",
+  });
 const open = (name) => async (p) => {
   await p.getByRole("button", { name }).click();
   await p.mouse.move(2, 2);
@@ -123,10 +155,16 @@ const VIEWS = {
     await p.waitForTimeout(150);
     await p.evaluate(() => {
       const ours = document.querySelectorAll(".pd-listbox .pd-option");
-      for (const o of ours.length ? ours : document.querySelectorAll("[name=terms] option:not([hidden])")) o.dataset.line = "";
+      for (const o of ours.length
+        ? ours
+        : document.querySelectorAll("[name=terms] option:not([hidden])"))
+        o.dataset.line = "";
     });
     // Which line is lit differs: React lights none for a mouse, the browser's own list the first.
-    await p.addStyleTag({ content: "[data-line]:focus{background:transparent!important;color:var(--popover-foreground)!important}" });
+    await p.addStyleTag({
+      content:
+        "[data-line]:focus{background:transparent!important;color:var(--popover-foreground)!important}",
+    });
   },
   wrong: async (p, kind) => {
     if (kind === "react") return;
@@ -138,12 +176,20 @@ const VIEWS = {
     await p.mouse.move(2, 2);
   },
 };
-const LOOKS = styles.flatMap((s) => [[s, "light"], [s, "dark"]]);
+const LOOKS = styles.flatMap((s) => [
+  [s, "light"],
+  [s, "dark"],
+]);
 async function views(width, view) {
   const shown = Object.fromEntries(
     await Promise.all(
       ["react", ...kinds].map(async (kind) => {
-        const p = await go(b, kind, {}, { width, path: kind === "react" && view === "wrong" ? "#wrong" : "" });
+        const p = await go(
+          b,
+          kind,
+          {},
+          { width, path: kind === "react" && view === "wrong" ? "#wrong" : "" },
+        );
         await calm(p);
         if (view !== "list") await VIEWS[view](p, kind);
         const looks = [];
@@ -167,13 +213,23 @@ async function views(width, view) {
     for (const kind of kinds)
       for (const part of Object.keys(PAIRS)) {
         const ours = shown[kind][i];
-        if (part.includes("select-content") && !ours[part].length && ours["[data-slot=select-item]"].length) continue;
-        hold(`${style} ${mode} ${width} ${view} ${kind} ${PAIRS[part]}`, shown.react[i][part], shown[kind][i][part]);
+        if (
+          part.includes("select-content") &&
+          !ours[part].length &&
+          ours["[data-slot=select-item]"].length
+        )
+          continue;
+        hold(
+          `${style} ${mode} ${width} ${view} ${kind} ${PAIRS[part]}`,
+          shown.react[i][part],
+          shown[kind][i][part],
+        );
       }
   });
 }
 // Two views at a time in both widths: they don't depend on each other, and four sets of pages is what a small machine holds.
-for (const pair of [["page", "dialog"], ["menu", "wrong"], ["list"]]) await Promise.all(pair.flatMap((v) => [1440, 360].map((w) => views(w, v))));
+for (const pair of [["page", "dialog"], ["menu", "wrong"], ["list"]])
+  await Promise.all(pair.flatMap((v) => [1440, 360].map((w) => views(w, v))));
 // Every state of the small parts, once: PHP and Blade write the same classes
 if (kinds.includes("html")) {
   const states = await import("./states.mjs");
@@ -181,10 +237,9 @@ if (kinds.includes("html")) {
   await h.evaluate((t) => (document.body.innerHTML = t), states.html);
   await Promise.all([calm(r), calm(h)]);
   const read2 = (p) =>
-    p.evaluate((f) => {
-      const one = new Function(`return (${f})`)();
-      return [...document.querySelectorAll("[data-c]")].map((e) => [e.dataset.c, one(`[data-c="${e.dataset.c}"]`)]);
-    }, read.toString());
+    p.evaluate(
+      `[...document.querySelectorAll("[data-c]")].map((e) => [e.dataset.c, (${read})('[data-c="' + e.dataset.c + '"]')])`,
+    );
   for (const [style, mode] of LOOKS) {
     await Promise.all([wear(r, style, mode), wear(h, style, mode)]);
     await h.waitForTimeout(30);
