@@ -6,7 +6,14 @@ import { Near } from "../near";
 import { Stage } from "./component";
 
 /** Room each one needs, so that the page does not jump when it is loaded. */
-const HIGH: Record<string, number> = { "flip-book": 720, "pack-opening": 640, "tilt-card": 440 };
+const HIGH: Record<string, number> = {
+  "flip-book": 720,
+  "pack-opening": 640,
+  "tilt-card": 440,
+  "card-inspector": 330,
+  "card-fan": 480,
+  "card-stack": 560,
+};
 export default function Showpieces() {
   const list = Object.entries(ITEMS).filter(([id, i]) => i.group === "play" && DEMOS[id]);
   return (

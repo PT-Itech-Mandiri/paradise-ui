@@ -1,7 +1,19 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { leafAngles, leafPoint, overAt } from "@/registry/paradise/lib/page-turn";
-import { bend, moved, pageFolds, pieces, Sheet, shade } from "@/registry/paradise/lib/paper";
+import { leafAngles, leafPoint, overAt, PageTurner } from "@/registry/paradise/lib/page-turn";
+import {
+  bend,
+  moved,
+  pageFolds,
+  pieces,
+  Sheet,
+  shade,
+  shades,
+  slope,
+} from "@/registry/paradise/lib/paper";
+import { depthOf, wayRound, CardStack } from "@/registry/paradise/ui/card-stack";
+import { CardFan, fan, fanAt, fanStep } from "@/registry/paradise/ui/card-fan";
+import { CardInspector, settle, sideAt } from "@/registry/paradise/ui/card-inspector";
 import { FlipBook, layout, wayTo } from "@/registry/paradise/ui/flip-book";
 import { curl, flow, PackOpening, spread } from "@/registry/paradise/ui/pack-opening";
 
@@ -81,6 +93,9 @@ test("a sheet is printed a few pieces at a time, each with only the drawings it 
   const folds = pageFolds(300, 400, 6);
   const o = { w: 300, h: 400, folds, front: face, back: document.createElement("div") };
   const slow = new Sheet(host, { ...o, patient: true });
+  // First it only looks where everything is.
+  slow.bend([0, 0, 0, 0, 0, 0]);
+  expect(host.querySelectorAll("circle, rect")).toHaveLength(0);
   slow.bend([0, 0, 0, 0, 0, 0]);
   expect(slow.ready).toBe(false);
   expect(host.querySelectorAll("circle, rect")).not.toHaveLength(0);
@@ -211,4 +226,195 @@ test("packs are opened with buttons alone, and every card is told once", () => {
   press("Done");
   expect(finish).toHaveBeenCalledTimes(1);
   expect(screen.getByText("First, sealed")).toBeTruthy();
+});
+
+test("the shade of a piece runs from one fold to the next without a lighter middle", () => {
+  for (const [a, b] of [
+    [0.1, 0.4],
+    [0.5, 0.2],
+    [0.3, 0.3],
+    [0, 0.6],
+  ] as const) {
+    const [even, first, second] = shades(a, b);
+    // What three layers of the same dark make together at `t` of the way.
+    const dark = (t: number) => 1 - (1 - even) * (1 - first * (1 - t)) * (1 - second * t);
+    for (const t of [0, 0.25, 0.5, 1]) expect(dark(t)).toBeCloseTo(a + (b - a) * t, 5);
+  }
+});
+test("a shade follows the folds: round their point, or straight across", () => {
+  const [, a, b] = pageFolds(300, 400, 6, -540);
+  // From the point, straight down is 180 degrees; the folds to the right of it have less.
+  const deg = (s: string) => [...s.matchAll(/([\d.]+)deg/g)].map((m) => Number(m[1]));
+  const [from = 0, clear = 0, dark = 0] = deg(slope(a!, b!, 40, 70, 400));
+  const angle = (k: number) => 180 - (Math.atan(((k / 6) * 300) / 540) * 180) / Math.PI;
+  expect(from + dark).toBeCloseTo(angle(1), 1);
+  expect(from + clear).toBeCloseTo(angle(2), 1);
+  expect(slope(a!, b!, 40, 70, 400)).toContain("at -40.00px -540.00px");
+  const [, c, d] = pageFolds(300, 400, 6);
+  expect(slope(c!, d!, 50, 50, 400)).toMatch(
+    /^linear-gradient\(90\.000deg,rgb\(8 6 14\) 0\.000px,rgb\(8 6 14\/0\) 50\.000px\)$/,
+  );
+});
+test("a sheet that rests is printed whenever there is time, what is in front first", () => {
+  const host = document.createElement("div");
+  const [front, back] = [document.createElement("b"), document.createElement("i")];
+  const sheet = new Sheet(host, {
+    w: 300,
+    h: 400,
+    folds: pageFolds(300, 400, 4),
+    front,
+    back,
+    patient: true,
+  });
+  sheet.rest([0, 0, 0, 0]);
+  expect(host.querySelectorAll("b, i")).toHaveLength(0);
+  // First it looks where the drawings are.
+  expect(sheet.print(3)).toBe(false);
+  expect(host.querySelectorAll("b, i")).toHaveLength(0);
+  expect(sheet.print(3)).toBe(false);
+  expect([host.querySelectorAll("b").length, host.querySelectorAll("i").length]).toEqual([3, 0]);
+  expect(sheet.whole).toBe(false);
+  let more = 0;
+  while (!sheet.print(3)) more++;
+  expect(more).toBeLessThan(8);
+  expect(sheet.whole).toBe(true);
+  expect(host.querySelectorAll("b, i")).toHaveLength(8);
+  expect(sheet.el.style.opacity).toBe("0.001");
+  sheet.bend([0.1, 0, 0, 0]);
+  expect(sheet.ready).toBe(true);
+  expect(sheet.el.style.opacity).toBe("");
+});
+
+test("a card in the hand comes to rest on a side", () => {
+  expect([0, 180, -180, 360, 540].map(sideAt)).toEqual([0, 1, 1, 0, 1]);
+  expect(settle(70, 0)).toBe(0);
+  expect(settle(70, 300)).toBe(180);
+  expect(settle(-110, 0)).toBe(-180);
+  expect(settle(0, 99999)).toBe(540);
+});
+test("a card is picked up, turned and put back with the keyboard, and the focus goes with it", async () => {
+  const [open, moment] = [vi.fn(), vi.fn()];
+  render(
+    <CardInspector
+      name="Comet"
+      front={<b>face</b>}
+      back={<i>pattern</i>}
+      onOpenChange={open}
+      onMoment={moment}
+    />,
+  );
+  const place = screen.getByRole("button", { name: "Look at Comet" });
+  expect(open).not.toHaveBeenCalled();
+  place.focus();
+  fireEvent.click(place);
+  expect(screen.getByRole("dialog", { name: "Comet" })).toBeTruthy();
+  expect(screen.getByText("Its front")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Turn it over" }));
+  expect(screen.getByText("Its back")).toBeTruthy();
+  expect(screen.getByText("pattern").parentElement?.hasAttribute("inert")).toBe(false);
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "ArrowLeft" });
+  expect(screen.getByText("Its front")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Put it back" }));
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(open.mock.calls).toEqual([[true], [false]]);
+  expect(moment.mock.calls.flat()).toEqual(["pick", "turn", "turn", "put"]);
+});
+
+test("a hand of cards fits its room, and the one that is up is not covered", () => {
+  for (const [n, room, w] of [
+    [2, 300, 90],
+    [5, 640, 168],
+    [7, 300, 90],
+    [12, 900, 168],
+  ] as const) {
+    const card = { w, h: w * 1.4 };
+    for (let up = 0; up < n; up++) {
+      const at = fan(n, room, card, up);
+      // With its corners, which stand out as it leans.
+      for (const p of at) {
+        const a = (Math.abs(p.turn) * Math.PI) / 180;
+        const half = (w * Math.cos(a) + card.h * Math.sin(a)) / 2;
+        expect(Math.abs(p.x) + half * p.scale).toBeLessThanOrEqual(room / 2 + 1);
+      }
+      // The next one lies over it, so it has to be beside it.
+      if (up < n - 1) expect(at[up + 1]!.x - at[up]!.x).toBeGreaterThanOrEqual(w * 1.04);
+    }
+  }
+});
+test("a card that rises stays under the hand", () => {
+  const card = { w: 100, h: 140 };
+  const step = fanStep(7, 500, card);
+  for (let i = 0; i < 7; i++) {
+    const rest = fan(7, 500, card)[i]!.x - card.w / 2;
+    for (const x of [rest + 1, rest + step - 1]) {
+      expect(fanAt(7, 500, card, x)).toBe(i);
+      expect(Math.abs(fan(7, 500, card, i)[i]!.x - x)).toBeLessThanOrEqual(card.w / 2 + 3);
+    }
+  }
+  expect(fanAt(7, 500, card, 400)).toBeNull();
+});
+test("a card of the hand is chosen with the keys and laid back again", () => {
+  const change = vi.fn();
+  const cards = ["Ace", "King", "Queen"].map((name) => ({ id: name, name, face: name }));
+  render(<CardFan label="Hand" cards={cards} onValueChange={change} />);
+  const hand = screen.getByRole("listbox", { name: "Hand" });
+  fireEvent.keyDown(hand, { key: "ArrowRight" });
+  fireEvent.keyDown(hand, { key: "ArrowRight" });
+  expect(hand.getAttribute("aria-activedescendant")).toBe(
+    screen.getByRole("option", { name: "King" }).id,
+  );
+  fireEvent.keyDown(hand, { key: "Enter" });
+  expect(change).toHaveBeenLastCalledWith("King");
+  expect(screen.getByRole("option", { selected: true }).getAttribute("aria-label")).toBe("King");
+  fireEvent.keyDown(hand, { key: " " });
+  expect(change).toHaveBeenLastCalledWith(null);
+});
+
+test("a pile goes round and round in both directions", () => {
+  expect([0, 1, 2, 3].map((i) => depthOf(i, 5, 4))).toEqual([3, 0, 1, 2]);
+  expect(depthOf(3, -1, 4)).toBe(0);
+  expect([wayRound(0, 3, 4), wayRound(7, 0, 4), wayRound(1, 2, 8)]).toEqual([-1, 1, 1]);
+  const change = vi.fn();
+  const cards = ["one", "two", "three"].map((name) => ({ id: name, name, face: <i>{name}</i> }));
+  render(<CardStack label="Notes" cards={cards} onIndexChange={change} />);
+  fireEvent.click(screen.getByRole("button", { name: "Card before" }));
+  expect(change).toHaveBeenLastCalledWith(2);
+  expect(screen.getByText("3 of 3")).toBeTruthy();
+  const pile = screen.getByRole("group", { name: /^Notes, card 3 of 3, three/ });
+  fireEvent.keyDown(pile, { key: "ArrowRight" });
+  fireEvent.keyDown(pile, { key: "ArrowRight" });
+  expect(change).toHaveBeenLastCalledWith(1);
+  const deep = [...pile.querySelectorAll<HTMLElement>("[data-deep]")];
+  expect(deep.map((e) => e.dataset.deep)).toEqual(["2", "0", "1"]);
+  // The one with the most above it has the lowest place.
+  const z = deep.map((e) => Number(e.style.zIndex));
+  expect(z[1]).toBeGreaterThan(z[2]!);
+  expect(z[2]).toBeGreaterThan(z[0]!);
+  expect(deep.filter((e) => !e.hasAttribute("inert"))).toHaveLength(1);
+});
+
+test("a button that is pressed faster than the leaves go still ends at the right page", () => {
+  const host = document.createElement("div");
+  const face = () => document.createElement("div");
+  const turner = new PageTurner(0, {
+    host,
+    faces: () => ({ front: face(), back: face() }),
+    show: () => undefined,
+  });
+  const never = () => false;
+  turner.press(1, never);
+  turner.press(1, never);
+  turner.press(1, never);
+  expect(turner.view).toBe(3);
+  turner.press(-1, never);
+  expect(turner.view).toBe(2);
+  expect(host.childElementCount).toBe(0);
+  turner.press(-1, never);
+  turner.press(-1, never);
+  expect(turner.view).toBe(0);
+  expect(turner.moving).toBe(false);
+  turner.riffle([1, 8, 9], never);
+  turner.press(-1, never);
+  expect(turner.view).toBe(8);
+  turner.stop();
 });

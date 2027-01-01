@@ -79,6 +79,50 @@ export const SHOWPIECES: Record<string, ItemDoc> = {
       ["onTilt", "(x, y, lift) => void", "", "For something of your own that follows"],
     ],
   ),
+  "card-inspector": piece(
+    "Card inspector",
+    "Pick a card up from the page, turn it in your hand, look at its back and put it back where it came from.",
+    [
+      ["name", "string", "", "What the card is, read aloud"],
+      ["front, back", "ReactNode", "", "Its two sides. Draw them so that they fit any width"],
+      ["children", "ReactNode", "the front", "What lies in the page"],
+      ["ratio", "number", "5 / 7", "Width of a card for a height of 1"],
+      ["size", "number", "400", "Widest it gets in the hand, in pixels"],
+      ["edge", "string", "#efe6d2", "The colour of the card seen from the side"],
+      ["foil", "boolean", "false", "A quiet film of colour that shows as it is turned"],
+      ["note, actions", "ReactNode", "", "Under the card, and more buttons"],
+      ["turnLabel, putLabel", "string", "", ""],
+      ["onOpenChange", "(open) => void", "", ""],
+      ["onMoment", "(pick | turn | put) => void", "", "For sounds of your own"],
+    ],
+  ),
+  "card-fan": piece(
+    "Card fan",
+    "A hand of cards. It spreads out, the one you point at rises whole and the others make room for it.",
+    [
+      ["label", "string", "", "What the hand is, read aloud"],
+      ["cards", "FanCard[]", "", "id, name, face and disabled"],
+      ["value, defaultValue", "string | null", "null", "The id of the chosen card"],
+      ["onValueChange", "(id) => void", "", "Null when a chosen card is laid back"],
+      ["open", "boolean", "true", "Spread out, or gathered in a pile"],
+      ["ratio", "number", "5 / 7", "Width of a card for a height of 1"],
+      ["size", "number", "168", "Widest card in pixels"],
+      ["onMoment", "(deal | gather | lift | choose) => void", "", "For sounds of your own"],
+    ],
+  ),
+  "card-stack": piece(
+    "Card stack",
+    "A pile to leaf through. Pull the top card aside and it goes round and under the pile; going back, the last one comes out on top.",
+    [
+      ["label", "string", "", "What the pile is, read aloud"],
+      ["cards", "StackCard[]", "", "id, name and face"],
+      ["index, defaultIndex", "number", "0", "The card on top"],
+      ["onIndexChange", "(index) => void", "", ""],
+      ["ratio", "number", "5 / 7", "Width of a card for a height of 1"],
+      ["size", "number", "248", "Widest card in pixels"],
+      ["onMoment", "(lift | under | land) => void", "", "For sounds of your own"],
+    ],
+  ),
   "use-tilt": {
     title: "useTilt",
     about:
@@ -94,6 +138,21 @@ export const SHOWPIECES: Record<string, ItemDoc> = {
   "page-turn": {
     title: "Page turn",
     about: "How leaves move in the air, without React.",
+    group: "code",
+  },
+  springs: {
+    title: "Springs",
+    about: "Several numbers of one thing on springs, drawn once in each frame.",
+    group: "code",
+  },
+  "use-width": {
+    title: "useWidth",
+    about: "How wide an element is, and whenever that changes.",
+    group: "code",
+  },
+  "use-seen": {
+    title: "useSeen",
+    about: "Whether an element has come into sight, so that what moves waits until somebody looks.",
     group: "code",
   },
   "sample-cards": {
