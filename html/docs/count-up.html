@@ -1,0 +1,55 @@
+<div class="pd-actions" id="walk" style="align-items: flex-end; gap: 3rem; margin-bottom: 1.75rem">
+  <div>
+    <span
+      style="font-size: 3.75rem; font-weight: 800"
+      class="pd-count"
+      data-value="12480"
+      data-from="0"
+      data-locale="en"
+      data-seconds="1.4"
+      ><span class="pd-sr-only">12,480</span
+      ><span class="pd-count-face" aria-hidden="true">12,480</span></span
+    ><br />steps
+  </div>
+  <div>
+    <span
+      style="font-size: 1.875rem; font-weight: 700"
+      class="pd-count"
+      data-value="9.6"
+      data-from="0"
+      data-locale="en"
+      data-format='{"style":"unit","unit":"kilometer","minimumFractionDigits":1}'
+      data-seconds="1.4"
+      ><span class="pd-sr-only">9.6 km</span
+      ><span class="pd-count-face" aria-hidden="true">9.6 km</span></span
+    ><br />walked
+  </div>
+  <div>
+    <span
+      style="font-size: 1.875rem; font-weight: 700"
+      class="pd-count"
+      data-value="0.83"
+      data-from="0"
+      data-locale="en"
+      data-format='{"style":"percent"}'
+      data-seconds="1.4"
+      ><span class="pd-sr-only">83%</span
+      ><span class="pd-count-face" aria-hidden="true">83%</span></span
+    ><br />of the goal
+  </div>
+</div>
+<button id="another-day" class="pd-button" data-variant="outline" type="button">Another day</button>
+<script>
+  {
+    const days = [
+      [12480, 9.6, 0.83],
+      [8215, 6.1, 0.54],
+      [15902, 12.3, 1],
+    ];
+    let day = 0;
+    document.getElementById("another-day").addEventListener("click", () => {
+      const values = days[++day % days.length];
+      document.querySelectorAll("#walk .pd-count").forEach((n, i) => (n.dataset.value = values[i]));
+    });
+  }
+</script>
