@@ -1,0 +1,93 @@
+/*
+ * One number that matters: <section class="pd-card pd-stat"> with a head, the figure and the change. data-long on the figure and
+ * style="--long: 9" make a long number smaller, never broken. data-bad marks a change that is not a good one.
+ */
+.pd-card.pd-stat {
+  gap: 0.25rem;
+  padding: calc(var(--pad-box) * 0.85) var(--box-x);
+}
+.pd-stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  & > h3 {
+    margin: 0;
+    overflow: hidden;
+    font: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & > .pd-icon,
+  & > span > :is(svg, .pd-icon) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+.pd-stat-figure {
+  &[data-long] {
+    container-type: inline-size;
+  }
+}
+.pd-stat-value {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-heading);
+  font-size: calc(var(--fs-control) * 1.9);
+  font-weight: var(--w-title);
+  line-height: 1.25;
+  letter-spacing: var(--track-title);
+  font-variant-numeric: tabular-nums;
+  [data-long] > & {
+    overflow-wrap: normal;
+    font-size: clamp(
+      var(--fs-control),
+      calc(100cqi / (var(--long) * 0.64)),
+      calc(var(--fs-control) * 1.9)
+    );
+  }
+}
+.pd-stat-number {
+  display: inline-block;
+  [data-long] & {
+    white-space: nowrap;
+  }
+}
+.pd-stat-unit {
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--fs-control);
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.pd-stat-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.375rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+.pd-stat-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  color: var(--success);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--m-fast);
+  &[data-bad] {
+    color: var(--destructive);
+  }
+  & > .pd-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+.pd-stat > .pd-sparkline {
+  margin-top: 0.5rem;
+}

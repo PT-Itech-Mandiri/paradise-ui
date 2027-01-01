@@ -1,0 +1,79 @@
+<div class="pd-filter-bar" role="group" aria-label="Filters" data-name="filter[]">
+  <div class="pd-tag-list">
+    <span class="pd-tag pd-filter-chip" data-filter-name="Status" data-filter-value="Open">
+      <span>Status: Open</span>
+      <button class="pd-tag-remove" type="button" aria-label="Remove filter Status: Open">
+        <span class="pd-icon" data-icon="x" aria-hidden="true"></span>
+      </button>
+      <input type="hidden" name="filter[]" value="Status:Open" />
+    </span>
+  </div>
+  <button
+    class="pd-button pd-filter-add"
+    type="button"
+    data-variant="outline"
+    data-size="sm"
+    id="filters-button"
+    popovertarget="filters"
+    aria-haspopup="menu"
+    aria-expanded="false"
+  >
+    <span class="pd-icon" data-icon="plus" aria-hidden="true"></span>
+    Add filter
+  </button>
+  <div
+    class="pd-menu"
+    id="filters"
+    popover
+    role="menu"
+    tabindex="-1"
+    aria-labelledby="filters-button"
+    data-align="start"
+  >
+    <button
+      class="pd-menu-item"
+      type="button"
+      role="menuitem"
+      tabindex="-1"
+      data-filter-name="Status"
+      data-filter-value="Open"
+      hidden
+      disabled
+    >
+      Status: Open
+    </button>
+    <button
+      class="pd-menu-item"
+      type="button"
+      role="menuitem"
+      tabindex="-1"
+      data-filter-name="Status"
+      data-filter-value="Done"
+    >
+      Status: Done
+    </button>
+    <button
+      class="pd-menu-item"
+      type="button"
+      role="menuitem"
+      tabindex="-1"
+      data-filter-name="Priority"
+      data-filter-value="High"
+    >
+      Priority: High
+    </button>
+    <button
+      class="pd-menu-item"
+      type="button"
+      role="menuitem"
+      tabindex="-1"
+      data-filter-name="Owner"
+      data-filter-value="Me"
+    >
+      Owner: Me
+    </button>
+  </div>
+  <button class="pd-button pd-filter-clear" type="button" data-variant="ghost" data-size="sm">
+    Clear all
+  </button>
+</div>

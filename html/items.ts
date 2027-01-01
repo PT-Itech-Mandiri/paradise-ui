@@ -25,6 +25,7 @@ export const HTML_GROUPS = [
   "loading",
   "message",
   "show",
+  "play",
   "layout",
 ] as const satisfies readonly GroupId[];
 const FIREFOX = "Firefox closes it at once. The other browsers let it go out softly.";
@@ -580,6 +581,254 @@ export const HTML_PARTS: Record<string, HtmlPart> = {
     notes: [
       "The value lives in `<input type=color>`, which is all that shows without script. `pd:change` fires with #rrggbb.",
       '`data-parts="area brightness hex"` says what the script adds; swatches are buttons with `data-color`.',
+    ],
+  },
+  "copy-button": {
+    title: "Copy button",
+    about: "Copies text, shows a tick and says so. Says so too when the browser will not.",
+    group: "action",
+    react: "copy-button",
+    notes: [
+      '`data-copy="..."` is what goes to the clipboard, or `data-copy-from="#id"` takes what stands there. `data-rest` is how long the tick stays.',
+      "The clipboard needs https. Without it, and without script, nothing is copied: keep the text in sight. `pd:copy` and `pd:copy-error` tell how it went.",
+    ],
+  },
+  "theme-switcher": {
+    title: "Theme switcher",
+    about: "Light, dark, or as the computer has it. The app keeps and paints the choice.",
+    group: "choice",
+    react: "theme-switcher",
+    notes: [
+      "Radios, so a form sends the choice and it works without script. `pd:change` fires with the choice and the mode it comes to.",
+      "`data-paint` lets the page wear it: the script keeps it in the browser and follows the computer on system.",
+    ],
+  },
+  "user-menu": {
+    title: "User menu",
+    about: "A face that opens a menu with the name, what can be done and the way out.",
+    group: "menu",
+    react: "user-menu",
+    notes: [
+      "A menu with a round button and the name at its head. The lines are menu lines; the last one is the way out.",
+      'A sign out that posts a form: `type="submit" form="logout"` on that line.',
+    ],
+  },
+  "save-bar": {
+    title: "Save bar",
+    about: "Stays at the foot of the page while something is unsaved, and says how saving went.",
+    group: "message",
+    react: "save-bar",
+    notes: [
+      "`data-state`: clean, unsaved, saving, saved or failed. Set it from a server, or with `Paradise.saveBar(bar, state, words)`.",
+      "`data-watch` inside a form does it by itself: a changed field shows it, reset takes it away, submit says saving.",
+      "Outside a form the buttons send `pd:save` and `pd:discard`. Without script a watching bar is always there.",
+    ],
+  },
+  "bottom-bar": {
+    title: "Bottom bar",
+    about:
+      "The places of an app at the foot of a phone, clear of the home line, with numbers waiting.",
+    group: "nav",
+    react: "bottom-bar",
+    notes: [
+      '`aria-current="page"` marks the place. The ground glides to it when a router or a link to a `#` changes it.',
+      '`data-fixed="false"` places it yourself. Put `.pd-bottom-bar-space` at the end of the page.',
+      "The number does not count up or down when it changes.",
+    ],
+  },
+  "filter-bar": {
+    title: "Filter bar",
+    about:
+      "The filters that are on as chips, a menu to add one and a button to take them all away.",
+    group: "data",
+    react: "filter-bar",
+    notes: [
+      "Menu lines with `data-filter-name` and `data-filter-value` become chips. `data-name` on the bar is the field new chips send.",
+      "`pd:change` lists the filters that are on; `pd:add`, `pd:remove` and `pd:clear` can be stopped.",
+      "To filter on the server give the chips a link: `href` on the cross.",
+    ],
+  },
+  "column-chooser": {
+    title: "Column chooser",
+    about: "Which columns are shown and in what order, by ticking and dragging or with the keys.",
+    group: "data",
+    react: "column-chooser",
+    notes: [
+      "`data-for` is the id of a `.pd-table`: its columns are hidden and moved. A heading is found by `data-column`, else by its words.",
+      "`pd:change` lists the columns in order. A form gets the shown ones as `name`, in order.",
+      "It does not keep the choice after a reload, and the list does not scroll by itself while a line is dragged.",
+    ],
+  },
+  carousel: {
+    title: "Carousel",
+    about: "Slides that snap into place, by swipe, drag, buttons, numbers or arrow keys.",
+    group: "data",
+    react: "carousel",
+    notes: [
+      "A `section.pd-carousel` with an `aria-label`, a `.pd-carousel-viewport` of `.pd-carousel-slide`, and any of `.pd-carousel-prev`, `.pd-carousel-next`, `.pd-carousel-play`, `.pd-carousel-pages` and `.pd-carousel-thumbnails`.",
+      '`data-loop` goes from the last on to the first, `data-autoplay="5000"` is milliseconds on each slide, `data-index` is the slide in view and may be set from outside. It sends `pd:change` with the index.',
+      "`--pd-slide: 50%` shows two at a time. Without script it still scrolls and snaps, and the buttons are not shown.",
+    ],
+  },
+  gallery: {
+    title: "Gallery",
+    about: "Pictures and videos in a grid that open large.",
+    group: "data",
+    react: "gallery",
+    notes: [
+      "A `div.pd-gallery` with a `ul.pd-gallery-grid` of links `a.pd-gallery-tile`, and a `dialog.pd-lightbox` whose id they name in `data-pd-lightbox`.",
+      "`data-size` gives numbered pages of that many, `data-noun` says what they count, `data-page` is the page. Going on in the large view turns the page behind it.",
+      "Without script every tile is shown and opens its file. All pictures are in the page, so for thousands send one page from your server.",
+    ],
+  },
+  lightbox: {
+    title: "Lightbox",
+    about: "One picture or video over the page, with zoom, pan, download and caption.",
+    group: "overlay",
+    react: "lightbox",
+    notes: [
+      'A `dialog.pd-dialog.pd-lightbox` with a `ul.pd-lightbox-items`. A button with `data-pd-lightbox="<id>"` and `data-index` opens it; `Paradise.lightbox(id, index)` does too.',
+      'An item is a link: `data-type="video"`, `data-poster`, `data-name` for the saved file, and a caption after it. `data-loop` on the dialog goes round.',
+      "The script builds the bar and the stage, so there are no parts of your own to put in them as there are in React.",
+    ],
+  },
+  "file-preview": {
+    title: "File preview",
+    about: "A picture, video, sound, PDF or text shown where it is, and a download for the rest.",
+    group: "data",
+    react: "file-preview",
+    notes: [
+      "In PHP and Blade the kind comes from `type`, or from the ending of the name. In plain HTML you write the tag that fits.",
+      '`<div data-pd-text="/notes.md">` is fetched by the script, from your own site or one that allows it. Only the first 100000 characters are shown.',
+      "How a PDF looks is up to the browser, and some phones show only its first page or nothing.",
+    ],
+  },
+  "image-compare": {
+    title: "Image compare",
+    about: "Two pictures over each other, with a line to pull between them.",
+    group: "data",
+    react: "image-compare",
+    notes: [
+      'A browser `<input type="range">` lies over the pictures, so `name` sends the value with a form. `--pd-at` on the box is the first value.',
+      "The arrows go by one, with Shift by ten. It sends `pd:change` with the value.",
+      "Without script both pictures are shown, one under the other.",
+    ],
+  },
+  "code-block": {
+    title: "Code block",
+    about: "Code or a log with line numbers, long lines wrapped or not, and a key that copies it.",
+    group: "data",
+    react: "code-block",
+    notes: [
+      'Each line is a `span.pd-code-line` with `.pd-code-number` and `.pd-code-text`. `data-tone="error"`, `warning` or `success` marks it. `pd\\code_block()` and `<x-pd.code-block>` write the lines for you.',
+      "`data-wrap` breaks long lines, `--pd-digits` is the width of the numbers, and a `max-height` makes it scroll.",
+      "Copy needs a page on https or on your own computer. There is no colouring of syntax.",
+    ],
+  },
+  "diff-view": {
+    title: "Diff view",
+    about: "How one text became another, by line and by word, in one column or side by side.",
+    group: "data",
+    react: "diff-view",
+    notes: [
+      "A `div.pd-diff-view` with a `pre.pd-diff-before` and a `pre.pd-diff-after`. The script compares them in the browser.",
+      '`data-view="split"` puts them side by side, `data-context` is how many lines round a change stay in sight. It sends `pd:change` with the view.',
+      "Without script both texts are shown whole, one under the other.",
+    ],
+  },
+  "data-table": {
+    title: "Data table",
+    about: "Rows that sort, can be chosen and come in numbered pages.",
+    group: "data",
+    react: "data-table",
+    notes: [
+      "A `div.pd-data-table` round a `pd-table-frame` and an empty `div.pd-pagination`. `data-size` is how many rows a page has, `data-noun` what they are. Without script every row and detail is there.",
+      "A `button.pd-sort` in a head sorts in the browser, by `data-sort` on a cell or by what it says. The third press gives the first order back. An `a.pd-sort` with `aria-sort` on its head leaves sorting to your server; then leave `data-size` out and write pages with `pd\\pagination()`.",
+      "Checkboxes named like `orders[]` are sent with a form, also those on other pages. The table sends `pd:change` with what is chosen, `pd:sort`, and with `data-rows` a press on a row sends `pd:row`.",
+      "All rows are in the page. For many thousands let the server sort and page them. To filter, take rows out or put them in; do not hide them.",
+    ],
+  },
+  "description-list": {
+    title: "Description list",
+    about: "Facts with their names.",
+    group: "data",
+    react: "description-list",
+    notes: [
+      'A `dl.pd-description-list` with a `div` round each `dt` and `dd`. An empty `dd` shows a dash. `data-columns="2"` or `"3"` puts them beside each other where there is room.',
+    ],
+  },
+  stat: {
+    title: "Stat",
+    about: "One number that matters.",
+    group: "data",
+    react: "stat",
+    notes: [
+      "A `section.pd-card.pd-stat`. `data-bad` on `.pd-stat-change` colours a change that is not a good one.",
+      'For a figure of more than seven signs put `data-long` and `style="--long: 11"` on `.pd-stat-figure`, as `pd\\stat()` does. Change what `.pd-stat-number` says and the new number comes in.',
+    ],
+  },
+  tag: {
+    title: "Tag",
+    about: "Something a person put there and can take away.",
+    group: "show",
+    react: "tag",
+    notes: [
+      "A `span.pd-tag`, in a `div.pd-tag-list` with the others. `button.pd-tag-remove` takes it away and sends `pd:remove` first, which you may cancel.",
+      "With a `name`, `pd\\tag_item()` puts a hidden field in the tag, so a form no longer sends what was taken away.",
+    ],
+  },
+  timeline: {
+    title: "Timeline",
+    about: "What happened, on one line.",
+    group: "data",
+    react: "timeline",
+    notes: [
+      "An `ol.pd-timeline` of `li.pd-timeline-item`. `data-tone` is `primary`, `success`, `warning` or `destructive`. A mark without a picture is a dot.",
+    ],
+  },
+  tree: {
+    title: "Tree",
+    about: "Folders in folders, with the keys people know from a file manager.",
+    group: "nav",
+    react: "tree",
+    notes: [
+      "Nested lists: `ul.pd-tree[role=tree]`, `li[role=treeitem]` and `ul[role=group]`. `aria-expanded` says a folder is open, `aria-selected` which line is chosen. Without script every folder is open.",
+      "Up and Down go a line, Right opens, Left closes or goes to the folder, Home, End and a letter jump. A choice sends `pd:change` with `data-value`.",
+      "Lines are indented down to the seventh level. A choice is not sent with a form.",
+    ],
+  },
+  chart: {
+    title: "Chart",
+    about:
+      "Bar, line, area, donut and ranking bars in the colours of the theme, each with its numbers for a screen reader.",
+    group: "data",
+    react: "chart",
+    notes: [
+      "A `figure.pd-chart` with `data-kind` and its numbers in a table (bar, line, area) or a list (donut). The script draws the SVG from them; without script the numbers show. `rank` needs no script.",
+      "`data-height`, `data-stacked`, `data-legend`, `data-suffix` for the axis, and `data-color` on a head such as `var(--chart-3)`. `data-value` on a cell is the number when the cell says it another way.",
+      "Change the numbers in the table and it is drawn anew. A `svg.pd-sparkline` is a small line without axes, written as it is.",
+    ],
+  },
+  meter: {
+    title: "Meter",
+    about: "How full something is.",
+    group: "data",
+    react: "meter",
+    notes: [
+      'A `div.pd-meter[role=meter]` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `style="--pd-value: 64"`. `data-tone` is `success`, `warning` or `destructive`.',
+      "Set `aria-valuenow` and the script moves the bar. The words beside it are yours to change.",
+    ],
+  },
+  heatmap: {
+    title: "Heatmap",
+    about:
+      "A year of days as squares that grow with what was done. Arrow keys go from day to day, and weeks there is no room for are a page away.",
+    group: "play",
+    react: "heatmap",
+    notes: [
+      'A `div.pd-heatmap` with `data-end` and `data-days`, which is `{"2026-11-18": 3}` or numbers counted back from the last day. The script draws it; what is inside until then shows without script.',
+      '`data-label`, `data-unit="page|pages"`, `data-weeks`, `data-steps="1,3,6,10"`, `data-week-start` (0 is Sunday) and `data-locale`. With `data-pick` a day sends `pd:pick`.',
+      "The words of the line below and the pager are in `Paradise.words`, in English.",
     ],
   },
 };

@@ -40,6 +40,14 @@ interface Paradise {
   ): void;
   /** The errors of a server, or of your own check, on the fields with these names. A name left out is right again. */
   errors(form: string | HTMLFormElement, all?: Record<string, string>): void;
+  /** The state of a save bar, by its id or itself, and other words for it. */
+  saveBar(
+    what: string | Element,
+    state: "clean" | "unsaved" | "saving" | "saved" | "failed",
+    message?: string,
+  ): void;
+  /** Opens a lightbox, by its id or itself, at one of its items. */
+  lightbox(what: string | Element, index?: number): void;
   /** The words of the script, to translate. */
   words: Record<string, unknown>;
 }

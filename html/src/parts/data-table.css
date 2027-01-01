@@ -1,0 +1,145 @@
+/*
+ * Rows that sort, can be chosen and come in numbered pages: <div class="pd-data-table" data-size="5"> round a table frame and an
+ * empty <div class="pd-pagination">. A <button class="pd-sort"> in a head sorts here, an <a class="pd-sort"> asks the server.
+ * Without data-size no pages are made. Without script every row and every detail is there.
+ */
+.pd-data-table {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  & .pd-table-frame {
+    flex: 1;
+    min-height: 0;
+  }
+  & .pd-table > tbody > tr {
+    background: var(--card);
+    /* The script counts the rows that show, as the ones on other pages and the details would upset the count. */
+    &[data-even] {
+      background: var(--row-alt);
+    }
+    &:is([data-selected], [data-active]) {
+      background: color-mix(in oklab, var(--link) 9%, var(--card));
+    }
+    &:is(:hover, :has(:focus-visible)) {
+      background: var(--accent);
+    }
+  }
+  & .pd-table > * > tr > .pd-data-table-pick {
+    width: 2.5rem;
+    padding-right: calc(var(--cell-line) * 10);
+    & > .pd-checkbox {
+      vertical-align: middle;
+    }
+    & > .pd-row-more {
+      margin-block: -0.25rem;
+      &:focus-visible {
+        outline-offset: -1px;
+      }
+      &[aria-expanded="true"] {
+        background: transparent;
+      }
+      & > .pd-icon {
+        transition: rotate var(--m-glide) var(--ease-glide);
+      }
+      &[aria-expanded="true"] > .pd-icon {
+        rotate: 90deg;
+      }
+    }
+  }
+  /* Rows of other pages are still there, so the last one that shows is found this way. Its line is that of the foot. */
+  & .pd-table > tbody > tr:not(:has(~ tr:not([hidden], .pd-row-detail:not([data-open])))) > * {
+    border-bottom-width: 0;
+  }
+  & .pd-table > tbody > tr.pd-row-detail {
+    background: var(--card);
+    & > td {
+      height: auto;
+      padding: 0;
+      /* The box inside has the line, so it folds away with it. */
+      border-bottom-width: 0;
+    }
+  }
+  &[data-rows] .pd-table > tbody > tr:not(.pd-row-detail) {
+    cursor: pointer;
+  }
+  & > .pd-pagination {
+    padding: 0.625rem var(--box-x);
+    border-top: 1px solid var(--border);
+    &:empty {
+      display: none;
+    }
+  }
+}
+.pd-data-table-count {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  & > .pd-select {
+    width: 7.5rem;
+    @media (width < 40rem) {
+      display: none;
+    }
+  }
+}
+.pd-row-detail-inside {
+  padding: 0.75rem var(--box-x);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+.pd-row-detail-fold[data-moving] {
+  overflow: clip;
+}
+@media (scripting: enabled) {
+  .pd-data-table tr.pd-row-detail:not([data-open]) {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .pd-data-table :is(.pd-row-more, .pd-row-all, button.pd-sort > .pd-icon) {
+    display: none;
+  }
+}
+.pd-data-table-empty {
+  margin-block: auto;
+}
+/* A head that sorts. */
+.pd-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0;
+  border: 0;
+  border-radius: var(--r-item);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  [data-align="end"] > & {
+    flex-direction: row-reverse;
+  }
+  &:focus-visible {
+    /* A head may be low, and what scrolls cuts off what stands out of it. */
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+  }
+  & > .pd-icon {
+    width: 1rem;
+    height: 1rem;
+    opacity: 0.45;
+    transition: var(--m-glide) var(--ease-glide);
+    transition-property: rotate, opacity;
+  }
+  &:hover > .pd-icon,
+  [aria-sort]:not([aria-sort="none"]) > & > .pd-icon {
+    opacity: 1;
+  }
+  [aria-sort]:not([aria-sort="none"]) > & > .pd-icon {
+    --pd-i: var(--pd-i-arrow-up);
+  }
+  [aria-sort="descending"] > & > .pd-icon {
+    rotate: 180deg;
+  }
+}

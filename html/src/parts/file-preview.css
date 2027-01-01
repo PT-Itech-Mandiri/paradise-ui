@@ -1,0 +1,113 @@
+/*
+ * A file shown where it is: <div class="pd-file-preview"> with a .pd-file-preview-header and a .pd-file-preview-body of an
+ * img, video, audio, iframe, pre.pd-file-preview-text or .pd-file-preview-fallback. <div data-pd-text="/notes.md"> is fetched.
+ */
+.pd-file-preview {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-box);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.pd-file-preview-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.pd-file-preview-name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-control);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-file-preview-size {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pd-file-preview-body {
+  min-width: 0;
+  & > img {
+    display: block;
+    max-width: 100%;
+    max-height: 24rem;
+    margin-inline: auto;
+    background: var(--muted);
+    object-fit: contain;
+  }
+  & > video {
+    display: block;
+    width: 100%;
+    max-height: 24rem;
+    background: var(--muted);
+  }
+  & > audio {
+    display: block;
+    width: calc(100% - 1.5rem);
+    margin: 0.75rem;
+  }
+  & > iframe {
+    display: block;
+    width: 100%;
+    height: 24rem;
+    border: 0;
+    background: var(--muted);
+  }
+}
+.pd-file-preview-text {
+  max-height: 24rem;
+  margin: 0;
+  padding: 0.75rem;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  line-height: 1.625;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+.pd-file-preview-more {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+.pd-file-preview-wait {
+  display: flex;
+  justify-content: center;
+  padding-block: 2.5rem;
+  color: var(--muted-foreground);
+}
+.pd-file-preview-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1rem;
+  color: var(--muted-foreground);
+  font-size: var(--fs-control);
+  text-align: center;
+  & > p {
+    margin: 0;
+  }
+  & > .pd-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

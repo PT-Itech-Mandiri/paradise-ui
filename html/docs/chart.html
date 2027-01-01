@@ -1,0 +1,172 @@
+<div style="display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr))">
+  <figure class="pd-chart" data-kind="bar" data-height="180">
+    <div class="pd-chart-data">
+      <table>
+        <caption>
+          Tons in and out, as bars
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">day</th>
+            <th scope="col">In</th>
+            <th scope="col">Out</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Mon</th>
+            <td data-value="42">42</td>
+            <td data-value="36">36</td>
+          </tr>
+          <tr>
+            <th scope="row">Tue</th>
+            <td data-value="35">35</td>
+            <td data-value="48">48</td>
+          </tr>
+          <tr>
+            <th scope="row">Wed</th>
+            <td data-value="58">58</td>
+            <td data-value="44">44</td>
+          </tr>
+          <tr>
+            <th scope="row">Thu</th>
+            <td data-value="47">47</td>
+            <td data-value="61">61</td>
+          </tr>
+          <tr>
+            <th scope="row">Fri</th>
+            <td data-value="39">39</td>
+            <td data-value="57">57</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+  <figure class="pd-chart" data-kind="line" data-height="180">
+    <div class="pd-chart-data">
+      <table>
+        <caption>
+          Tons in and out, as lines
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">day</th>
+            <th scope="col">In</th>
+            <th scope="col">Out</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Mon</th>
+            <td data-value="42">42</td>
+            <td data-value="36">36</td>
+          </tr>
+          <tr>
+            <th scope="row">Tue</th>
+            <td data-value="35">35</td>
+            <td data-value="48">48</td>
+          </tr>
+          <tr>
+            <th scope="row">Wed</th>
+            <td data-value="58">58</td>
+            <td data-value="44">44</td>
+          </tr>
+          <tr>
+            <th scope="row">Thu</th>
+            <td data-value="47">47</td>
+            <td data-value="61">61</td>
+          </tr>
+          <tr>
+            <th scope="row">Fri</th>
+            <td data-value="39">39</td>
+            <td data-value="57">57</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+  <figure class="pd-chart" data-kind="area" data-height="180" data-legend>
+    <div class="pd-chart-data">
+      <table>
+        <caption>
+          Tons out
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">day</th>
+            <th scope="col" data-color="var(--chart-3)">Out</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Mon</th>
+            <td data-value="36">36</td>
+          </tr>
+          <tr>
+            <th scope="row">Tue</th>
+            <td data-value="48">48</td>
+          </tr>
+          <tr>
+            <th scope="row">Wed</th>
+            <td data-value="44">44</td>
+          </tr>
+          <tr>
+            <th scope="row">Thu</th>
+            <td data-value="61">61</td>
+          </tr>
+          <tr>
+            <th scope="row">Fri</th>
+            <td data-value="57">57</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+  <figure class="pd-chart" data-kind="donut" aria-label="What was sold">
+    <div class="pd-chart-ring" aria-hidden="true">
+      <span class="pd-chart-total"><b>1,020</b><span>tons</span></span>
+    </div>
+    <ul class="pd-chart-parts">
+      <li data-value="548">
+        <span class="pd-chart-key" aria-hidden="true" style="--pd-colour: var(--chart-1)"></span>
+        <span class="pd-chart-name">Pipe</span>
+        <b>548</b>
+        <span class="pd-chart-share">54%</span>
+      </li>
+      <li data-value="301">
+        <span class="pd-chart-key" aria-hidden="true" style="--pd-colour: var(--chart-2)"></span>
+        <span class="pd-chart-name">Fittings</span>
+        <b>301</b>
+        <span class="pd-chart-share">30%</span>
+      </li>
+      <li data-value="171">
+        <span class="pd-chart-key" aria-hidden="true" style="--pd-colour: var(--chart-3)"></span>
+        <span class="pd-chart-name">Valves</span>
+        <b>171</b>
+        <span class="pd-chart-share">17%</span>
+      </li>
+    </ul>
+  </figure>
+  <ol class="pd-chart" data-kind="rank" aria-label="Tons by customer" style="grid-column: 1/-1">
+    <li>
+      <span class="pd-rank-head"><span>Acme Refinery</span><b>312</b></span>
+      <span class="pd-rank-bar" aria-hidden="true"><span style="width: 100%"></span></span>
+    </li>
+    <li>
+      <span class="pd-rank-head"><span>Contoso Water</span><b>248</b></span>
+      <span class="pd-rank-bar" aria-hidden="true"><span style="width: 79.49%"></span></span>
+    </li>
+    <li>
+      <span class="pd-rank-head"><span>Fabrikam Power</span><b>190</b></span>
+      <span class="pd-rank-bar" aria-hidden="true"><span style="width: 60.9%"></span></span>
+    </li>
+    <li>
+      <span class="pd-rank-head"><span>Litware Chemical</span><b>121</b></span>
+      <span class="pd-rank-bar" aria-hidden="true"><span style="width: 38.78%"></span></span>
+    </li>
+    <li data-other>
+      <span class="pd-rank-head"><span>Other</span><b>105</b></span>
+      <span class="pd-rank-bar" aria-hidden="true"><span style="width: 33.65%"></span></span>
+    </li>
+  </ol>
+</div>

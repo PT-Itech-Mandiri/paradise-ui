@@ -62,5 +62,18 @@ export const ICONS = [
   "file-type-pdf",
   "file-zip",
   "photo",
+  "device-desktop",
+  "columns-3",
+  "grip-vertical",
+  "inbox",
+  "player-pause",
+  "player-play",
+  "zoom-in",
+  "zoom-out",
+  "arrows-horizontal",
+  "text-wrap",
+  "arrow-down-right",
+  "arrow-up-right",
+  "folder-open",
 ] as const;
 export type IconName = (typeof ICONS)[number];

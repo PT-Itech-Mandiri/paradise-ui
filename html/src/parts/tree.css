@@ -1,0 +1,112 @@
+/*
+ * Folders in folders: <ul class="pd-tree" role="tree" aria-label="..."><li role="treeitem"><span class="pd-tree-row">..</span>
+ * <ul role="group">..</ul></li></ul>. aria-expanded on a folder says whether it is open. Without script every folder is open.
+ */
+.pd-tree,
+.pd-tree ul {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd-tree {
+  font-size: var(--fs-control);
+  & li {
+    outline: none;
+  }
+  & [data-moving] {
+    overflow: clip;
+  }
+  & [role="group"] {
+    --pd-level: 1;
+  }
+  & [role="group"] [role="group"] {
+    --pd-level: 2;
+  }
+  & [role="group"] [role="group"] [role="group"] {
+    --pd-level: 3;
+  }
+  & [role="group"] [role="group"] [role="group"] [role="group"] {
+    --pd-level: 4;
+  }
+  & [role="group"] [role="group"] [role="group"] [role="group"] [role="group"] {
+    --pd-level: 5;
+  }
+  & [role="group"] [role="group"] [role="group"] [role="group"] [role="group"] [role="group"] {
+    --pd-level: 6;
+  }
+}
+@media (scripting: enabled) {
+  .pd-tree li[aria-expanded="false"] > [role="group"]:not([data-moving]) {
+    display: none;
+  }
+}
+.pd-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--h-item);
+  padding-right: 0.625rem;
+  padding-left: calc(var(--pd-level, 0) * 1.15rem + 0.4rem);
+  border-radius: var(--r-item);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--m-fast) cubic-bezier(0.4, 0, 0.2, 1);
+  & > :is(svg, .pd-icon) {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+  @media (hover: hover) {
+    &:hover {
+      background: var(--accent);
+    }
+  }
+  li:focus-visible > & {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  li[aria-selected="true"] > & {
+    background: var(--accent);
+    color: var(--link);
+    font-weight: 600;
+  }
+}
+.pd-tree-arrow,
+.pd-tree-space {
+  width: 1rem;
+  flex-shrink: 0;
+}
+.pd-tree-row > .pd-tree-arrow {
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+  transition: rotate var(--m-glide) var(--ease-glide);
+  li[aria-expanded="true"] > .pd-tree-row > & {
+    rotate: 90deg;
+  }
+}
+.pd-tree-folder {
+  color: var(--muted-foreground);
+}
+li[aria-expanded="true"] > .pd-tree-row > .pd-tree-folder[data-icon="folder"] {
+  --pd-i: var(--pd-i-folder-open);
+}
+.pd-tree-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-tree-note {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,100 @@
+/*
+ * Something a person put there and can take away: <span class="pd-tag"><span>Late</span><button class="pd-tag-remove"></span>.
+ * Several stand in a <div class="pd-tag-list">.
+ */
+.pd-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: fit-content;
+  max-width: 100%;
+  height: calc(var(--h-sm) * 0.88);
+  padding: 0 0.625rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-tag);
+  background: var(--card);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  white-space: nowrap;
+  & > :is(svg, .pd-icon) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  & > span:not(.pd-icon) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &:has(> .pd-tag-remove) {
+    padding-right: 0.25rem;
+  }
+}
+.pd-tag-remove {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: var(--m-fast) var(--ease);
+  transition-property: background-color, color, scale;
+  & > .pd-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  @media (hover: hover) {
+    &:hover {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  &:active {
+    scale: 0.9;
+    transition-duration: var(--m-press);
+  }
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 2.75rem;
+      height: 2.75rem;
+      translate: -50% -50%;
+    }
+  }
+  /* Without script a button that only the script listens to does nothing. One that sends a form stays. */
+  @media (scripting: none) {
+    &[type="button"] {
+      display: none;
+    }
+  }
+}
+.pd-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  &:not(:has(> *)) {
+    display: none;
+  }
+  & > .pd-tag {
+    flex-shrink: 0;
+    &[data-moving] {
+      overflow: clip;
+    }
+  }
+}
