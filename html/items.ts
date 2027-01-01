@@ -1,4 +1,9 @@
 import type { GroupId } from "../docs/items.ts";
+import { CARDS } from "./play-items/cards.ts";
+import { CONTROLS } from "./play-items/controls.ts";
+import { MACHINES } from "./play-items/machines.ts";
+import { SCENES } from "./play-items/scenes.ts";
+import { SWITCHES } from "./play-items/switches.ts";
 
 /**
  * The parts without React, in the order of the page. What to copy is in `html/docs/<id>.html`, `.php` and `.blade.php`, and a
@@ -10,6 +15,8 @@ export type HtmlPart = {
   group: GroupId;
   /** The React part with the same look. */
   react: string;
+  /** It needs paradise-play.css and paradise-play.js too. */
+  play?: boolean;
   /** What the attributes do, and what somebody has to know. Names stand in `ticks`. */
   notes: string[];
 };
@@ -972,4 +979,25 @@ export const HTML_PARTS: Record<string, HtmlPart> = {
       "`pd:resize` gives the sizes. Sizes are percent only, there is no folding away, and the sizes are not kept after a reload.",
     ],
   },
+  ...SWITCHES,
+  ...MACHINES,
+  ...CONTROLS,
+  ...CARDS,
+  ...SCENES,
+};
+/**
+ * React parts that are there under another name, so they have no page of their own: the file, and the part here that does it.
+ */
+export const HTML_COVERED: Record<string, string> = {
+  "loader-bar": "spinner",
+  "loader-dots": "spinner",
+  "loader-fitting": "spinner",
+  "loader-flange": "spinner",
+  "loader-gauge": "spinner",
+  "loader-kawung": "spinner",
+  "loader-loop": "spinner",
+  "loader-nut": "spinner",
+  "loader-wheel": "spinner",
+  field: "input",
+  "top-bar": "sidebar",
 };

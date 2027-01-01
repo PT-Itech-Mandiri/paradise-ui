@@ -5,7 +5,7 @@ error_reporting(E_ALL);
 set_error_handler(static function (int $no, string $text, string $file, int $line) {
     throw new ErrorException($text, 0, $no, $file, $line);
 });
-require __DIR__ . '/../php/paradise.php';
+require __DIR__ . '/../php/paradise-play.php';
 
 $bad = 0;
 $ok = static function (bool $yes, string $what, string $more = '') use (&$bad): void {
@@ -153,6 +153,9 @@ $parts = [
     'heatmap' => static fn(string $x) => pd\heatmap($x, [$x => 2], $x, unit: [$x, $x], locale: $x, title: $x),
     'data_table' => static fn(string $x) => pd\data_table($x, ['id' => $x, 'b' => ['head' => $x, 'align' => $x, 'sort' => static fn() => $x, 'cell' => static fn() => $x], 'c' => ['head' => $x, 'href' => $x, 'sorted' => $x]], [['id' => $x]], name: $x, chosen: [$x], detail: static fn() => $x, noun: $x, empty: $x, title: $x),
 ];
+foreach (glob(__DIR__ . '/play/*.php') ?: [] as $file) {
+    $parts += require $file;
+}
 foreach ($parts as $name => $make) {
     $clean = $seen((string) $make('plain'));
     $wrong = [];

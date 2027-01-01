@@ -8,6 +8,8 @@ import { HTML_GROUPS, HTML_PARTS } from "../html/items.ts";
 import { GROUPS } from "../docs/items.ts";
 
 const HTML = resolve(import.meta.dirname, "../html");
+const PLAY =
+  "It needs `paradise-play.css` and `paradise-play.js` after the two other lines. In PHP `require 'paradise-play.php'`, in Blade `<x-pd.head play />`.";
 export function htmlData(): HtmlData {
   const files = readdirSync(join(HTML, "blade/pd"), { recursive: true, encoding: "utf8" })
     .map((f) => f.replaceAll("\\", "/"))
@@ -35,7 +37,7 @@ export function htmlData(): HtmlData {
   return {
     groups: Object.fromEntries(HTML_GROUPS.map((g) => [g, GROUPS[g]])),
     parts: Object.fromEntries(
-      Object.entries(HTML_PARTS).map(([id, { title, about, group, notes }]) => {
+      Object.entries(HTML_PARTS).map(([id, { title, about, group, notes, play }]) => {
         if (!PARTS.includes(id)) throw new Error(`html/docs has no ${id}.html`);
         const shown = snippet(id, "blade");
         const own = [
@@ -52,7 +54,7 @@ export function htmlData(): HtmlData {
             title,
             about,
             group,
-            notes,
+            notes: play ? [...notes, PLAY] : notes,
             html: toCopy(id),
             php: snippet(id, "php"),
             bladeCode: shown,
@@ -64,6 +66,18 @@ export function htmlData(): HtmlData {
     blade,
   };
 }
+/** The functions of php/play as one file, to lie beside paradise.php. */
+function playPhp() {
+  const head = readFileSync(join(HTML, "php/paradise-play.php"), "utf8").split("require_once")[0];
+  const all = readdirSync(join(HTML, "php/play"))
+    .sort()
+    .map((f) =>
+      readFileSync(join(HTML, "php/play", f), "utf8")
+        .replace(/^<\?php\s+declare\(strict_types=1\);\s+namespace pd;\s+/, "")
+        .trim(),
+    );
+  return `${head}require_once __DIR__ . '/paradise.php';\n\n${all.join("\n\n")}\n`;
+}
 /** Everything the command puts into a project, as a folder. */
 export function pack(to: string) {
   mkdirSync(to, { recursive: true });
@@ -72,6 +86,7 @@ export function pack(to: string) {
     stdio: ["ignore", "ignore", "inherit"],
   });
   cpSync(join(HTML, "php/paradise.php"), join(to, "paradise.php"));
+  writeFileSync(join(to, "paradise-play.php"), playPhp());
   cpSync(join(HTML, "blade"), join(to, "blade"), { recursive: true });
   writeFileSync(join(to, "parts.json"), JSON.stringify(htmlData()));
 }

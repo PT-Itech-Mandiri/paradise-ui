@@ -1,0 +1,29 @@
+<button
+  class="pd-push pd-hold pd-paint pd-ring pd-hand pd-finger"
+  type="button"
+  data-tone="red"
+  data-time="1100"
+  aria-describedby="hold-Hold-to-delete-hint"
+>
+  <span class="pd-push-ground pd-ground" aria-hidden="true"></span>
+  <span class="pd-push-wall" aria-hidden="true"></span>
+  <span class="pd-push-cap">
+    <span class="pd-hold-under" aria-hidden="true"><span class="pd-hold-bar"></span></span>
+    <span class="pd-push-face" aria-hidden="true"></span>
+    <span class="pd-push-shade" aria-hidden="true"></span>
+    <span class="pd-push-words pd-hold-words">
+      <span class="pd-hold-label">Hold to delete</span>
+      <span class="pd-hold-done" aria-hidden="true"
+        ><span class="pd-sw-tick" aria-hidden="true"><span></span></span>Deleted</span
+      >
+      <span class="pd-hold-again" aria-hidden="true">Press again to confirm</span>
+    </span>
+  </span>
+  <span class="pd-sr-only" id="hold-Hold-to-delete-hint">Hold to confirm</span>
+  <span class="pd-hold-said pd-sr-only" role="status"></span>
+</button>
+<script>
+  document.addEventListener("pd:confirm", (event) => {
+    if (event.target.matches(".pd-hold")) Paradise.toast({ title: "SO-1042 is deleted" });
+  });
+</script>

@@ -15,7 +15,7 @@ import { dirname, join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { type ComponentType, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { transformWithOxc } from "vite";
+import { minify, transformWithOxc } from "vite";
 import { ICONS } from "./icons.ts";
 import { ACCENTS, DENSITIES, FIRST, FONTS, STYLES } from "./tokens.ts";
 
@@ -183,6 +183,111 @@ const modules = readdirSync(join(HERE, "src/js"))
 const js = `${head}\n${part("paradise.js").replace("  // @modules", () => modules)}\n`;
 writeFileSync(join(OUT, "paradise.js"), js);
 copyFileSync(join(HERE, "src/paradise.d.ts"), join(OUT, "paradise.d.ts"));
+// ---- The showpieces and the moving controls, in files of their own: a page without them pays nothing
+const PLAY = join(HERE, "src/play");
+const ONLY = process.env.PLAY_ONLY;
+const playFiles = (end: string) =>
+  readdirSync(PLAY)
+    // PLAY_ONLY=switches builds one file of them, for work on it.
+    .filter((f) => f.endsWith(end) && (!ONLY || f === `00-base${end}` || f === `${ONLY}${end}`))
+    .sort();
+/**
+ * A file of the React parts' library as plain script, so springs, sounds and drawings are written once. Its hooks are for
+ * React and stay behind.
+ */
+async function lib(name: string): Promise<string> {
+  let text = readFileSync(join(HERE, `../registry/paradise/lib/${name}.ts`), "utf8");
+  // The drawings are 150 KB of paths. Only those another of these files takes come along.
+  if (name === "glyphs") {
+    const taken = LIBS.flatMap((other) => {
+      const from = readFileSync(join(HERE, `../registry/paradise/lib/${other}.ts`), "utf8");
+      return /import \{([^}]*)\} from "[^"]*\/glyphs"/.exec(from)?.[1]?.split(",") ?? [];
+    }).map((n) => n.trim());
+    text = [...text.matchAll(/^export const (\w+): GlyphPaths = \{[^]*?^\};\n/gm)]
+      .filter((m) => taken.includes(m[1] ?? ""))
+      .map((m) => m[0])
+      .join("");
+  }
+  const source = text
+    .replaceAll(/^(?:\/\*\*(?:(?!\*\/)[^])*\*\/\n)?export function use[A-Z][^]*?^\}\n/gm, "")
+    .replaceAll(/^import [^;]*;\n/gm, "")
+    .replace(/^"use client";\n/, "");
+  const { code } = await transformWithOxc(source, `${name}.ts`, {});
+  const out = [...code.matchAll(/^export (?:async )?(?:const|function|class|let) (\w+)/gm)].map(
+    (m) => m[1],
+  );
+  const body = code.replaceAll(/^export \{[^}]*\};?\n?/gm, "").replaceAll(/^export /gm, "");
+  return `  const { ${out.join(", ")} } = (() => {\n${body.trim()}\n    return { ${out.join(", ")} };\n  })();`;
+}
+const playParts = playFiles(".js").filter((f) => f !== "00-base.js");
+const playSource = playParts.map((f) => readFileSync(join(PLAY, f), "utf8")).join("\n");
+const asked = [...playSource.matchAll(/^\/\/ @lib +(.+)$/gm)].flatMap((m) =>
+  (m[1] ?? "").split(/ +/),
+);
+// The order matters: each may use what stands before it.
+const LIBS = [...new Set(["spring", "springs", "sound", ...asked])];
+const playModules = playParts
+  .map((f) => `  // ==== ${f}\n  {\n${readFileSync(join(PLAY, f), "utf8").trim()}\n  }`)
+  .join("\n");
+const libs = (await Promise.all(LIBS.map(lib))).join("\n");
+const playJs = `${head}\n${readFileSync(join(PLAY, "00-base.js"), "utf8")
+  .trim()
+  .replace("  // @libs", () => libs)
+  .replace("  // @modules", () => playModules)}\n`;
+const playStyle = playFiles(".css")
+  .map((f) => readFileSync(join(PLAY, f), "utf8").trim())
+  .join("\n");
+// Pictures only these need: `/* @icons name name */` in a file of src/play.
+const playIcons = [
+  ...new Set(
+    [...playStyle.matchAll(/\/\* @icons +([\w -]+?) *\*\//g)].flatMap((m) =>
+      (m[1] ?? "").split(/ +/),
+    ),
+  ),
+].filter((n) => !(ICONS as readonly string[]).includes(n));
+const playVars: Record<string, string> = {};
+for (const n of playIcons) playVars[`pd-i-${n}`] = picture(await drawing(n));
+const playCss = [
+  head,
+  "/* The showpieces and moving controls. Load it after paradise.css. */",
+  "@layer paradise {",
+  playIcons.length ? block(":root", playVars) : "",
+  ...playIcons.map((n) => `.pd-icon[data-icon="${n}"] {\n  --pd-i: var(--pd-i-${n});\n}`),
+  playStyle,
+  "}",
+].join("\n");
+writeFileSync(join(OUT, "paradise-play.css"), `${playCss}\n`);
+writeFileSync(join(OUT, "paradise-play.js"), playJs);
+
+// ---- The same, small. Lightning CSS and Oxc both come with Vite.
+const { transform } = createRequire(need.resolve("vite/package.json"))("lightningcss") as {
+  transform: (o: { filename: string; code: Buffer; minify: boolean }) => { code: Uint8Array };
+};
+const small: Record<string, string> = {};
+for (const [name, text] of [
+  ["paradise.css", css],
+  ["paradise-play.css", playCss],
+] as const)
+  small[name] = `${head}\n${Buffer.from(
+    transform({ filename: name, code: Buffer.from(text), minify: true }).code,
+  ).toString()}\n`;
+for (const [name, text] of [
+  ["paradise.js", js],
+  ["paradise-play.js", playJs],
+] as const) {
+  const { code, errors } = await minify(name, text);
+  if (errors.length) throw new Error(`${name}: ${errors[0]?.message}`);
+  small[name] = `${head}\n${code.trim()}\n`;
+}
+for (const [name, text] of Object.entries(small))
+  writeFileSync(join(OUT, name.replace(".", ".min.")), text);
+
 const size = (s: string) =>
   `${(s.length / 1024).toFixed(1)} KB, ${(gzipSync(s).length / 1024).toFixed(1)} KB sent`;
-console.log(`paradise.css ${size(css)}\nparadise.js ${size(js)}`);
+for (const [name, text] of [
+  ["paradise.css", css],
+  ["paradise.js", js],
+  ["paradise-play.css", playCss],
+  ["paradise-play.js", playJs],
+] as const)
+  console.log(`${name} ${size(text)}; .min ${size(small[name] ?? "")}`);

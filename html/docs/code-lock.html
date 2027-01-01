@@ -1,0 +1,32 @@
+<div
+  class="pd-lock pd-housing"
+  style="--pd-n: 4"
+  data-state="shut"
+  data-right="Released"
+  data-wrong="That is not the code"
+>
+  <span class="pd-lock-top" aria-hidden="true"><span class="pd-lock-shackle"></span></span>
+  <div class="pd-lock-body pd-paint" data-tone="navy">
+    <div class="pd-lock-window">
+      <input
+        id="release-code"
+        name="release-code"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        autocomplete="one-time-code"
+        maxlength="4"
+        aria-label="Type 2468 to release the payment"
+        aria-describedby="release-code-status"
+      />
+    </div>
+    <span class="pd-lock-words" aria-hidden="true">Type 2468 to release the payment</span>
+  </div>
+  <span class="pd-sr-only" id="release-code-status" role="status"></span>
+</div>
+<script>
+  // Ask your server here. Comparing in the browser, as this example does, gives the code away.
+  document
+    .getElementById("release-code")
+    .closest(".pd-lock")
+    .addEventListener("pd:check", (e) => e.detail.answer(e.detail.code === "2468"));
+</script>

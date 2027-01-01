@@ -1,0 +1,54 @@
+<div class="pd-actions">
+  <button
+    class="pd-push pd-paint pd-ring pd-hand pd-finger"
+    type="button"
+    data-tone="red"
+    data-size="lg"
+    id="send-quotation"
+  >
+    <span class="pd-push-ground pd-ground" aria-hidden="true"></span>
+    <span class="pd-push-wall" aria-hidden="true"></span>
+    <span class="pd-push-cap">
+      <span class="pd-push-face" aria-hidden="true"></span>
+      <span class="pd-push-shade" aria-hidden="true"></span>
+      <span class="pd-push-words">
+        <span class="pd-push-idle"
+          ><span class="pd-icon" data-icon="send" aria-hidden="true"></span>Send the quotation</span
+        >
+      </span>
+    </span>
+  </button>
+  <button class="pd-push pd-paint pd-ring pd-hand pd-finger" type="button" data-tone="navy">
+    <span class="pd-push-ground pd-ground" aria-hidden="true"></span>
+    <span class="pd-push-wall" aria-hidden="true"></span>
+    <span class="pd-push-cap">
+      <span class="pd-push-face" aria-hidden="true"></span>
+      <span class="pd-push-shade" aria-hidden="true"></span>
+      <span class="pd-push-words">
+        <span class="pd-push-idle">Keep it</span>
+      </span>
+    </span>
+  </button>
+  <button
+    class="pd-push pd-paint pd-ring pd-hand pd-finger"
+    type="button"
+    data-tone="cream"
+    data-size="sm"
+  >
+    <span class="pd-push-ground pd-ground" aria-hidden="true"></span>
+    <span class="pd-push-wall" aria-hidden="true"></span>
+    <span class="pd-push-cap">
+      <span class="pd-push-face" aria-hidden="true"></span>
+      <span class="pd-push-shade" aria-hidden="true"></span>
+      <span class="pd-push-words">
+        <span class="pd-push-idle">Cancel</span>
+      </span>
+    </span>
+  </button>
+</div>
+<script>
+  document.addEventListener("pd:press", (event) => {
+    if (event.target.id === "send-quotation")
+      event.detail.wait(new Promise((done) => setTimeout(done, 1600)));
+  });
+</script>

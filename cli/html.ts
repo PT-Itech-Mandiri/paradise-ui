@@ -65,8 +65,12 @@ export function putTypes(c: Context, to: string) {
   if (!same(c, to, text)) c.put(to, text);
 }
 export function putPhp(c: Context, to: string) {
-  const text = readFileSync(join(ROOT(), "paradise.php"), "utf8");
-  if (!same(c, to, text)) c.put(to, text);
+  // The showpieces lie beside it, for a page that wants them.
+  for (const name of ["paradise.php", "paradise-play.php"]) {
+    const at = to.replace(/paradise\.php$/, name);
+    const text = readFileSync(join(ROOT(), name), "utf8");
+    if (!same(c, at, text)) c.put(at, text);
+  }
 }
 /** A name somebody typed, and what is close to it. */
 function known(name: string) {
