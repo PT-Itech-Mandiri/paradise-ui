@@ -72,7 +72,7 @@ test("with loop the last leads to the first", async () => {
   const user = userEvent.setup();
   render(<Slides loop />);
   await user.click(screen.getByRole("button", { name: "Previous slide" }));
-  expect(current()).toBe("5");
+  await waitFor(() => expect(current()).toBe("5"));
 });
 test("autoplay moves only when asked, and waits under the mouse, with the focus and when stopped", async () => {
   vi.useFakeTimers();

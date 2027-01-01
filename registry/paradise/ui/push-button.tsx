@@ -238,12 +238,7 @@ export function PushButton({
       data-state={state}
       data-feel=""
     >
-      <PushBody
-        cap={cap}
-        shadow={shadow}
-        size={s}
-        className={square ? "px-0" : undefined}
-      >
+      <PushBody cap={cap} shadow={shadow} size={s} className={square ? "px-0" : undefined}>
         <span className="relative grid gap-[inherit]">
           <span
             className={cn(
