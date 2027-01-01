@@ -165,6 +165,8 @@ What the finger holds stays without delay, and so do the figures beside it (rota
 | orders       | sorting and filtering glide, the panel comes in from the right and the table fades over to its new width, approving shows its work in the button |
 | inbox        | a sent message fades in, the mark goes to the open conversation, loading fades over to the list                                                  |
 | product      | tabs from their side; from the front view to the side view as well                                                                               |
+| library      | slides snap, filters and uploads make room and close up                                                                                          |
+| workspace    | the mark goes to the section, bars settle, the save bar comes and goes                                                                           |
 | quotation    | lines and files make room and close up, totals turn                                                                                              |
 | settings     | tabs from their side, saving tells you in a toast                                                                                                |
 | sign-in      | from step to step, the focus goes along                                                                                                          |

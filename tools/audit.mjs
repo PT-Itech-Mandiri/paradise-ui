@@ -20,9 +20,17 @@ const axe = readFileSync(
   resolve(import.meta.dirname, "../node_modules/axe-core/axe.min.js"),
   "utf8",
 );
-const SCREENS = ["dashboard", "orders", "product", "quotation", "settings", "inbox", "sign-in"].map(
-  (s) => `screens/${s}`,
-);
+const SCREENS = [
+  "dashboard",
+  "orders",
+  "product",
+  "quotation",
+  "settings",
+  "inbox",
+  "library",
+  "workspace",
+  "sign-in",
+].map((s) => `screens/${s}`);
 const { go, end } = await site(Number(process.env.PORT ?? 4471));
 const bad = [];
 const check = (ok, what) => {

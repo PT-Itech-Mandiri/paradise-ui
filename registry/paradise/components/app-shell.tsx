@@ -7,11 +7,13 @@ import {
   IconHome,
   IconLogout,
   IconMessage2,
+  IconPhoto,
   IconPlus,
   IconSearch,
   IconSettings,
   IconTruckDelivery,
   IconUser,
+  IconUsers,
 } from "@tabler/icons-react";
 import * as React from "react";
 import { pipestack } from "@/registry/paradise/lib/glyphs";
@@ -65,6 +67,8 @@ const PAGES = [
   { id: "product", label: "Products", href: "#/screens/product", icon: <IconBox /> },
   { id: "quotation", label: "Quotations", href: "#/screens/quotation", icon: <IconFileInvoice /> },
   { id: "inbox", label: "Inbox", href: "#/screens/inbox", icon: <IconMessage2 />, count: 3 },
+  { id: "library", label: "Library", href: "#/screens/library", icon: <IconPhoto /> },
+  { id: "workspace", label: "Workspace", href: "#/screens/workspace", icon: <IconUsers /> },
 ];
 const NEWS = [
   { id: 1, title: "SO-1042 left the warehouse", time: "8 minutes ago", tone: "success" as const },
@@ -92,6 +96,7 @@ export function AppShell({
   fill = false,
   logo = <Glyph icon={pipestack} filled className="size-8" />,
   name = "Example Pipe Co.",
+  account,
 }: {
   page: string;
   crumbs?: readonly { label: string; href?: string }[];
@@ -101,6 +106,8 @@ export function AppShell({
   /** Your logo, 32 pixels high, and the name beside it. */
   logo?: React.ReactNode;
   name?: string;
+  /** Your own account button, in place of the one here. */
+  account?: React.ReactNode;
 }) {
   const [find, setFind] = React.useState(false);
   const groups = React.useMemo(
@@ -202,27 +209,29 @@ export function AppShell({
                 </Timeline>
               </PopoverContent>
             </Popover>
-            <Menu>
-              <MenuTrigger className="cursor-pointer rounded-full outline-ring focus-visible:outline-2 focus-visible:outline-offset-2">
-                <Avatar name="Mira Gasket" />
-                <span className="sr-only">, your account</span>
-              </MenuTrigger>
-              <MenuContent>
-                <MenuGroup>
-                  <MenuLabel>mira@example.com</MenuLabel>
-                  <MenuItem icon={<IconUser />} onClick={go("#/screens/settings")}>
-                    Profile
+            {account ?? (
+              <Menu>
+                <MenuTrigger className="cursor-pointer rounded-full outline-ring focus-visible:outline-2 focus-visible:outline-offset-2">
+                  <Avatar name="Mira Gasket" />
+                  <span className="sr-only">, your account</span>
+                </MenuTrigger>
+                <MenuContent>
+                  <MenuGroup>
+                    <MenuLabel>mira@example.com</MenuLabel>
+                    <MenuItem icon={<IconUser />} onClick={go("#/screens/settings")}>
+                      Profile
+                    </MenuItem>
+                    <MenuItem icon={<IconSettings />} onClick={go("#/screens/settings")}>
+                      Settings
+                    </MenuItem>
+                  </MenuGroup>
+                  <MenuSeparator />
+                  <MenuItem icon={<IconLogout />} onClick={go("#/screens/sign-in")}>
+                    Sign out
                   </MenuItem>
-                  <MenuItem icon={<IconSettings />} onClick={go("#/screens/settings")}>
-                    Settings
-                  </MenuItem>
-                </MenuGroup>
-                <MenuSeparator />
-                <MenuItem icon={<IconLogout />} onClick={go("#/screens/sign-in")}>
-                  Sign out
-                </MenuItem>
-              </MenuContent>
-            </Menu>
+                </MenuContent>
+              </Menu>
+            )}
           </TopBar>
           <main
             className={
