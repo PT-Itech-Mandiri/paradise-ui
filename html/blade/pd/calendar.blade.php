@@ -21,7 +21,7 @@
     'data-max' => $max,
     'data-disabled' => $disabled ? implode(',', $disabled) : null,
     'data-disabled-weekdays' => $daysOff ? implode(',', $daysOff) : null,
-])) }}>
+], fn ($v) => $v !== null)) }}>
     @foreach ($inputs as [$field, $day, $words])
         <input {{ $model }} class="pd-input" type="date" name="{{ $field }}" value="{{ $day }}" aria-label="{{ $words }}" @if ($min) min="{{ $min }}" @endif @if ($max) max="{{ $max }}" @endif>
     @endforeach
