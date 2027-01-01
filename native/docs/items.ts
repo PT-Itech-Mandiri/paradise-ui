@@ -6,7 +6,17 @@ type Prop = readonly [name: string, type: string, standard: string, note: string
 export type NativePart = {
   title: string;
   about: string;
-  group: "action" | "form" | "choice" | "layout" | "message" | "nav" | "overlay" | "feel";
+  group:
+    | "action"
+    | "form"
+    | "choice"
+    | "layout"
+    | "message"
+    | "nav"
+    | "overlay"
+    | "data"
+    | "time"
+    | "feel";
   props?: readonly Prop[];
   /** What is not as on the web. */
   differs: readonly string[];
@@ -19,6 +29,8 @@ export const NATIVE_GROUPS: Record<NativePart["group"], string> = {
   message: "Messages",
   nav: "Finding the way",
   overlay: "Over the page",
+  data: "Data",
+  time: "Dates and files",
   feel: "Controls you feel",
 };
 const LABEL =
@@ -573,5 +585,149 @@ export const PARTS: Record<string, NativePart> = {
       "The blow is felt in the hand.",
       "The ink has specks where the web draws noise over it.",
     ],
+  },
+  "input-group": {
+    title: "Input group",
+    about: "A field with an icon, a unit or a button inside its line.",
+    group: "form",
+    differs: [
+      "Names are read from `accessibilityLabel`.",
+      "`InputGroup` takes `invalid`, `disabled` and `readOnly` too, for a control of your own inside it. `InputGroupInput` tells it by itself.",
+    ],
+  },
+  "number-field": {
+    title: "Number field",
+    about: "A number with steps. Hold one to go on.",
+    group: "form",
+    props: [["unit", "string", "", "Stands behind the number"]],
+    differs: [
+      "Arrow keys, Shift, Home and End work in a browser only. A screen reader swipes up and down.",
+      "The number is written as it is, without the grouping of a language, and there is no `format`. A comma is read as a point.",
+    ],
+  },
+  "otp-field": {
+    title: "OTP field",
+    about: "The code from a message. It can be pasted whole, and a phone offers it by itself.",
+    group: "form",
+    props: [
+      ["length", "number", "6", ""],
+      ["split", "number", "", "A dash after so many"],
+      ["onValueComplete", "(value: string) => void", "", "When the last character is there"],
+    ],
+    differs: [
+      "One field lies over the boxes, so a screen reader hears one code and not one box after the other.",
+      "The caret stays at the end: a character is changed by taking away back to it.",
+    ],
+  },
+  slider: {
+    title: "Slider",
+    about: "One thumb, or two when the value is a pair.",
+    group: "form",
+    props: [
+      ["label", "string", "", "Above it, or only read aloud"],
+      ["showValue", "boolean", "true", ""],
+      ["thumbLabels", "[string, string]", "Least, Most", "Names of the two thumbs"],
+    ],
+    differs: [
+      "Drag sideways or tap the track. A finger that goes up or down scrolls the page.",
+      "Keys work in a browser only. A screen reader swipes up and down.",
+      "Across only, not upright.",
+    ],
+  },
+  toggle: {
+    title: "Toggle",
+    about: "On or off, such as bold in an editor.",
+    group: "action",
+    props: [["size", "sm | default", "default", ""]],
+    differs: [
+      "`onPress` instead of `onClick`.",
+      "A phone screen reader says selected, not pressed.",
+    ],
+  },
+  "toggle-group": {
+    title: "Toggle group",
+    about: "Toggles in a row. One mark slides to the one that is on.",
+    group: "action",
+    props: [["multiple", "boolean", "false", "More than one can be on"]],
+    differs: ["Arrow keys go between the toggles in a browser only."],
+  },
+  "button-group": {
+    title: "Button group",
+    about: "Buttons that belong together, with one line between them.",
+    group: "action",
+    props: [["orientation", "horizontal | vertical", "horizontal", ""]],
+    differs: [
+      "Its children are `Button` or `IconButton` themselves, not wrapped in something else.",
+    ],
+  },
+  toolbar: {
+    title: "Toolbar",
+    about:
+      "Tools in a row. In a browser they are one stop for Tab, and the arrows go between them.",
+    group: "action",
+    props: [["pressed", "boolean", "", "On ToolbarButton: for a tool that stays on"]],
+    differs: ["A phone has no Tab and no arrows. A screen reader swipes from tool to tool."],
+  },
+  combobox: {
+    title: "Combobox",
+    about: "A long list you can type in: one, several as chips, or from a server.",
+    group: "choice",
+    props: [
+      ["multiple", "boolean", "false", "Several, shown by ComboboxChips"],
+      ["filter", "function | null", "contains", "null when a server filters"],
+    ],
+    differs: [
+      "The field is pressed and a sheet opens, with the search field above the choices.",
+      "Arrows and Enter go through the choices in the search field, in a browser or with a keyboard. Arrow down on the closed field does not open it.",
+      "The text in the search field cannot be set from outside (`inputValue`). `ComboboxContent` takes `title` for the sheet.",
+    ],
+  },
+  autocomplete: {
+    title: "Autocomplete",
+    about: "Free text with help. What is typed counts, the list only suggests.",
+    group: "choice",
+    differs: [
+      "The suggestions open in the page under the field and push down what follows, instead of lying over it.",
+      'On a phone, the scroll view around it needs `keyboardShouldPersistTaps="handled"`, or the first press only closes the keyboard.',
+    ],
+  },
+  "time-field": {
+    title: "Time field",
+    about: "Hours and minutes: typed in a browser, on two drums on a phone.",
+    group: "time",
+    props: [
+      ["zone", "string", "", "Stands behind it"],
+      ["step", "number", "60", "In seconds. 900 goes by quarters"],
+    ],
+    differs: [
+      '`onValueChange` gets "HH:MM".',
+      "Always 24 hours, whatever the language of the device.",
+      "A time outside `min` and `max` is marked wrong. There is no seconds column.",
+    ],
+  },
+  form: {
+    title: "Form",
+    about: "Checks its fields, goes to the first wrong one and takes errors from a server.",
+    group: "form",
+    props: [
+      ["errors", "Record<string, string>", "", "Errors by name of the field, from your server"],
+      ["onFormSubmit", "(values) => void", "", "When nothing is wrong"],
+    ],
+    differs: [
+      "A phone has no form and no `ValidityState`. Each question is a `FormField` with `name`, its rules (`required`, `pattern`, `minLength`, `maxLength`, `validate`) and `messages`.",
+      "`FormField` gives its child `value`, `set` and `input` to spread on an `Input`, and shows the error itself.",
+      "`FormSubmit` instead of a button of type submit. The return key of the keyboard sends too.",
+      "Only a text field gets the focus when it is wrong, and the page does not scroll to it by itself.",
+    ],
+  },
+  tag: {
+    title: "Tag",
+    about: "Something a person put there and can take away.",
+    group: "data",
+    props: [
+      ["onRemove", "() => void", "", "Shows the cross"],
+      ["TagList", "", "", "Round tags that come and go. Give each a key"],
+    ],
+    differs: ["On Android the touch of the small cross does not reach past the edge of the tag."],
   },
 };

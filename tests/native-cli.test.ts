@@ -61,7 +61,7 @@ test("a part brings what it needs, and nothing of the web", () => {
   expect(files).not.toContain("ui/dialog.tsx");
   for (const f of Object.values(d.files))
     expect(f.npm.join()).not.toMatch(/base-ui|tabler|tailwind/);
-  expect(() => filesFor(d, ["tooltip"])).toThrow(/no part "tooltip" for React Native/);
+  expect(() => filesFor(d, ["no-such-part"])).toThrow(/no part "no-such-part" for React Native/);
 });
 test("add puts the theme and the parts in, and twice it changes nothing", async () => {
   const s = await starterOf("expo");
