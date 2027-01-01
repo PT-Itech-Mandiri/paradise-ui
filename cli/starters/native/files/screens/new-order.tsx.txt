@@ -1,0 +1,91 @@
+import * as React from "react";
+import type { TextInput } from "react-native";
+import { Page } from "@/components/page";
+import { addOrder } from "@/data/orders";
+import { Button } from "@/registry/paradise/ui/button";
+import { Field, FieldError, FieldHelp, FieldLabel } from "@/registry/paradise/ui/field";
+import { Input } from "@/registry/paradise/ui/input";
+import { SelectField } from "@/registry/paradise/ui/select";
+import { toast } from "@/registry/paradise/ui/toast";
+
+const GOODS = ["Seamless pipe 6 in", "Gate valves 2 in", "Flanges 4 in", "Elbows 8 in"].map(
+  (value) => ({ value, label: value }),
+);
+/** A comma is a point in half of the world. */
+const number = (text: string) => Number(text.trim().replace(",", ".") || Number.NaN);
+
+export function NewOrderScreen({
+  onBack,
+  onSaved,
+}: {
+  onBack: () => void;
+  onSaved: (id: string) => void;
+}) {
+  const [customer, setCustomer] = React.useState("");
+  const [goods, setGoods] = React.useState<string | null>(null);
+  const [tons, setTons] = React.useState("");
+  // Nothing is wrong before somebody tried to save.
+  const [tried, setTried] = React.useState(false);
+  const name = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  const weight = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  const heavy = number(tons);
+  const wrong = {
+    customer: customer.trim() ? "" : "Write who it is for",
+    goods: goods ? "" : "Choose what goes out",
+    tons: heavy > 0 && heavy <= 500 ? "" : "Write a number from 0.1 to 500",
+  };
+  const save = () => {
+    setTried(true);
+    if (wrong.customer) return name.current?.focus();
+    if (wrong.goods || !goods) return;
+    if (wrong.tons) return weight.current?.focus();
+    const made = addOrder({ customer: customer.trim(), goods, tons: heavy });
+    toast.add({ title: `${made.id} is in the list`, type: "success" });
+    onSaved(made.id);
+  };
+  return (
+    <Page
+      title="New order"
+      onBack={onBack}
+      foot={
+        <Button style={{ flex: 1 }} onPress={save}>
+          Save order
+        </Button>
+      }
+    >
+      <Field invalid={tried && wrong.customer !== ""}>
+        <FieldLabel>Customer</FieldLabel>
+        <Input
+          ref={name}
+          value={customer}
+          onChangeText={setCustomer}
+          autoCapitalize="words"
+          returnKeyType="next"
+        />
+        <FieldError reserve>{wrong.customer}</FieldError>
+      </Field>
+      <Field invalid={tried && wrong.goods !== ""}>
+        <FieldLabel>Goods</FieldLabel>
+        <SelectField
+          options={GOODS}
+          value={goods}
+          onValueChange={setGoods}
+          placeholder="Choose one"
+        />
+        <FieldError reserve>{wrong.goods}</FieldError>
+      </Field>
+      <Field invalid={tried && wrong.tons !== ""}>
+        <FieldLabel>Weight in tons</FieldLabel>
+        <Input
+          ref={weight}
+          value={tons}
+          onChangeText={setTons}
+          inputMode="decimal"
+          onSubmitEditing={save}
+        />
+        <FieldHelp>It is due in two weeks</FieldHelp>
+        <FieldError reserve>{wrong.tons}</FieldError>
+      </Field>
+    </Page>
+  );
+}

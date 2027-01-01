@@ -26,7 +26,7 @@ export const buttonVariants = cva(
         ),
         secondary: cn(
           raised,
-          "[--face:var(--secondary)] bg-secondary text-secondary-foreground hover:not-data-disabled:bg-[color-mix(in_oklab,var(--secondary)_90%,var(--foreground))]",
+          "[--face:var(--secondary)] bg-secondary text-secondary-foreground hover:not-data-disabled:bg-secondary-hover",
         ),
         outline: cn(
           raised,
@@ -36,7 +36,7 @@ export const buttonVariants = cva(
           "text-foreground hover:not-data-disabled:bg-accent aria-expanded:bg-accent data-pressed:bg-accent",
         destructive: cn(
           raised,
-          "[--face:var(--destructive-soft)] bg-destructive-soft text-destructive hover:not-data-disabled:bg-[color-mix(in_oklab,var(--destructive-soft)_88%,var(--destructive))]",
+          "[--face:var(--destructive-soft)] bg-destructive-soft text-destructive hover:not-data-disabled:bg-destructive-soft-hover",
         ),
         link: "h-auto! px-0! text-link underline decoration-1 underline-offset-4 hover:not-data-disabled:decoration-2",
       },

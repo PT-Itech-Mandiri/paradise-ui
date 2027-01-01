@@ -1,0 +1,10 @@
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { OrderScreen } from "@/screens/order";
+
+export default function Order() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  // Opened by a link there is nothing to go back to.
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  return <OrderScreen id={id} onBack={back} />;
+}

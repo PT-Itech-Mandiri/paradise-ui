@@ -1,0 +1,80 @@
+import { View } from "react-native";
+import { LOOK } from "@/registry/paradise/lib/look";
+import { type Look, useLook, useTheme } from "@/registry/paradise/lib/theme";
+import { ACCENTS, STYLE_NAMES, type StyleId } from "@/registry/paradise/lib/themes";
+import { Page } from "@/components/page";
+import { Button } from "@/registry/paradise/ui/button";
+import { Card } from "@/registry/paradise/ui/card";
+import { Field, FieldLabel } from "@/registry/paradise/ui/field";
+import { RadioCard, RadioGroup } from "@/registry/paradise/ui/radio-group";
+import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
+import { SelectField } from "@/registry/paradise/ui/select";
+import { Text } from "@/registry/paradise/ui/text";
+
+const upper = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
+/** Everybody chooses their own look here. An app with one fixed look does not need this. */
+export function SettingsScreen() {
+  const t = useTheme();
+  const { look, setLook } = useLook();
+  return (
+    <Page title="Settings">
+      <Card style={{ gap: 20, padding: t.boxPad }}>
+        <View style={{ gap: 6 }}>
+          <Text role="label">Light or dark</Text>
+          <SegmentedControl
+            label="Light or dark"
+            value={look.mode}
+            onValueChange={(mode) => setLook({ mode })}
+            options={[
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+              { value: "system", label: "As the phone" },
+            ]}
+          />
+        </View>
+        <Field>
+          <FieldLabel>Lead colour</FieldLabel>
+          <SelectField
+            value={look.accent}
+            onValueChange={(accent) => setLook({ accent })}
+            options={(Object.keys(ACCENTS) as Look["accent"][]).map((value) => ({
+              value,
+              label: upper(value),
+            }))}
+          />
+        </Field>
+        <View style={{ gap: 6 }}>
+          <Text role="label">Room</Text>
+          <SegmentedControl
+            label="Room"
+            value={look.density ?? "own"}
+            onValueChange={(v) => setLook({ density: v === "own" ? null : v })}
+            options={[
+              { value: "own", label: "Usual" },
+              { value: "compact", label: "Less" },
+              { value: "roomy", label: "More" },
+            ]}
+          />
+        </View>
+      </Card>
+      <View style={{ gap: 10 }}>
+        <Text role="heading">Style</Text>
+        <RadioGroup
+          accessibilityLabel="Style"
+          value={look.style}
+          onValueChange={(style) => setLook({ style: style as StyleId })}
+          style={{ gap: 8 }}
+        >
+          {Object.entries(STYLE_NAMES).map(([id, { name, about }]) => (
+            <RadioCard key={id} value={id} title={name}>
+              {about}
+            </RadioCard>
+          ))}
+        </RadioGroup>
+      </View>
+      <Button variant="outline" onPress={() => setLook(LOOK)}>
+        Back to the usual look
+      </Button>
+    </Page>
+  );
+}

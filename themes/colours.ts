@@ -1,4 +1,5 @@
 import { contrast } from "../../src/brand.ts";
+import { mix } from "./mix.ts";
 /**
  * Colours of the styles in light and dark, all from the brand colours. The names are shadcn's, with success, warning,
  * info and `link` (the accent as text) beside them. `edge` is the line round a button or a card.
@@ -486,15 +487,19 @@ export const accentColours = (id: AccentId, mode: Mode): Colours => {
 };
 export function styleColours(id: StyleId, mode: Mode): Colours {
   const g = GROUND[id][mode];
+  const s = { ...signal[mode], ...SOFT[id]?.[mode] };
   return {
     ...g,
+    // Under the pointer or a finger. Mixed here, so they follow when the colour they come from changes.
+    "secondary-hover": mix(g.secondary, 0.9, g.foreground),
+    "destructive-soft-hover": mix(s["destructive-soft"], 0.92, s.destructive),
+    "switch-off": mix(g.input, 0.82, g.card),
     "card-foreground": g.foreground,
     "popover-foreground": g.foreground,
     "accent-foreground": g.foreground,
     "sidebar-accent-foreground": id === "pop" && mode === "light" ? INK : g["sidebar-foreground"],
     "sidebar-ring": g["sidebar-foreground"],
-    ...signal[mode],
-    ...SOFT[id]?.[mode],
+    ...s,
     ...chart[mode],
   };
 }
@@ -509,6 +514,8 @@ const PAIRS: readonly (readonly [front: string, back: string, least: number])[] 
   ["primary-foreground", "primary", 4.5],
   ["primary-foreground", "primary-hover", 4.5],
   ["secondary-foreground", "secondary", 4.5],
+  ["secondary-foreground", "secondary-hover", 4.5],
+  ["destructive", "destructive-soft-hover", 4.5],
   ["foreground", "tag", 4.5],
   ["sidebar-foreground", "sidebar", 4.5],
   ["sidebar-primary-foreground", "sidebar-primary", 4.5],

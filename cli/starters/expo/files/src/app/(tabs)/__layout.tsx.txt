@@ -1,0 +1,34 @@
+import { Tabs } from "expo-router/js-tabs";
+import { useOrders } from "@/data/orders";
+import { IconBox, IconSettings } from "@/registry/paradise/lib/icons";
+import { TabBar, TabBarItem } from "@/registry/paradise/ui/tab-bar";
+
+/** Expo Router shows only the tabs that are named here. A new tab needs its line and a `TabBarItem`. */
+export default function Layout() {
+  const late = useOrders().filter((o) => o.state === "late").length;
+  return (
+    <Tabs
+      screenOptions={{ headerShown: false }}
+      tabBar={({ state, navigateToTab }) => (
+        <TabBar
+          label="Places"
+          value={state.routes[state.index]?.name ?? "index"}
+          onValueChange={(name) => {
+            const place = state.routes.find((r) => r.name === name);
+            if (place) navigateToTab(place.key);
+          }}
+        >
+          <TabBarItem value="index" icon={<IconBox />} count={late} countLabel="late">
+            Orders
+          </TabBarItem>
+          <TabBarItem value="settings" icon={<IconSettings />}>
+            Settings
+          </TabBarItem>
+        </TabBar>
+      )}
+    >
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="settings" />
+    </Tabs>
+  );
+}

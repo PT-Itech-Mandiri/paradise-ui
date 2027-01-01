@@ -1,0 +1,16 @@
+import type { State } from "@/data/orders";
+import { Badge, type BadgeVariant } from "@/registry/paradise/ui/badge";
+
+export const STATES: Record<State, { label: string; variant: BadgeVariant }> = {
+  open: { label: "Open", variant: "info" },
+  packed: { label: "Packed", variant: "warning" },
+  sent: { label: "Sent", variant: "success" },
+  late: { label: "Late", variant: "destructive" },
+};
+export function StateBadge({ state }: { state: State }) {
+  return (
+    <Badge dot variant={STATES[state].variant}>
+      {STATES[state].label}
+    </Badge>
+  );
+}

@@ -1,0 +1,6 @@
+nodeLinker: hoisted
+allowBuilds:
+  "@parcel/watcher": false
+overrides:
+  # Worklets takes any version, and would bring the one of the next React Native.
+  "@react-native/metro-config": 0.88.2
