@@ -13,6 +13,7 @@ export const ICONS = [
   "chevron-right",
   "chevron-up",
   "circle-check",
+  "cloud-upload",
   "copy",
   "dots",
   "download",
@@ -22,6 +23,7 @@ export const ICONS = [
   "folder",
   "home",
   "info-circle",
+  "layout-sidebar",
   "loader-2",
   "logout",
   "mail",
@@ -38,8 +40,10 @@ export const ICONS = [
   "sun",
   "trash",
   "upload",
+  "truck",
   "user",
   "users",
   "x",
+  "xbox-x",
 ] as const;
 export type IconName = (typeof ICONS)[number];

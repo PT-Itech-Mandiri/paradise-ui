@@ -1,0 +1,271 @@
+/* Checkbox, radio and switch: the browser's own <input>, drawn by us. Words beside one: <div class="pd-item">. */
+:is(.pd-checkbox, .pd-radio, .pd-switch) {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  margin: 0;
+  border: solid var(--input);
+  border-width: var(--bw-control);
+  box-shadow: var(--sh-well);
+  cursor: pointer;
+  outline: none;
+  transition: var(--m-fast) var(--ease);
+  transition-property: background-color, border-color, scale;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  &:is(:checked, :indeterminate) {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  /* At least 44 pixels to touch, without looking larger. */
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      min-width: 2.75rem;
+      height: 100%;
+      min-height: 2.75rem;
+      translate: -50% -50%;
+    }
+  }
+}
+:is(.pd-checkbox, .pd-radio) {
+  display: inline-grid;
+  place-content: center;
+  width: calc(var(--fs-control) * 1.35);
+  height: calc(var(--fs-control) * 1.35);
+  border-radius: var(--r-check);
+  background: var(--card);
+  &:active:not(:disabled) {
+    scale: 0.9;
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled, :checked, :indeterminate, [aria-invalid="true"]) {
+      border-color: var(--foreground);
+    }
+  }
+  &::before {
+    content: "";
+    width: calc(var(--fs-control) * 1.05);
+    height: calc(var(--fs-control) * 1.05);
+    background: var(--primary-foreground);
+    mask: var(--pd-i-tick-small) center / contain no-repeat;
+    opacity: 0;
+    scale: var(--m-tick);
+    transition: var(--m-out) var(--ease-mark);
+    transition-property: opacity, scale;
+  }
+  &:is(:checked, :indeterminate)::before {
+    opacity: 1;
+    scale: 1;
+    transition-duration: var(--m-pop);
+  }
+}
+/* Some of what is under it. HTML has no word for this, so write data-some and the script says it to the browser. */
+.pd-checkbox:indeterminate::before {
+  mask-image: var(--pd-i-minus-small);
+}
+.pd-radio {
+  border-radius: 50%;
+  /* One of a group that nobody has chosen yet counts as undecided in CSS. It looks like any other. */
+  &:indeterminate:not(:checked) {
+    border-color: var(--input);
+    background: var(--card);
+    &[aria-invalid="true"] {
+      border-color: var(--destructive);
+    }
+    &::before {
+      opacity: 0;
+      scale: var(--m-tick);
+    }
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled, :checked, [aria-invalid="true"]) {
+      border-color: var(--foreground);
+    }
+  }
+  &::before {
+    width: calc((var(--fs-control) * 1.35 - var(--bw-control) * 2) * 0.42);
+    height: calc((var(--fs-control) * 1.35 - var(--bw-control) * 2) * 0.42);
+    border-radius: 50%;
+    mask: none;
+  }
+}
+/* On or off at once, without a save button: <input type="checkbox" role="switch" class="pd-switch">. */
+.pd-switch {
+  display: inline-flex;
+  align-items: center;
+  width: calc(var(--h-sm) * 1.32);
+  height: calc(var(--h-sm) * 0.75);
+  padding: 2px;
+  border-radius: var(--r-bar);
+  background: var(--switch-off);
+  &::before {
+    content: "";
+    display: block;
+    height: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--r-bar);
+    background: var(--knob);
+    box-shadow: var(--sh-knob);
+    transition: var(--m-glide) var(--ease-mark);
+    transition-property: translate, scale, background-color;
+  }
+  &:checked::before {
+    background: var(--knob-on);
+    translate: calc(var(--h-sm) * 0.57);
+  }
+  &:active:not(:disabled)::before {
+    scale: 0.9;
+  }
+}
+/* With colours of the reader the browser draws them as it knows best. */
+@media (forced-colors: active) {
+  :is(.pd-checkbox, .pd-radio, .pd-switch) {
+    appearance: auto;
+    &::before {
+      content: none;
+    }
+  }
+}
+
+/* One of them with its words, and help under those. */
+.pd-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: start;
+  gap: 0.125rem 0.625rem;
+  &:has(> .pd-switch) {
+    align-items: center;
+  }
+  & > .pd-label {
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  &:has(> :disabled) > .pd-label {
+    opacity: 0.6;
+  }
+  & > .pd-help {
+    grid-column: 2;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+/* Several under each other: <fieldset class="pd-field"> round them when they answer one question. */
+.pd-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+fieldset.pd-field {
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pd-legend {
+  display: contents;
+  & > span {
+    width: fit-content;
+    font-size: var(--fs-control);
+    font-weight: 600;
+  }
+}
+/* A choice as a whole card, for two to four that need a line of explanation: a <label> with the radio or checkbox at its end. */
+.pd-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border: solid var(--edge);
+  border-width: var(--bw-control);
+  border-radius: min(var(--r-box), 14px);
+  background: var(--card);
+  cursor: pointer;
+  transition: var(--m-fast) cubic-bezier(0.4, 0, 0.2, 1);
+  transition-property: background-color, border-color, box-shadow, scale;
+  @media (hover: hover) {
+    &:hover:not(:has(:disabled)) {
+      background: var(--accent);
+    }
+  }
+  &:active:not(:has(:disabled)) {
+    scale: var(--m-press-scale);
+  }
+  &:has(:checked) {
+    border-color: var(--link);
+    box-shadow: inset 0 0 0 1px var(--link);
+  }
+  &:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  &:has(:disabled) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  & > :is(svg, .pd-icon) {
+    flex-shrink: 0;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0.125rem;
+    color: var(--muted-foreground);
+    transition: color var(--m-fast);
+  }
+  &:has(:checked) > :is(svg, .pd-icon) {
+    color: var(--link);
+  }
+  & > :is(.pd-radio, .pd-checkbox) {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.125rem;
+    border-width: 1px;
+    background: none;
+    box-shadow: none;
+    outline: none;
+    opacity: 1;
+    scale: none;
+    &:checked {
+      border-color: var(--link);
+      background: var(--link);
+    }
+    &::before {
+      background: var(--card);
+    }
+    &::after {
+      content: none;
+    }
+  }
+  & > .pd-radio::before {
+    width: 0.375rem;
+    height: 0.375rem;
+  }
+}
+.pd-choice-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+.pd-choice-title {
+  color: var(--foreground);
+  font-size: var(--fs-control);
+  font-weight: 600;
+}

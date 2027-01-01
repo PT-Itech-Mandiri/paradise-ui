@@ -1,0 +1,11 @@
+/* As in React, where nothing has a margin of its own. */
+section > p {
+  margin: 0;
+}
+.parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  width: min(100% - 32px, 640px);
+  margin: 24px auto;
+}

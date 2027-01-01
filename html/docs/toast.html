@@ -1,0 +1,14 @@
+<!-- From a script -->
+<button class="pd-button" type="button" id="save">Save</button>
+<script>
+  document.getElementById("save").addEventListener("click", () =>
+    Paradise.toast({
+      title: "Order saved",
+      text: "The yard has it now",
+      variant: "success",
+      action: { label: "Undo", run: () => console.log("taken back") },
+    }),
+  );
+</script>
+<!-- From a server, in the page it sends back -->
+<div data-pd-toast data-variant="info" hidden>Welcome back</div>

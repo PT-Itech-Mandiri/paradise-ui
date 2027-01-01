@@ -2,6 +2,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { filesOf } from "../../cli/starter.ts";
+import { PARTS, snippet, whole } from "../docs.ts";
 import { SAMPLE } from "../pack.ts";
 import { TOOLS, UI } from "./lib.mjs";
 
@@ -21,20 +22,76 @@ for (const k of ["html", "php"]) {
   });
 }
 cpSync(`${UI}/html/php/paradise.php`, `${TRY}/php/paradise.php`);
+// Every part of docs/ on a page, as somebody would paste it. These two take the whole screen or leave by themselves.
+const ALONE = ["sidebar", "toast"];
+const page = (head, body) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts</title>
+${head}
+<style>${readFileSync(`${UI}/html/compare/parts.css`, "utf8")}</style>
+</head>
+<body>
+${body}
+</body>
+</html>
+`;
+const OWN = `<link rel="stylesheet" href="paradise/paradise.css">
+<script src="paradise/paradise.js"></script>`;
+const box = (id, inside) => `<section data-part="${id}">\n${inside}\n</section>`;
+const many = (one) =>
+  `<main class="parts" data-ready>\n${PARTS.filter((p) => !ALONE.includes(p))
+    .map((p) => box(p, one(p)))
+    .join("\n")}\n</main>`;
+const alone = (p, one) =>
+  `<div data-ready data-part="${p}" style="min-height: 1px">\n${one(p)}\n</div>`;
+writeFileSync(`${TRY}/html/parts.html`, page(OWN, many(whole)));
+writeFileSync(
+  `${TRY}/php/parts.php`,
+  `<?php declare(strict_types=1); require __DIR__ . '/paradise.php'; ?>\n${page(
+    OWN,
+    many((p) => snippet(p, "php")),
+  )}`,
+);
+for (const p of ALONE) {
+  writeFileSync(`${TRY}/html/${p}.html`, page(OWN, alone(p, whole)));
+  writeFileSync(
+    `${TRY}/php/${p}.php`,
+    `<?php declare(strict_types=1); require __DIR__ . '/paradise.php'; ?>\n${page(
+      OWN,
+      alone(p, (x) => snippet(x, "php")),
+    )}`,
+  );
+}
 const app = `${TOOLS}/laravel`;
 if (existsSync(app)) {
   fill("laravel-blade", app);
   rmSync(`${app}/resources/views/components/pd`, { recursive: true, force: true });
   mkdirSync(`${app}/resources/views/components`, { recursive: true });
   cpSync(`${UI}/html/blade/pd`, `${app}/resources/views/components/pd`, { recursive: true });
+  cpSync(`${UI}/html/blade/vendor`, `${app}/resources/views/vendor`, { recursive: true });
   cpSync(`${UI}/dist/html`, `${app}/public/paradise`, { recursive: true });
-  writeFileSync(`${app}/routes/web.php`, readFileSync(`${app}/routes/orders.php`));
+  for (const d of ["drawings", "loaders"])
+    cpSync(`${UI}/dist/html/${d}`, `${app}/resources/paradise/${d}`, { recursive: true });
+  const views = `${app}/resources/views`;
+  rmSync(`${views}/parts`, { recursive: true, force: true });
+  mkdirSync(`${views}/parts`, { recursive: true });
+  for (const p of PARTS) writeFileSync(`${views}/parts/${p}.blade.php`, snippet(p, "blade"));
+  writeFileSync(
+    `${views}/parts-page.blade.php`,
+    page(
+      "<x-pd.head />",
+      `@if (count($parts) > 1)<main class="parts" data-ready>@foreach ($parts as $part => $inside)<section data-part="{{ $part }}">{!! $inside !!}</section>@endforeach</main>@else<div data-ready data-part="{{ array_key_first($parts) }}" style="min-height: 1px">{!! current($parts) !!}</div>@endif`,
+    ),
+  );
   const live = `${UI}/html/tests/laravel`;
   if (existsSync(live)) {
     cpSync(live, app, { recursive: true });
     writeFileSync(
       `${app}/routes/web.php`,
-      `${readFileSync(`${app}/routes/orders.php`)}\nrequire __DIR__.'/live.php';\n`,
+      `${readFileSync(`${app}/routes/web.php`, "utf8")}\nrequire __DIR__.'/live.php';\n`,
     );
   }
 }

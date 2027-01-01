@@ -1,0 +1,88 @@
+/* A face, or the first letters of a name in a colour that stays with that name (data-tone 1 to 4). data-size: sm, lg, xl. */
+.pd-avatar {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  line-height: calc(1 / 0.75);
+  user-select: none;
+  &[data-size="sm"] {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.6875rem;
+  }
+  &[data-size="lg"] {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1rem;
+  }
+  &[data-size="xl"] {
+    width: 4.5rem;
+    height: 4.5rem;
+    font-size: 1.25rem;
+  }
+  & > img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  &[data-status]::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background: var(--warning);
+    box-shadow: 0 0 0 2px var(--card);
+  }
+  &[data-status="online"]::after {
+    background: var(--success);
+  }
+}
+.pd-avatar-letters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--fill-line);
+  border-radius: 50%;
+  background: var(--info-soft);
+  color: var(--info);
+  font-weight: 700;
+  [data-tone="2"] > & {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  [data-tone="3"] > & {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+  [data-tone="4"] > & {
+    background: var(--destructive-soft);
+    color: var(--destructive);
+  }
+}
+/* Faces over each other, and how many more there are. */
+.pd-avatar-group {
+  display: flex;
+  & > * {
+    box-shadow: 0 0 0 2px var(--card);
+    &:not(:first-child) {
+      margin-inline-start: -0.5rem;
+    }
+  }
+}
+.pd-avatar-more {
+  align-items: center;
+  justify-content: center;
+  background: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

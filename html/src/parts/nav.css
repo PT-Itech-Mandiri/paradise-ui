@@ -1,0 +1,115 @@
+/* The first row of a site: links, and words with a panel of links under them. */
+.pd-nav {
+  max-width: 100%;
+}
+.pd-nav-list {
+  display: flex;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--h-md);
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--fs-control);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: background-color var(--m-fast);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--accent);
+    }
+  }
+  &[aria-expanded="true"] {
+    background: var(--accent);
+  }
+  &[aria-current="page"] {
+    color: var(--link);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  /* The arrow of a word with a panel. */
+  &[popovertarget]::after {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background: var(--muted-foreground);
+    mask: var(--pd-i-chevron-down) center / contain no-repeat;
+    transition: rotate var(--m-glide) var(--ease);
+  }
+  &[aria-expanded="true"]::after {
+    rotate: 180deg;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+.pd-nav-panel {
+  /* The next panel takes its place at once and grows from it, so this one does not have to fade. */
+  &[data-gives-way] {
+    transition: none;
+  }
+}
+.pd-nav-grid {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pd-nav-card {
+  display: flex;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.75rem;
+  border-radius: var(--r-item);
+  color: inherit;
+  font-size: var(--fs-control);
+  text-decoration: none;
+  outline: none;
+  transition: background-color var(--m-fast);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--accent);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  & > :is(svg, .pd-icon) {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.125rem;
+    color: var(--link);
+  }
+}
+.pd-nav-title {
+  display: block;
+  font-weight: 600;
+}
+.pd-nav-text {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}

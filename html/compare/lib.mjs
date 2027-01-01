@@ -43,7 +43,7 @@ async function php(dir, port, args = [], version = "php85") {
   // PHP with workers is five processes in a group of their own. All of them go, also when a check breaks off.
   const end = () => {
     try {
-      process.kill(-p.pid);
+      process.kill(-Number(p.pid));
     } catch {
       // Gone already.
     }
@@ -132,6 +132,15 @@ export async function go(b, kind, look = {}, o = {}) {
       !/42[02]/.test(m.text()) &&
       console.log(`LOG ${kind}: ${m.text().slice(0, 200)}`),
   );
+  p.on("response", async (r) => {
+    if (kind !== "blade" || r.status() !== 500) return;
+    const log = await readFile(`${TOOLS}/laravel/storage/logs/laravel.log`, "utf8").catch(() => "");
+    const last = log
+      .split("\n")
+      .filter((l) => l.includes(".ERROR: "))
+      .at(-1);
+    console.log(`500 ${r.url()}: ${last?.slice(0, 400)}`);
+  });
   await c.addInitScript(
     (l) =>
       localStorage.getItem("paradise-look") ??
@@ -149,3 +158,66 @@ export async function go(b, kind, look = {}, o = {}) {
   await p.evaluate(() => document.fonts.ready);
   return p;
 }
+/** Runs in the page: what is visible, in order, with what makes its look. */
+export const read = (sel) =>
+  [...document.querySelectorAll(sel)]
+    .filter((e) => e.checkVisibility({ visibilityProperty: true }))
+    .map((e) => {
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      const sides = ["Top", "Right", "Bottom", "Left"];
+      const shadow = s.boxShadow
+        .split(/,(?![^(]*\))/)
+        .map((x) => x.trim())
+        .filter((x) => x !== "none" && !x.startsWith("rgba(0, 0, 0, 0)"))
+        .join();
+      return {
+        words: e.textContent.trim().slice(0, 24),
+        x: r.x,
+        y: r.y,
+        w: r.width,
+        h: r.height,
+        look: {
+          // React keeps the grey of "Choose one" on the words inside, a <select> has it itself.
+          color: getComputedStyle(e.querySelector("[data-placeholder]") ?? e).color,
+          background: s.backgroundColor,
+          line: sides
+            .map((d) =>
+              Number.parseFloat(s[`border${d}Width`])
+                ? `${s[`border${d}Width`]} ${s[`border${d}Color`]}`
+                : "0",
+            )
+            .join(),
+          radius: [s.borderTopLeftRadius, s.borderBottomRightRadius]
+            .map((v) => (v.includes("e+") ? "999px" : v))
+            .join(),
+          shadow,
+          font: `${s.fontSize} ${s.fontWeight} ${s.letterSpacing} ${s.fontFamily.split(",")[0]}`,
+          opacity: s.opacity,
+        },
+      };
+    });
+/** Another look on the same page: both sides read it from <html>. Nothing moves, so what is read is where it ends. */
+export const wear = (p, style, mode) =>
+  p.evaluate(
+    ([s, m]) => {
+      const r = document.documentElement;
+      if (globalThis.Paradise) Paradise.look({ style: s, mode: m });
+      else {
+        r.dataset.style = s;
+        r.classList.toggle("dark", m === "dark");
+      }
+      // Another style makes the parts under an open popup another size. Popups placed by script hear of that by a resize.
+      dispatchEvent(new Event("resize"));
+      return new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      );
+    },
+    [style, mode],
+  );
+// Nor does the browser scroll along when a style makes the page above longer: React holds the scroll while its list is open.
+export const calm = (p) =>
+  p.addStyleTag({
+    content:
+      "*,*::before,*::after{transition:none!important;animation:none!important;overflow-anchor:none!important}",
+  });

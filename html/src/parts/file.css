@@ -1,0 +1,66 @@
+/* Drop files on it, or press it to choose them: a <label class="pd-file"> with the browser's own <input type="file"> over all of it. */
+.pd-file {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.5rem 1.25rem;
+  border: 2px dashed var(--input);
+  border-radius: min(var(--r-box), 16px);
+  background: var(--card);
+  font-size: var(--fs-control);
+  text-align: center;
+  cursor: pointer;
+  transition: var(--m-fast) cubic-bezier(0.4, 0, 0.2, 1);
+  transition-property: background-color, border-color;
+  & > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  & > .pd-icon {
+    width: 2rem;
+    height: 2rem;
+    --pd-i: var(--pd-i-cloud-upload-thin);
+    color: var(--muted-foreground);
+    transition: translate var(--m-pop) var(--ease-mark);
+  }
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--link);
+      background: var(--accent);
+    }
+  }
+  &:is([data-over], :has(> input:active)) {
+    border-color: var(--link);
+    background: var(--accent);
+  }
+  &[data-over] > .pd-icon {
+    translate: 0 calc(var(--m-pop-shift) * -1);
+  }
+  &:has([aria-invalid="true"]) {
+    border-color: var(--destructive);
+  }
+  &:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  &:has(:disabled) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+.pd-file-title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.pd-file-note {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}

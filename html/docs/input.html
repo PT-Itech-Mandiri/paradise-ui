@@ -1,0 +1,18 @@
+<div class="pd-form">
+  <div class="pd-field">
+    <label class="pd-label" for="company">Company</label>
+    <input class="pd-input" id="company" name="company" required placeholder="Acme Refinery" />
+    <p class="pd-help">As it stands on the invoice</p>
+    <p class="pd-error">Write the name of the company</p>
+  </div>
+  <div class="pd-field">
+    <label class="pd-label" for="phone">Phone <span class="pd-optional">(optional)</span></label>
+    <input class="pd-input" id="phone" name="phone" type="tel" />
+  </div>
+  <!-- From the server: aria-invalid="true" shows the error. -->
+  <div class="pd-field">
+    <label class="pd-label" for="tons">Weight in tons</label>
+    <input class="pd-input" id="tons" name="tons" type="number" value="900" aria-invalid="true" />
+    <p class="pd-error">Write a number between 0.1 and 500</p>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+/* News about the page itself. data-variant: info, success, warning, destructive. data-banner runs from edge to edge above it. */
+.pd-alert {
+  --_soft: var(--info-soft);
+  --_tone: var(--info);
+  --_i: var(--pd-i-info-circle);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: var(--bw-control) solid var(--fill-line);
+  border-radius: min(var(--r-box), 14px);
+  background: var(--_soft);
+  color: var(--foreground);
+  font-size: var(--fs-control);
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 1.4em;
+    height: 1.4em;
+    margin-top: 0.1em;
+    background: var(--_tone);
+    mask: var(--_i) center / contain no-repeat;
+  }
+  &[data-variant="success"] {
+    --_soft: var(--success-soft);
+    --_tone: var(--success);
+    --_i: var(--pd-i-circle-check);
+  }
+  &[data-variant="warning"] {
+    --_soft: var(--warning-soft);
+    --_tone: var(--warning);
+    --_i: var(--pd-i-alert-triangle);
+  }
+  &[data-variant="destructive"] {
+    --_soft: var(--destructive-soft);
+    --_tone: var(--destructive);
+    --_i: var(--pd-i-xbox-x);
+  }
+  &[data-banner] {
+    align-items: center;
+    padding: 0.5rem var(--pad-box);
+    border-width: 0 0 var(--bw-control);
+    border-radius: 0;
+    & > .pd-alert-text {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 0.5rem;
+    }
+  }
+  & > .pd-button[data-pd-dismiss] {
+    margin: -0.25rem -0.375rem -0.25rem 0;
+  }
+  &[data-moving] {
+    overflow: clip;
+  }
+  @media (forced-colors: active) {
+    &::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}
+.pd-alert-text {
+  flex: 1;
+  min-width: 0;
+}
+.pd-alert-title {
+  margin: 0;
+  font-weight: 600;
+  & ~ * {
+    margin: 0;
+    color: color-mix(in oklab, var(--foreground) 85%, transparent);
+  }
+}
+/* On a phone the button goes under a long text, which then has the whole width. */
+@media (width < 40rem) {
+  .pd-alert[data-long] {
+    flex-wrap: wrap;
+    & > .pd-actions {
+      order: 1;
+      flex-basis: 100%;
+      padding-left: calc(1.4em + 0.75rem);
+    }
+  }
+}

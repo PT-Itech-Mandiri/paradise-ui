@@ -1,0 +1,127 @@
+/* While something is on its way: a skeleton in the size of what comes, a spinner in a line of text, a bar that fills. */
+.pd-skeleton {
+  display: block;
+  height: 1rem;
+  border-radius: var(--r-item);
+  background: color-mix(in oklab, var(--foreground) 11%, transparent);
+  animation: pd-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  &[data-shape="round"] {
+    border-radius: 50%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes pd-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+.pd-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: currentColor;
+  mask: var(--pd-i-loader-2) center / contain no-repeat;
+  animation: pd-turn 1s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 3s;
+  }
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+/* How far a task is. The script takes the width from aria-valuenow; without that attribute nobody knows, and a block goes along. */
+.pd-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.375rem 0.75rem;
+}
+.pd-progress-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+.pd-progress-value {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.pd-progress-track {
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--r-bar);
+  background: color-mix(in oklab, var(--foreground) 13%, transparent);
+  box-shadow: var(--sh-well);
+  &::before {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: var(--r-bar);
+    background: var(--primary);
+    translate: calc((var(--pd-value, 0) - 100) * 1%);
+    transition: translate var(--m-box) var(--ease-glide);
+  }
+  .pd-progress:not([aria-valuenow]) > &::before {
+    width: 33.333%;
+    animation: pd-slide 1.4s ease-in-out infinite;
+    @media (prefers-reduced-motion: reduce) {
+      width: 100%;
+      translate: none;
+      animation: pd-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  }
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+    &::before {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+}
+@keyframes pd-slide {
+  from {
+    translate: -110%;
+  }
+  to {
+    translate: 330%;
+  }
+}
+/* The size of a loader of ours is that of its picture. */
+.pd-loader {
+  display: inline-block;
+  width: 2rem;
+  flex-shrink: 0;
+  vertical-align: middle;
+  & > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  &[data-size="sm"] {
+    width: 1.125rem;
+  }
+  &[data-size="lg"] {
+    width: 3.5rem;
+  }
+  &[data-size="xl"] {
+    width: 6rem;
+  }
+  &[data-wide] {
+    width: 7rem;
+  }
+  &[data-wide][data-size="sm"] {
+    width: 3.5rem;
+  }
+  &[data-wide][data-size="lg"] {
+    width: 10rem;
+  }
+  &[data-wide][data-size="xl"] {
+    width: 15rem;
+  }
+}

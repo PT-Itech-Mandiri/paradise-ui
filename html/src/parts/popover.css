@@ -1,0 +1,28 @@
+/* A small box beside what opened it: <div class="pd-popover" popover id="x" data-align="center">. data-side="top" puts it over. */
+.pd-popover {
+  --_gap: 8px;
+  width: 18rem;
+  max-width: calc(100vw - 10px);
+  padding: 1rem;
+  font-size: var(--fs-control);
+  &[data-moving] {
+    overflow: clip;
+  }
+  /* The panel of a nav is one of them, with its own room. */
+  &.pd-nav-panel {
+    --_side: 1rem;
+    width: min(34rem, 100vw - 2rem);
+    max-width: none;
+    padding: 0.5rem;
+  }
+}
+.pd-popover-title {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-heading);
+  font-size: inherit;
+  font-weight: var(--w-title);
+}
+.pd-popover-text {
+  margin: 0;
+  color: var(--muted-foreground);
+}

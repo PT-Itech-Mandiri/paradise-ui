@@ -98,12 +98,14 @@
   }
 }
 :is(.pd-menu, .pd-popover, .pd-listbox) {
+  --_gap: 6px;
+  --_side: 0px;
   position: fixed;
   inset: auto;
-  margin: 6px 0;
+  margin: var(--_gap) var(--_side);
   position-area: block-end span-inline-start;
   position-try-fallbacks: flip-inline;
-  max-height: calc(100% - 12px);
+  max-height: calc(100% - var(--_gap) * 2);
   overflow-y: auto;
   overscroll-behavior: contain;
   transform-origin: var(--pd-from, right) top;
@@ -112,8 +114,10 @@
     transform-origin: var(--pd-from, left) top;
   }
   &[data-align="center"] {
+    /* As far from the edge of the screen as the others. */
+    --_side: 5px;
     position-area: block-end;
-    transform-origin: top;
+    transform-origin: var(--pd-from, center) top;
   }
   &[data-at="top"] {
     position-area: block-start span-inline-start;

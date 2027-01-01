@@ -91,7 +91,7 @@
   }
 }
 /* Never two lit lines: the mouse wins over the keys. */
-.pd-select:has(option:hover) option:focus:not(:hover) {
+.pd-select:is(:has(option:hover), [data-fresh]) option:focus:not(:hover) {
   background: transparent;
 }
 .pd-select option[data-note]::after,

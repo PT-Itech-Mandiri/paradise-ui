@@ -1,0 +1,59 @@
+/* Which rows are shown, and the numbers of the other pages. Always as many places, so the arrows stay under the mouse. */
+.pd-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+.pd-pagination-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pd-pages {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+/* A number is a small button of its own: <a class="pd-button pd-page" data-variant="ghost" data-size="sm">. */
+.pd-button.pd-page {
+  min-width: var(--h-sm);
+  padding-inline: 0.375rem;
+  font-variant-numeric: tabular-nums;
+  &[aria-current="page"] {
+    --_ink: var(--secondary-foreground);
+    --_over: transparent;
+    /* The ground lies behind the number, so it can glide there from the last page. */
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: calc(var(--bw-control) * -1);
+      border: var(--bw-control) solid var(--edge);
+      border-radius: var(--r-control);
+      background: var(--secondary);
+    }
+  }
+}
+.pd-page-gap {
+  width: var(--h-sm);
+  text-align: center;
+}
+/* On a phone: this page, how many there are, and the arrows. */
+.pd-page-count {
+  display: none;
+  padding-inline: 0.25rem;
+}
+@media (width < 40rem) {
+  .pd-button.pd-page:not([aria-current="page"]),
+  .pd-page-gap {
+    display: none;
+  }
+  .pd-page-count {
+    display: inline;
+  }
+}

@@ -1,3 +1,4 @@
 @import "../../app/app.css";
 @import "../../cli/starters/html/files/style.css";
+@import "./parts.css";
 @source "./";

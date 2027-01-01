@@ -73,7 +73,7 @@ if (sorts.includes("react"))
       ])
         for (const kind of ["react", "html"])
           open.push([
-            `${NAME[kind]}, ${style} ${mode}`,
+            `${NAME[kind]}, ${style} ${String(mode)}`,
             await shot(kind, { style, mode }, 1100, act, { height: 720 }),
           ]);
       await sheet(`open-${style}`, open, 4, 1100);

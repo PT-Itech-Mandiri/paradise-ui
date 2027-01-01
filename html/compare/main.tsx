@@ -6,6 +6,7 @@ import {
   IconSun,
   IconTrash,
 } from "@tabler/icons-react";
+import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { LookProvider, useLook } from "@/registry/paradise/lib/theme-switch";
 import { Badge, type BadgeVariant } from "@/registry/paradise/ui/badge";
@@ -39,6 +40,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/registry/paradise/ui/menu";
+import { Pagination } from "@/registry/paradise/ui/pagination";
 import { SelectField } from "@/registry/paradise/ui/select";
 import {
   Table,
@@ -52,6 +54,7 @@ import { Tab, TabPanel, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { PageHeader, TopBar, TopBarSpace } from "@/registry/paradise/ui/top-bar";
 import { STYLE_IDS } from "@/themes/colours";
 import { STYLES } from "@/themes/shape";
+import { Parts } from "./parts.tsx";
 import { States } from "./states.tsx";
 import "./app.css";
 
@@ -68,39 +71,61 @@ const ORDERS = [
   ["SO-1039", "Tailspin Yard", "1.6", "8 Jan 2027", "late"],
   ["SO-1038", "Fabrikam Power", "18.9", "28 Jan 2027", "open"],
   ["SO-1037", "Acme Refinery", "3.1", "5 Jan 2027", "late"],
+  ["SO-1036", "Northwind Foods", "5.6", "4 Jan 2027", "sent"],
+  ["SO-1035", "Contoso Water", "22.0", "30 Dec 2026", "sent"],
+  ["SO-1034", "Tailspin Yard", "2.4", "29 Dec 2026", "sent"],
+  ["SO-1033", "Fabrikam Power", "9.7", "28 Dec 2026", "sent"],
+  ["SO-1032", "Acme Refinery", "14.2", "22 Dec 2026", "sent"],
+  ["SO-1031", "Northwind Foods", "0.8", "21 Dec 2026", "sent"],
+  ["SO-1030", "Contoso Water", "6.5", "18 Dec 2026", "sent"],
+  ["SO-1029", "Fabrikam Power", "11.3", "17 Dec 2026", "sent"],
 ] as const;
 const wrong = location.hash.includes("wrong");
 
 function Orders({ state }: { state?: string }) {
+  const [page, setPage] = React.useState(1);
+  const all = ORDERS.filter((o) => !state || o[4] === state);
   return (
-    <Table label="Orders">
-      <TableHead>
-        <tr>
-          <TableHeader>Order</TableHeader>
-          <TableHeader>Customer</TableHeader>
-          <TableHeader align="end">Tons</TableHeader>
-          <TableHeader>Due</TableHeader>
-          <TableHeader>State</TableHeader>
-        </tr>
-      </TableHead>
-      <TableBody>
-        {ORDERS.filter((o) => !state || o[4] === state).map(([id, who, tons, due, s]) => (
-          <TableRow key={id}>
-            <TableCell>
-              <b>{id}</b>
-            </TableCell>
-            <TableCell>{who}</TableCell>
-            <TableCell align="end">{tons}</TableCell>
-            <TableCell>{due}</TableCell>
-            <TableCell>
-              <Badge dot variant={STATE[s]?.[1]}>
-                {STATE[s]?.[0]}
-              </Badge>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <>
+      <Table label="Orders">
+        <TableHead>
+          <tr>
+            <TableHeader>Order</TableHeader>
+            <TableHeader>Customer</TableHeader>
+            <TableHeader align="end">Tons</TableHeader>
+            <TableHeader>Due</TableHeader>
+            <TableHeader>State</TableHeader>
+          </tr>
+        </TableHead>
+        <TableBody>
+          {all.slice((page - 1) * 6, page * 6).map(([id, who, tons, due, s]) => (
+            <TableRow key={id}>
+              <TableCell>
+                <b>{id}</b>
+              </TableCell>
+              <TableCell>{who}</TableCell>
+              <TableCell align="end">{tons}</TableCell>
+              <TableCell>{due}</TableCell>
+              <TableCell>
+                <Badge dot variant={STATE[s]?.[1]}>
+                  {STATE[s]?.[0]}
+                </Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      {all.length > 6 && (
+        <Pagination
+          className="pages"
+          page={page}
+          total={all.length}
+          size={6}
+          noun="orders"
+          onPageChange={setPage}
+        />
+      )}
+    </>
   );
 }
 function Page() {
@@ -171,8 +196,8 @@ function Page() {
         <div className="columns">
           <Card>
             <CardHeader>
-              <CardTitle>This month</CardTitle>
-              <CardText>6 orders, 47.2 tons</CardText>
+              <CardTitle>Latest orders</CardTitle>
+              <CardText>14 orders, 119.7 tons</CardText>
             </CardHeader>
             <Tabs defaultValue="all" className="orders">
               <div className="pd-tabs-bar">
@@ -240,5 +265,13 @@ function Page() {
 const at = document.getElementById("root");
 if (at)
   createRoot(at).render(
-    <LookProvider>{location.hash.includes("states") ? <States /> : <Page />}</LookProvider>,
+    <LookProvider>
+      {location.hash.includes("part") ? (
+        <Parts />
+      ) : location.hash.includes("states") ? (
+        <States />
+      ) : (
+        <Page />
+      )}
+    </LookProvider>,
   );

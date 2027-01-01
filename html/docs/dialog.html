@@ -1,0 +1,40 @@
+<button class="pd-button" type="button" commandfor="ask" command="show-modal">
+  Ask for a price
+</button>
+<dialog class="pd-dialog" id="ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+  <form method="dialog">
+    <div class="pd-dialog-header">
+      <h2 class="pd-dialog-title" id="ask-title">Ask for a price</h2>
+      <p class="pd-dialog-text" id="ask-text">We answer within one working day.</p>
+    </div>
+    <div class="pd-dialog-body">
+      <div class="pd-field">
+        <label class="pd-label" for="ask-goods">What do you need?</label>
+        <input class="pd-input" id="ask-goods" name="goods" placeholder="240 m of 6 in pipe" />
+      </div>
+    </div>
+    <div class="pd-dialog-footer">
+      <button
+        class="pd-button"
+        type="button"
+        data-variant="outline"
+        commandfor="ask"
+        command="close"
+      >
+        Cancel
+      </button>
+      <button class="pd-button" type="submit">Send</button>
+    </div>
+  </form>
+  <button
+    class="pd-button pd-dialog-close"
+    type="button"
+    data-variant="ghost"
+    data-size="icon-sm"
+    commandfor="ask"
+    command="close"
+    aria-label="Close"
+  >
+    <span class="pd-icon" data-icon="x"></span>
+  </button>
+</dialog>

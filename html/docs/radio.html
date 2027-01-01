@@ -1,0 +1,41 @@
+<fieldset class="pd-field">
+  <legend class="pd-legend"><span>How often</span></legend>
+  <div class="pd-items">
+    <div class="pd-item">
+      <input class="pd-radio" type="radio" id="often-day" name="often" value="day" required />
+      <label class="pd-label" for="often-day">Every day</label>
+    </div>
+    <div class="pd-item">
+      <input
+        class="pd-radio"
+        type="radio"
+        id="often-week"
+        name="often"
+        value="week"
+        required
+        checked
+      />
+      <label class="pd-label" for="often-week">Every week</label>
+    </div>
+  </div>
+  <p class="pd-error">Choose one</p>
+</fieldset>
+<fieldset class="pd-field">
+  <legend class="pd-legend"><span>Transport</span></legend>
+  <div class="pd-choices">
+    <label class="pd-choice">
+      <span class="pd-icon" data-icon="truck"></span>
+      <span class="pd-choice-text"
+        ><span class="pd-choice-title">By truck</span>Two days, to your gate</span
+      >
+      <input class="pd-radio" type="radio" name="transport" value="truck" checked />
+    </label>
+    <label class="pd-choice">
+      <span class="pd-icon" data-icon="package"></span>
+      <span class="pd-choice-text"
+        ><span class="pd-choice-title">You fetch it</span>From tomorrow, at gate 2</span
+      >
+      <input class="pd-radio" type="radio" name="transport" value="fetch" />
+    </label>
+  </div>
+</fieldset>

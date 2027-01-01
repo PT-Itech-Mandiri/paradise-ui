@@ -1,0 +1,45 @@
+<button
+  class="pd-button"
+  type="button"
+  data-variant="outline"
+  commandfor="order"
+  command="show-modal"
+>
+  Show the order
+</button>
+<dialog
+  class="pd-drawer"
+  id="order"
+  data-side="right"
+  aria-labelledby="order-title"
+  aria-describedby="order-text"
+>
+  <div class="pd-drawer-header">
+    <h2 class="pd-dialog-title" id="order-title">SO-1042</h2>
+    <p class="pd-drawer-text" id="order-text">Acme Refinery</p>
+  </div>
+  <div class="pd-drawer-body">Twelve tons of pipe, due on 22 January 2027.</div>
+  <div class="pd-drawer-footer">
+    <button
+      class="pd-button"
+      type="button"
+      data-variant="outline"
+      commandfor="order"
+      command="close"
+    >
+      Close
+    </button>
+    <button class="pd-button" type="button">Approve</button>
+  </div>
+  <button
+    class="pd-button pd-dialog-close"
+    type="button"
+    data-variant="ghost"
+    data-size="icon-sm"
+    commandfor="order"
+    command="close"
+    aria-label="Close"
+  >
+    <span class="pd-icon" data-icon="x"></span>
+  </button>
+</dialog>

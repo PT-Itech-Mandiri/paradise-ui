@@ -1,0 +1,29 @@
+<div class="pd-items">
+  <!-- data-all follows the checkboxes with that name, and they follow it. -->
+  <div class="pd-item">
+    <input class="pd-checkbox" type="checkbox" id="papers" data-all="papers[]" />
+    <label class="pd-label" for="papers">All papers</label>
+  </div>
+  <div class="pd-items" style="padding-left: 1.75rem">
+    <div class="pd-item">
+      <input
+        class="pd-checkbox"
+        type="checkbox"
+        id="papers-mill"
+        name="papers[]"
+        value="mill"
+        checked
+      />
+      <label class="pd-label" for="papers-mill">Mill certificate</label>
+    </div>
+    <div class="pd-item">
+      <input class="pd-checkbox" type="checkbox" id="papers-list" name="papers[]" value="list" />
+      <label class="pd-label" for="papers-list">Packing list</label>
+      <p class="pd-help">One for each truck</p>
+    </div>
+  </div>
+  <div class="pd-item">
+    <input class="pd-checkbox" type="checkbox" id="paint" name="paint" value="1" disabled />
+    <label class="pd-label" for="paint">Paint report, not for this steel</label>
+  </div>
+</div>

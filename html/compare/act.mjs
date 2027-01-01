@@ -47,11 +47,11 @@ for (const kind of kinds) {
   ok(n.right < 1.5 && n.under < 1.5, `${kind}: the menu lies under its button`, n);
   ok((await menu.getAttribute("aria-expanded")) === "true", `${kind}: the button says it is open`);
   await key(p, "ArrowDown");
-  ok(/^Print/.test(await at(p)), `${kind}: arrow down goes to the first line`, await at(p));
+  ok((await at(p)).startsWith("Print"), `${kind}: arrow down goes to the first line`, await at(p));
   await key(p, "r");
-  ok(/^Remove/.test(await at(p)), `${kind}: a letter goes to its line`, await at(p));
+  ok((await at(p)).startsWith("Remove"), `${kind}: a letter goes to its line`, await at(p));
   await key(p, "ArrowDown");
-  ok(/^Print/.test(await at(p)), `${kind}: the last line goes on to the first`, await at(p));
+  ok((await at(p)).startsWith("Print"), `${kind}: the last line goes on to the first`, await at(p));
   await key(p, "Escape");
   await p.waitForTimeout(200);
   ok(
@@ -64,7 +64,7 @@ for (const kind of kinds) {
     await at(p),
   );
   await key(p, "ArrowUp");
-  ok(/^Remove/.test(await at(p)), `${kind}: arrow up opens at the last line`, await at(p));
+  ok((await at(p)).startsWith("Remove"), `${kind}: arrow up opens at the last line`, await at(p));
   await key(p, "Tab");
   await p.waitForTimeout(150);
   ok(
@@ -277,7 +277,8 @@ if (kinds.includes("html")) {
     await p.waitForTimeout(300);
     const [scrolls, name] = await p.evaluate(() => {
       const e = document.querySelector("#new-order .pd-dialog-body");
-      return [e.scrollHeight > e.clientHeight + 20, document.activeElement.name];
+      const a = document.activeElement;
+      return [e.scrollHeight > e.clientHeight + 20, a.name ?? `${a.tagName} ${a.className}`];
     });
     ok(
       scrolls && name === "customer",

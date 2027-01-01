@@ -100,7 +100,7 @@ html:has(.pd-dialog:modal) {
   line-height: 1.625;
 }
 /* The part that scrolls when the screen is short. */
-.pd-dialog-body {
+:is(.pd-dialog-body, .pd-drawer-body) {
   flex: 1;
   min-height: 0;
   padding: 0.5rem 1.5rem;
@@ -127,7 +127,8 @@ html:has(.pd-dialog:modal) {
   flex-direction: column-reverse;
   gap: 0.5rem;
   padding: 1rem 1.5rem 1.5rem;
-  @media (width >= 40rem) {
+  /* Beside each other as well over a phone's keyboard, or there would be no room left to read in. */
+  @media (width >= 40rem), (height < 24rem) {
     flex-direction: row;
     justify-content: flex-end;
   }
@@ -142,7 +143,7 @@ html:has(.pd-dialog:modal) {
   }
 }
 /* What is inside comes a moment after its box, the buttons last. */
-:is(.pd-dialog-header, .pd-dialog-body, .pd-dialog-footer) {
+:is(.pd-dialog-header, .pd-dialog-body, .pd-drawer-body, .pd-dialog-footer) {
   transition: var(--m-box) var(--ease-glide) var(--m-beat);
   transition-property: opacity, translate;
   @starting-style {

@@ -1,6 +1,6 @@
 // measure.mjs [style,style] [html,php,blade]: every part of the HTML, PHP and Blade page against the same part in React: place, size and the
 // computed values that make the look. Prints what differs.
-import { go, launch, serve } from "./lib.mjs";
+import { calm, go, launch, read, serve, wear } from "./lib.mjs";
 
 const styles = (process.argv[2] ?? "lobby,steel,outline,pop,console,linen,foundry,brand").split(
   ",",
@@ -39,45 +39,6 @@ const PAIRS = {
   "[data-slot=select-content]": ".pd-listbox",
   "[data-slot=select-item]": "[data-line]",
 };
-/** Runs in the page: what is visible, in order, with what makes its look. */
-const read = (sel) =>
-  [...document.querySelectorAll(sel)]
-    .filter((e) => e.checkVisibility({ visibilityProperty: true }))
-    .map((e) => {
-      const r = e.getBoundingClientRect();
-      const s = getComputedStyle(e);
-      const sides = ["Top", "Right", "Bottom", "Left"];
-      const shadow = s.boxShadow
-        .split(/,(?![^(]*\))/)
-        .map((x) => x.trim())
-        .filter((x) => x !== "none" && !/^rgba\(0, 0, 0, 0\)/.test(x))
-        .join();
-      return {
-        words: e.textContent.trim().slice(0, 24),
-        x: r.x,
-        y: r.y,
-        w: r.width,
-        h: r.height,
-        look: {
-          // React keeps the grey of "Choose one" on the words inside, a <select> has it itself.
-          color: getComputedStyle(e.querySelector("[data-placeholder]") ?? e).color,
-          background: s.backgroundColor,
-          line: sides
-            .map((d) =>
-              Number.parseFloat(s[`border${d}Width`])
-                ? `${s[`border${d}Width`]} ${s[`border${d}Color`]}`
-                : "0",
-            )
-            .join(),
-          radius: [s.borderTopLeftRadius, s.borderBottomRightRadius]
-            .map((v) => (v.includes("e+") ? "999px" : v))
-            .join(),
-          shadow,
-          font: `${s.fontSize} ${s.fontWeight} ${s.letterSpacing} ${s.fontFamily.split(",")[0]}`,
-          opacity: s.opacity,
-        },
-      };
-    });
 const b = await launch();
 const stop = await serve("react", ...kinds);
 let bad = 0;
@@ -114,30 +75,6 @@ const all = async (p, side) =>
       ]),
     ),
   );
-/** Another look on the same page: both sides read it from <html>. Nothing moves, so what is read is where it ends. */
-const wear = (p, style, mode) =>
-  p.evaluate(
-    ([s, m]) => {
-      const r = document.documentElement;
-      if (globalThis.Paradise) Paradise.look({ style: s, mode: m });
-      else {
-        r.dataset.style = s;
-        r.classList.toggle("dark", m === "dark");
-      }
-      // Another style makes the parts under an open popup another size. Popups placed by script hear of that by a resize.
-      dispatchEvent(new Event("resize"));
-      return new Promise((done) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => done())),
-      );
-    },
-    [style, mode],
-  );
-// Nor does the browser scroll along when a style makes the page above longer: React holds the scroll while its list is open.
-const calm = (p) =>
-  p.addStyleTag({
-    content:
-      "*,*::before,*::after{transition:none!important;animation:none!important;overflow-anchor:none!important}",
-  });
 const open = (name) => async (p) => {
   await p.getByRole("button", { name }).click();
   await p.mouse.move(2, 2);
@@ -238,7 +175,7 @@ if (kinds.includes("html")) {
   await Promise.all([calm(r), calm(h)]);
   const read2 = (p) =>
     p.evaluate(
-      `[...document.querySelectorAll("[data-c]")].map((e) => [e.dataset.c, (${read})('[data-c="' + e.dataset.c + '"]')])`,
+      `[...document.querySelectorAll("[data-c]")].map((e) => [e.dataset.c, (${String(read)})('[data-c="' + e.dataset.c + '"]')])`,
     );
   for (const [style, mode] of LOOKS) {
     await Promise.all([wear(r, style, mode), wear(h, style, mode)]);
