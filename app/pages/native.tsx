@@ -175,7 +175,10 @@ function Part({ id, part }: { id: string; part: NativePart }) {
       )}
       <Untried />
       <Heading>The file you get</Heading>
-      <Code title={`src/components/ui/${id}.tsx`} code={mine(source)} />
+      <Code
+        title={`src/components/${part.group === "screens" ? `${id}/${id}` : `ui/${id}`}.tsx`}
+        code={mine(source)}
+      />
     </article>
   );
 }

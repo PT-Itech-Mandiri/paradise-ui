@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vite-plus/test";
@@ -102,6 +102,14 @@ test("a screen goes into components/, with its data, the frame and the parts it 
   ])
     expect([...c.changes.keys()]).toContain(f);
   expect(showNative("orders")).toContain("@/components/orders/orders");
+});
+test("every screen of the web is here, and can be added", () => {
+  const d = loadNative();
+  for (const name of readdirSync(join(import.meta.dirname, "../registry/paradise/blocks"))) {
+    const files = filesFor(d, [name]);
+    expect(files.join()).toContain(`${name}.tsx`);
+    for (const f of files) for (const u of d.files[f]!.uses) expect(files).toContain(u);
+  }
 });
 test("a part somebody changed stays as it is", async () => {
   const s = await starterOf("react-native");
