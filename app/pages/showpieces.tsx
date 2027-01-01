@@ -20,6 +20,7 @@ const HIGH: Record<string, number> = {
   "story-player": 200,
   heatmap: 300,
   "drag-to-bin": 620,
+  dock: 320,
 };
 export default function Showpieces() {
   const list = Object.entries(ITEMS).filter(([id, i]) => i.group === "play" && DEMOS[id]);

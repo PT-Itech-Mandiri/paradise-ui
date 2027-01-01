@@ -217,6 +217,16 @@ export const SHOWPIECES: Record<string, ItemDoc> = {
       ["onMoment", "(lift | open | in | shut | out) => void", "", "For sounds of your own"],
     ],
   ),
+  dock: piece(
+    "Dock",
+    "A bar of icons that grow under the pointer and make room for each other. On a phone it is a plain bar with words.",
+    [
+      ["label", "string", "", "What the bar is, read aloud"],
+      ["items", "DockItem[]", "", "id, label, icon, href or onClick, and current"],
+      ["size", "number", "46", "Of an icon at rest, in pixels"],
+      ["most", "number", "1.55", "How many times larger the one under the pointer is"],
+    ],
+  ),
   "use-tilt": {
     title: "useTilt",
     about:
