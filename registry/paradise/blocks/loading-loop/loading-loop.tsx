@@ -12,7 +12,7 @@ const CSS = `
 .pd-loading-in{animation:pd-loading-in .25s ease-out .15s backwards}
 @keyframes pd-loading-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.pd-loading-in{animation-duration:1ms}}
-.pd-loading-loop .pd-in{position:absolute;inset:0;overflow:hidden;font:400 16px/1.5 var(--font-sans,ui-sans-serif,system-ui,sans-serif);--l-value:calc(var(--p-value,0)/100);--l-ground:var(--p-background);--l-red:var(--p-primary);--l-yellow:var(--chart-4,#f5c400);--l-teal:var(--success,#1fa3a0);--l-steel:color-mix(in oklab,var(--p-muted-foreground) 48%,var(--p-background));--l-steel-low:color-mix(in oklab,var(--p-muted-foreground) 68%,var(--p-background));--l-ink:var(--p-foreground);--l-soft:var(--p-muted-foreground)}
+.pd-loading-loop .pd-in{position:absolute;inset:0;overflow:hidden;font:400 16px/1.5 var(--font-sans,ui-sans-serif,system-ui,sans-serif);--l-value:calc(var(--p-value,0)/100);--l-ground:var(--p-background);--l-red:var(--p-primary);--l-yellow:var(--pd-yellow,#f5c400);--l-teal:var(--success,#1fa3a0);--l-steel:color-mix(in oklab,var(--p-muted-foreground) 48%,var(--p-background));--l-steel-low:color-mix(in oklab,var(--p-muted-foreground) 68%,var(--p-background));--l-ink:var(--p-foreground);--l-soft:var(--p-muted-foreground)}
 .pd-loading-loop[data-done]{transition-delay:.32s,.6s}
 .pd-loading-loop .pd-in,.pd-loading-loop .pd-in *{box-sizing:border-box;margin:0}
 .pd-loading-loop .pd-in{container-type:size;transition:opacity .22s ease-out .38s,visibility 0s .6s}

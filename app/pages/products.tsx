@@ -20,7 +20,7 @@ type ProductPreset = {
 
 const PRODUCTS: ProductPreset[] = [
   {
-    id: "space",
+    id: "linen",
     accent: "red",
     product: "Work items",
     blockId: "work-item-row",
@@ -103,7 +103,7 @@ export default function Products() {
                   </Button>
                 </div>
               </div>
-              <div className={p.id === "space" ? "w-full" : "max-w-xl"}>{p.render()}</div>
+              <div className={p.id === "linen" ? "w-full" : "max-w-xl"}>{p.render()}</div>
             </section>
           );
         })}

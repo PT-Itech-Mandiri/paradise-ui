@@ -15,10 +15,21 @@ import {
 } from "@/registry/paradise/ui/table";
 import { Code, Command, CopyButton, useTool } from "../code";
 
-const SOURCE = import.meta.glob<string>(["../../registry/paradise/ui/*.tsx", "../../registry/paradise/hooks/*.ts"], {
-  query: "?raw",
-  import: "default",
-});
+const SOURCE = import.meta.glob<string>(
+  [
+    "../../registry/paradise/ui/*.tsx",
+    "../../registry/paradise/blocks/*/*.tsx",
+    "../../registry/paradise/hooks/*.ts",
+  ],
+  { query: "?raw", import: "default" },
+);
+/** Where the file of a part is, and where it comes to stand. */
+const fileOf = (id: string) =>
+  [
+    [`../../registry/paradise/ui/${id}.tsx`, `components/ui/${id}.tsx`],
+    [`../../registry/paradise/blocks/${id}/${id}.tsx`, `components/${id}/${id}.tsx`],
+    [`../../registry/paradise/hooks/${id}.ts`, `hooks/${id}.ts`],
+  ].find(([from]) => from && from in SOURCE);
 export function Stage({ id }: { id: string }) {
   const demo = DEMOS[id];
   if (!demo) return null;
@@ -39,12 +50,13 @@ export default function ComponentPage({ id }: { id: string }) {
   const item = ITEMS[id];
   const [source, setSource] = React.useState("");
   React.useEffect(() => {
-    const file = SOURCE[`../../registry/paradise/ui/${id}.tsx`] ?? SOURCE[`../../registry/paradise/hooks/${id}.ts`];
-    void file?.().then(setSource);
+    void SOURCE[fileOf(id)?.[0] ?? ""]?.().then(setSource);
   }, [id]);
   const tool = useTool();
+  const file = fileOf(id);
   if (!item) return null;
   const example = (DEMOS[id]?.code ?? "")
+    .replaceAll("@/registry/paradise/blocks/", "@/components/")
     .replaceAll("@/registry/paradise/", "@/components/")
     .replaceAll("@/components/lib/", "@/lib/")
     .replaceAll("@/components/hooks/", "@/hooks/");
@@ -56,12 +68,14 @@ export default function ComponentPage({ id }: { id: string }) {
         </h1>
         <p className="mt-1 max-w-[64ch] text-lg text-muted-foreground">{item.about}</p>
       </header>
-      <div
-        data-stage
-        className="flex min-h-64 items-center justify-center rounded-[min(var(--r-box),18px)] border border-border bg-background p-5 sm:p-10"
-      >
-        <Stage id={id} />
-      </div>
+      {DEMOS[id] && (
+        <div
+          data-stage
+          className="flex min-h-64 items-center justify-center rounded-[min(var(--r-box),18px)] border border-border bg-background p-5 sm:p-10"
+        >
+          <Stage id={id} />
+        </div>
+      )}
       <Heading>Install</Heading>
       <Command run={`add ${NAMESPACE}/${id}`} />
       <div className="flex flex-wrap items-center gap-3">
@@ -76,8 +90,12 @@ export default function ComponentPage({ id }: { id: string }) {
           The same for a coding agent, with the props and the example
         </span>
       </div>
-      <Heading>Use</Heading>
-      <Code code={example} />
+      {example && (
+        <>
+          <Heading>Use</Heading>
+          <Code code={example} />
+        </>
+      )}
       {item.props && item.props.length > 0 && (
         <>
           <Heading>Props</Heading>
@@ -118,13 +136,17 @@ export default function ComponentPage({ id }: { id: string }) {
           .
         </p>
       )}
-      <Heading>The file you get</Heading>
-      <Code
-        title={id.startsWith("use-") ? `hooks/${id}.ts` : `components/ui/${id}.tsx`}
-        code={source
-          .replaceAll("@/registry/paradise/ui/", "@/components/ui/")
-          .replaceAll("@/registry/paradise/", "@/")}
-      />
+      {file && (
+        <>
+          <Heading>The file you get</Heading>
+          <Code
+            title={file[1]}
+            code={source
+              .replaceAll("@/registry/paradise/ui/", "@/components/ui/")
+              .replaceAll("@/registry/paradise/", "@/")}
+          />
+        </>
+      )}
     </article>
   );
 }

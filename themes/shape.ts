@@ -146,7 +146,7 @@ const SIDE = "color-mix(in oklab, var(--raise) 72%, #2a1d10)";
 const umber = (y: number, blur: number, a: number) => `0 ${y}px ${blur}px rgb(38 27 15 / ${a})`;
 const violet = (y: number, blur: number, a: number) => `0 ${y}px ${blur}px rgb(30 20 60 / ${a})`;
 export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
-  /** Soft, rounded and warm, as the lobby of Paradise Plaza. */
+  /** Soft, rounded and warm, as a lobby. */
   lobby: {
     radius: "12px",
     "r-control": "12px",
@@ -399,8 +399,8 @@ export const SHAPE: Record<StyleId, Partial<Shape> & { radius: string }> = {
     "box-shift": "10px",
     slide: "12px",
   },
-  /** Matched to Paradise Space (Bara): warm tinted neutrals, crisp 6px controls, calm dense workspaces. */
-  space: {
+  /** Warm tinted neutrals, crisp 6px controls, calm dense workspaces. */
+  linen: {
     radius: "6px",
     "r-control": "6px",
     "r-field": "6px",
@@ -582,7 +582,7 @@ export const STYLE_DENSITY: Record<StyleId, DensityId> = {
   outline: "regular",
   pop: "regular",
   console: "regular",
-  space: "compact",
+  linen: "compact",
   foundry: "regular",
   brand: "regular",
 };
@@ -599,7 +599,7 @@ export const STYLES: Record<StyleId, { name: string; about: string }> = {
     about:
       "A matte control desk: keys that stand up and go down, fields that are sunk in, everything else flat.",
   },
-  space: {
+  linen: {
     name: "Linen",
     about: "Warm tinted neutrals, crisp 6px controls and tight rows.",
   },

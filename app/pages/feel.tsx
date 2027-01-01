@@ -2,7 +2,6 @@ import { IconDownload, IconHeartFilled, IconPlus, IconSend, IconTruck } from "@t
 import { cn } from "cn";
 import * as React from "react";
 import { housing, plate, slot } from "@/registry/paradise/lib/paint";
-import { sit } from "@/registry/paradise/lib/pipo-poses";
 import { Badge } from "@/registry/paradise/ui/badge";
 import { BallValve } from "@/registry/paradise/ui/ball-valve";
 import { BoltRing } from "@/registry/paradise/ui/bolt-ring";
@@ -12,15 +11,14 @@ import { CodeLock } from "@/registry/paradise/ui/code-lock";
 import { DownloadMorphButton } from "@/registry/paradise/ui/download-morph-button";
 import { DrawerStack } from "@/registry/paradise/ui/drawer-stack";
 import { DrumPicker } from "@/registry/paradise/ui/drum-picker";
+import { Drawing, Empty } from "@/registry/paradise/ui/empty";
 import { GuardButton } from "@/registry/paradise/ui/guard-button";
 import { HoldButton } from "@/registry/paradise/ui/hold-button";
 import { KeyBank } from "@/registry/paradise/ui/key-bank";
 import { MagneticPill } from "@/registry/paradise/ui/magnetic-pill";
-import { MascotEmpty } from "@/registry/paradise/ui/mascot-empty";
 import { PaperTray } from "@/registry/paradise/ui/paper-tray";
 import { PipeFrame } from "@/registry/paradise/ui/pipe-frame";
 import { PipeProgress } from "@/registry/paradise/ui/pipe-progress";
-import { Pipo } from "@/registry/paradise/ui/pipo";
 import { PressCheckbox } from "@/registry/paradise/ui/press-checkbox";
 import { PressureGauge } from "@/registry/paradise/ui/pressure-gauge";
 import { PullCord } from "@/registry/paradise/ui/pull-cord";
@@ -649,7 +647,7 @@ export default function Feel() {
           <PipeFrame
             title="Pump house, line 2"
             tone="yellow"
-            perch={<Pipo pose={sit} className="h-36 max-sm:h-24" />}
+            perch={<Drawing of="wheel" className="h-24 max-sm:h-20" />}
           >
             <div className="flex flex-col gap-6">
               <PipeProgress
@@ -754,44 +752,43 @@ export default function Feel() {
           </div>
         </Part>
 
-        <Part name="Empty states" to="mascot-empty">
+        <Part name="Empty states" to="empty">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <MascotEmpty
-              mascot="pipo"
-              pose="think"
-              showBadge
+            <Empty
+              className="rounded-(--r-card) border border-border bg-card"
+              picture={<Drawing of="rack" />}
               title="No matching orders"
-              description="Try clearing a filter or checking another warehouse bay."
               action={
                 <PushButton size="sm" tone="red">
                   Reset filters
                 </PushButton>
               }
-            />
-            <MascotEmpty
-              mascot="flo"
-              pose="coffee"
-              showBadge
+            >
+              Try clearing a filter or checking another warehouse bay.
+            </Empty>
+            <Empty
+              className="rounded-(--r-card) border border-border bg-card"
+              picture={<Drawing of="packed" />}
               title="All caught up"
-              description="Every quotation from today has already been reviewed and sent."
               action={
                 <PushButton size="sm" tone="navy">
                   New quotation
                 </PushButton>
               }
-            />
-            <MascotEmpty
-              mascot="flavo"
-              pose="wave"
-              showBadge
+            >
+              Every quotation from today has already been reviewed and sent.
+            </Empty>
+            <Empty
+              className="rounded-(--r-card) border border-border bg-card"
               title="Ready for dispatch"
-              description="Pick a lot from the yard racks to open a loading sheet."
               action={
                 <PushButton size="sm" tone="teal">
                   Open yard list
                 </PushButton>
               }
-            />
+            >
+              Pick a lot from the yard racks to open a loading sheet.
+            </Empty>
           </div>
         </Part>
       </Group>

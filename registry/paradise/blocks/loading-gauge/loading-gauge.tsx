@@ -12,7 +12,7 @@ const CSS = `
 .pd-loading-in{animation:pd-loading-in .25s ease-out .15s backwards}
 @keyframes pd-loading-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.pd-loading-in{animation-duration:1ms}}
-.pd-loading-gauge .pd-in{position:absolute;inset:0;overflow:hidden;font:400 16px/1.5 var(--font-sans,ui-sans-serif,system-ui,sans-serif);--l-value:calc(var(--p-value,0)/100);--l-rail:color-mix(in oklab,var(--p-foreground) 13%,var(--p-background));--l-rail-soft:color-mix(in oklab,var(--p-foreground) 7%,var(--p-background));--l-red:var(--p-primary);--l-yellow:var(--chart-4,#f5c400);--l-yellow-low:color-mix(in oklab,var(--chart-4,#f5c400) 82%,black);--l-ink:var(--p-foreground);--l-soft:var(--p-muted-foreground)}
+.pd-loading-gauge .pd-in{position:absolute;inset:0;overflow:hidden;font:400 16px/1.5 var(--font-sans,ui-sans-serif,system-ui,sans-serif);--l-value:calc(var(--p-value,0)/100);--l-rail:color-mix(in oklab,var(--p-foreground) 13%,var(--p-background));--l-rail-soft:color-mix(in oklab,var(--p-foreground) 7%,var(--p-background));--l-red:var(--p-primary);--l-yellow:var(--pd-yellow,#f5c400);--l-yellow-low:color-mix(in oklab,var(--pd-yellow,#f5c400) 82%,black);--l-ink:var(--p-foreground);--l-soft:var(--p-muted-foreground)}
 .pd-loading-gauge[data-done]{transition-delay:.32s,.6s}
 .pd-loading-gauge .pd-in,.pd-loading-gauge .pd-in *{box-sizing:border-box;margin:0}
 .pd-loading-gauge .pd-in{container-type:size;transition:opacity .22s ease-out .38s,visibility 0s .6s}

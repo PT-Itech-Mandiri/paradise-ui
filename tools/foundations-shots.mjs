@@ -42,7 +42,8 @@ const pages = async (path) => {
       await p.context().close();
     }
 };
-for (const path of ["colours", "type", "loading"]) if (want(path)) jobs.push(() => pages(path));
+for (const path of ["system", "colours", "type", "sizes", "motion", "loading"])
+  if (want(path)) jobs.push(() => pages(path));
 if (want("frames"))
   jobs.push(async () => {
     const p = await go("loading", {}, { width: 1440, height: 900 }, { motion: true, scale: 2 });
@@ -72,6 +73,39 @@ if (want("frames"))
     }
     await p.context().close();
   });
+if (want("screens")) {
+  // Every loading screen as it stands over the app, half way: on a computer in light, on a phone in dark.
+  const { LOADING_NAMES } = await import("../loading/names.ts");
+  for (const { id, value } of LOADING_NAMES)
+    for (const [mode, width, height] of /** @type {const} */ ([
+      ["light", 1280, 800],
+      ["dark", 390, 844],
+    ]))
+      jobs.push(async () => {
+        const path = `starts/${id}${value ? "-steps" : ""}/hold`;
+        const p = await go(path, { mode }, { width, height }, { motion: true, wait: 900 });
+        await p.waitForSelector(`#pd-loading${value ? "[data-value='46']" : ""}`);
+        await p.waitForTimeout(900);
+        const wide = await p.evaluate(() => {
+          const box = document.getElementById("pd-loading");
+          return [...box.querySelectorAll("p,span,b,.pd-logo")].filter((e) => {
+            const r = e.getBoundingClientRect();
+            return (
+              r.width > 1 &&
+              !e.closest("svg,.pd-wet") &&
+              getComputedStyle(e).visibility !== "hidden" &&
+              (r.right > innerWidth + 1 || r.left < -1)
+            );
+          }).length;
+        });
+        console.log(wide ? "FAIL" : "ok  ", "screen", id, mode, width, wide);
+        await p.screenshot({
+          path: `${OUT}/screen-${id}-${mode}-${width}.png`,
+          animations: "allow",
+        });
+        await p.context().close();
+      });
+}
 if (want("html"))
   jobs.push(async () => {
     for (const id of ["loading-bar", "loading-app"])
@@ -102,7 +136,7 @@ if (want("html"))
         }
   });
 if (want("keys"))
-  for (const path of ["colours", "type", "loading"])
+  for (const path of ["system", "colours", "type", "sizes", "motion", "loading"])
     jobs.push(async () => {
       // Every stop of the Tab key: seen, inside the window, with a line round it. The rest is in audit.mjs.
       const p = await go(path, {}, { width: 1280, height: 900 }, { wait: 700 });
@@ -119,10 +153,12 @@ if (want("keys"))
           const e = document.activeElement;
           if (!e || !e.closest("main")) return null;
           const near = e.closest("label") ?? e;
-          const lined = [e, e.parentElement, near, near.parentElement].some((x) => {
-            const s = x && getComputedStyle(x);
-            return s && s.outlineStyle !== "none" && s.outlineWidth !== "0px";
-          });
+          const lined = [e, e.parentElement, near, near.parentElement, e.nextElementSibling].some(
+            (x) => {
+              const s = x && getComputedStyle(x);
+              return s && s.outlineStyle !== "none" && s.outlineWidth !== "0px";
+            },
+          );
           const r = near.getBoundingClientRect();
           return {
             name: `${e.tagName} ${e.getAttribute("aria-label") ?? e.textContent?.slice(0, 24)}`,
