@@ -1,4 +1,4 @@
-// audit.mjs [axe] [keys] [shift] [narrow] [style,style]: the built site against axe in both modes and all styles, the
+// audit.mjs [axe] [keys] [shift] [narrow] [style,style] [#page,page]: the built site against axe in both modes and all styles, the
 // keyboard, jumps of the page when something opens, and a phone 360 pixels wide
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -9,6 +9,11 @@ const styles = (
   args.find((a) => /lobby|steel|outline|pop|console|space|foundry|brand/.test(a)) ??
   "lobby,steel,outline,pop,console"
 ).split(",");
+/** For axe: `#sizes,motion` looks at those pages and no others. */
+const only = args
+  .find((a) => a.startsWith("#"))
+  ?.slice(1)
+  .split(",");
 const want = (a) =>
   args.includes(a) || !args.some((x) => ["axe", "keys", "shift", "narrow"].includes(x));
 const axe = readFileSync(
@@ -42,7 +47,7 @@ if (want("axe"))
         "motion",
         "system",
         "starts/loading-bar-steps/hold",
-      ]) {
+      ].filter((path) => !only || only.includes(path))) {
         const p = await go(path, { style, mode }, { width: 1440, height: 900 }, { wait: 900 });
         await p.evaluate(axe);
         const r = await p.evaluate(() => axe.run(document, { resultTypes: ["violations"] }));

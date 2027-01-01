@@ -101,7 +101,7 @@ export function LookBar() {
       </RadioGroup>
       <SelectField
         size="sm"
-        className="w-30 max-lg:hidden"
+        className="w-38 max-lg:hidden"
         aria-label="Density"
         value={look.density ?? "own"}
         onValueChange={(d) => setLook({ density: d === "own" || !d ? null : d })}
