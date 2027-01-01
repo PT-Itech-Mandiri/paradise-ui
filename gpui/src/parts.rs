@@ -205,6 +205,22 @@ pub use lightbox::{Lightbox, LightboxState, Media};
 // (kept apart)
 
 // ---- shows: its modules and what they give away, in this block only ----
+mod stamp_pad;
+mod tear_ticket;
+pub use stamp_pad::{StampOption, StampPad};
+pub use tear_ticket::TearTicket;
+mod drawer_stack;
+mod swipe_deck;
+pub use drawer_stack::{DrawerStack, DrawerTray};
+pub use swipe_deck::{DeckSide, SwipeDeck};
+mod card_fan;
+mod card_stack;
+mod show_kit;
+mod tactile_card;
+pub use card_fan::CardFan;
+pub use card_stack::CardStack;
+pub use show_kit::{CardFace, Paint, ShowCard};
+pub use tactile_card::TactileCard;
 // end of shows
 // (kept apart)
 // (kept apart)
