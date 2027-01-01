@@ -19,9 +19,13 @@ import {
   BarChartView,
   DonutChart,
   LineChartView,
+  RankBars,
   Sparkline,
 } from "@/registry/paradise/ui/chart";
+import { Bento, type BentoItem } from "@/registry/paradise/ui/bento";
 import { type DateRange, DateRangePicker } from "@/registry/paradise/ui/date-picker";
+import { EditableTable } from "@/registry/paradise/ui/editable-table";
+import { Kanban } from "@/registry/paradise/ui/kanban";
 import { Link } from "@/registry/paradise/ui/link";
 import { Meter } from "@/registry/paradise/ui/meter";
 import { Progress } from "@/registry/paradise/ui/progress";
@@ -40,6 +44,7 @@ import { Timeline, TimelineItem } from "@/registry/paradise/ui/timeline";
 import { toast } from "@/registry/paradise/ui/toast";
 import { PageHeader } from "@/registry/paradise/ui/top-bar";
 import { DUE, GROUPS, MONTHS, RACKS, type State, TONS, WEEKS } from "./data";
+import { BOARD, COUNTS, COUNT_COLUMNS, TILES } from "./work";
 
 const STATE: Record<State, BadgeVariant> = {
   Late: "destructive",
@@ -56,6 +61,9 @@ export function Dashboard() {
     to: new Date(2026, 11, 31),
   });
   const [warned, setWarned] = React.useState(true);
+  const [tiles, setTiles] = React.useState<BentoItem[]>(TILES);
+  const [board, setBoard] = React.useState(BOARD);
+  const [counts, setCounts] = React.useState(COUNTS);
   const [counting, setCounting] = React.useState(false);
   const count = () => {
     setCounting(true);
@@ -316,6 +324,48 @@ export function Dashboard() {
           </CardBody>
         </Card>
       </div>
+      <Bento label="Goods and counts" items={tiles} onItemsChange={setTiles}>
+        {(t) =>
+          t.id === "goods" ? (
+            <>
+              <h2 className="mb-3 font-heading font-(weight:--w-title)">Tons by goods</h2>
+              <RankBars label="Tons by goods in December" items={GROUPS} format={tons} />
+            </>
+          ) : (
+            <>
+              <h2 className="mb-3 font-heading font-(weight:--w-title)">Counts to check</h2>
+              <EditableTable
+                label="Counts to check"
+                rows={counts}
+                onRowsChange={setCounts}
+                columns={COUNT_COLUMNS}
+                rowId={(c) => c.id}
+                rowName={(c) => c.item}
+              />
+            </>
+          )
+        }
+      </Bento>
+      <Card>
+        <CardHeader>
+          <CardTitle>Work of this week</CardTitle>
+        </CardHeader>
+        <CardBody>
+          <Kanban
+            label="Orders of this week"
+            columns={board}
+            onColumnsChange={setBoard}
+            cardName={(c) => c.id}
+          >
+            {(c) => (
+              <>
+                <p className="font-semibold">{c.id}</p>
+                <p className="text-(length:--fs-small) text-muted-foreground">{c.customer}</p>
+              </>
+            )}
+          </Kanban>
+        </CardBody>
+      </Card>
     </AppShell>
   );
 }

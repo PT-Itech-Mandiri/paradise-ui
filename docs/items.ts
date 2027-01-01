@@ -131,6 +131,26 @@ export const ITEMS: Record<string, ItemDoc> = {
     "Bricolage Grotesque",
     "Headings with character, good with Pop. SIL Open Font License.",
   ),
+  dnd: item(
+    "code",
+    "Drag and drop",
+    "Rearranging by mouse, finger and keys, with what happens read out. The sortable list, the board, the tiles and the editable table stand on it. No other library.",
+    [
+      [
+        "useSort",
+        "({ lanes, onMove, name }) => sort",
+        "",
+        "Props for the box, lists, things and grips",
+      ],
+      [
+        "moveIn",
+        "(lanes, id, place) => lanes",
+        "",
+        "One thing to another place; nothing lost or doubled",
+      ],
+      ["Grip", "", "", "The handle that a finger drags and the keys pick up"],
+    ],
+  ),
   motion: item(
     "code",
     "Motion",
@@ -576,11 +596,60 @@ export const ITEMS: Record<string, ItemDoc> = {
     ["change", "number", "", "Percent"],
     ["good", "boolean", "true", "Whether that change is a good one"],
   ]),
+  bento: item(
+    "layout",
+    "Bento grid",
+    "Tiles of different sizes that follow the room they get, and can be rearranged.",
+    [
+      ["items", "{ id, name, cols?, rows? }[]", "", "cols 1, 2 or 4; rows 1 or 2"],
+      ["onItemsChange", "(items, move) => void", "", "With it the tiles can be moved"],
+    ],
+  ),
+  "sortable-list": item(
+    "data",
+    "Sortable list",
+    "Lines put in order by dragging, or with space and the arrows.",
+    [
+      ["items, onItemsChange", "Item[]", "", "The lines, and the lines in their new order"],
+      ["itemId, itemName", "(item) => string", "", "Which one it is, and what is read out"],
+      ["size", "number", "", "Numbered pages of this many lines"],
+      ["disabled", "boolean", "false", ""],
+    ],
+  ),
+  kanban: item(
+    "data",
+    "Kanban board",
+    "Cards in columns, moved within and between them by mouse, finger or keys.",
+    [
+      [
+        "columns, onColumnsChange",
+        "KanbanColumn[]",
+        "",
+        "id, title, limit and cards of each column",
+      ],
+      ["cardName", "(card) => string", "", "What is read out"],
+      ["empty", "ReactNode", "No cards", "In a column without cards"],
+      ["disabled", "boolean", "false", ""],
+    ],
+  ),
+  "editable-table": item(
+    "data",
+    "Editable table",
+    "Cells changed where they stand, rows put in order, rows in groups. The head and the first column stay while it scrolls.",
+    [
+      ["rows, onRowsChange", "Row[]", "", "Every change comes back as new rows"],
+      ["columns", "EditColumn[]", "", "value, and set for a cell that can be edited"],
+      ["groups, groupOf, setGroup", "", "", "Rows in groups; with setGroup they move between them"],
+      ["reorder", "boolean", "true", "Grips on the rows"],
+      ["size", "number", "", "Numbered pages of this many rows"],
+    ],
+  ),
   chart: item(
     "data",
     "Chart",
-    "Bar, line, area and donut in the colours of the theme, each with its numbers for a screen reader.",
+    "Bar, line, area, donut and ranking bars in the colours of the theme, each with its numbers for a screen reader.",
     [
+      ["items, top", "", "", "RankBars: names and numbers by size, the rest added up past top"],
       ["data, x", "", "", "Rows, and which key names them"],
       ["series", "{ key, label, color? }[]", "", ""],
       ["format", "(n) => string", "1,234", ""],

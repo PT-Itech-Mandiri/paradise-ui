@@ -372,6 +372,65 @@ export function DonutChart({
     </figure>
   );
 }
+/**
+ * Things in order of size, with their names and numbers written out, so no axis is needed. One colour, since length says it
+ * all. With `top` the smaller ones are added up into one line at the end.
+ */
+export function RankBars({
+  label,
+  items,
+  top,
+  rest = "Other",
+  format = plain,
+  className,
+}: {
+  label: string;
+  items: readonly { label: string; value: number }[];
+  top?: number;
+  rest?: string;
+  format?: (n: number) => string;
+  className?: string;
+}) {
+  const lines = rank(items, top, rest);
+  const most = Math.max(...lines.map((l) => l.value), 0) || 1;
+  return (
+    <ol
+      data-slot="chart"
+      data-kind="rank"
+      aria-label={label}
+      className={cn("m-0 flex min-w-0 list-none flex-col gap-2.5 p-0", className)}
+    >
+      {lines.map((l) => (
+        <li key={l.label} className="flex min-w-0 flex-col gap-1 text-(length:--fs-control)">
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate">{l.label}</span>
+            <span className="font-semibold tabular-nums">{format(l.value)}</span>
+          </span>
+          <span aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
+            <span
+              style={{
+                width: `${(Math.max(0, l.value) / most) * 100}%`,
+                background: l.other ? "var(--muted-foreground)" : "var(--chart-1)",
+              }}
+              className="block h-full rounded-r-full transition-[width] duration-(--m-glide) ease-(--ease-glide)"
+            />
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+/** The largest first. Past `top` the others are one line, which stays at the end however large it is. */
+export function rank(
+  items: readonly { label: string; value: number }[],
+  top?: number,
+  rest = "Other",
+): { label: string; value: number; other?: boolean }[] {
+  const sorted = [...items].sort((a, b) => b.value - a.value);
+  if (top === undefined || sorted.length <= top + 1) return sorted;
+  const value = sorted.slice(top).reduce((n, i) => n + i.value, 0);
+  return [...sorted.slice(0, top), { label: rest, value, other: true }];
+}
 /** A small line without axes, beside a number. */
 export function Sparkline({
   values,

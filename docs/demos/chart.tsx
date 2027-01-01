@@ -3,6 +3,7 @@ import {
   BarChartView,
   DonutChart,
   LineChartView,
+  RankBars,
 } from "@/registry/paradise/ui/chart";
 
 const WEEK = [
@@ -48,6 +49,19 @@ export default function Demo() {
           { label: "Pipe", value: 548 },
           { label: "Fittings", value: 301 },
           { label: "Valves", value: 171 },
+        ]}
+      />
+      <RankBars
+        label="Tons by customer"
+        className="sm:col-span-2"
+        top={4}
+        items={[
+          { label: "Acme Refinery", value: 312 },
+          { label: "Contoso Water", value: 248 },
+          { label: "Fabrikam Power", value: 190 },
+          { label: "Litware Chemical", value: 121 },
+          { label: "Proseware Mills", value: 64 },
+          { label: "Tailspin Foods", value: 41 },
         ]}
       />
     </div>

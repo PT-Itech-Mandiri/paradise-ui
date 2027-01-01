@@ -45,6 +45,7 @@ import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
 import { SelectField } from "@/registry/paradise/ui/select";
 import { Separator } from "@/registry/paradise/ui/separator";
 import { Slider } from "@/registry/paradise/ui/slider";
+import { SortableList } from "@/registry/paradise/ui/sortable-list";
 import { Switch } from "@/registry/paradise/ui/switch";
 import { Tab, TabPanel, TabPanels, Tabs, TabsList } from "@/registry/paradise/ui/tabs";
 import { TimeField } from "@/registry/paradise/ui/time-field";
@@ -110,6 +111,12 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
   const [place, setPlace] = React.useState<TreeNode | null>(PLACES[0]?.children?.[1] ?? null);
   const [hours, setHours] = React.useState<readonly number[]>([8, 17]);
   const [asking, setAsking] = React.useState(false);
+  const [parts, setParts] = React.useState([
+    { id: "numbers", title: "Numbers of the day" },
+    { id: "due", title: "Orders that are due" },
+    { id: "today", title: "What happened today" },
+    { id: "rack", title: "Room in the warehouse" },
+  ]);
   return (
     <AppShell
       page="settings"
@@ -298,6 +305,18 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
                       The page I left
                     </RadioCard>
                   </RadioGroup>
+                </FieldSet>
+                <FieldSet>
+                  <FieldLegend>Order of the home page</FieldLegend>
+                  <SortableList
+                    label="Order of the home page"
+                    items={parts}
+                    itemId={(p) => p.id}
+                    itemName={(p) => p.title}
+                    onItemsChange={setParts}
+                  >
+                    {(p) => p.title}
+                  </SortableList>
                 </FieldSet>
               </CardBody>
             </Card>
