@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="en" data-style="lobby" data-accent="red">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings</title>
+    <link rel="stylesheet" href="../paradise/paradise.css" />
+    <script src="../paradise/paradise.js"></script>
+    <link rel="stylesheet" href="../paradise/paradise-play.css" />
+    <script src="../paradise/paradise-play.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <script src="settings.js" defer></script>
+  </head>
+  <body>
+    <div class="pd-shell">
+      <nav class="pd-sidebar" id="side" popover aria-label="Main">
+        <div class="pd-sidebar-header">
+          <svg
+            class="sc-logo"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="7" r="4" />
+            <circle cx="7" cy="16.5" r="4" />
+            <circle cx="17" cy="16.5" r="4" /></svg
+          ><b class="sc-name">Example Pipe Co.</b>
+        </div>
+        <div class="pd-sidebar-group">
+          <a class="pd-sidebar-item" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span><span>Home</span></a
+          ><a class="pd-sidebar-item" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span>Orders</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >12<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span>Products</span></a
+          ><a class="pd-sidebar-item" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span>Quotations</span></a
+          ><a class="pd-sidebar-item" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span><span>Inbox</span
+            ><span class="pd-badge sc-count" data-variant="destructive"
+              >3<span class="pd-sr-only"> open</span></span
+            ></a
+          ><a class="pd-sidebar-item" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span>Library</span></a
+          ><a class="pd-sidebar-item" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span>Workspace</span></a
+          >
+        </div>
+        <div class="pd-sidebar-footer">
+          <a class="pd-sidebar-item" href="settings.html" aria-current="page"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span>Settings</span></a
+          >
+        </div>
+      </nav>
+      <div class="pd-shell-page">
+        <header class="pd-top-bar">
+          <button
+            class="pd-button"
+            type="button"
+            data-variant="ghost"
+            data-size="icon"
+            data-pd-sidebar
+            popovertarget="side"
+            aria-label="Menu"
+          >
+            <span class="pd-icon" aria-hidden="true"></span>
+          </button>
+          <nav class="pd-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li data-short><a class="pd-link" href="dashboard.html" data-quiet>Home</a></li>
+              <li data-short><span aria-current="page">Settings</span></li>
+            </ol>
+          </nav>
+          <span class="pd-space"></span
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find"
+            data-variant="outline"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span>Search<span
+              class="pd-kbd-group"
+              ><kbd class="pd-kbd">Ctrl</kbd><kbd class="pd-kbd">K</kbd></span
+            ></button
+          ><button
+            commandfor="palette"
+            command="show-modal"
+            class="pd-button sc-find-small"
+            aria-label="Search"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span data-icon="search" aria-hidden="true" class="pd-icon"></span></button
+          ><button
+            class="pd-button sc-news"
+            data-size="icon"
+            aria-label="News, 3 unread"
+            popovertarget="news"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            data-variant="ghost"
+            type="button"
+          >
+            <span data-icon="bell" aria-hidden="true" class="pd-icon"></span
+            ><span class="sc-dot" aria-hidden="true"></span>
+          </button>
+          <div
+            class="pd-popover"
+            id="news"
+            popover
+            role="dialog"
+            tabindex="-1"
+            aria-labelledby="news-title"
+          >
+            <h3 class="pd-popover-title" id="news-title">News</h3>
+            <ol class="pd-timeline">
+              <li class="pd-timeline-item" data-tone="success">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">SO-1042 left the warehouse</p>
+                  <p class="pd-timeline-time">8 minutes ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="primary">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Acme Refinery asked for a new price</p>
+                  <p class="pd-timeline-time">1 hour ago</p>
+                </div>
+              </li>
+              <li class="pd-timeline-item" data-tone="warning">
+                <span class="pd-timeline-mark"></span>
+                <div class="pd-timeline-content">
+                  <p class="pd-timeline-title">Gasket 6 inch is below its least stock</p>
+                  <p class="pd-timeline-time">Yesterday, 16:20</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <button
+            class="pd-button pd-user-menu"
+            id="account-button"
+            popovertarget="account"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Account of Mira Gasket"
+            data-variant="ghost"
+            data-size="icon"
+            type="button"
+          >
+            <span class="pd-avatar" role="img" aria-label="Mira Gasket" data-tone="1" data-size="sm"
+              ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+            >
+          </button>
+          <div
+            class="pd-menu pd-user-popup"
+            id="account"
+            popover
+            role="menu"
+            tabindex="-1"
+            aria-labelledby="account-button"
+          >
+            <div role="group" aria-labelledby="account-who">
+              <div class="pd-menu-label pd-user" id="account-who">
+                <span class="pd-user-name">Mira Gasket</span
+                ><span class="pd-user-email">mira@example.com</span>
+              </div>
+            </div>
+            <hr class="pd-menu-line" role="separator" />
+            <a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="user" aria-hidden="true" class="pd-icon"></span>Profile</a
+            ><a href="settings.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span>Settings</a
+            >
+            <hr class="pd-menu-line" role="separator" />
+            <a href="sign-in.html" class="pd-menu-item" role="menuitem" tabindex="-1"
+              ><span data-icon="logout" aria-hidden="true" class="pd-icon"></span>Sign out</a
+            >
+          </div>
+        </header>
+        <main class="sc-main">
+          <div class="pd-page-header">
+            <div><h1 class="pd-page-title">Settings</h1></div>
+          </div>
+          <div data-c="tabs" class="pd-tabs">
+            <div class="pd-tabs-bar">
+              <div class="pd-tabs-list" role="tablist" aria-label="Settings">
+                <button
+                  class="pd-tab"
+                  type="button"
+                  role="tab"
+                  id="st-me-tab"
+                  aria-controls="st-me"
+                  aria-selected="true"
+                  tabindex="0"
+                >
+                  <span data-icon="user" aria-hidden="true" class="pd-icon"></span>Profile</button
+                ><button
+                  class="pd-tab"
+                  type="button"
+                  role="tab"
+                  id="st-news-tab"
+                  aria-controls="st-news"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <span data-icon="bell" aria-hidden="true" class="pd-icon"></span>Notices</button
+                ><button
+                  class="pd-tab"
+                  type="button"
+                  role="tab"
+                  id="st-look-tab"
+                  aria-controls="st-look"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <span data-icon="palette" aria-hidden="true" class="pd-icon"></span>Look</button
+                ><button
+                  class="pd-tab"
+                  type="button"
+                  role="tab"
+                  id="st-places-tab"
+                  aria-controls="st-places"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <span data-icon="building-warehouse" aria-hidden="true" class="pd-icon"></span
+                  >Places</button
+                ><button
+                  class="pd-tab"
+                  type="button"
+                  role="tab"
+                  id="st-team-tab"
+                  aria-controls="st-team"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <span data-icon="users" aria-hidden="true" class="pd-icon"></span>Team
+                </button>
+              </div>
+            </div>
+            <div
+              class="pd-tab-panel"
+              role="tabpanel"
+              id="st-me"
+              aria-labelledby="st-me-tab"
+              tabindex="0"
+            >
+              <div class="st-panel">
+                <section class="pd-card">
+                  <div class="pd-card-body">
+                    <form id="st-profile" class="pd-form" method="post">
+                      <div class="st-picture">
+                        <span
+                          class="pd-avatar"
+                          role="img"
+                          aria-label="Mira Gasket"
+                          data-tone="1"
+                          data-size="xl"
+                          ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+                        >
+                        <div class="st-picture-words">
+                          <button
+                            class="pd-button"
+                            data-variant="outline"
+                            data-size="sm"
+                            type="button"
+                          >
+                            <span data-icon="photo" aria-hidden="true" class="pd-icon"></span>Change
+                            picture
+                          </button>
+                          <p class="sc-muted st-small">PNG or JPEG, up to 2 MB</p>
+                        </div>
+                      </div>
+                      <div class="st-fields">
+                        <div class="pd-field">
+                          <label class="pd-label" for="name">Name</label
+                          ><input
+                            required
+                            autocomplete="name"
+                            class="pd-input"
+                            id="name"
+                            name="name"
+                            type="text"
+                            value="Mira Gasket"
+                          />
+                          <p class="pd-error" id="name-error">Your colleagues need a name</p>
+                        </div>
+                        <div class="pd-field">
+                          <label class="pd-label" for="mail">Mail</label
+                          ><input
+                            readonly
+                            class="pd-input"
+                            id="mail"
+                            name="mail"
+                            aria-describedby="mail-help"
+                            type="email"
+                            value="mira@example.com"
+                          />
+                          <p class="pd-help" id="mail-help">Only an owner can change it</p>
+                          <p class="pd-error" id="mail-error"></p>
+                        </div>
+                        <div class="pd-field">
+                          <label class="pd-label" for="phone"
+                            >Phone <span class="pd-optional">(optional)</span></label
+                          >
+                          <div class="pd-input-group">
+                            <span class="pd-input-group-addon">+00</span
+                            ><input
+                              autocomplete="tel-national"
+                              placeholder="555 0100"
+                              class="pd-input"
+                              id="phone"
+                              name="phone"
+                              type="tel"
+                            />
+                          </div>
+                          <p class="pd-error" id="phone-error"></p>
+                        </div>
+                        <div class="pd-field">
+                          <label class="pd-label" for="language">Language</label
+                          ><select class="pd-select" id="language" name="language">
+                            <option value="en" selected>English</option>
+                            <option value="id">Bahasa Indonesia</option>
+                          </select>
+                          <p class="pd-error" id="language-error"></p>
+                        </div>
+                      </div>
+                      <div class="st-end-row">
+                        <button type="submit" class="pd-button">Save profile</button>
+                      </div>
+                    </form>
+                  </div>
+                </section>
+                <section class="pd-card">
+                  <header class="pd-card-header">
+                    <h2 class="pd-card-title">Leave the company</h2>
+                    <p class="pd-card-text">Your orders stay with the team.</p>
+                    <div class="pd-card-action">
+                      <button
+                        commandfor="st-leave"
+                        command="show-modal"
+                        class="pd-button"
+                        data-variant="destructive"
+                        type="button"
+                      >
+                        Leave
+                      </button>
+                    </div>
+                  </header>
+                </section>
+              </div>
+            </div>
+            <div
+              class="pd-tab-panel"
+              role="tabpanel"
+              id="st-news"
+              aria-labelledby="st-news-tab"
+              tabindex="0"
+              hidden
+            >
+              <div class="st-panel st-news">
+                <section class="pd-card">
+                  <header class="pd-card-header">
+                    <h2 class="pd-card-title">Tell me when</h2>
+                    <div class="pd-card-action">
+                      <div class="pd-item">
+                        <input
+                          data-all="notice[]"
+                          class="pd-checkbox"
+                          id="all"
+                          type="checkbox"
+                          value="1"
+                        /><label class="pd-label" for="all">All of them</label>
+                      </div>
+                    </div>
+                  </header>
+                  <div class="pd-card-body">
+                    <div class="pd-items" role="group" aria-label="Tell me when">
+                      <div class="pd-item">
+                        <input
+                          class="pd-checkbox"
+                          id="notice-late"
+                          name="notice[]"
+                          aria-describedby="notice-late-help"
+                          type="checkbox"
+                          value="late"
+                          checked
+                        /><label class="pd-label" for="notice-late">An order is late</label>
+                        <p class="pd-help" id="notice-late-help">At once</p>
+                      </div>
+                      <div class="pd-item">
+                        <input
+                          class="pd-checkbox"
+                          id="notice-asked"
+                          name="notice[]"
+                          aria-describedby="notice-asked-help"
+                          type="checkbox"
+                          value="asked"
+                          checked
+                        /><label class="pd-label" for="notice-asked"
+                          >A customer asks for a price</label
+                        >
+                        <p class="pd-help" id="notice-asked-help">At once</p>
+                      </div>
+                      <div class="pd-item">
+                        <input
+                          class="pd-checkbox"
+                          id="notice-stock"
+                          name="notice[]"
+                          aria-describedby="notice-stock-help"
+                          type="checkbox"
+                          value="stock"
+                        /><label class="pd-label" for="notice-stock"
+                          >Something is below its least stock</label
+                        >
+                        <p class="pd-help" id="notice-stock-help">Once a day</p>
+                      </div>
+                      <div class="pd-item">
+                        <input
+                          class="pd-checkbox"
+                          id="notice-week"
+                          name="notice[]"
+                          aria-describedby="notice-week-help"
+                          type="checkbox"
+                          value="week"
+                          checked
+                        /><label class="pd-label" for="notice-week">Numbers of the week</label>
+                        <p class="pd-help" id="notice-week-help">Monday at 8:00</p>
+                      </div>
+                    </div>
+                    <div class="pd-separator-label">
+                      <hr class="pd-separator" />
+                      <span>How</span><span class="pd-separator" aria-hidden="true"></span>
+                    </div>
+                    <fieldset class="pd-field st-how">
+                      <legend class="pd-sr-only">How</legend>
+                      <div class="pd-items">
+                        <div class="pd-item">
+                          <input
+                            class="pd-switch"
+                            id="mail"
+                            name="mail"
+                            type="checkbox"
+                            role="switch"
+                            value="1"
+                            checked
+                          /><label class="pd-label" for="mail">Mail</label>
+                        </div>
+                        <div class="pd-item">
+                          <input
+                            class="pd-switch"
+                            id="computer"
+                            name="computer"
+                            type="checkbox"
+                            role="switch"
+                            value="1"
+                            checked
+                          /><label class="pd-label" for="computer">On this computer</label>
+                        </div>
+                        <div class="pd-item">
+                          <input
+                            class="pd-switch"
+                            id="phone"
+                            name="phone"
+                            type="checkbox"
+                            role="switch"
+                            value="1"
+                          /><label class="pd-label" for="phone">On my phone</label>
+                        </div>
+                      </div>
+                    </fieldset>
+                    <div
+                      style="--pd-lo: 0.3333; --pd-hi: 0.7083"
+                      class="pd-slider"
+                      role="group"
+                      aria-labelledby="hours-label"
+                    >
+                      <label class="pd-slider-label" id="hours-label" for="hours"
+                        >Only between these hours</label
+                      ><output class="pd-slider-value" for="hours">8 – 17</output>
+                      <div class="pd-slider-control">
+                        <input
+                          class="pd-slider-input"
+                          id="hours"
+                          name="hours[]"
+                          type="range"
+                          min="0"
+                          max="24"
+                          step="1"
+                          value="8"
+                          aria-label="From"
+                        /><input
+                          class="pd-slider-input"
+                          name="hours[]"
+                          type="range"
+                          min="0"
+                          max="24"
+                          step="1"
+                          value="17"
+                          aria-label="To"
+                        />
+                      </div>
+                    </div>
+                    <div class="st-line">
+                      <label class="pd-label" for="st-at">Numbers of the day at</label>
+                      <div class="pd-input-group pd-time st-at">
+                        <span class="pd-input-group-addon"
+                          ><span data-icon="clock" aria-hidden="true" class="pd-icon"></span></span
+                        ><input class="pd-input" id="st-at" name="at" type="time" value="17:00" />
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div
+              class="pd-tab-panel"
+              role="tabpanel"
+              id="st-look"
+              aria-labelledby="st-look-tab"
+              tabindex="0"
+              hidden
+            >
+              <div class="st-panel st-look">
+                <section class="pd-card">
+                  <div class="pd-card-body">
+                    <div class="st-line">
+                      <span class="st-strong">Light or dark</span>
+                      <div class="pd-segmented" role="radiogroup" aria-label="Light or dark">
+                        <label class="pd-segment"
+                          ><input type="radio" name="mode" value="light" checked /><span
+                            data-icon="sun"
+                            aria-hidden="true"
+                            class="pd-icon"
+                          ></span
+                          ><span>Light</span></label
+                        ><label class="pd-segment"
+                          ><input type="radio" name="mode" value="dark" /><span
+                            data-icon="moon"
+                            aria-hidden="true"
+                            class="pd-icon"
+                          ></span
+                          ><span>Dark</span></label
+                        >
+                      </div>
+                    </div>
+                    <fieldset class="pd-field">
+                      <legend class="pd-legend"><span>First page</span></legend>
+                      <div class="pd-choices">
+                        <label class="pd-choice"
+                          ><span class="pd-choice-text"
+                            ><span class="pd-choice-title">Home</span>Numbers and what is due</span
+                          ><input
+                            class="pd-radio"
+                            type="radio"
+                            name="start"
+                            value="dashboard"
+                            checked /></label
+                        ><label class="pd-choice"
+                          ><span class="pd-choice-text"
+                            ><span class="pd-choice-title">Orders</span>Straight to the list</span
+                          ><input
+                            class="pd-radio"
+                            type="radio"
+                            name="start"
+                            value="orders" /></label
+                        ><label class="pd-choice"
+                          ><span class="pd-choice-text"
+                            ><span class="pd-choice-title">Where I was</span>The page I left</span
+                          ><input class="pd-radio" type="radio" name="start" value="last"
+                        /></label>
+                      </div>
+                      <p class="pd-error" id="start-error"></p>
+                    </fieldset>
+                    <fieldset class="pd-field">
+                      <legend class="pd-legend"><span>Order of the home page</span></legend>
+                      <div class="pd-sortable">
+                        <ul aria-label="Order of the home page" data-sort-lane="list">
+                          <li
+                            class="pd-sortable-item"
+                            data-sort-item="numbers"
+                            data-name="Numbers of the day"
+                          >
+                            <button
+                              class="pd-grip"
+                              type="button"
+                              aria-label="Move Numbers of the day"
+                            >
+                              <span
+                                data-icon="grip-vertical"
+                                aria-hidden="true"
+                                class="pd-icon"
+                              ></span>
+                            </button>
+                            <div class="pd-sort-body">Numbers of the day</div>
+                          </li>
+                          <li
+                            class="pd-sortable-item"
+                            data-sort-item="due"
+                            data-name="Orders that are due"
+                          >
+                            <button
+                              class="pd-grip"
+                              type="button"
+                              aria-label="Move Orders that are due"
+                            >
+                              <span
+                                data-icon="grip-vertical"
+                                aria-hidden="true"
+                                class="pd-icon"
+                              ></span>
+                            </button>
+                            <div class="pd-sort-body">Orders that are due</div>
+                          </li>
+                          <li
+                            class="pd-sortable-item"
+                            data-sort-item="today"
+                            data-name="What happened today"
+                          >
+                            <button
+                              class="pd-grip"
+                              type="button"
+                              aria-label="Move What happened today"
+                            >
+                              <span
+                                data-icon="grip-vertical"
+                                aria-hidden="true"
+                                class="pd-icon"
+                              ></span>
+                            </button>
+                            <div class="pd-sort-body">What happened today</div>
+                          </li>
+                          <li
+                            class="pd-sortable-item"
+                            data-sort-item="rack"
+                            data-name="Room in the warehouse"
+                          >
+                            <button
+                              class="pd-grip"
+                              type="button"
+                              aria-label="Move Room in the warehouse"
+                            >
+                              <span
+                                data-icon="grip-vertical"
+                                aria-hidden="true"
+                                class="pd-icon"
+                              ></span>
+                            </button>
+                            <div class="pd-sort-body">Room in the warehouse</div>
+                          </li>
+                        </ul>
+                      </div>
+                    </fieldset>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div
+              class="pd-tab-panel"
+              role="tabpanel"
+              id="st-places"
+              aria-labelledby="st-places-tab"
+              tabindex="0"
+              hidden
+            >
+              <div class="st-places">
+                <section class="pd-card">
+                  <header class="pd-card-header"><h2 class="pd-card-title">Places</h2></header>
+                  <div class="pd-scroll-area st-scroll">
+                    <div class="pd-scroll-view" tabindex="0" role="region" aria-label="Places">
+                      <ul id="st-tree" class="pd-tree" role="tree" aria-label="Places">
+                        <li
+                          role="treeitem"
+                          data-value="w1"
+                          aria-expanded="true"
+                          aria-selected="false"
+                        >
+                          <span class="pd-tree-row"
+                            ><span
+                              data-icon="chevron-right"
+                              aria-hidden="true"
+                              class="pd-icon pd-tree-arrow"
+                            ></span
+                            ><span
+                              data-icon="folder"
+                              aria-hidden="true"
+                              class="pd-icon pd-tree-folder"
+                            ></span
+                            ><span class="pd-tree-name">Warehouse 1</span
+                            ><span class="pd-tree-note">1,240 t</span></span
+                          >
+                          <ul role="group">
+                            <li role="treeitem" data-value="w1a" aria-selected="false">
+                              <span class="pd-tree-row"
+                                ><span class="pd-tree-space"></span
+                                ><span class="pd-tree-name">Rack A, pipe to 4 in</span
+                                ><span class="pd-tree-note">310 t</span></span
+                              >
+                            </li>
+                            <li role="treeitem" data-value="w1b" aria-selected="true">
+                              <span class="pd-tree-row"
+                                ><span class="pd-tree-space"></span
+                                ><span class="pd-tree-name">Rack B, pipe over 4 in</span
+                                ><span class="pd-tree-note">560 t</span></span
+                              >
+                            </li>
+                            <li role="treeitem" data-value="w1c" aria-selected="false">
+                              <span class="pd-tree-row"
+                                ><span class="pd-tree-space"></span
+                                ><span class="pd-tree-name">Rack C, fittings</span
+                                ><span class="pd-tree-note">370 t</span></span
+                              >
+                            </li>
+                          </ul>
+                        </li>
+                        <li
+                          role="treeitem"
+                          data-value="w2"
+                          aria-expanded="false"
+                          aria-selected="false"
+                        >
+                          <span class="pd-tree-row"
+                            ><span
+                              data-icon="chevron-right"
+                              aria-hidden="true"
+                              class="pd-icon pd-tree-arrow"
+                            ></span
+                            ><span
+                              data-icon="folder"
+                              aria-hidden="true"
+                              class="pd-icon pd-tree-folder"
+                            ></span
+                            ><span class="pd-tree-name">Warehouse 2</span
+                            ><span class="pd-tree-note">610 t</span></span
+                          >
+                          <ul role="group">
+                            <li role="treeitem" data-value="w2a" aria-selected="false">
+                              <span class="pd-tree-row"
+                                ><span class="pd-tree-space"></span
+                                ><span class="pd-tree-name">Valves</span
+                                ><span class="pd-tree-note">180 t</span></span
+                              >
+                            </li>
+                            <li role="treeitem" data-value="w2b" aria-selected="false">
+                              <span class="pd-tree-row"
+                                ><span class="pd-tree-space"></span
+                                ><span class="pd-tree-name">Gaskets and bolts</span
+                                ><span class="pd-tree-note">430 t</span></span
+                              >
+                            </li>
+                          </ul>
+                        </li>
+                        <li
+                          role="treeitem"
+                          data-value="yard"
+                          aria-expanded="false"
+                          aria-selected="false"
+                        >
+                          <span class="pd-tree-row"
+                            ><span
+                              data-icon="chevron-right"
+                              aria-hidden="true"
+                              class="pd-icon pd-tree-arrow"
+                            ></span
+                            ><span
+                              data-icon="folder"
+                              aria-hidden="true"
+                              class="pd-icon pd-tree-folder"
+                            ></span
+                            ><span class="pd-tree-name">Yard</span
+                            ><span class="pd-tree-note">890 t</span></span
+                          >
+                          <ul role="group">
+                            <li role="treeitem" data-value="yp" aria-selected="false">
+                              <span class="pd-tree-row"
+                                ><span class="pd-tree-space"></span
+                                ><span class="pd-tree-name">Plate</span
+                                ><span class="pd-tree-note">520 t</span></span
+                              >
+                            </li>
+                            <li role="treeitem" data-value="yb" aria-selected="false">
+                              <span class="pd-tree-row"
+                                ><span class="pd-tree-space"></span
+                                ><span class="pd-tree-name">Beam</span
+                                ><span class="pd-tree-note">370 t</span></span
+                              >
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </section>
+                <section class="pd-card st-place">
+                  <header class="pd-card-header">
+                    <h2 class="pd-card-title">Rack B, pipe over 4 in</h2>
+                    <p class="pd-card-text">560 t</p>
+                  </header>
+                  <div class="pd-card-body">
+                    <div class="sc-col st-place-body">
+                      <div class="pd-field">
+                        <label class="pd-label" for="st-place-name">Name</label
+                        ><input
+                          class="pd-input"
+                          id="st-place-name"
+                          name="place"
+                          type="text"
+                          value="Rack B, pipe over 4 in"
+                        />
+                        <p class="pd-error" id="st-place-name-error"></p>
+                      </div>
+                      <div class="pd-field">
+                        <span class="pd-label">Who may change the stock</span>
+                        <div class="pd-avatar-group">
+                          <span class="pd-avatar" role="img" aria-label="Mira Gasket" data-tone="1"
+                            ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+                          ><span class="pd-avatar" role="img" aria-label="Rudi Elbow" data-tone="2"
+                            ><span class="pd-avatar-letters" aria-hidden="true">RE</span></span
+                          ><span class="pd-avatar" role="img" aria-label="Tom Valve" data-tone="3"
+                            ><span class="pd-avatar-letters" aria-hidden="true">TV</span></span
+                          ><span class="pd-avatar pd-avatar-more" role="img" aria-label="and 1 more"
+                            >+1</span
+                          >
+                        </div>
+                      </div>
+                      <div class="pd-item">
+                        <input
+                          class="pd-checkbox"
+                          id="count"
+                          name="count"
+                          type="checkbox"
+                          value="1"
+                          checked
+                        /><label class="pd-label" for="count"
+                          >Count it at the end of the year</label
+                        >
+                      </div>
+                      <button class="pd-button st-own" id="st-save-place" type="button">
+                        Save place
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div
+              class="pd-tab-panel"
+              role="tabpanel"
+              id="st-team"
+              aria-labelledby="st-team-tab"
+              tabindex="0"
+              hidden
+            >
+              <div class="st-panel">
+                <div class="pd-alert" role="status">
+                  <div class="pd-alert-text">
+                    <p class="pd-alert-title">One invitation is open</p>
+                    <p>Sari Weldneck has not answered since Monday.</p>
+                  </div>
+                </div>
+                <section class="pd-card st-people">
+                  <header class="pd-card-header">
+                    <h2 class="pd-card-title">People</h2>
+                    <div class="pd-card-action">
+                      <button class="pd-button" data-size="sm" type="button">Invite</button>
+                    </div>
+                  </header>
+                  <ul class="pd-list">
+                    <li>
+                      <div class="pd-list-row">
+                        <span class="pd-list-row-lead"
+                          ><span
+                            class="pd-avatar"
+                            role="img"
+                            aria-label="Mira Gasket, online"
+                            data-tone="1"
+                            data-status="online"
+                            ><span class="pd-avatar-letters" aria-hidden="true">MG</span></span
+                          ></span
+                        ><span class="pd-list-row-words"
+                          ><b>Mira Gasket</b><small>mira@example.com, you</small></span
+                        ><span class="pd-list-row-trail"
+                          ><select
+                            class="pd-select st-role"
+                            disabled
+                            aria-label="Role of Mira Gasket"
+                            id="role-Mira-Gasket"
+                            name="role-Mira-Gasket"
+                            data-size="sm"
+                          >
+                            <option value="owner" selected>Owner</option>
+                            <option value="sales">Sales</option>
+                            <option value="stock">Warehouse</option>
+                            <option value="look">Only looks</option>
+                          </select></span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="pd-list-row">
+                        <span class="pd-list-row-lead"
+                          ><span
+                            class="pd-avatar"
+                            role="img"
+                            aria-label="Rudi Elbow, away"
+                            data-tone="2"
+                            data-status="away"
+                            ><span class="pd-avatar-letters" aria-hidden="true">RE</span></span
+                          ></span
+                        ><span class="pd-list-row-words"
+                          ><b>Rudi Elbow</b><small>rudi@example.com</small></span
+                        ><span class="pd-list-row-trail"
+                          ><select
+                            class="pd-select st-role"
+                            aria-label="Role of Rudi Elbow"
+                            id="role-Rudi-Elbow"
+                            name="role-Rudi-Elbow"
+                            data-size="sm"
+                          >
+                            <option value="owner">Owner</option>
+                            <option value="sales">Sales</option>
+                            <option value="stock" selected>Warehouse</option>
+                            <option value="look">Only looks</option>
+                          </select></span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="pd-list-row">
+                        <span class="pd-list-row-lead"
+                          ><span
+                            class="pd-avatar"
+                            role="img"
+                            aria-label="Tom Valve, online"
+                            data-tone="3"
+                            data-status="online"
+                            ><span class="pd-avatar-letters" aria-hidden="true">TV</span></span
+                          ></span
+                        ><span class="pd-list-row-words"
+                          ><b>Tom Valve</b><small>tom@example.com</small></span
+                        ><span class="pd-list-row-trail"
+                          ><select
+                            class="pd-select st-role"
+                            aria-label="Role of Tom Valve"
+                            id="role-Tom-Valve"
+                            name="role-Tom-Valve"
+                            data-size="sm"
+                          >
+                            <option value="owner">Owner</option>
+                            <option value="sales" selected>Sales</option>
+                            <option value="stock">Warehouse</option>
+                            <option value="look">Only looks</option>
+                          </select></span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="pd-list-row">
+                        <span class="pd-list-row-lead"
+                          ><span
+                            class="pd-avatar"
+                            role="img"
+                            aria-label="Ada Flange, online"
+                            data-tone="4"
+                            data-status="online"
+                            ><span class="pd-avatar-letters" aria-hidden="true">AF</span></span
+                          ></span
+                        ><span class="pd-list-row-words"
+                          ><b>Ada Flange</b><small>ada@example.com</small></span
+                        ><span class="pd-list-row-trail"
+                          ><select
+                            class="pd-select st-role"
+                            aria-label="Role of Ada Flange"
+                            id="role-Ada-Flange"
+                            name="role-Ada-Flange"
+                            data-size="sm"
+                          >
+                            <option value="owner">Owner</option>
+                            <option value="sales" selected>Sales</option>
+                            <option value="stock">Warehouse</option>
+                            <option value="look">Only looks</option>
+                          </select></span
+                        >
+                      </div>
+                    </li>
+                  </ul>
+                  <footer class="pd-card-footer">4 of 10 places are taken</footer>
+                </section>
+              </div>
+            </div>
+          </div>
+          <dialog
+            class="pd-dialog pd-alert-dialog"
+            id="st-leave"
+            role="alertdialog"
+            closedby="closerequest"
+            aria-labelledby="st-leave-title"
+            aria-describedby="st-leave-text"
+            data-danger
+          >
+            <div class="pd-alert-dialog-head">
+              <div class="pd-alert-dialog-words">
+                <h2 class="pd-dialog-title" id="st-leave-title">Leave Example Pipe Co.?</h2>
+                <div class="pd-dialog-text" id="st-leave-text">
+                  You lose the way in at once. Only an owner can ask you back.
+                </div>
+              </div>
+            </div>
+            <form method="dialog">
+              <div class="pd-dialog-footer">
+                <button
+                  commandfor="st-leave"
+                  command="close"
+                  class="pd-button"
+                  data-variant="outline"
+                  type="button"
+                >
+                  Cancel</button
+                ><button type="submit" value="ok" class="pd-button" data-variant="destructive">
+                  Leave the company
+                </button>
+              </div>
+            </form>
+          </dialog>
+        </main>
+      </div>
+    </div>
+    <dialog class="pd-dialog pd-command" id="palette" closedby="any" aria-label="Commands">
+      <div class="pd-command-head">
+        <span data-icon="search" aria-hidden="true" class="pd-icon"></span
+        ><input
+          class="pd-command-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-label="Search pages and actions"
+          placeholder="Search pages and actions"
+          autocomplete="off"
+          spellcheck="false"
+        /><kbd class="pd-kbd">Esc</kbd>
+      </div>
+      <p class="pd-command-empty" role="status" hidden>No page or action with that name</p>
+      <div class="pd-command-list" id="palette-list" role="listbox" aria-label="Commands">
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-0">
+          <div class="pd-menu-label" id="palette-group-0">Pages</div>
+          <a class="pd-command-item" role="option" tabindex="-1" href="dashboard.html"
+            ><span data-icon="home" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Home</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="orders.html"
+            ><span data-icon="truck-delivery" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Orders</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="product.html"
+            ><span data-icon="box" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Products</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="quotation.html"
+            ><span data-icon="file-invoice" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Quotations</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="inbox.html"
+            ><span data-icon="message-2" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Inbox</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="library.html"
+            ><span data-icon="photo" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Library</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="workspace.html"
+            ><span data-icon="users" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Workspace</span></a
+          ><a class="pd-command-item" role="option" tabindex="-1" href="settings.html"
+            ><span data-icon="settings" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Settings</span></a
+          >
+        </div>
+        <div class="pd-command-group" role="group" aria-labelledby="palette-group-1">
+          <div class="pd-menu-label" id="palette-group-1">Actions</div>
+          <a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="offer price"
+            href="quotation.html"
+            ><span data-icon="plus" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">New quotation</span><kbd class="pd-kbd">N</kbd></a
+          ><a
+            class="pd-command-item"
+            role="option"
+            tabindex="-1"
+            data-words="report chart"
+            href="dashboard.html"
+            ><span data-icon="chart-bar" aria-hidden="true" class="pd-icon"></span
+            ><span class="pd-command-text">Sales of this month</span></a
+          >
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

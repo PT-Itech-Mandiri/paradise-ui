@@ -1,0 +1,143 @@
+.si-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--card);
+}
+.si-side {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.25rem;
+}
+@media (width >= 40rem) {
+  .si-side {
+    padding-inline: 2.5rem;
+  }
+}
+.si-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.si-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-heading);
+  font-weight: var(--w-title);
+}
+.si-logo {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--primary);
+}
+.si-nav {
+  margin-inline-start: auto;
+}
+.si-nav .pd-nav-card > .pd-glyph {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  color: var(--link);
+}
+@media (width < 40rem) {
+  .si-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .si-nav .pd-nav-list > li:last-child {
+    display: none;
+  }
+}
+.si-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
+  padding-block: 2.5rem;
+}
+.si-step {
+  gap: 1.25rem;
+  transition: var(--m-pop) var(--ease-glide);
+  transition-property: opacity, translate;
+  @starting-style {
+    opacity: 0;
+    translate: var(--m-slide);
+  }
+}
+.si-step[hidden] {
+  display: none;
+}
+.si-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.875rem;
+  font-weight: var(--w-title);
+  line-height: 1.2;
+  letter-spacing: var(--track-title);
+}
+.si-lead {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+}
+.si-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.si-forgot {
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+#si-seen[aria-pressed="true"] {
+  color: var(--foreground);
+}
+/* The picture of the yard is the same in every style, so its colours are its own. */
+.si-art {
+  position: relative;
+  display: none;
+  overflow: hidden;
+  background: #f5c400;
+}
+.si-art-flange {
+  position: absolute;
+  top: -7rem;
+  right: -7rem;
+  width: 27.5rem;
+  height: 27.5rem;
+  color: rgb(21 24 30 / 8%);
+}
+.si-art-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 24%;
+  background: #dfb200;
+}
+.si-art > .pd-drawing {
+  position: absolute;
+  bottom: 13%;
+  left: 50%;
+  width: 72%;
+  max-width: 36rem;
+  height: auto;
+  translate: -50% 0;
+  color: #15181e;
+  --card: #fbf6ec;
+  --muted: #f3dd86;
+  --primary: #d2161d;
+}
+@media (width >= 64rem) {
+  .si-page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+  .si-art {
+    display: block;
+  }
+}
