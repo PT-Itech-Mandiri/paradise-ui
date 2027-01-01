@@ -781,14 +781,12 @@ function dayCell(box, d, { m, all, now, max, active }) {
   cell.tabIndex = here ? 0 : -1;
   if (monthNo(d) !== m) cell.dataset.outside = "";
   const long = { weekday: "long", day: "numeric", month: "long" };
-  cell.setAttribute(
-    "aria-label",
-    `${nameIn(d, { ...long, year: "numeric" })}${d === now ? words.isToday : ""}${events.length ? words.events(events.length) : ""}`,
-  );
+  // Its name comes from what is in it, so the names of the events that show belong to it.
+  const said = `${nameIn(d, { ...long, year: "numeric" })}${d === now ? words.isToday : ""}${events.length ? words.events(events.length) : ""}`;
   if (d === now) cell.setAttribute("aria-current", "date");
   const date = make("span", "pd-month-date", String(dateOf(d).getUTCDate()));
   date.ariaHidden = "true";
-  cell.append(date);
+  cell.append(make("span", "pd-sr-only", said), date);
   if (!events.length) return cell;
   const more = (text, name) => {
     const id = `${idOf(box)}-${isoOf(d)}-${name}`;
@@ -799,7 +797,7 @@ function dayCell(box, d, { m, all, now, max, active }) {
     b.setAttribute("aria-expanded", "false");
     b.setAttribute(
       "aria-label",
-      words.allEvents(events.length, nameIn(d, { day: "numeric", month: "long" })),
+      `${text}: ${words.allEvents(events.length, nameIn(d, { day: "numeric", month: "long" }))}`,
     );
     const pop = make("div", "pd-popover pd-month-popover");
     pop.id = id;

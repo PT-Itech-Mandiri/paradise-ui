@@ -7,7 +7,7 @@
     ]);
 @endphp
 <x-pd.card flush>
-  <x-pd.data-table label="Orders" size="5" noun="orders" :count="count($orders)">
+  <x-pd.data-table label="All orders" size="5" noun="orders" :count="count($orders)">
     <thead>
       <tr>
         <x-pd.data-table.pick-all />

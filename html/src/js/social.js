@@ -522,6 +522,10 @@ function setNotices(list) {
       setNotices(list);
     },
   });
+  // Said apart from the other lists of a page.
+  pager
+    .querySelector(".pd-pages")
+    ?.setAttribute("aria-label", `${words.pages}, ${list.dataset.noun ?? "notifications"}`);
 }
 function mark(list, lines, read) {
   const change = lines.filter((li) => li.hasAttribute("data-unread") === read);

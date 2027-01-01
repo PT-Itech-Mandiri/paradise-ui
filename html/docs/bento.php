@@ -1,6 +1,6 @@
 <?php
 $figure = static fn(string $name, string $value) => [
-    pd\tag('h3', ['class' => 'pd-bento-label'], $name),
+    pd\tag('h2', ['class' => 'pd-bento-label'], $name),
     pd\tag('p', ['class' => 'pd-bento-figure'], $value),
 ];
 ?>
@@ -8,7 +8,7 @@ $figure = static fn(string $name, string $value) => [
     ['id' => 'tons', 'name' => 'Tons sold', 'cols' => 2, 'body' => [$figure('Tons sold', '1,084'), pd\sparkline('Rising since September', [771, 831, 789, 899, 938, 1084])]],
     ['id' => 'open', 'name' => 'Open orders', 'body' => $figure('Open orders', '49')],
     ['id' => 'top', 'name' => 'Top goods', 'rows' => 2, 'body' => [
-        pd\tag('h3', ['class' => 'pd-bento-label', 'style' => 'margin-bottom:0.75rem'], 'Top goods'),
+        pd\tag('h2', ['class' => 'pd-bento-label', 'style' => 'margin-bottom:0.75rem'], 'Top goods'),
         pd\rank_bars('Tons by goods', ['Pipe' => 548, 'Fittings' => 301, 'Valves' => 171, 'Flanges' => 64]),
     ]],
     ['id' => 'rack', 'name' => 'Rack B', 'body' => pd\meter('Rack B', 86, tone: 'warning')],

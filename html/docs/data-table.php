@@ -9,7 +9,7 @@ for ($i = 0; $i < 8; $i++) {
     ];
 }
 ?>
-<?= pd\card(flush: true, body: pd\data_table('Orders', [
+<?= pd\card(flush: true, body: pd\data_table('All orders', [
     'id' => ['head' => 'Order', 'sort' => true, 'cell' => fn($o) => pd\tag('b', [], $o['id'])],
     'customer' => ['head' => 'Customer', 'sort' => true],
     'tons' => ['head' => 'Tons', 'sort' => true, 'align' => 'end'],

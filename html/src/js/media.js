@@ -381,6 +381,8 @@ function setGallery(box) {
   }
   drawnPages.set(nav, key);
   pages(nav, { page, total: all.length, size, noun, go: (to) => turnGallery(box, to) });
+  // Said apart from the other lists of a page.
+  nav.querySelector(".pd-pages")?.setAttribute("aria-label", `${words.pages}, ${noun}`);
 }
 function turnGallery(box, to) {
   if ((Number(box.dataset.page) || 1) === to) return;

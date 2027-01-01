@@ -129,6 +129,9 @@ function foot(box, s, total, size) {
       pick.add(new Option(words.perPage(n), String(n), false, n === size));
     side.append(count, pick);
     list = make("nav", "pd-pages");
+    // A page can have more lists than one: each says which it turns.
+    const of = box.querySelector("table")?.getAttribute("aria-label");
+    if (of) list.setAttribute("aria-label", `${words.pages}, ${of}`);
     bar.replaceChildren(side, list);
     s.drawn = "";
   }
