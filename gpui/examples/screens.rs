@@ -8,6 +8,8 @@ mod dashboard;
 mod inbox;
 #[path = "screens/library.rs"]
 mod library;
+#[path = "screens/loading.rs"]
+mod loading;
 #[path = "screens/orders.rs"]
 mod orders;
 #[path = "screens/pipe_spec_card.rs"]
@@ -36,6 +38,7 @@ use gpui::{AnyView, App, Bounds, Context, Render, Window, WindowBounds, WindowOp
 use paradise_gpui::{self as ui, Look, Mode, StyleId};
 use shots::{Shots, headless};
 use std::rc::Rc;
+use std::time::Duration;
 
 /// Each screen: its name, the size of its picture and what makes it.
 type Screen = (&'static str, (f32, f32), fn(&mut Window, &mut App) -> AnyView);
@@ -55,7 +58,45 @@ const SCREENS: &[Screen] = &[
     ("wallpaper-card", (512., 700.), |w, cx| view(w, cx, wallpaper_card::WallpaperCard::new)),
     ("work-item-row", (1280., 420.), |w, cx| view(w, cx, work_item_row::WorkItemList::new)),
     ("library", (1280., 1900.), |w, cx| view(w, cx, library::Library::new)),
+    ("loading-bar", (960., 640.), |_, cx| loading(loading::Kind::Bar, cx)),
+    ("loading-app", (960., 640.), |_, cx| loading(loading::Kind::App, cx)),
+    ("loading-logo", (960., 640.), |_, cx| loading(loading::Kind::Logo, cx)),
+    ("loading-circle", (960., 640.), |_, cx| loading(loading::Kind::Circle, cx)),
+    ("loading-count", (960., 640.), |_, cx| loading(loading::Kind::Count, cx)),
+    ("loading-outline", (960., 640.), |_, cx| loading(loading::Kind::Outline, cx)),
+    ("loading-steps", (960., 640.), |_, cx| loading(loading::Kind::Steps, cx)),
+    ("loading-welcome", (960., 640.), |_, cx| loading(loading::Kind::Welcome, cx)),
+    ("loading-gauge", (960., 640.), |_, cx| loading(loading::Kind::Gauge, cx)),
+    ("loading-bolts", (960., 640.), |_, cx| loading(loading::Kind::Bolts, cx)),
+    ("loading-fill", (960., 640.), |_, cx| loading(loading::Kind::Fill, cx)),
+    ("loading-loop", (960., 640.), |_, cx| loading(loading::Kind::Loop, cx)),
 ];
+
+/// A loading screen as it stands with nothing known yet, or 62 of 100 for the pictures.
+fn loading(kind: loading::Kind, cx: &mut App) -> AnyView {
+    cx.new(|cx| {
+        let mut one = loading::Loading::new(kind, cx);
+        one.value(Some(62.), cx);
+        one
+    })
+    .into()
+}
+
+/// In the window a loading screen runs: nothing known, then a value that climbs, then ready.
+fn run(view: &AnyView, cx: &mut App) {
+    let Ok(one) = view.clone().downcast::<loading::Loading>() else { return };
+    one.update(cx, |one, cx| one.value(None, cx));
+    cx.spawn(async move |cx| {
+        cx.background_executor().timer(Duration::from_secs(3)).await;
+        for value in (0..=100).step_by(4) {
+            cx.background_executor().timer(Duration::from_millis(160)).await;
+            one.update(cx, |one, cx| one.value(Some(value as f32), cx));
+        }
+        cx.background_executor().timer(Duration::from_millis(600)).await;
+        one.update(cx, |one, cx| one.done(cx));
+    })
+    .detach();
+}
 
 /// The screen that is shown. The links of the screens change it.
 struct Shown(AnyView);
@@ -86,11 +127,13 @@ fn open(first: String) {
         };
         ui::open(options, cx, move |window, cx| {
             let one = (screen(&first).2)(window, cx);
+            run(&one, cx);
             let shown = cx.new(|_| Shown(one));
             let to = shown.clone();
             cx.set_global(Navigator(Rc::new(move |name, window, cx| {
                 if let Some(next) = SCREENS.iter().find(|s| s.0 == name) {
                     let next = (next.2)(window, cx);
+                    run(&next, cx);
                     to.update(cx, |shown, cx| {
                         shown.0 = next;
                         cx.notify();
