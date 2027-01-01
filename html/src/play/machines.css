@@ -1,0 +1,1375 @@
+/* ---- The machines. Without the script each one shows its own form control. */
+.pd-valve-name,
+.pd-knob-label,
+.pd-cord-words > b {
+  user-select: none;
+}
+.pd-valve:has(:disabled),
+.pd-gauge:has(:disabled),
+.pd-dial:has(:disabled),
+.pd-knob:has(:disabled),
+.pd-faders:has(:disabled),
+.pd-throttle:has(:disabled),
+.pd-cord:has(:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Ball valve */
+.pd-valve {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.pd-valve-key {
+  position: relative;
+  display: block;
+  width: 16rem;
+  height: 10rem;
+  border-radius: 14px;
+  input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: grab;
+    touch-action: none;
+    &:active {
+      cursor: grabbing;
+    }
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  &:has(:focus-visible) {
+    outline: 3px solid var(--ring);
+  }
+}
+.pd-valve-lever {
+  transform: rotate(-90deg);
+}
+.pd-valve-shadow {
+  transform: translate(3px, 8px) rotate(-90deg);
+}
+.pd-valve-flow {
+  opacity: 0;
+}
+.pd-valve-key:has(:checked) {
+  .pd-valve-lever {
+    transform: rotate(0deg);
+  }
+  .pd-valve-shadow {
+    transform: translate(3px, 8px) rotate(0deg);
+  }
+  .pd-valve-flow {
+    opacity: 1;
+  }
+  .pd-valve-waves {
+    animation: pd-valve-flow 700ms linear infinite;
+    /* No time at all when --motion is 0, and the usual time for any other. */
+    animation-duration: min(700ms, calc(var(--motion, 1) * 700000ms));
+  }
+}
+@keyframes pd-valve-flow {
+  to {
+    transform: translateX(24px);
+  }
+}
+.pd-valve-pipe {
+  fill: #9097a0;
+  .dark & {
+    fill: #737981;
+  }
+}
+.pd-valve-flange {
+  fill: #a3a9b1;
+  .dark & {
+    fill: #858b94;
+  }
+}
+.pd-valve-body {
+  fill: #7c828b;
+  .dark & {
+    fill: #646a73;
+  }
+}
+.pd-valve-ball {
+  fill: #8a9099;
+  .dark & {
+    fill: #70767f;
+  }
+}
+.pd-valve-seat {
+  fill: #6b7179;
+  .dark & {
+    fill: #555b63;
+  }
+}
+.pd-valve-top {
+  fill: #aab0b8;
+  .dark & {
+    fill: #8c929b;
+  }
+}
+.pd-valve-cap {
+  fill: var(--cap);
+}
+.pd-valve-wall {
+  fill: var(--wall);
+}
+.pd-valve-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.pd-valve-hint {
+  display: grid;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground) 75%, transparent);
+  > span {
+    grid-area: 1 / 1;
+    text-align: center;
+    transition: opacity var(--m-fast);
+  }
+  > span:last-child {
+    opacity: 0;
+  }
+}
+.pd-valve:has(:checked) .pd-valve-hint {
+  > span:first-child {
+    opacity: 0;
+  }
+  > span:last-child {
+    opacity: 1;
+  }
+}
+
+/* ---- Bolt ring */
+.pd-bolts {
+  position: relative;
+  display: inline-flex;
+  width: 11rem;
+  height: 11rem;
+  align-items: center;
+  justify-content: center;
+  > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+.pd-bolts-edge {
+  fill: #7b8189;
+  .dark & {
+    fill: #43474e;
+  }
+}
+.pd-bolts-flange {
+  fill: #aab0b8;
+  .dark & {
+    fill: #686d76;
+  }
+}
+.pd-bolts-face {
+  fill: #8f959e;
+  .dark & {
+    fill: #565b63;
+  }
+}
+.pd-bolt-seat {
+  fill: #8f959e;
+  .dark & {
+    fill: #50545c;
+  }
+}
+.pd-bolts-bore {
+  fill: var(--card);
+}
+.pd-bolts-lip {
+  fill: var(--foreground);
+  opacity: 0.18;
+}
+.pd-bolt-mark {
+  fill: var(--cap);
+  opacity: 0;
+}
+.pd-bolt-head {
+  transform: translate(0, -6px);
+}
+.pd-bolt-shadow {
+  transform: translate(4px, 7.5px);
+}
+.pd-bolt[data-tight] {
+  .pd-bolt-head {
+    transform: rotate(180deg);
+  }
+  .pd-bolt-shadow {
+    transform: translate(0, 1.5px);
+  }
+  .pd-bolt-mark {
+    opacity: 1;
+  }
+}
+.pd-bolts-words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  > span {
+    font-size: 1.45rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    > b {
+      display: inline-block;
+      font-weight: 800;
+    }
+    > small {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--muted-foreground);
+    }
+  }
+}
+.pd-bolts-note {
+  margin-top: 0.25rem;
+  max-width: 3.75rem;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+/* ---- Pipe frame */
+.pd-pipe-frame {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  --pipe: #9aa0a8;
+  --pipe-shade: #807f93;
+  --pipe-joint: #a9aeb6;
+  --pipe-joint-shade: #85849a;
+  --pipe-nut: #6d6a86;
+  &[data-pipe="yellow"] {
+    --pipe: #efbf0a;
+    --pipe-shade: #c5931a;
+    --pipe-joint: #f6cd2f;
+    --pipe-joint-shade: #cb9b1e;
+    --pipe-nut: #8f7030;
+  }
+  &[data-pipe="red"] {
+    --pipe: #d21a24;
+    --pipe-shade: #a0153a;
+    --pipe-joint: #de2a33;
+    --pipe-joint-shade: #a71a3f;
+    --pipe-nut: #6f1540;
+  }
+  &[data-pipe="blue"] {
+    --pipe: #2f62b5;
+    --pipe-shade: #264488;
+    --pipe-joint: #3d70c2;
+    --pipe-joint-shade: #2b4c93;
+    --pipe-nut: #243263;
+  }
+  /* Before it is drawn: the pipe without its joints. */
+  &:not([data-drawn])::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 26px solid var(--pipe);
+    border-radius: 57px;
+    pointer-events: none;
+  }
+  &:has(> .pd-pipe-perch) {
+    margin-top: 7rem;
+  }
+}
+.pd-pipe-run {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+.pd-pipe-base {
+  stroke: var(--pipe);
+}
+.pd-pipe-shade {
+  stroke: var(--pipe-shade);
+}
+.pd-pipe-joint {
+  fill: var(--pipe-joint);
+}
+.pd-pipe-jointshade {
+  fill: var(--pipe-joint-shade);
+}
+.pd-pipe-nut {
+  fill: var(--pipe-nut);
+}
+.pd-pipe-perch {
+  position: absolute;
+  right: 12%;
+  bottom: calc(100% - 31px);
+  z-index: 2;
+  pointer-events: none;
+  > * {
+    display: block;
+    height: 5rem;
+    width: auto;
+  }
+}
+.pd-pipe-plate {
+  position: absolute;
+  inset: 23px;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 44px;
+  background: #fbf6ec;
+  .dark & {
+    background: #262c38;
+  }
+  /* The shade of the pipe on the plate, from the same lamp. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -13px;
+    border: 26px solid rgb(44 30 82 / 0.12);
+    border-radius: 57px;
+    translate: 5px 9px;
+  }
+  .dark &::after {
+    border-color: rgb(0 0 0 / 0.3);
+  }
+}
+.pd-pipe-sign {
+  position: absolute;
+  top: 1px;
+  left: 101px;
+  z-index: 3;
+  display: flex;
+  max-width: calc(100% - 13rem);
+  --sign: #22426f;
+  --sign-shade: #1a2f5a;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    bottom: -5px;
+    inset-inline: 0.25rem;
+    border-radius: 10px;
+    background: rgb(44 30 82 / 0.25);
+  }
+  h2 {
+    position: relative;
+    display: flex;
+    height: 2.75rem;
+    min-width: 0;
+    margin: 0;
+    align-items: center;
+    gap: 0.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 10px;
+    background: var(--sign);
+    box-shadow: inset 0 -3px 0 var(--sign-shade);
+    color: #fff;
+    font-weight: 800;
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-bottom: 0.125rem;
+      font-size: 1.125rem;
+      line-height: 1;
+      letter-spacing: -0.025em;
+    }
+    > svg {
+      width: 0.75rem;
+      height: 0.75rem;
+      flex-shrink: 0;
+    }
+  }
+}
+.pd-pipe-frame[data-sign="red"] .pd-pipe-sign {
+  --sign: #d2161d;
+  --sign-shade: #a51532;
+}
+.pd-pipe-frame[data-sign="teal"] .pd-pipe-sign {
+  --sign: #1f6f6c;
+  --sign-shade: #1c5260;
+}
+.pd-pipe-body {
+  position: relative;
+  padding: 4.6rem 3.6rem 3.6rem;
+}
+@media (max-width: 639px) {
+  .pd-pipe-frame:has(> .pd-pipe-perch) {
+    margin-top: 5rem;
+  }
+  .pd-pipe-perch {
+    right: 8%;
+  }
+  .pd-pipe-sign {
+    left: 3.75rem;
+    max-width: calc(100% - 7.5rem);
+    h2 {
+      padding-inline: 0.625rem;
+      > span {
+        font-size: 1rem;
+        line-height: 1.25;
+      }
+      > svg {
+        display: none;
+      }
+    }
+  }
+  .pd-pipe-frame:has(> .pd-pipe-perch) .pd-pipe-sign {
+    max-width: calc(100% - 9.6rem);
+  }
+  .pd-pipe-body {
+    padding-inline: 2.9rem;
+  }
+}
+
+/* ---- Pipe progress */
+.pd-pipe-progress {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.5rem;
+  user-select: none;
+  --liquid: #1f7672;
+  --liquid-shade: #18515a;
+  --on-liquid: #fff;
+  &[data-tone="red"] {
+    --liquid: #dc1920;
+    --liquid-shade: #9c1634;
+  }
+  &[data-tone="yellow"] {
+    --liquid: #f5c400;
+    --liquid-shade: #bd8d14;
+    --on-liquid: #15181e;
+  }
+  &[data-tone="navy"] {
+    --liquid: #2a4f84;
+    --liquid-shade: #1b325c;
+  }
+}
+.pd-pipe-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.pd-pipe-readout {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--liquid);
+  color: var(--on-liquid);
+  box-shadow: inset 0 -2px 0 rgb(44 30 82 / 0.24);
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pd-pipe-bar {
+  position: relative;
+  display: flex;
+  height: 3rem;
+  align-items: center;
+}
+.pd-pipe-cast {
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 3px;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: rgb(44 30 82 / 0.2);
+  .dark & {
+    background: rgb(0 0 0 / 0.45);
+  }
+}
+.pd-pipe-cap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 1.25rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  gap: 2px;
+  /* The nuts that stand out, and the two plates of the flange. */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.25rem;
+    left: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: #6d6a86;
+    box-shadow: 0 30px 0 #6d6a86;
+  }
+  &:last-child::before {
+    left: auto;
+    right: -3px;
+  }
+  > span {
+    position: relative;
+    height: 100%;
+    flex: 1;
+    border-radius: 3px;
+    background: #a9aeb6;
+    box-shadow: inset 0 -6px 0 #807e94;
+  }
+  > span:last-child {
+    background: #9aa0a8;
+    box-shadow: inset 0 -6px 0 #76748b;
+  }
+}
+.pd-pipe-barrel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 2rem;
+  flex: 1;
+  align-items: center;
+  overflow: hidden;
+  padding-inline: 0.375rem;
+  background: #9aa0a8;
+  box-shadow: inset 0 -5px 0 #7d7b91;
+}
+.pd-pipe-glass {
+  position: relative;
+  width: 100%;
+  height: 1.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #2f2a44;
+}
+.pd-pipe-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--liquid);
+  box-shadow: inset 0 -3px 0 var(--liquid-shade);
+  transform: translate3d(calc((var(--pd-value, 0) - 1) * 100%), 0, 0);
+  will-change: transform;
+}
+.pd-pipe-bar:not([aria-valuenow]) .pd-pipe-fill {
+  right: auto;
+  width: 40%;
+  transform: none;
+  animation: pd-pipe-slide 1.5s ease-in-out infinite;
+}
+@keyframes pd-pipe-slide {
+  from {
+    translate: -110%;
+  }
+  to {
+    translate: 330%;
+  }
+}
+.pd-pipe-progress[data-calm] .pd-pipe-bar:not([aria-valuenow]) .pd-pipe-fill {
+  width: 100%;
+  animation: none;
+}
+.pd-pipe-ticks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-evenly;
+  pointer-events: none;
+  > span {
+    width: 2px;
+    height: 0.5rem;
+    border-radius: 0 0 999px 999px;
+    background: #9aa0a8;
+  }
+}
+
+/* ---- Gauge, dial and knob: a range input lies over them, and the pointer turns the part itself */
+.pd-gauge,
+.pd-dial,
+.pd-knob-face {
+  position: relative;
+  border-radius: 999px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  > svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  &:has(:focus-visible) {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+.pd-gauge {
+  display: inline-flex;
+  width: 12rem;
+  height: 12rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  &:has(input:enabled) {
+    cursor: pointer;
+    touch-action: none;
+  }
+  text {
+    fill: var(--card-foreground);
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.pd-gauge-rim,
+.pd-dial-rim {
+  fill: var(--body-dim);
+}
+.pd-gauge-case,
+.pd-dial-case {
+  fill: var(--body);
+}
+.pd-gauge-screw {
+  stroke: var(--body-dim);
+  fill: var(--tray);
+  path {
+    stroke: var(--line);
+  }
+}
+.pd-gauge-face {
+  fill: var(--card);
+}
+.pd-gauge-lip {
+  fill: var(--foreground);
+  opacity: 0.13;
+}
+.pd-gauge-safe {
+  stroke: var(--success);
+}
+.pd-gauge-high {
+  stroke: var(--destructive);
+}
+.pd-gauge-mark {
+  stroke: var(--card-foreground);
+}
+.pd-gauge-needle path,
+.pd-gauge-needle rect {
+  fill: var(--destructive);
+}
+.pd-gauge-needle path:first-child {
+  fill: #000;
+}
+.pd-gauge-pin {
+  fill: var(--foreground);
+}
+.pd-gauge-pin-foot {
+  fill: var(--foot, var(--foreground));
+  opacity: 0.35;
+}
+.pd-gauge-dot {
+  fill: var(--card);
+}
+.pd-gauge-value {
+  position: absolute;
+  bottom: 16%;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  color: var(--on-slot);
+  font-size: 0.75rem;
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.pd-dial {
+  display: inline-block;
+  width: 11rem;
+  height: 11rem;
+  touch-action: none;
+  cursor: grab;
+  &:active {
+    cursor: grabbing;
+  }
+  &:has(:disabled) {
+    cursor: not-allowed;
+  }
+}
+.pd-dial-well {
+  fill: var(--tray);
+}
+.pd-dial-tick {
+  line:first-child {
+    stroke: var(--body-dim);
+  }
+  line:last-child {
+    stroke: var(--foreground);
+    opacity: 0;
+    transition: opacity var(--m-fast);
+  }
+  &[data-on] line:last-child {
+    opacity: 1;
+  }
+}
+.pd-dial-wall {
+  fill: var(--wall);
+}
+.pd-dial-cap {
+  fill: var(--cap);
+}
+.pd-dial-dim {
+  stroke: var(--dim);
+}
+.pd-dial-edge {
+  stroke: var(--rim);
+}
+.pd-dial-pointer {
+  fill: var(--on);
+}
+.pd-dial-foot {
+  fill: var(--foot);
+}
+.pd-dial-hub {
+  fill: var(--card);
+}
+.pd-dial-lip {
+  fill: var(--foreground);
+  opacity: 0.12;
+}
+.pd-dial-words {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  margin-top: -4%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: var(--card-foreground);
+  pointer-events: none;
+  > b {
+    font-size: 1.55rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  > small {
+    margin-top: 0.125rem;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted-foreground);
+  }
+}
+.pd-knob {
+  display: inline-flex;
+  width: 11rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+.pd-knob-face {
+  width: 11rem;
+  height: 11rem;
+  touch-action: none;
+  cursor: grab;
+  &:active {
+    cursor: grabbing;
+  }
+  &:has(:disabled) {
+    cursor: not-allowed;
+  }
+  &:has(:focus-visible) {
+    outline-offset: 0;
+  }
+  text {
+    fill: var(--muted-foreground);
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.pd-knob-tick {
+  stroke: var(--tray);
+  transition: stroke var(--m-fast);
+  &[data-on] {
+    stroke: var(--foreground);
+  }
+}
+.pd-knob-well {
+  fill: var(--tray);
+}
+.pd-knob-foot {
+  fill: var(--foot);
+}
+.pd-knob-wall {
+  fill: var(--wall);
+}
+.pd-knob-cap {
+  fill: var(--cap);
+}
+.pd-knob-pointer {
+  fill: var(--on);
+}
+.pd-knob-edge {
+  stroke: var(--foot);
+}
+.pd-knob-value {
+  margin-top: -0.75rem;
+  font-size: 1.125rem;
+  line-height: 1.25;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pd-knob-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground) 75%, transparent);
+}
+
+/* ---- Range faders */
+.pd-faders {
+  width: 100%;
+  max-width: 28rem;
+}
+.pd-faders-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  > :last-child {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.pd-faders-plate {
+  margin-top: 0.5rem;
+  padding: 0.75rem 0.75rem 0.625rem;
+  overflow-x: clip;
+  border-radius: max(4px, min(var(--r-control) * 1.2, 14px));
+}
+.pd-faders-counts {
+  display: flex;
+  height: 3rem;
+  align-items: flex-end;
+  gap: 1px;
+  padding-inline: 13px;
+  > span {
+    flex: 1;
+    height: var(--pd-h);
+    border-radius: 2px 2px 0 0;
+    background: var(--foreground);
+    opacity: 0.2;
+    transition: opacity var(--m-fast);
+  }
+  > span[data-in] {
+    opacity: 0.8;
+  }
+}
+.pd-faders-control {
+  position: relative;
+  display: flex;
+  height: 3.5rem;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  input {
+    position: absolute;
+    top: 50%;
+    inset-inline: 0;
+    width: 100%;
+    margin: 0;
+    translate: 0 -50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.pd-faders-slot {
+  position: absolute;
+  top: 50%;
+  inset-inline: 0;
+  height: 0.75rem;
+  translate: 0 -50%;
+  border-radius: 999px;
+}
+.pd-faders-rail {
+  position: absolute;
+  top: 50%;
+  inset-inline: 17px;
+  height: 5px;
+  translate: 0 -50%;
+}
+.pd-faders-band {
+  position: absolute;
+  inset: 0;
+  background: var(--cap);
+  transform-origin: left;
+  transform: translate3d(calc(var(--pd-lo) * 100%), 0, 0) scaleX(calc(var(--pd-hi) - var(--pd-lo)));
+}
+.pd-faders-run {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 34px;
+  pointer-events: none;
+  transform: translate3d(calc(var(--pd-at) * 100%), 0, 0);
+  > span {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    display: block;
+    width: 34px;
+    height: 46px;
+    margin-top: -25px;
+    border-radius: max(3px, min(var(--r-control) * 0.9, 9px));
+    transform-origin: 50% 85%;
+    --depth: 5px;
+    cursor: grab;
+    > i {
+      position: absolute;
+      top: 12px;
+      bottom: 12px;
+      left: 6px;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--wall);
+    }
+    > i:nth-child(2) {
+      left: auto;
+      right: 6px;
+    }
+    > i:first-child {
+      top: 7px;
+      bottom: 7px;
+      left: calc(50% - 1px);
+      width: 2px;
+      background: var(--on);
+      opacity: 0.85;
+    }
+  }
+}
+.pd-faders-control:has(input:nth-of-type(1):focus-visible) .pd-faders-run[data-end="0"] > span,
+.pd-faders-control:has(input:nth-of-type(2):focus-visible) .pd-faders-run[data-end="1"] > span {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+.pd-faders-ticks {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 16px;
+  > span {
+    width: 2px;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--line);
+  }
+}
+
+/* ---- Throttle lever */
+.pd-throttle {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pd-throttle-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.pd-throttle-plate {
+  position: relative;
+  width: 10rem;
+  height: 212px;
+  border-radius: max(4px, min(var(--r-control) * 1.2, 14px));
+  cursor: grab;
+  touch-action: none;
+  &:active {
+    cursor: grabbing;
+  }
+  &:has(:focus-visible) {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+.pd-throttle:has(:disabled) .pd-throttle-plate {
+  cursor: not-allowed;
+}
+.pd-throttle-gate {
+  position: absolute;
+  top: 30px;
+  bottom: 30px;
+  left: 35px;
+  width: 0.875rem;
+  border-radius: 999px;
+}
+.pd-throttle-step {
+  position: absolute;
+  top: 50%;
+  left: 74px;
+  display: flex;
+  translate: 0 -50%;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: inherit;
+  margin-top: var(--pd-y);
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+  > i {
+    width: 0.75rem;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--line);
+    transition: background-color var(--m-fast);
+  }
+  > span {
+    font-size: 0.75rem;
+    line-height: 1;
+    font-weight: 600;
+    white-space: nowrap;
+    color: color-mix(in oklab, var(--foreground) 75%, transparent);
+    transition: color var(--m-fast);
+  }
+  &:has(:checked) {
+    > i {
+      background: var(--foreground);
+    }
+    > span {
+      font-weight: 800;
+      color: var(--foreground);
+    }
+  }
+}
+.pd-throttle-pivot {
+  position: absolute;
+  top: 50%;
+  left: 42px;
+  pointer-events: none;
+}
+.pd-throttle-arm {
+  position: absolute;
+  left: -5px;
+  width: 0.625rem;
+  height: 2.5rem;
+  background: #6d7078;
+  box-shadow:
+    inset 3px 0 0 #7d818a,
+    inset -2px 0 0 #565960;
+  transform-origin: top;
+  will-change: transform;
+}
+.pd-throttle-shadow {
+  position: absolute;
+  top: -14px;
+  left: -24px;
+  width: 3rem;
+  height: 1.75rem;
+  border-radius: 10px;
+}
+.pd-throttle-grip {
+  position: absolute;
+  top: -17px;
+  left: -27px;
+  display: block;
+  width: 54px;
+  height: 34px;
+  will-change: transform;
+  > span {
+    position: absolute;
+    border-radius: max(5px, min(var(--r-control), 12px));
+  }
+  > span:first-child {
+    inset-inline: 0;
+    top: 9px;
+    bottom: -7px;
+    background: var(--wall);
+    box-shadow: inset 0 -2px 0 var(--foot);
+  }
+  > span:last-child {
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: var(--cap);
+    box-shadow:
+      inset 0 1px 0 var(--rim),
+      inset 0 -1px 0 var(--dim);
+    > i {
+      width: 1.75rem;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--wall);
+      box-shadow: 0 1px 0 var(--rim);
+    }
+  }
+}
+/* Where it stands before the script runs. */
+.pd-throttle-grip,
+.pd-throttle-shadow {
+  transform: translate3d(0, calc((1 - var(--pd-share) * 2) * 66px), 0);
+}
+.pd-throttle-arm {
+  transform: translate3d(0, calc((1 - var(--pd-share) * 2) * 40px), 0)
+    scaleY(calc((1 - var(--pd-share) * 2) * 0.65));
+}
+
+/* ---- Pull cord */
+.pd-cord {
+  position: relative;
+  display: inline-flex;
+  height: 176px;
+  align-items: flex-start;
+  gap: 0.75rem;
+  &[data-words="under"] {
+    height: auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    .pd-cord-box {
+      height: 164px;
+    }
+    .pd-cord-words {
+      padding-top: 0;
+      text-align: center;
+    }
+  }
+}
+.pd-cord-box {
+  position: relative;
+  width: 72px;
+  height: 100%;
+}
+.pd-cord-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 72px;
+  height: 58px;
+  align-items: center;
+  justify-content: center;
+  border-radius: max(4px, min(var(--r-control) * 1.1, 13px));
+  svg {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+.pd-cord-dim {
+  fill: var(--body-dim);
+}
+.pd-cord-hole {
+  fill: var(--body);
+}
+.pd-cord-ring {
+  position: absolute;
+  top: 64px;
+  left: 14px;
+  z-index: 1;
+  width: 2.75rem;
+  height: 102px;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.pd-cord-key {
+  position: absolute;
+  top: 54px;
+  left: 14px;
+  width: 2.75rem;
+  height: 112px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  &:active {
+    cursor: grabbing;
+  }
+  &[aria-disabled="true"] {
+    cursor: progress;
+  }
+  &:disabled {
+    cursor: not-allowed;
+  }
+  /* The line of the keyboard begins under the box, which would cover its top. */
+  &:focus-visible ~ .pd-cord-ring {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+.pd-cord:has(.pd-cord-key[aria-busy="true"]) .pd-cord-wheel {
+  transform-origin: 0 0;
+  animation: pd-cord-turn 900ms linear infinite;
+  animation-duration: min(900ms, calc(var(--motion, 1) * 900000ms));
+}
+@keyframes pd-cord-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pd-cord-rope {
+  position: absolute;
+  inset: 0;
+  transform-origin: top;
+  will-change: transform;
+}
+.pd-cord-line {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 62px;
+  background: repeating-linear-gradient(-35deg, #a08b66 0 3px, #7e6b4b 3px 5px);
+  transform-origin: top;
+}
+.pd-cord-bead {
+  position: absolute;
+  top: 57px;
+  left: calc(50% - 15px);
+  display: block;
+  width: 30px;
+  height: 40px;
+  > span {
+    position: absolute;
+  }
+  > span:first-child {
+    inset-inline: 0.25rem;
+    bottom: 0;
+    height: 50%;
+    border-radius: 999px;
+  }
+  > span:nth-child(2) {
+    inset: 0;
+    border-radius: 13px 13px 15px 15px / 20px 20px 15px 15px;
+    background: var(--cap);
+    box-shadow:
+      inset -4px -3px 0 var(--dim),
+      inset 0 1px 0 var(--rim),
+      0 3px 0 var(--wall);
+  }
+  > span:nth-child(n + 3) {
+    inset-inline: 1px;
+    top: 17px;
+    height: 2.5px;
+    background: var(--wall);
+  }
+  > span:nth-child(4) {
+    top: 23px;
+  }
+}
+.pd-cord-words {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-top: 0.625rem;
+  > b {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  > small {
+    font-size: 0.75rem;
+    color: color-mix(in oklab, var(--foreground) 75%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-valve-key:has(:checked) .pd-valve-waves,
+  .pd-cord:has(.pd-cord-key[aria-busy="true"]) .pd-cord-wheel {
+    animation: none;
+  }
+  .pd-pipe-bar:not([aria-valuenow]) .pd-pipe-fill {
+    width: 100%;
+    animation: none;
+  }
+  .pd-valve-hint > span,
+  .pd-dial-tick line,
+  .pd-knob-tick,
+  .pd-faders-counts > span,
+  .pd-throttle-step > * {
+    transition: none;
+  }
+}
+
+/* Without the script the form control itself is what there is to use. */
+@media (scripting: none) {
+  .pd-gauge,
+  .pd-dial,
+  .pd-knob-face {
+    input {
+      top: auto;
+      bottom: -1.5rem;
+      height: 1.25rem;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    margin-bottom: 1.5rem;
+  }
+  .pd-knob-value {
+    margin-top: 0;
+  }
+  .pd-faders-control {
+    height: auto;
+    flex-direction: column;
+    input {
+      position: static;
+      translate: none;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    > :not(input) {
+      display: none;
+    }
+  }
+  .pd-throttle-step {
+    input {
+      position: static;
+      width: auto;
+      height: auto;
+      opacity: 1;
+    }
+    > i {
+      display: none;
+    }
+  }
+}
