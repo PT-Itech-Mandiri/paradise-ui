@@ -123,6 +123,42 @@ export const SHOWPIECES: Record<string, ItemDoc> = {
       ["onMoment", "(lift | under | land) => void", "", "For sounds of your own"],
     ],
   ),
+  "medal-reveal": piece(
+    "Medal reveal",
+    "A medal that drops on its ribbon, swings and comes to rest. Push it and it swings again.",
+    [
+      ["name, note", "ReactNode", "", "Under the medal, once it hangs"],
+      ["metal", "gold | silver | bronze", "gold", ""],
+      ["ribbon", "[string, string]", "the accent", "The ribbon and its stripes"],
+      ["children", "ReactNode", "", "What is struck on it: a picture or a number, on a square"],
+      ["size", "number", "148", "Of the medal, in pixels"],
+      ["onLand", "() => void", "", "The ribbon is tight: for a sound or confetti"],
+      ["onRest", "() => void", "", ""],
+    ],
+  ),
+  "count-up": piece(
+    "Count up",
+    "A number on wheels, as on a meter. Each wheel rolls to its new digit, and a screen reader hears the number once.",
+    [
+      ["value", "number", "", ""],
+      ["from", "number", "0", "Where it begins the first time"],
+      ["format", "Intl.NumberFormatOptions", "", "Decimals, a currency, a unit"],
+      ["locale", "string", "en", ""],
+      ["seconds", "number", "1.4", "How long it rolls"],
+      ["onEnd", "() => void", "", ""],
+    ],
+  ),
+  "use-celebrate": piece(
+    "useCelebrate",
+    "Elbows, tees and flanges that fly up, strike the floor and tumble, or cut paper. Give ref to what it comes from and call celebrate. Nothing flies with reduced motion, so say it in words too.",
+    [
+      ["kind", "fittings | paper", "fittings", ""],
+      ["count", "number", "26 or 90", ""],
+      ["colors", "string[]", "the theme's", "Names like --primary, or colours"],
+      ["power", "number", "980 or 900", "Pixels in a second at the start"],
+      ["onHit", "(hard) => void", "", "How hard a fitting strikes the floor, 0 to 1"],
+    ],
+  ),
   "use-tilt": {
     title: "useTilt",
     about:
@@ -143,6 +179,11 @@ export const SHOWPIECES: Record<string, ItemDoc> = {
   springs: {
     title: "Springs",
     about: "Several numbers of one thing on springs, drawn once in each frame.",
+    group: "code",
+  },
+  confetti: {
+    title: "Confetti",
+    about: "Fittings and paper that fly, on one canvas over the page, without React.",
     group: "code",
   },
   "use-width": {
