@@ -88,8 +88,9 @@ it("stops a folder that is not whole", () => {
 it("sends the headers as Pages would", async () => {
   const dir = mkdtempSync(join(tmpdir(), "cloud-ui-"));
   const html = "<script>go()</script>";
-  mkdirSync(join(dir, "r"));
+  for (const d of ["r", "html"]) mkdirSync(join(dir, d));
   for (const [f, t] of [
+    ["html/paradise.css", ""],
     ["index.html", html],
     ["404.html", "lost"],
     ["_headers", headers(html)],
@@ -110,6 +111,10 @@ it("sends the headers as Pages would", async () => {
   const part = await get("r/button.json");
   expect(part.headers.get("access-control-allow-origin")).toBe("*");
   expect(part.headers.get("cache-control")).toBe("public, max-age=300");
+  // A page of somebody else takes the stylesheet, the script and the fonts from here.
+  const css = await get("html/paradise.css");
+  expect(css.headers.get("access-control-allow-origin")).toBe("*");
+  expect(css.headers.get("cache-control")).toBe("public, max-age=300");
   // A fresh name may be kept for ever, the one everybody types may not.
   expect((await get("r/paradise-ui-1a2b.tgz")).headers.get("cache-control")).toMatch(/immutable$/);
   expect((await get("r/paradise-ui.tgz")).headers.get("cache-control")).toBe("public, max-age=300");
