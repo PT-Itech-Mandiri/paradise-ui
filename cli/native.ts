@@ -198,7 +198,8 @@ export function exampleNative(
     docs: c.fw.docs,
   });
   c.put("README.md", text.get("README.md") ?? "");
-  const agents = text.get("AGENTS.md") ?? "";
+  const found = text.get("AGENTS.md");
+  const agents = typeof found === "string" ? found : "";
   c.put("AGENTS.md", c.has("AGENTS.md") ? `${c.read("AGENTS.md").trimEnd()}\n\n${agents}` : agents);
 }
 /** What `list` and `show` say in an app of React Native. */
