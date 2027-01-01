@@ -16,6 +16,8 @@ mod data;
 mod demo;
 #[path = "support/everyday.rs"]
 mod everyday;
+#[path = "support/flows.rs"]
+mod flows;
 #[path = "support/records.rs"]
 mod records;
 

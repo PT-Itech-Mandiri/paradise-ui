@@ -14,6 +14,8 @@ mod data;
 mod demo;
 #[path = "support/everyday.rs"]
 mod everyday;
+#[path = "support/flows.rs"]
+mod flows;
 #[path = "support/records.rs"]
 mod records;
 #[path = "support/shots.rs"]
@@ -633,6 +635,10 @@ fn open_for_picture(s: &mut Shots, name: &str) {
         }
         "date-picker" => s.press(150., 100.),
         "user-menu" => s.press(46., 46.),
+        "lightbox" => {
+            s.press(110., 48.);
+            s.settle(12);
+        }
         "preview-card" => {
             s.over(285., 38.);
             s.settle(24);

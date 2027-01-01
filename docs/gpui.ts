@@ -2,11 +2,12 @@ import parts from "../gpui/examples/parts.rs?raw";
 import basics from "../gpui/examples/support/basics.rs?raw";
 import controls from "../gpui/examples/support/controls.rs?raw";
 import records from "../gpui/examples/support/records.rs?raw";
+import flows from "../gpui/examples/support/flows.rs?raw";
 import data from "../gpui/examples/support/data.rs?raw";
 import texts from "../gpui/examples/support/texts.rs?raw";
 import boards from "../gpui/examples/support/boards.rs?raw";
 
-const code = [parts, basics, controls, records, boards, texts, data].join("\n");
+const code = [parts, basics, controls, records, boards, texts, data, flows].join("\n");
 
 /** The parts of paradise-gpui for the page "GPUI". The Rust of each is the one its picture was drawn from. */
 export type GpuiPart = {
@@ -549,6 +550,78 @@ export const GPUI_PARTS: Record<string, GpuiPart> = {
     about: "Rows that sort, can be chosen, opened and come in numbered pages.",
     size: [736, 420],
     differs: ["You give the number of rows and what stands in each cell. What is chosen is given as places in your data.", "The rows do not glide to their new places when you sort. It does not scroll by itself: put it in a box that does."],
+  },
+  "chat-composer": {
+    title: "Chat composer",
+    about: "A box for a message with files added to it. Enter sends and Shift with Enter starts a line.",
+    size: [476, 170],
+    differs: ["on_send answers true or false at once. The web can also wait for a promise.", "Files come from the system's file window or are dropped on the box. A pasted file is not taken."],
+  },
+  comment: {
+    title: "Comment",
+    about: "A remark under a piece of work, with its replies inside it.",
+    size: [516, 230],
+    differs: [],
+  },
+  reactions: {
+    title: "Reactions",
+    about: "What people think of something, in short: a key for each reaction with its count, and one to add another.",
+    size: [360, 250],
+    differs: [],
+  },
+  "notification-list": {
+    title: "Notification list",
+    about: "What happened, newest first, by day. A press opens a line and marks it read.",
+    size: [496, 400],
+    differs: [],
+  },
+  "upload-dock": {
+    title: "Upload dock",
+    about: "Uploads and other jobs that run on while someone does something else. It folds down to one line.",
+    size: [440, 300],
+    differs: ["You place it. It does not fix itself to a corner of the window."],
+  },
+  "month-calendar": {
+    title: "Month calendar",
+    about: "A month with what happens in it, worked with the mouse or the keys.",
+    size: [756, 640],
+    differs: [],
+  },
+  gantt: {
+    title: "Gantt",
+    about: "Tasks over days. A bar is moved by dragging it or with the keys, while the names stay put.",
+    size: [776, 250],
+    differs: ["A bar is carried by its middle, and Escape does not take a drag back."],
+  },
+  "editable-table": {
+    title: "Editable table",
+    about: "A table to work in: a cell is changed where it stands, and rows are put in order by their grip.",
+    size: [616, 380],
+    differs: ["The table does not scroll sideways, so the head and the first column have nothing to stay put against."],
+  },
+  carousel: {
+    title: "Carousel",
+    about: "Slides side by side, moved by dragging, by the buttons or by the arrow keys.",
+    size: [576, 270],
+    differs: [],
+  },
+  gallery: {
+    title: "Gallery",
+    about: "Pictures in a grid that open large, in numbered pages when there are many.",
+    size: [656, 420],
+    differs: ["Pictures only, no video."],
+  },
+  lightbox: {
+    title: "Lightbox",
+    about: "One picture at a time over the window, zoomed with the wheel or a double press.",
+    size: [760, 520],
+    differs: ["Pictures only, no video.", "Two fingers do not pinch.", "Saving is your own callback, as there is no download."],
+  },
+  "file-preview": {
+    title: "File preview",
+    about: "Shows a file where it is, and offers it when it cannot be shown.",
+    size: [496, 340],
+    differs: ["A picture or a text is shown. GPUI has no reader of PDF and no video or sound player, so those are offered as files."],
   },
 };
 /** The lines between the two marks of a part. */

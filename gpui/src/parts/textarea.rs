@@ -17,14 +17,20 @@ pub struct Textarea {
     state: Entity<TextareaState>,
     label: Option<SharedString>,
     invalid: bool,
+    low: bool,
 }
 impl Textarea {
     pub fn new(state: &Entity<TextareaState>) -> Self {
-        Self { state: state.clone(), label: None, invalid: false }
+        Self { state: state.clone(), label: None, invalid: false, low: false }
     }
     /// What a screen reader calls it.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
+        self
+    }
+    /// As low as one line while nothing is in it, as in [`crate::ChatComposer`].
+    pub(super) fn low(mut self) -> Self {
+        self.low = true;
         self
     }
     pub fn invalid(mut self, invalid: bool) -> Self {
@@ -54,9 +60,9 @@ impl RenderOnce for Textarea {
             .flex()
             .w_full()
             .min_w_0()
-            .min_h(m.h_md * 2.2)
+            .min_h(if self.low { m.h_md } else { m.h_md * 2.2 })
             .px(m.pad_field)
-            .py(px(10.))
+            .py(if self.low { px(8.) } else { px(10.) })
             .rounded(s.r_field)
             .lines(&s.bw_field, line)
             .bg(if readonly { c.muted } else { c.card })

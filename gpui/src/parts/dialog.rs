@@ -97,6 +97,8 @@ pub struct Dialog {
     side: Option<DrawerSide>,
     /// Nothing but its body, high up and at once: the box of [`crate::Command`].
     bare: bool,
+    /// The whole window: the box of [`crate::Lightbox`].
+    full: bool,
     body: Vec<AnyElement>,
     footer: Vec<AnyElement>,
     on_confirm: Option<Confirm>,
@@ -113,6 +115,7 @@ impl Dialog {
             width: None,
             side: None,
             bare: false,
+            full: false,
             body: vec![],
             footer: vec![],
             on_confirm: None,
@@ -145,6 +148,10 @@ impl Dialog {
     }
     pub(super) fn bare(mut self) -> Self {
         self.bare = true;
+        self
+    }
+    pub(super) fn full(mut self) -> Self {
+        (self.bare, self.full) = (true, true);
         self
     }
     /// Buttons under it, the most important one last.
@@ -211,7 +218,7 @@ impl RenderOnce for Dialog {
         let close_too = close.clone();
         let (body, footer) = (self.body, self.footer);
         let under = footer.is_empty();
-        let (side, bare) = (self.side, self.bare);
+        let (side, bare, full) = (self.side, self.bare, self.full);
         let words = div()
             .flex()
             .flex_col()
@@ -293,6 +300,7 @@ impl RenderOnce for Dialog {
                 Some(DrawerSide::Left) => d.w(px(320.).min(view.width - px(40.))).h_full().rounded_l(px(0.)),
                 Some(DrawerSide::Bottom) => d.w(px(576.).min(view.width)).max_h(view.height * 0.88).rounded_b(px(0.)),
             })
+            .when(full, |d| d.w(view.width).h(view.height).max_h(view.height).rounded(px(0.)))
             .when(side == Some(DrawerSide::Bottom), |d| {
                 d.child(div().mx_auto().mt(px(10.)).h(px(6.)).w(px(44.)).flex_none().rounded_full().bg(c.input.opacity(0.5)))
             })
@@ -339,6 +347,7 @@ impl RenderOnce for Dialog {
             });
             let popup = popup.on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation());
             match side {
+                None if full => room.child(popup),
                 None => room.flex_col().items_center().pt(px(144.).min(view.height * 0.16)).child(popup),
                 Some(DrawerSide::Right) => room.justify_end().child(popup.left(px(448.) * far)),
                 Some(DrawerSide::Left) => room.justify_start().child(popup.left(px(-320.) * far)),
