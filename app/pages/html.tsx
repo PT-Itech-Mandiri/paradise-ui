@@ -96,6 +96,11 @@ const Lines = ({ of }: { of: readonly string[] }) => (
 
 /** Room for what opens: a frame cuts off what is larger than it is. */
 const ROOM: Record<string, number> = {
+  "chat-bubble": 300,
+  comment: 260,
+  reactions: 260,
+  "notification-list": 620,
+  "upload-dock": 400,
   carousel: 480,
   gallery: 480,
   lightbox: 520,
@@ -123,6 +128,13 @@ const ROOM: Record<string, number> = {
   "user-menu": 340,
   "filter-bar": 300,
   "column-chooser": 520,
+  "month-calendar": 720,
+  gantt: 320,
+  "sortable-list": 420,
+  kanban: 520,
+  bento: 760,
+  "editable-table": 460,
+  resizable: 280,
   "data-table": 480,
   chart: 760,
   heatmap: 280,

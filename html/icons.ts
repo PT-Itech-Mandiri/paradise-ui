@@ -75,5 +75,9 @@ export const ICONS = [
   "arrow-down-right",
   "arrow-up-right",
   "folder-open",
+  "paperclip",
+  "send-2",
+  "checks",
+  "refresh",
 ] as const;
 export type IconName = (typeof ICONS)[number];

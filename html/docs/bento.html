@@ -1,0 +1,102 @@
+<div class="pd-bento" data-sortable>
+  <ul aria-label="The day at a glance" data-sort-lane="grid">
+    <li class="pd-bento-tile" data-sort-item="tons" data-name="Tons sold" data-cols="2">
+      <button class="pd-grip" type="button" aria-label="Move Tons sold">
+        <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+      </button>
+      <div class="pd-sort-body">
+        <h3 class="pd-bento-label">Tons sold</h3>
+        <p class="pd-bento-figure">1,084</p>
+        <svg
+          class="pd-sparkline"
+          role="img"
+          aria-label="Rising since September"
+          viewBox="0 0 100 32"
+          preserveAspectRatio="none"
+        >
+          <polyline points="0,28 20,23.4 40,26.62 60,18.19 80,15.19 100,4" />
+        </svg>
+      </div>
+      <input type="hidden" name="tiles[]" value="tons" />
+    </li>
+    <li class="pd-bento-tile" data-sort-item="open" data-name="Open orders">
+      <button class="pd-grip" type="button" aria-label="Move Open orders">
+        <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+      </button>
+      <div class="pd-sort-body">
+        <h3 class="pd-bento-label">Open orders</h3>
+        <p class="pd-bento-figure">49</p>
+      </div>
+      <input type="hidden" name="tiles[]" value="open" />
+    </li>
+    <li class="pd-bento-tile" data-sort-item="top" data-name="Top goods" data-rows="2">
+      <button class="pd-grip" type="button" aria-label="Move Top goods">
+        <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+      </button>
+      <div class="pd-sort-body">
+        <h3 class="pd-bento-label" style="margin-bottom: 0.75rem">Top goods</h3>
+        <ol class="pd-chart" data-kind="rank" aria-label="Tons by goods">
+          <li>
+            <span class="pd-rank-head"><span>Pipe</span><b>548</b></span
+            ><span class="pd-rank-bar" aria-hidden="true"><span style="width: 100%"></span></span>
+          </li>
+          <li>
+            <span class="pd-rank-head"><span>Fittings</span><b>301</b></span
+            ><span class="pd-rank-bar" aria-hidden="true"><span style="width: 54.93%"></span></span>
+          </li>
+          <li>
+            <span class="pd-rank-head"><span>Valves</span><b>171</b></span
+            ><span class="pd-rank-bar" aria-hidden="true"><span style="width: 31.2%"></span></span>
+          </li>
+          <li>
+            <span class="pd-rank-head"><span>Flanges</span><b>64</b></span
+            ><span class="pd-rank-bar" aria-hidden="true"><span style="width: 11.68%"></span></span>
+          </li>
+        </ol>
+      </div>
+      <input type="hidden" name="tiles[]" value="top" />
+    </li>
+    <li class="pd-bento-tile" data-sort-item="rack" data-name="Rack B">
+      <button class="pd-grip" type="button" aria-label="Move Rack B">
+        <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+      </button>
+      <div class="pd-sort-body">
+        <div
+          class="pd-meter"
+          role="meter"
+          aria-label="Rack B"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="86"
+          data-tone="warning"
+          style="--pd-value: 86"
+        >
+          <span class="pd-meter-label" aria-hidden="true">Rack B</span
+          ><span class="pd-meter-value" aria-hidden="true">86%</span>
+          <div class="pd-meter-track"></div>
+        </div>
+      </div>
+      <input type="hidden" name="tiles[]" value="rack" />
+    </li>
+    <li class="pd-bento-tile" data-sort-item="late" data-name="Late trucks">
+      <button class="pd-grip" type="button" aria-label="Move Late trucks">
+        <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+      </button>
+      <div class="pd-sort-body">
+        <h3 class="pd-bento-label">Late trucks</h3>
+        <p class="pd-bento-figure">2</p>
+      </div>
+      <input type="hidden" name="tiles[]" value="late" />
+    </li>
+    <li class="pd-bento-tile" data-sort-item="week" data-name="This week">
+      <button class="pd-grip" type="button" aria-label="Move This week">
+        <span data-icon="grip-vertical" aria-hidden="true" class="pd-icon"></span>
+      </button>
+      <div class="pd-sort-body">
+        <h3 class="pd-bento-label">This week</h3>
+        <p class="pd-bento-figure">18</p>
+      </div>
+      <input type="hidden" name="tiles[]" value="week" />
+    </li>
+  </ul>
+</div>

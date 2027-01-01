@@ -47,12 +47,25 @@ $ATTACKS = [
     "&lt;script&gt;",
 ];
 $parts = [
+    'chat_bubble' => static fn(string $x) => pd\chat_bubble($x, $x, $x, false, true, $x, title: $x) . pd\chat_bubble($x, $x, $x, true, false, title: $x) . pd\chat_typing($x),
+    'chat_composer' => static fn(string $x) => pd\chat_composer($x, $x, $x, $x, $x, $x, true, $x, title: $x),
+    'comment' => static fn(string $x) => pd\comment($x, $x, $x, $x, $x, pd\comment($x, $x, $x)),
+    'reactions' => static fn(string $x) => pd\reactions($x, [['emoji' => $x, 'count' => 2, 'mine' => true]], [$x => $x], $x, false, $x),
+    'notification_list' => static fn(string $x) => pd\notification_list([['id' => $x, 'title' => $x, 'text' => $x, 'at' => $x, 'href' => $x], ['id' => $x, 'title' => $x, 'at' => '2026-01-02T03:04:05', 'icon' => $x]], 10, $x, $x, noun: $x),
+    'upload_dock' => static fn(string $x) => pd\upload_dock($x, [['id' => $x, 'name' => $x, 'status' => 'running', 'note' => $x, 'progress' => 4], ['id' => $x, 'name' => $x, 'status' => 'error', 'error' => $x], ['id' => $x, 'name' => $x, 'status' => $x]], [$x, 'cancel', 'retry', 'remove'], $x),
     'copy_button' => static fn(string $x) => pd\copy_button($x, $x, $x, from: $x, copiedLabel: $x, failedLabel: $x, id: $x) . pd\copy_button($x, label: $x),
     'theme_switcher' => static fn(string $x) => pd\theme_switcher($x, $x, $x, ['light' => $x], true, $x, true, title: $x),
     'user_menu' => static fn(string $x) => pd\user_menu($x, $x, [pd\menu_item($x), pd\user_menu_sign_out($x, form: $x)], $x, $x, $x, $x, $x),
     'save_bar' => static fn(string $x) => pd\save_bar($x, $x, true, [$x => $x, 'failed' => $x], $x, $x, $x) . pd\save_bar('failed', messages: ['failed' => $x]),
     'bottom_bar' => static fn(string $x) => pd\bottom_bar([pd\bottom_bar_item($x, $x, true, 3, $x, href: $x), pd\bottom_bar_item($x, $x)], $x, false),
     'filter_bar' => static fn(string $x) => pd\filter_bar([pd\filter_chip($x, $x, $x), pd\filter_chip($x, $x, href: $x)], pd\filter_add($x, [pd\filter_choice($x, $x)], $x), pd\filter_clear($x), $x, $x),
+    'month_calendar' => static fn(string $x) => pd\month_calendar([['id' => $x, 'title' => $x, 'date' => '2027-01-02', 'end' => $x, 'tone' => $x]], '2027-01', $x, $x, 2, $x, title: $x),
+    'gantt' => static fn(string $x) => pd\gantt($x, [['id' => $x, 'name' => $x, 'start' => '2027-01-02', 'end' => '2027-01-03', 'tone' => $x]], today: '2027-01-01', name: $x, title: $x),
+    'sortable_list' => static fn(string $x) => pd\sortable_list($x, [['id' => $x, 'name' => $x], ['id' => 'b', 'name' => $x, 'body' => $x]], 1, $x, title: $x),
+    'kanban' => static fn(string $x) => pd\kanban($x, [['id' => $x, 'title' => $x, 'limit' => 1, 'cards' => [['id' => $x, 'name' => $x]]]], $x, empty: $x, title: $x),
+    'bento' => static fn(string $x) => pd\bento($x, [['id' => $x, 'name' => $x, 'body' => $x]], true, $x, title: $x),
+    'editable_table' => static fn(string $x) => pd\editable_table($x, ['a' => $x, 'b' => ['head' => $x, 'edit' => true, 'align' => $x, 'cell' => static fn() => $x]], [['id' => $x, 'a' => $x, 'b' => $x, 'group' => $x]], groups: [$x => $x], name: $x, title: $x) . pd\editable_table($x, ['a' => $x, 'b' => ['head' => $x, 'edit' => true]], [['id' => $x, 'a' => $x, 'b' => $x]], name: $x),
+    'resizable' => static fn(string $x) => pd\resizable([['body' => $x, 'class' => $x, 'min' => $x], ['body' => $x]], $x, $x, title: $x),
     'column_chooser' => static fn(string $x) => pd\column_chooser($x, [['id' => $x, 'label' => $x, 'locked' => true]], $x, $x, $x),
     'button' => static fn(string $x) => pd\button($x, $x, $x, $x, false, id: $x, title: $x),
     'button with an address' => static fn(string $x) => pd\button($x, href: $x),
@@ -245,5 +258,16 @@ $ok(str_contains((string) pd\meter('m', 1240, max: 2000), '--pd-value:62') && st
 $ok(str_contains((string) pd\description_list(['a' => null]), '<dd></dd>'), 'an empty value leaves the place for the dash');
 $table = (string) pd\data_table('t', ['id' => ['head' => 'Id', 'sort' => true]], [['id' => 'A1']], name: 'rows', chosen: ['A1'], size: 0);
 $ok(str_contains($table, 'name="rows[]" value="A1" checked') && !str_contains($table, 'pd-pagination') && !str_contains($table, 'data-size="0"'), 'what is chosen is checked, and size 0 makes no pages', $table);
+$notices = (string) pd\notification_list([['id' => 1, 'title' => 'Old', 'at' => '2026-11-01T09:00:00'], ['id' => 2, 'title' => 'New', 'at' => '2026-11-18T09:00:00', 'read' => true]], now: '2026-11-19T10:00:00');
+$ok(strpos($notices, '>New<') < strpos($notices, '>Old<') && str_contains($notices, '>Yesterday<') && str_contains($notices, '>Sunday 1 November<') && str_contains($notices, '>1 unread<') && str_contains($notices, 'datetime="2026-11-18T09:00:00"'), 'notices stand newest first under their day', $notices);
+$dock = (string) pd\upload_dock('d', [['id' => 'a', 'name' => 'a', 'status' => 'done']], ['cancel', 'remove']);
+$ok(str_contains($dock, '>1 done<') && str_contains($dock, 'data-act="remove"') && !str_contains($dock, 'data-act="cancel"'), 'a finished job has no key to stop it', $dock);
+$ok(str_contains((string) pd\chat_composer(value: "\nhi"), ">\n\nhi</textarea>"), 'a first new line in a message stays');
+$plan = (string) pd\gantt('p', [['id' => 'a', 'name' => 'A', 'start' => '2027-01-08', 'end' => '2027-01-09']], today: '2027-01-08');
+$ok(str_contains($plan, '--pd-at:7;--pd-len:2') && str_contains($plan, '--pd-days:16') && substr_count($plan, 'class="pd-gantt-day"') === 16, 'a bar lies by its days, with a week before and after', $plan);
+$split = (string) pd\resizable([['body' => 'a', 'size' => 35], ['body' => 'b'], ['body' => 'c']]);
+$ok(substr_count($split, '--pd-size:32.5') === 2 && substr_count($split, 'role="separator"') === 2, 'panels without a size share what is left', $split);
+$lines = (string) pd\editable_table('t', ['a' => 'A'], [['id' => 1, 'a' => 'x', 'group' => 'gone']], groups: ['yard' => 'Yard']);
+$ok(str_contains($lines, 'data-lane-name="Other"') && str_contains($lines, 'No rows'), 'a row of an unknown group is not left out', $lines);
 echo PHP_VERSION, $bad ? " $bad FAILED" : ' everything holds', "\n";
 exit($bad ? 1 : 0);

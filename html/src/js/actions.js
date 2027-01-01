@@ -415,15 +415,7 @@ on("click", (e) => {
   addOf(bar)?.focus({ preventScroll: true });
 });
 
-// ---- Column choosers: tick to show, drag or use the grip to move. The table in data-for follows
-Object.assign(words, {
-  move: (name) => `Move ${name}`,
-  sortHelp: "Space or enter picks it up, arrows move it, space drops it, escape puts it back.",
-  picked: (name, at, n) => `Picked up ${name}, position ${at} of ${n}.`,
-  movedTo: (name, at, n) => `${name}, position ${at} of ${n}.`,
-  dropped: (name, at, n) => `Dropped ${name}, position ${at} of ${n}.`,
-  putBack: (name, at, n) => `Cancelled. ${name} is back at position ${at} of ${n}.`,
-});
+// ---- Column choosers: tick to show, drag or use the grip to move (boards.js sorts the lines). The table in data-for follows
 const columnsOf = (box) => [...box.querySelectorAll(":scope > ul > li[data-column]")];
 const nameOf = (li) => li.querySelector("label")?.textContent.trim() ?? li.dataset.column;
 const tickOf = (li) => li.querySelector('input[type="checkbox"]');
@@ -481,29 +473,7 @@ function lastShown(box) {
     else tick.removeAttribute("aria-disabled");
   }
 }
-const part_ = (box, name, how) => {
-  let el = box.querySelector(`:scope > [data-${name}]`);
-  if (!el) {
-    el = make("span", "pd-sr-only");
-    el.setAttribute(`data-${name}`, "");
-    how(el);
-    box.append(el);
-  }
-  return el;
-};
 function setChooser(box) {
-  const help = part_(box, "help", (el) => (el.textContent = words.sortHelp));
-  for (const li of columnsOf(box)) {
-    const grip = li.querySelector(".pd-grip");
-    if (!grip) continue;
-    give(grip, "aria-label", words.move(nameOf(li)));
-    give(grip, "aria-pressed", "false");
-    give(grip, "aria-describedby", idOf(help));
-  }
-  part_(box, "said", (el) => {
-    el.ariaLive = "assertive";
-    el.ariaAtomic = "true";
-  });
   put(box, "data-ready", "");
   lastShown(box);
   applyColumns(box);
@@ -514,15 +484,6 @@ const tellColumns = (box) => {
   tell(box, "pd:change", {
     columns: columnsOf(box).map((li) => ({ id: li.dataset.column, hidden: !tickOf(li).checked })),
   });
-};
-const say = (li, what) => {
-  const box = li.closest(".pd-column-chooser");
-  const all = columnsOf(box);
-  box.querySelector(":scope > [data-said]").textContent = words[what](
-    nameOf(li),
-    all.indexOf(li) + 1,
-    all.length,
-  );
 };
 on(
   "click",
@@ -535,143 +496,10 @@ on("change", (e) => {
   const box = up(e, ".pd-column-chooser");
   if (box) tellColumns(box);
 });
-let held = null;
-const pick = (li, by) => {
-  held = { li, by, from: columnsOf(li.closest(".pd-column-chooser")).indexOf(li) };
-  li.dataset.held = by;
-  li.querySelector(".pd-grip")?.setAttribute("aria-pressed", "true");
-  say(li, "picked");
-};
-/** To another place. The others move round it, so it keeps the focus. */
-function moveTo(li, to) {
-  const all = columnsOf(li.closest(".pd-column-chooser"));
-  const at = all.indexOf(li);
-  const next = Math.max(0, Math.min(all.length - 1, to));
-  if (next === at) return false;
-  const was = all.map((x) => x.offsetTop);
-  if (next > at) li.before(...all.slice(at + 1, next + 1));
-  else li.after(...all.slice(next, at));
-  all.forEach((x, i) => {
-    if (x === li && held?.by === "pointer") return;
-    const by = was[i] - x.offsetTop;
-    if (by) play(x, { translate: [`0 ${by}px`, "0 0"] });
-  });
-  return true;
-}
-function letDrop(back) {
-  if (!held) return;
-  const { li, by, from } = held;
-  const box = li.closest(".pd-column-chooser");
-  const moved = columnsOf(box).indexOf(li) !== from;
-  if (back) moveTo(li, from);
-  const shift = li.style.translate;
-  held = null;
-  delete li.dataset.held;
-  li.style.translate = "";
-  li.querySelector(".pd-grip")?.setAttribute("aria-pressed", "false");
-  if (by === "pointer" && shift) play(li, { translate: [shift, "0 0"] });
-  say(li, back ? "putBack" : "dropped");
-  if (!back && moved) tellColumns(box);
-}
-on("keydown", (e) => {
-  const grip = up(e, ".pd-column-chooser .pd-grip");
-  if (!grip) return;
-  const li = grip.closest("li");
-  if (e.key === " " || e.key === "Enter") {
-    e.preventDefault();
-    if (e.repeat) return;
-    if (held?.li === li) return letDrop(false);
-    letDrop(true);
-    return pick(li, "key");
-  }
-  if (held?.li !== li) return;
-  // Going on with tab puts it back first, and the focus goes on from there.
-  if (e.key === "Tab") return letDrop(true);
-  if (e.key === "Escape") {
-    e.preventDefault();
-    return letDrop(true);
-  }
-  const at = columnsOf(li.closest(".pd-column-chooser")).indexOf(li);
-  const to = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: Number.POSITIVE_INFINITY }[e.key];
-  if (to === undefined) return;
-  e.preventDefault();
-  if (moveTo(li, to)) say(li, "movedTo");
-  li.scrollIntoView({ block: "nearest" });
-});
-// Space also clicks when it is let go.
-on("keyup", (e) => e.key === " " && up(e, ".pd-column-chooser .pd-grip") && e.preventDefault());
-// A screen reader presses with a click that has no count.
-on("click", (e) => {
-  const grip = e.detail === 0 && up(e, ".pd-column-chooser .pd-grip");
-  if (!grip) return;
-  const li = grip.closest("li");
-  if (held?.li === li) letDrop(false);
-  else pick(li, "key");
-});
-on("focusout", (e) => {
-  if (held?.by === "key" && e.relatedTarget && held.li.contains(e.target)) letDrop(true);
-});
-on("pointerdown", (e) => {
-  if (held?.by === "key" && !held.li.contains(e.target)) letDrop(true);
-  const li = up(e, ".pd-column-chooser li[data-column]");
-  const box = li?.closest(".pd-column-chooser");
-  if (!box || e.button !== 0 || "disabled" in box.dataset) return;
-  const grip = up(e, ".pd-grip");
-  // A finger that goes over a line scrolls; it drags by the grip. The mouse takes it anywhere that is not a control.
-  if (!grip && (e.pointerType !== "mouse" || up(e, "a, button, input, label"))) return;
-  if (e.pointerType === "mouse") e.preventDefault();
-  const start = e.clientY;
-  let top = 0;
-  const move = (m) => {
-    if (m.pointerId !== e.pointerId) return;
-    if (held?.li !== li || held.by !== "pointer") {
-      if (Math.abs(m.clientY - start) < 5) return;
-      letDrop(true);
-      top = li.offsetTop;
-      pick(li, "pointer");
-      box.setPointerCapture?.(e.pointerId);
-    }
-    const list_ = li.parentElement;
-    const y = m.clientY - list_.getBoundingClientRect().top;
-    const others = columnsOf(box).filter((x) => x !== li);
-    const to = others.filter((x) => y > x.offsetTop + x.offsetHeight / 2).length;
-    if (moveTo(li, to)) say(li, "movedTo");
-    // Under the pointer as it was taken, and never out of the list.
-    const far = Math.max(
-      -li.offsetTop,
-      Math.min(
-        m.clientY - start + top - li.offsetTop,
-        list_.offsetHeight - li.offsetHeight - li.offsetTop,
-      ),
-    );
-    li.style.translate = `0 ${far}px`;
-  };
-  const stop = (keep) => {
-    removeEventListener("pointermove", move);
-    removeEventListener("pointerup", up_);
-    removeEventListener("pointercancel", abort);
-    removeEventListener("keydown", escape, true);
-    removeEventListener("blur", abort);
-    if (held?.li !== li || held.by !== "pointer") return;
-    // The click that a browser sends after a drag is not meant.
-    const swallow = (c) => (c.stopPropagation(), c.preventDefault());
-    addEventListener("click", swallow, true);
-    setTimeout(() => removeEventListener("click", swallow, true));
-    letDrop(!keep);
-  };
-  const up_ = (u) => u.pointerId === e.pointerId && stop(true);
-  const abort = () => stop(false);
-  const escape = (k) => {
-    if (k.key !== "Escape" || held?.li !== li) return;
-    k.preventDefault();
-    k.stopPropagation();
-    abort();
-  };
-  addEventListener("pointermove", move);
-  addEventListener("pointerup", up_);
-  addEventListener("pointercancel", abort);
-  addEventListener("keydown", escape, true);
-  addEventListener("blur", abort);
+on("pd:move", (e) => {
+  const box = up(e, ".pd-column-chooser");
+  // After every listener had its chance to say no.
+  if (box) queueMicrotask(() => tellColumns(box));
 });
 
 on("reset", (e) =>

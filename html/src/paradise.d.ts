@@ -48,6 +48,19 @@ interface Paradise {
   ): void;
   /** Opens a lightbox, by its id or itself, at one of its items. */
   lightbox(what: string | Element, index?: number): void;
+  /** Adds a job to an upload dock, or changes the one with this id. Only a name brings a new one. */
+  upload(
+    dock: string | Element,
+    job: {
+      id: string;
+      name?: string;
+      status?: "queued" | "running" | "done" | "error";
+      progress?: number | null;
+      note?: string | null;
+      error?: string | null;
+    },
+  ): void;
+  removeUpload(dock: string | Element, id: string): void;
   /** The words of the script, to translate. */
   words: Record<string, unknown>;
 }

@@ -75,6 +75,10 @@ import {
   IconArrowDownRight,
   IconArrowUpRight,
   IconFolderOpen,
+  IconRefresh,
+  IconChecks,
+  IconSend2,
+  IconPaperclip,
 } from "@tabler/icons-react";
 import type { IconName } from "@/html/icons";
 
@@ -155,4 +159,8 @@ export const PICTURES: Record<IconName, Icon> = {
   "arrow-down-right": IconArrowDownRight,
   "arrow-up-right": IconArrowUpRight,
   "folder-open": IconFolderOpen,
+  paperclip: IconPaperclip,
+  "send-2": IconSend2,
+  checks: IconChecks,
+  refresh: IconRefresh,
 };

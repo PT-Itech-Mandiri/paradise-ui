@@ -2863,3 +2863,613 @@ function diff_view(string $label, string $before, string $after, string $view = 
         $pre('pd-diff-after', 'After', $after),
     ]);
 }
+
+// ---- Boards: a month, a plan over days, and things to put in another order
+
+/** What is taken to move a line, a card, a tile or a row. */
+function grip(string $name, bool $disabled = false): Html
+{
+    return tag('button', ['class' => 'pd-grip', 'type' => 'button', 'aria-label' => "Move $name", 'disabled' => $disabled], icon('grip-vertical'));
+}
+
+/**
+ * A month with what happens in it. Without script it is the list of the events; with it a grid that the keys walk.
+ * JavaScript hears pd:day, pd:event and pd:month.
+ *
+ * @param list<array{id: string|int, title: string, date: string, end?: ?string, tone?: string}> $events dates as 2027-01-31
+ * @param 'monday'|'sunday' $weekStart
+ */
+function month_calendar(
+    array $events = [],
+    ?string $month = null,
+    ?string $today = null,
+    string $weekStart = 'monday',
+    int $max = 3,
+    string $label = 'Calendar',
+    mixed ...$attrs,
+): Html {
+    $lines = [];
+    foreach ($events as $e) {
+        $from = day($e['date']);
+        if ($from === null) {
+            continue;
+        }
+        $lines[] = tag('li', ['data-id' => $e['id'], 'data-date' => $from, 'data-end' => day($e['end'] ?? null), 'data-tone' => $e['tone'] ?? null], [
+            tag('time', ['datetime' => $from], date('j M Y', (int) strtotime($from))),
+            ' ',
+            tag('span', [], $e['title']),
+        ]);
+    }
+    return tag('div', with_class('pd-month', $attrs) + [
+        'data-month' => $month === null ? null : substr($month, 0, 7),
+        'data-today' => day($today),
+        'data-week-start' => $weekStart === 'sunday' ? 'sunday' : null,
+        'data-max' => $max === 3 ? null : $max,
+        'data-label' => $label,
+    ], tag('ul', ['class' => 'pd-month-list'], $lines));
+}
+
+/**
+ * Tasks over days. A bar is dragged, or moved with the arrows a day and with Page Up and Page Down a week. With $name a form
+ * sends name[id][start] and name[id][end]. JavaScript hears pd:move.
+ *
+ * @param list<array{id: string|int, name: string, start: string, end: string, tone?: string}> $tasks dates as 2027-01-31
+ */
+function gantt(
+    string $label,
+    array $tasks,
+    int $dayWidth = 32,
+    ?string $today = null,
+    bool $disabled = false,
+    ?string $name = null,
+    mixed ...$attrs,
+): Html {
+    $utc = new \DateTimeZone('UTC');
+    $number = static fn(string $d): int => intdiv((new \DateTimeImmutable($d, $utc))->getTimestamp(), 86400);
+    $on = static fn(int $n, string $how): string => gmdate($how, $n * 86400);
+    $now = $number(day($today) ?? date('Y-m-d'));
+    $all = [];
+    foreach ($tasks as $t) {
+        $a = $number((string) day($t['start']));
+        $all[] = ['id' => (string) $t['id'], 'name' => $t['name'], 'tone' => $t['tone'] ?? null, 'a' => $a, 'b' => max($a, $number((string) day($t['end'])))];
+    }
+    $from = ($all ? min(array_column($all, 'a')) : $now) - 7;
+    $to = ($all ? max(array_column($all, 'b')) : $now) + 7;
+    $days = [tag('div', ['class' => 'pd-gantt-name'], '')];
+    for ($d = $from; $d <= $to; $d++) {
+        $date = (int) $on($d, 'j');
+        $days[] = tag('div', ['class' => 'pd-gantt-day', 'data-weekend' => (int) $on($d, 'N') > 5, 'data-today' => $d === $now], [
+            tag('span', [], $d === $from || $date === 1 ? $on($d, 'M') : ''),
+            (string) $date,
+        ]);
+    }
+    $lines = [];
+    foreach ($all as $t) {
+        $len = $t['b'] - $t['a'] + 1;
+        $lines[] = tag('li', [], [
+            tag('span', ['class' => 'pd-gantt-name'], tag('span', ['title' => $t['name']], $t['name'])),
+            tag('div', ['class' => 'pd-gantt-lane'], [
+                tag('span', ['class' => 'pd-gantt-today', 'aria-hidden' => 'true', 'hidden' => $now < $from || $now > $to], ''),
+                tag('button', [
+                    'class' => 'pd-gantt-bar',
+                    'type' => 'button',
+                    'data-id' => $t['id'],
+                    'data-name' => $t['name'],
+                    'data-start' => $on($t['a'], 'Y-m-d'),
+                    'data-end' => $on($t['b'], 'Y-m-d'),
+                    'data-tone' => $t['tone'],
+                    'aria-label' => "{$t['name']}, {$on($t['a'], 'j M')} to {$on($t['b'], 'j M Y')}",
+                    'aria-roledescription' => 'task bar',
+                    'aria-disabled' => $disabled ? 'true' : null,
+                    'style' => '--pd-at:' . ($t['a'] - $from) . ";--pd-len:$len",
+                ], tag('span', [], $t['name'])),
+            ]),
+            $name === null ? null : [
+                new Html('<input' . attrs(['type' => 'hidden', 'name' => "{$name}[{$t['id']}][start]", 'value' => $on($t['a'], 'Y-m-d'), 'data-gantt' => 'start']) . '>'),
+                new Html('<input' . attrs(['type' => 'hidden', 'name' => "{$name}[{$t['id']}][end]", 'value' => $on($t['b'], 'Y-m-d'), 'data-gantt' => 'end']) . '>'),
+            ],
+        ]);
+    }
+    return tag('div', with_class('pd-gantt', $attrs) + [
+        'data-day-width' => $dayWidth === 32 ? null : $dayWidth,
+        'data-today' => $on($now, 'Y-m-d'),
+        'style' => "--pd-day:{$dayWidth}px;--pd-days:" . ($to - $from + 1) . ';--pd-today:' . ($now - $from),
+    ], [
+        tag('div', ['class' => 'pd-gantt-box', 'role' => 'region', 'aria-label' => $label, 'tabindex' => '0'], tag('div', ['class' => 'pd-gantt-sheet'], [
+            tag('div', ['class' => 'pd-gantt-days', 'aria-hidden' => 'true', 'data-from' => $from], $days),
+            tag('ul', ['class' => 'pd-gantt-rows'], $lines),
+        ])),
+        tag('p', ['class' => 'pd-sr-only', 'role' => 'status'], ''),
+    ]);
+}
+
+/**
+ * Lines put in order by dragging, or with space and the arrows. With $name a form sends the ids in their order as name[].
+ * With $size the list comes in numbered pages. JavaScript hears pd:move.
+ *
+ * @param list<array{id: string|int, name: string, body?: mixed}> $items body is what is shown, the name without it
+ */
+function sortable_list(string $label, array $items, ?int $size = null, ?string $name = null, bool $disabled = false, mixed ...$attrs): Html
+{
+    $lines = [];
+    foreach ($items as $i) {
+        $lines[] = tag('li', ['class' => 'pd-sortable-item', 'data-sort-item' => $i['id'], 'data-name' => $i['name']], [
+            grip($i['name'], $disabled),
+            tag('div', ['class' => 'pd-sort-body'], $i['body'] ?? $i['name']),
+            $name === null ? null : new Html('<input' . attrs(['type' => 'hidden', 'name' => "{$name}[]", 'value' => $i['id']]) . '>'),
+        ]);
+    }
+    return tag('div', with_class('pd-sortable', $attrs) + ['data-size' => $size, 'data-disabled' => $disabled],
+        tag('ul', ['aria-label' => $label, 'data-sort-lane' => 'list'], $lines));
+}
+
+/**
+ * Columns of cards, moved within and between them. With $name a form sends name[column][] with the ids of its cards.
+ * JavaScript hears pd:move.
+ *
+ * @param list<array{id: string, title: string, limit?: ?int, cards: list<array{id: string|int, name: string, body?: mixed}>}> $columns
+ */
+function kanban(string $label, array $columns, ?string $name = null, bool $disabled = false, string $empty = 'No cards', mixed ...$attrs): Html
+{
+    $all = [];
+    foreach ($columns as $c) {
+        $limit = $c['limit'] ?? null;
+        $n = count($c['cards']);
+        $full = $limit !== null && $n >= $limit;
+        $cards = [];
+        foreach ($c['cards'] as $card) {
+            $cards[] = tag('li', ['class' => 'pd-kanban-card', 'data-sort-item' => $card['id'], 'data-name' => $card['name']], [
+                tag('div', ['class' => 'pd-sort-body'], $card['body'] ?? $card['name']),
+                grip($card['name'], $disabled),
+                $name === null ? null : new Html('<input' . attrs(['type' => 'hidden', 'name' => "{$name}[{$c['id']}][]", 'value' => $card['id'], 'data-sort-input' => 'lane']) . '>'),
+            ]);
+        }
+        $all[] = tag('div', ['class' => 'pd-kanban-column', 'data-sort-lane' => $c['id'], 'data-lane-name' => $c['title'], 'data-limit' => $limit, 'data-full' => $full], [
+            tag('div', ['class' => 'pd-kanban-head'], [
+                tag('h3', [], $c['title']),
+                tag('span', ['class' => 'pd-kanban-count'], [
+                    tag('b', [], $limit === null ? (string) $n : "$n / $limit"),
+                    tag('span', ['class' => 'pd-sr-only'], $full ? ' cards, full' : ' cards'),
+                ]),
+            ]),
+            tag('ul', ['aria-label' => $c['title'], 'data-sort-list' => true], [$cards, tag('li', ['class' => 'pd-kanban-empty'], $empty)]),
+        ]);
+    }
+    return tag('div', with_class('pd-kanban', $attrs) + ['data-name' => $name, 'data-disabled' => $disabled],
+        tag('section', ['aria-label' => $label], $all));
+}
+
+/**
+ * Tiles of different sizes in one, two or four columns, by the room. With $sortable they can be put in another order, and
+ * with $name a form sends their ids as name[].
+ *
+ * @param list<array{id: string|int, name: string, body: mixed, cols?: 1|2|4, rows?: 1|2}> $tiles
+ */
+function bento(string $label, array $tiles, bool $sortable = false, ?string $name = null, mixed ...$attrs): Html
+{
+    $all = [];
+    foreach ($tiles as $t) {
+        $all[] = tag('li', [
+            'class' => 'pd-bento-tile',
+            'data-sort-item' => $t['id'],
+            'data-name' => $t['name'],
+            'data-cols' => ($t['cols'] ?? 1) > 1 ? $t['cols'] : null,
+            'data-rows' => ($t['rows'] ?? 1) > 1 ? $t['rows'] : null,
+        ], [
+            $sortable ? grip($t['name']) : null,
+            tag('div', ['class' => 'pd-sort-body'], $t['body']),
+            $name === null ? null : new Html('<input' . attrs(['type' => 'hidden', 'name' => "{$name}[]", 'value' => $t['id']]) . '>'),
+        ]);
+    }
+    return tag('div', with_class('pd-bento', $attrs) + ['data-sortable' => $sortable],
+        tag('ul', ['aria-label' => $label, 'data-sort-lane' => 'grid'], $all));
+}
+
+/**
+ * A table to work in: cells that are changed where they stand, rows put in order by their grip, rows in groups. With $name a
+ * form sends name[row][column] for every cell to edit (and name[row][group]), the rows in their order. JavaScript hears
+ * pd:edit and pd:move.
+ *
+ * @param array<string, string|array{head: string, edit?: bool, type?: 'text'|'number', align?: 'start'|'end', cell?: callable}> $columns
+ * @param iterable<array|object> $rows
+ * @param array<string, string> $groups id => title
+ * @param string $key the value of a row that says which one it is
+ * @param string|null $rowName the value it is called by; without it the first column
+ * @param string $group the value of a row that says its group
+ * @param bool $regroup whether a row may be moved into another group
+ */
+function editable_table(
+    string $label,
+    array $columns,
+    iterable $rows,
+    string $key = 'id',
+    ?string $rowName = null,
+    array $groups = [],
+    string $group = 'group',
+    bool $regroup = true,
+    bool $reorder = true,
+    ?int $size = null,
+    ?string $name = null,
+    mixed ...$attrs,
+): Html {
+    $rowName ??= (string) array_key_first($columns);
+    $columns = array_map(static fn($c) => is_array($c) ? $c : ['head' => $c], $columns);
+    $lanes = $groups ? array_fill_keys(array_keys($groups), []) : ['rows' => []];
+    foreach ($rows as $row) {
+        $in = $groups ? (string) value_of($row, $group) : 'rows';
+        $lanes[isset($lanes[$in]) ? $in : 'other'][] = $row;
+    }
+    $bodies = [];
+    foreach ($lanes as $lane => $inside) {
+        $title = $groups ? ($groups[$lane] ?? 'Other') : null;
+        $lines = [];
+        foreach ($inside as $row) {
+            $id = (string) value_of($row, $key);
+            $called = (string) value_of($row, $rowName);
+            $cells = [];
+            $first = true;
+            foreach ($columns as $column => $c) {
+                $value = (string) value_of($row, (string) $column);
+                $custom = isset($c['cell']) ? $c['cell']($row) : null;
+                if (!empty($c['edit'])) {
+                    $content = tag('span', ['class' => 'pd-cell'], [
+                        $custom === null ? null : tag('button', ['class' => 'pd-cell-button', 'type' => 'button'], $custom),
+                        new Html('<input' . attrs([
+                            'class' => 'pd-cell-input',
+                            'type' => 'text',
+                            'name' => $name === null ? null : "{$name}[$id][$column]",
+                            'value' => $value,
+                            'size' => max(4, min(16, length($value))),
+                            'inputmode' => ($c['type'] ?? 'text') === 'number' ? 'decimal' : null,
+                            'data-type' => ($c['type'] ?? 'text') === 'number' ? 'number' : null,
+                            'data-column' => $column,
+                            'aria-label' => "{$c['head']} of $called",
+                            'hidden' => $custom !== null,
+                        ]) . '>'),
+                    ]);
+                } else {
+                    $content = $custom ?? $value;
+                }
+                if ($first && ($reorder || ($name !== null && $groups))) {
+                    $content = tag('span', ['class' => 'pd-editable-first'], [
+                        $reorder ? grip($called) : null,
+                        $content,
+                        $name === null || !$groups ? null : new Html('<input' . attrs(['type' => 'hidden', 'name' => "{$name}[$id][$group]", 'value' => $lane, 'data-sort-input' => 'group']) . '>'),
+                    ]);
+                }
+                $first = false;
+                $cells[] = tag('td', ['data-align' => $c['align'] ?? null], $content);
+            }
+            $lines[] = tag('tr', ['data-sort-item' => $id, 'data-name' => $called], $cells);
+        }
+        $n = count($lines);
+        $bodies[] = tag('tbody', ['data-sort-lane' => $lane, 'data-lane-name' => $title], [
+            $title === null ? null : tag('tr', ['class' => 'pd-editable-group'], tag('th', ['scope' => 'colgroup', 'colspan' => count($columns)], tag('span', [], [
+                $title,
+                ' ',
+                tag('span', ['class' => 'pd-editable-count'], "($n)"),
+            ]))),
+            $lines,
+            $n ? null : tag('tr', ['class' => 'pd-editable-empty'], tag('td', ['colspan' => count($columns)], 'No rows')),
+        ]);
+    }
+    $head = [];
+    foreach ($columns as $c) {
+        $head[] = tag('th', ['scope' => 'col', 'data-align' => $c['align'] ?? null], $c['head']);
+    }
+    return tag('div', with_class('pd-editable', $attrs) + [
+        'data-reorder' => $reorder,
+        'data-keep-groups' => !$regroup,
+        'data-size' => $size,
+        'data-name' => $name,
+    ], tag('div', ['class' => 'pd-table-frame'], tag('div', ['class' => 'pd-table-box', 'role' => 'region', 'aria-label' => $label, 'tabindex' => '0'],
+        tag('table', ['class' => 'pd-table', 'aria-label' => $label], [tag('thead', [], tag('tr', [], $head)), $bodies]))));
+}
+
+/**
+ * Panels whose border can be pulled, with the pointer or the arrows. Sizes are percent of the whole; a panel without one
+ * takes an equal share of what is left. JavaScript hears pd:resize.
+ *
+ * @param list<array{body: mixed, size?: int|float, min?: int|float, max?: int|float, class?: string}> $panels
+ * @param 'horizontal'|'vertical' $orientation
+ */
+function resizable(array $panels, string $orientation = 'horizontal', string $label = 'Resize', mixed ...$attrs): Html
+{
+    $upright = $orientation === 'vertical';
+    $free = count(array_filter($panels, static fn($p) => !isset($p['size'])));
+    $left = max(0, 100 - array_sum(array_column($panels, 'size')));
+    $all = [];
+    foreach (array_values($panels) as $i => $p) {
+        if ($i > 0) {
+            $all[] = tag('div', [
+                'class' => 'pd-resizable-handle',
+                'role' => 'separator',
+                'tabindex' => '0',
+                'aria-label' => $label,
+                'aria-orientation' => $upright ? 'horizontal' : 'vertical',
+            ], '');
+        }
+        $all[] = tag('div', [
+            'class' => trim('pd-resizable-panel ' . ($p['class'] ?? '')),
+            'style' => '--pd-size:' . round((float) ($p['size'] ?? $left / $free), 4),
+            'data-min' => $p['min'] ?? null,
+            'data-max' => $p['max'] ?? null,
+        ], $p['body']);
+    }
+    return tag('div', with_class('pd-resizable', $attrs) + ['data-orientation' => $upright ? 'vertical' : 'horizontal'], $all);
+}
+
+/** One message. $mine is on the right; $first starts a run of the same person and shows who. @param 'sent'|'read'|null $state */
+function chat_bubble(string $name, string $time, mixed $body, bool $mine = false, bool $first = true, ?string $state = null, mixed ...$attrs): Html
+{
+    return tag('div', with_class('pd-chat-bubble', $attrs) + ['data-mine' => $mine, 'data-follow' => !$first, 'data-state' => $state], [
+        $mine ? null : ($first ? avatar($name, size: 'sm') : new Html('<span class="pd-chat-gap"></span>')),
+        tag('div', ['class' => 'pd-chat-body'], [
+            $first && !$mine ? tag('p', ['class' => 'pd-chat-name'], $name) : null,
+            tag('div', ['class' => 'pd-chat-text'], $body),
+            tag('p', ['class' => 'pd-chat-meta'], [
+                $time,
+                $state === null ? null : [
+                    icon($state === 'read' ? 'checks' : 'check'),
+                    tag('span', ['class' => 'pd-sr-only'], $state),
+                ],
+            ]),
+        ]),
+    ]);
+}
+
+/** Someone is writing. */
+function chat_typing(string $name, mixed ...$attrs): Html
+{
+    return tag('div', with_class('pd-chat-typing', $attrs) + ['role' => 'status'], [
+        avatar($name, size: 'sm'),
+        tag('span', ['class' => 'pd-chat-dots'], [
+            tag('span', ['class' => 'pd-sr-only'], "$name is writing"),
+            new Html(str_repeat('<span aria-hidden="true"></span>', 3)),
+        ]),
+    ]);
+}
+
+/**
+ * A box for a message. With paradise.js Enter sends and files are held in a list; the form posts `message` and `files[]`.
+ * Handle pd:send to send it from a script. Give an $action or keep method post, or nothing takes it.
+ */
+function chat_composer(
+    string $name = 'message',
+    string $files = 'files[]',
+    string $value = '',
+    string $label = 'Message',
+    string $placeholder = 'Write a message',
+    ?string $accept = null,
+    bool $attach = true,
+    mixed $actions = null,
+    bool $disabled = false,
+    mixed ...$attrs,
+): Html {
+    return tag('form', with_class('pd-chat-composer', $attrs) + ['aria-label' => $label, 'method' => 'post', 'enctype' => $attach ? 'multipart/form-data' : null], [
+        $attach ? tag('div', ['class' => 'pd-chat-files', 'role' => 'group', 'aria-label' => 'Attachments'], null) : null,
+        // A browser leaves out the first new line of a textarea, so one stands there to be left out.
+        new Html('<textarea' . attrs(['class' => 'pd-textarea', 'name' => $name, 'rows' => '1', 'aria-label' => $label, 'placeholder' => $placeholder, 'disabled' => $disabled]) . ">\n" . text($value) . '</textarea>'),
+        tag('div', ['class' => 'pd-chat-tools'], [
+            $attach ? [
+                new Html('<input' . attrs(['type' => 'file', 'name' => $files, 'multiple' => true, 'accept' => $accept, 'aria-label' => 'Files', 'disabled' => $disabled]) . '>'),
+                icon_button('Attach files', 'paperclip', ...['class' => 'pd-chat-attach', 'disabled' => $disabled]),
+            ] : null,
+            $actions,
+            tag('p', ['class' => 'pd-chat-status', 'role' => 'status'], null),
+            button('Send', icon: 'send-2', type: 'submit', class: 'pd-chat-send', disabled: $disabled),
+        ]),
+    ]);
+}
+
+/** A remark under a piece of work. $replies are more comment(). */
+function comment(string $name, string $time, mixed $body, ?string $role = null, mixed $actions = null, mixed $replies = null, mixed ...$attrs): Html
+{
+    return tag('article', with_class('pd-comment', $attrs) + ['aria-label' => "Comment by $name"], [
+        avatar($name),
+        tag('div', ['class' => 'pd-comment-body'], [
+            tag('p', ['class' => 'pd-comment-head'], [
+                tag('span', ['class' => 'pd-comment-name'], $name),
+                tag('span', ['class' => 'pd-comment-meta'], $role === null || $role === '' ? $time : "$role \u{00b7} $time"),
+            ]),
+            tag('div', ['class' => 'pd-comment-text'], $body),
+            $actions === null ? null : tag('div', ['class' => 'pd-comment-actions'], $actions),
+            $replies === null || $replies === [] ? null : tag('div', ['class' => 'pd-comment-replies'], $replies),
+        ]),
+    ]);
+}
+
+/**
+ * What people think, in short. With a $name each key sends the form with its emoji, and your server counts; without one
+ * paradise.js counts and sends pd:change.
+ *
+ * @param list<array{emoji: string, count: int, mine?: bool}> $reactions
+ * @param array<string, string>|null $choices emoji => its name
+ */
+function reactions(string $id, array $reactions, ?array $choices = null, string $label = 'Reactions', bool $disabled = false, ?string $name = null, mixed ...$attrs): Html
+{
+    $choices ??= ['👍' => 'Thumbs up', '👎' => 'Thumbs down', '✅' => 'Check', '⭐' => 'Star', '🔧' => 'Wrench', '🔥' => 'Fire', '🚀' => 'Rocket', '📌' => 'Pin', '❓' => 'Question', '🎉' => 'Party popper'];
+    $send = $name === null ? [] : ['type' => 'submit', 'name' => $name];
+    $mine = [];
+    $keys = [];
+    foreach ($reactions as $r) {
+        $yours = (bool) ($r['mine'] ?? false);
+        if ($yours) {
+            $mine[$r['emoji']] = true;
+        }
+        $keys[] = button(
+            [tag('span', ['aria-hidden' => 'true'], $r['emoji']), tag('span', ['class' => 'pd-reaction-count', 'aria-hidden' => 'true'], $r['count'])],
+            'outline',
+            'sm',
+            ...$send + ['class' => 'pd-reaction', 'value' => $r['emoji'], 'aria-pressed' => $yours ? 'true' : 'false', 'aria-label' => ($choices[$r['emoji']] ?? $r['emoji']) . ", {$r['count']}", 'disabled' => $disabled],
+        );
+    }
+    $more = [];
+    foreach ($choices as $emoji => $called) {
+        $emoji = (string) $emoji;
+        $more[] = button(
+            tag('span', ['aria-hidden' => 'true'], $emoji),
+            'ghost',
+            'icon',
+            ...$send + ['class' => 'pd-reaction-choice', 'value' => $emoji, 'aria-label' => $called, 'aria-pressed' => isset($mine[$emoji]) ? 'true' : 'false'],
+        );
+    }
+    return tag('div', with_class('pd-reactions', $attrs) + ['role' => 'group', 'aria-label' => $label], [
+        $keys,
+        icon_button('Add reaction', 'plus', 'ghost', 'icon-sm', ...['class' => 'pd-reaction-add', 'popovertarget' => $id, 'aria-haspopup' => 'dialog', 'aria-expanded' => 'false', 'disabled' => $disabled]),
+        tag('div', ['class' => 'pd-popover pd-reaction-picker', 'id' => $id, 'popover' => true, 'role' => 'dialog', 'tabindex' => '-1', 'data-align' => 'start'], tag('div', ['class' => 'pd-reaction-grid', 'role' => 'group', 'aria-label' => 'Add reaction'], $more)),
+    ]);
+}
+
+/**
+ * What happened, by day, newest first. paradise.js marks, counts and pages; without it all lines show.
+ *
+ * @param list<array{id: string|int, title: string, at?: string|\DateTimeInterface|null, text?: ?string, read?: bool, icon?: ?string, href?: ?string}> $items
+ * @param string|\DateTimeInterface|null $now what counts as today
+ */
+function notification_list(array $items, int $size = 10, string $label = 'Notifications', string|\DateTimeInterface|null $now = null, ?Html $empty = null, string $noun = 'notifications', mixed ...$attrs): Html
+{
+    $date = static function (mixed $at): ?\DateTimeInterface {
+        if ($at instanceof \DateTimeInterface) {
+            return $at;
+        }
+        try {
+            return $at === null || $at === '' ? null : new \DateTimeImmutable((string) $at);
+        } catch (\Exception) {
+            return null;
+        }
+    };
+    $today = $date($now) ?? new \DateTimeImmutable();
+    // A time written without its zone stays so: the browser reads it as its own.
+    $stamp = static fn(mixed $given, \DateTimeInterface $at): string => is_string($given) ? $given : $at->format('c');
+    $rows = [];
+    foreach ($items as $i) {
+        $rows[] = [$date($i['at'] ?? null), $i];
+    }
+    usort($rows, static fn($a, $b) => ($b[0]?->getTimestamp() ?? 0) <=> ($a[0]?->getTimestamp() ?? 0));
+    $days = [];
+    $unread = 0;
+    foreach ($rows as [$at, $i]) {
+        $read = (bool) ($i['read'] ?? false);
+        $unread += $read ? 0 : 1;
+        $title = (string) $i['title'];
+        $href = $i['href'] ?? null;
+        $inside = [
+            ($i['icon'] ?? null) === null ? null : tag('span', ['class' => 'pd-notification-icon'], icon((string) $i['icon'])),
+            tag('span', ['class' => 'pd-notification-words'], [
+                tag('span', ['class' => 'pd-notification-title'], $title),
+                ($i['text'] ?? null) === null ? null : tag('span', ['class' => 'pd-notification-text'], $i['text']),
+            ]),
+            tag('span', ['class' => 'pd-notification-time'], [
+                $read ? null : tag('span', ['class' => 'pd-sr-only'], 'Unread '),
+                $at === null ? null : tag('time', ['datetime' => $stamp($i['at'], $at)], $at->format('H:i')),
+            ]),
+        ];
+        $days[$at?->format('Y-m-d') ?? ''][] = tag('li', ['class' => 'pd-notification', 'data-id' => (string) $i['id'], 'data-unread' => !$read], [
+            $href === null
+                ? tag('button', ['type' => 'button', 'class' => 'pd-notification-open'], $inside)
+                : tag('a', ['class' => 'pd-notification-open', 'href' => $href], $inside),
+            button(new Html('<span class="pd-notification-dot" aria-hidden="true"></span>'), 'ghost', 'icon-sm', ...['class' => 'pd-notification-mark', 'aria-label' => $read ? "Mark $title as unread" : "Mark $title as read"]),
+        ]);
+    }
+    $midnight = static fn(\DateTimeInterface $d) => strtotime($d->format('Y-m-d') . ' 00:00:00 UTC');
+    $groups = [];
+    foreach ($days as $day => $lines) {
+        $d = $date($day);
+        $ago = $d === null ? null : intdiv($midnight($today) - $midnight($d), 86400);
+        $name = match (true) {
+            $d === null => 'No date',
+            $ago === 0 => 'Today',
+            $ago === 1 => 'Yesterday',
+            default => $d->format($d->format('Y') === $today->format('Y') ? 'l j F' : 'j F Y'),
+        };
+        $groups[] = tag('div', ['class' => 'pd-notification-day'], [
+            tag('h3', ['class' => 'pd-notification-date'], $name),
+            tag('ul', ['class' => 'pd-notification-items'], $lines),
+        ]);
+    }
+    return tag('section', with_class('pd-notification-list', $attrs) + ['aria-label' => $label, 'data-size' => (string) $size, 'data-now' => $now === null ? null : $stamp($now, $today), 'data-noun' => $noun === 'notifications' ? null : $noun], [
+        tag('div', ['class' => 'pd-notification-head'], [
+            tag('p', ['class' => 'pd-notification-count', 'role' => 'status'], $unread ? "$unread unread" : 'All read'),
+            button('Mark all as read', 'ghost', 'sm', 'checks', ...['class' => 'pd-notification-all', 'aria-disabled' => $unread ? null : 'true']),
+        ]),
+        tag('div', ['class' => 'pd-notification-empty', 'hidden' => $rows !== []], $empty ?? empty_state('Nothing new', 'New notices show up here.', picture: null)),
+        $groups,
+    ]);
+}
+
+/**
+ * Jobs that run on. $can names the keys that show: cancel, retry, remove. Listen for pd:cancel and pd:retry, and change a job
+ * with Paradise.upload().
+ *
+ * @param list<array{id: string|int, name: string, status?: string, progress?: int|float|null, note?: ?string, error?: ?string}> $jobs
+ * @param list<string> $can
+ */
+function upload_dock(string $id, array $jobs, array $can = [], string $title = 'Uploads', bool $open = true, mixed ...$attrs): Html
+{
+    $count = ['running' => 0, 'queued' => 0, 'done' => 0, 'error' => 0];
+    $lines = [];
+    foreach ($jobs as $job) {
+        $status = $job['status'] ?? 'queued';
+        $status = isset($count[$status]) ? $status : 'queued';
+        $count[$status]++;
+        $name = (string) $job['name'];
+        $progress = $job['progress'] ?? null;
+        $error = $job['error'] ?? null;
+        $note = $job['note'] ?? null;
+        $top = tag('p', ['class' => 'pd-upload-name'], $name);
+        if ($status === 'running') {
+            $top = tag('div', [
+                'class' => 'pd-progress',
+                'role' => 'progressbar',
+                'aria-label' => $name,
+                'aria-valuemin' => '0',
+                'aria-valuemax' => '100',
+                'aria-valuenow' => $progress === null ? null : (string) $progress,
+                'style' => $progress === null ? null : '--pd-value:' . max(0, min(100, $progress)),
+            ], [
+                tag('span', ['class' => 'pd-progress-label', 'aria-hidden' => 'true'], $name),
+                tag('span', ['class' => 'pd-progress-value', 'aria-hidden' => 'true'], $progress === null ? '' : round($progress) . '%'),
+                new Html('<div class="pd-progress-track"></div>'),
+            ]);
+        }
+        $said = match ($status) {
+            'error' => $error ?: 'Failed',
+            'done' => [icon('check'), 'Done'],
+            'queued' => 'Waiting',
+            default => $note,
+        };
+        $keys = [];
+        foreach ([['retry', 'Retry', 'refresh', ['error']], ['cancel', 'Cancel', 'x', ['running', 'queued']], ['remove', 'Remove', 'x', ['done', 'error']]] as [$act, $word, $picture, $when]) {
+            if (in_array($act, $can, true) && in_array($status, $when, true)) {
+                $keys[] = icon_button("$word $name", $picture, 'ghost', 'icon-sm', ...['class' => 'pd-upload-act', 'data-act' => $act]);
+            }
+        }
+        $lines[] = tag('div', [
+            'class' => 'pd-upload-job',
+            'role' => 'group',
+            'aria-label' => $name,
+            'data-id' => (string) $job['id'],
+            'data-status' => $status,
+            'data-progress' => $progress === null ? null : (string) $progress,
+            'data-note' => $note,
+            'data-error' => $error,
+        ], [tag('div', ['class' => 'pd-upload-main'], [$top, tag('p', ['class' => 'pd-upload-note'], $said)]), $keys]);
+    }
+    $busy = $count['running'] + $count['queued'];
+    $sum = implode(', ', array_filter([
+        $busy ? "$busy in progress" : '',
+        $count['error'] ? "{$count['error']} failed" : '',
+        $count['done'] ? "{$count['done']} done" : '',
+    ]));
+    return tag('section', with_class('pd-upload-dock', $attrs) + ['id' => $id, 'aria-label' => $title, 'data-can' => $can === [] ? null : implode(' ', $can)], [
+        tag('div', ['class' => 'pd-upload-head'], [
+            tag('div', ['class' => 'pd-upload-titles'], [
+                tag('p', ['class' => 'pd-upload-title'], $title),
+                tag('p', ['class' => 'pd-upload-sum', 'role' => 'status'], $sum ?: 'Nothing to do'),
+            ]),
+            icon_button("Show $title", 'chevron-down', 'ghost', 'icon-sm', ...['class' => 'pd-upload-toggle', 'aria-expanded' => $open ? 'true' : 'false', 'aria-controls' => "$id-panel"]),
+        ]),
+        tag('div', ['class' => 'pd-upload-panel', 'id' => "$id-panel", 'hidden' => !$open], tag('div', ['class' => 'pd-upload-list'], $lines)),
+    ]);
+}

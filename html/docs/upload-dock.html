@@ -1,0 +1,146 @@
+<section class="pd-upload-dock" aria-label="Uploads" data-can="cancel retry remove">
+  <div class="pd-upload-head">
+    <div class="pd-upload-titles">
+      <p class="pd-upload-title">Uploads</p>
+      <p class="pd-upload-sum" role="status">3 in progress, 1 failed</p>
+    </div>
+    <button
+      type="button"
+      class="pd-button pd-upload-toggle"
+      data-variant="ghost"
+      data-size="icon-sm"
+      aria-label="Show Uploads"
+      aria-expanded="true"
+      aria-controls="uploads-panel"
+    >
+      <span class="pd-icon" data-icon="chevron-down" aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="pd-upload-panel" id="uploads-panel">
+    <div class="pd-upload-list">
+      <div
+        class="pd-upload-job"
+        role="group"
+        aria-label="drawing.pdf"
+        data-id="a"
+        data-status="running"
+        data-progress="20"
+      >
+        <div class="pd-upload-main">
+          <div
+            class="pd-progress"
+            role="progressbar"
+            aria-label="drawing.pdf"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="20"
+            style="--pd-value: 20"
+          >
+            <span class="pd-progress-label" aria-hidden="true">drawing.pdf</span
+            ><span class="pd-progress-value" aria-hidden="true">20%</span>
+            <div class="pd-progress-track"></div>
+          </div>
+          <p class="pd-upload-note"></p>
+        </div>
+        <button
+          type="button"
+          class="pd-button pd-upload-act"
+          data-variant="ghost"
+          data-size="icon-sm"
+          data-act="cancel"
+          aria-label="Cancel drawing.pdf"
+        >
+          <span class="pd-icon" data-icon="x" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div
+        class="pd-upload-job"
+        role="group"
+        aria-label="photos.zip"
+        data-id="b"
+        data-status="running"
+        data-note="Packing"
+      >
+        <div class="pd-upload-main">
+          <div
+            class="pd-progress"
+            role="progressbar"
+            aria-label="photos.zip"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <span class="pd-progress-label" aria-hidden="true">photos.zip</span
+            ><span class="pd-progress-value" aria-hidden="true"></span>
+            <div class="pd-progress-track"></div>
+          </div>
+          <p class="pd-upload-note">Packing</p>
+        </div>
+        <button
+          type="button"
+          class="pd-button pd-upload-act"
+          data-variant="ghost"
+          data-size="icon-sm"
+          data-act="cancel"
+          aria-label="Cancel photos.zip"
+        >
+          <span class="pd-icon" data-icon="x" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div
+        class="pd-upload-job"
+        role="group"
+        aria-label="notes.txt"
+        data-id="c"
+        data-status="error"
+        data-error="The connection was lost"
+      >
+        <div class="pd-upload-main">
+          <p class="pd-upload-name">notes.txt</p>
+          <p class="pd-upload-note">The connection was lost</p>
+        </div>
+        <button
+          type="button"
+          class="pd-button pd-upload-act"
+          data-variant="ghost"
+          data-size="icon-sm"
+          data-act="retry"
+          aria-label="Retry notes.txt"
+        >
+          <span class="pd-icon" data-icon="refresh" aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          class="pd-button pd-upload-act"
+          data-variant="ghost"
+          data-size="icon-sm"
+          data-act="remove"
+          aria-label="Remove notes.txt"
+        >
+          <span class="pd-icon" data-icon="x" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div
+        class="pd-upload-job"
+        role="group"
+        aria-label="table.csv"
+        data-id="d"
+        data-status="queued"
+      >
+        <div class="pd-upload-main">
+          <p class="pd-upload-name">table.csv</p>
+          <p class="pd-upload-note">Waiting</p>
+        </div>
+        <button
+          type="button"
+          class="pd-button pd-upload-act"
+          data-variant="ghost"
+          data-size="icon-sm"
+          data-act="cancel"
+          aria-label="Cancel table.csv"
+        >
+          <span class="pd-icon" data-icon="x" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

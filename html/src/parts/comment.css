@@ -1,0 +1,47 @@
+/* A remark under a piece of work: <article class="pd-comment">. Replies are comments in .pd-comment-replies. */
+.pd-comment {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  align-items: start;
+  font-size: var(--fs-control);
+}
+.pd-comment-body {
+  min-width: 0;
+}
+.pd-comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  margin: 0;
+}
+.pd-comment-name {
+  font-weight: 600;
+}
+.pd-comment-meta {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+}
+.pd-comment-text {
+  margin-top: 0.125rem;
+  line-height: 1.625;
+  overflow-wrap: break-word;
+  & > p {
+    margin: 0;
+  }
+}
+.pd-comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0 -0.5rem;
+}
+.pd-comment-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--border);
+}

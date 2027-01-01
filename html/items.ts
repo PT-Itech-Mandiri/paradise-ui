@@ -831,4 +831,145 @@ export const HTML_PARTS: Record<string, HtmlPart> = {
       "The words of the line below and the pager are in `Paradise.words`, in English.",
     ],
   },
+  "chat-bubble": {
+    title: "Chat bubble",
+    about: "One message, yours or theirs, and someone who is writing.",
+    group: "show",
+    react: "chat-bubble",
+    notes: [
+      "`data-mine` puts it on the right, `data-follow` goes on the next ones of the same person, `data-state` is `sent` or `read`.",
+      "A follow of someone else keeps the place of the face with a `span.pd-chat-gap`. Someone who writes is a `.pd-chat-typing`.",
+    ],
+  },
+  comment: {
+    title: "Comment",
+    about: "A remark under a piece of work, with replies inside it.",
+    group: "show",
+    react: "comment",
+    notes: [
+      "An `article.pd-comment` with its replies in `.pd-comment-replies`. It needs no script.",
+    ],
+  },
+  "chat-composer": {
+    title: "Chat composer",
+    about: "A box that grows, sends on Enter and holds attached files.",
+    group: "message",
+    react: "chat-composer",
+    notes: [
+      "Enter sends and Shift with Enter starts a line. An Enter that ends a word being put together does not send.",
+      "Without a listener the form posts `message` and `files[]` as any form, once. It needs `method` or `action`, and `enctype` for files.",
+      "To send from a script listen for `pd:send`, with `text` and `files` in `detail`. Call `detail.wait(promise)`: the box waits, and keeps everything when it fails. `preventDefault()` without it counts as sent.",
+      "A listener of your own for `submit`, such as `wire:submit`, keeps the box as it is. Call `form.reset()` when the message is taken.",
+      "Without script the files are chosen in the field of the browser.",
+    ],
+  },
+  reactions: {
+    title: "Reactions",
+    about: "A key for each reaction with its count, and a small picker to add one.",
+    group: "message",
+    react: "reactions",
+    notes: [
+      "A press counts here and sends `pd:change` with `emoji`, `mine`, `count` and `reactions`. Send that to your server.",
+      'Keys with `type="submit"` and a `name` post their emoji instead and the server counts, also without script. `pd\\reactions()` does that with `name:`.',
+      "Each one needs its own `id` for the picker.",
+    ],
+  },
+  "notification-list": {
+    title: "Notification list",
+    about: "Notices by day, read or not, in numbered pages.",
+    group: "message",
+    react: "notification-list",
+    notes: [
+      "The script sorts the lines by their `time[datetime]`, puts them under their day and shows `data-size` of them on a page. `data-now` says what counts as today.",
+      "A press on a line marks it read and sends `pd:select`; every change of read sends `pd:read` with `ids` and `read`.",
+      "Add a `li.pd-notification` anywhere in the list and it goes to its place. One with a `data-id` that is there takes its place, and what was read stays read.",
+      "Without script every line shows and the keys do nothing; give a line an address to make it a link.",
+    ],
+  },
+  "upload-dock": {
+    title: "Upload dock",
+    about: "Running uploads and jobs with how far they are, to stop, try again or fold away.",
+    group: "message",
+    react: "upload-dock",
+    notes: [
+      "`Paradise.upload(dock, { id, name, status, progress, note, error })` adds a job or changes it, and `Paradise.removeUpload(dock, id)` takes it away. A change without a name does not bring back one that is gone.",
+      "`data-can` names the keys: `cancel retry remove`. They send `pd:cancel`, `pd:retry` and `pd:remove` with the `id`. Only remove takes the line away by itself.",
+      "The state is on the job: `data-status`, `data-progress`, `data-note` and `data-error`. The uploading is yours.",
+    ],
+  },
+  "month-calendar": {
+    title: "Month calendar",
+    about: "A month with its events, walked with the keys, with more behind +n.",
+    group: "time",
+    react: "month-calendar",
+    notes: [
+      "A `div.pd-month` with a `ul.pd-month-list` of `li` that carry `data-id`, `data-date`, `data-end` and `data-tone`. The script draws the month from that list and draws it anew when the list changes.",
+      '`data-month`, `data-today`, `data-week-start="sunday"`, `data-max` and `data-label`. It sends `pd:day`, `pd:event` and `pd:month`.',
+      "Without script it is the list of the events. Names of days and months follow `<html lang>`.",
+    ],
+  },
+  gantt: {
+    title: "Gantt",
+    about: "Tasks as bars over days, moved by hand or with the keys.",
+    group: "data",
+    react: "gantt",
+    notes: [
+      "A `.pd-gantt-bar` carries `data-id`, `data-name`, `data-start` and `data-end`; the days shown follow from the bars. `data-today`, `data-day-width`, `aria-disabled` on a bar.",
+      "`pd:move` gives the new days and can be stopped. With `name` a form sends `name[id][start]` and `name[id][end]`.",
+      "Without script the PHP and Blade chart is drawn and stays still.",
+    ],
+  },
+  "sortable-list": {
+    title: "Sortable list",
+    about: "Lines put in order by dragging, or with space and the arrows.",
+    group: "data",
+    react: "sortable-list",
+    notes: [
+      "`data-sort-item` is what a line is called in the events, `data-name` what is read out. `data-size` gives numbered pages and `data-disabled` holds it still.",
+      "`pd:move` says where a line went and the new order; stop it and the line goes back. With `name` a form sends the ids in order.",
+      "Without script it is a list that can not be reordered.",
+    ],
+  },
+  kanban: {
+    title: "Kanban board",
+    about: "Cards in columns, moved within and between them by mouse, finger or keys.",
+    group: "data",
+    react: "kanban",
+    notes: [
+      "A column has `data-sort-lane`, `data-lane-name` and `data-limit` for the most cards it takes; a full one takes no other.",
+      "`pd:move` lists every column with its cards; stop it and the card goes back. With `name` a form sends `name[column][]`; an empty column sends nothing.",
+    ],
+  },
+  bento: {
+    title: "Bento grid",
+    about: "Tiles of different sizes that follow the room, and can be put in another order.",
+    group: "layout",
+    react: "bento",
+    notes: [
+      '`data-cols="2|4"` and `data-rows="2"` on a tile, `data-sortable` on the grid to let tiles be moved. `pd:move` gives the new order.',
+      "It does not keep the order after a reload: send it with a form or save it when `pd:move` arrives.",
+    ],
+  },
+  "editable-table": {
+    title: "Editable table",
+    about:
+      "Cells changed where they stand, rows put in order, rows in groups. The head and the first column stay while it scrolls.",
+    group: "data",
+    react: "editable-table",
+    notes: [
+      'A cell to edit is a `span.pd-cell` round an `input.pd-cell-input`; `data-type="number"` takes only numbers. A `tbody` with `data-sort-lane` is a group.',
+      "`data-reorder` gives rows their grips something to do, `data-keep-groups` keeps a row in its group, `data-size` gives numbered pages. `pd:edit` and `pd:move` can be stopped.",
+      "Without script every cell is a plain field. With `name` a form sends `name[row][column]` and `name[row][group]`.",
+    ],
+  },
+  resizable: {
+    title: "Resizable panels",
+    about: "Panels whose border can be pulled, with the mouse or the arrows.",
+    group: "layout",
+    react: "resizable",
+    notes: [
+      '`--pd-size` on a panel is its percent of the whole, `data-min` and `data-max` its ends, `data-orientation="vertical"` stacks them. Arrows move 5, Home and End go to the ends.',
+      "`pd:resize` gives the sizes. Sizes are percent only, there is no folding away, and the sizes are not kept after a reload.",
+    ],
+  },
 };

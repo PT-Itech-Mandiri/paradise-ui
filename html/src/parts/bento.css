@@ -1,0 +1,85 @@
+/*
+ * Tiles of different sizes: <div class="pd-bento" data-sortable><ul data-sort-lane="grid"> of <li class="pd-bento-tile"
+ * data-sort-item="id" data-cols="2" data-rows="2">. One column, two, then four, by the room it is given.
+ */
+.pd-bento {
+  width: 100%;
+  min-width: 0;
+  container: pd-bento / inline-size;
+  & > ul {
+    position: relative;
+    display: grid;
+    grid-auto-rows: minmax(8rem, auto);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-box);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+.pd-bento-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--bw-box) solid var(--edge);
+  border-radius: var(--r-box);
+  background: var(--card);
+  box-shadow: var(--sh-box);
+  color: var(--card-foreground);
+  &[data-rows="2"] {
+    grid-row: span 2;
+  }
+  & > .pd-grip {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+  & > .pd-sort-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--pad-box) var(--box-x);
+  }
+  & > .pd-sort-body > :is(h3, p) {
+    margin: 0;
+  }
+  [data-sortable] & {
+    cursor: grab;
+    user-select: none;
+    & > .pd-sort-body {
+      padding-right: 2.75rem;
+    }
+  }
+}
+@container pd-bento (width >= 28rem) {
+  .pd-bento > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pd-bento-tile:is([data-cols="2"], [data-cols="4"]) {
+    grid-column: span 2;
+  }
+}
+@container pd-bento (width >= 48rem) {
+  .pd-bento > ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pd-bento-tile[data-cols="4"] {
+    grid-column: span 4;
+  }
+}
+/* A figure in a tile. */
+.pd-bento-label {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+.pd-bento-figure {
+  font-family: var(--font-heading);
+  font-size: 1.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--w-title);
+  line-height: 1.2;
+}

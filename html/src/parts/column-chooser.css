@@ -17,7 +17,8 @@
     padding: 0;
     list-style: none;
   }
-  & > ul > li {
+  /* Also the copy that goes with the pointer. */
+  & li[data-column] {
     position: relative;
     display: flex;
     align-items: center;
@@ -31,16 +32,6 @@
     font-size: var(--fs-control);
     cursor: grab;
     user-select: none;
-    &[data-held="key"] {
-      outline: 2px solid var(--ring);
-      outline-offset: 1px;
-    }
-    /* Held by the pointer it lies over the others and goes with it. */
-    &[data-held="pointer"] {
-      z-index: 1;
-      box-shadow: var(--sh-pop);
-      cursor: grabbing;
-    }
   }
   &[data-disabled] > ul > li {
     cursor: default;
