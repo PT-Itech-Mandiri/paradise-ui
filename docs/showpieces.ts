@@ -205,6 +205,18 @@ export const SHOWPIECES: Record<string, ItemDoc> = {
       ["onPick", "(day, count) => void", "", ""],
     ],
   ),
+  "drag-to-bin": piece(
+    "Drag to bin",
+    "Things to throw away by hand. The lid opens as you come near, the thing falls in, the others close up, and the last one can be taken out again.",
+    [
+      ["label", "string", "", "What lies there, read aloud"],
+      ["items", "BinItem[]", "", "id, name and node. Those in the bin may stay in the list"],
+      ["cell", "[number, number]", "92, 92", "Width and height of one, in pixels"],
+      ["empty", "ReactNode", "Nothing left", ""],
+      ["onRemove, onRestore", "(id) => void", "", ""],
+      ["onMoment", "(lift | open | in | shut | out) => void", "", "For sounds of your own"],
+    ],
+  ),
   "use-tilt": {
     title: "useTilt",
     about:
