@@ -18,7 +18,8 @@ export function FollowSystem() {
   const { look, setLook } = useLook();
   React.useEffect(() => {
     const go = () => {
-      if (follows() && look.mode !== system()) setLook({ mode: system() });
+      // At the start the window is not shown yet, and a fade needs one that is.
+      if (follows() && look.mode !== system()) setLook({ mode: system() }, { fade: false });
     };
     go();
     dark.addEventListener("change", go);

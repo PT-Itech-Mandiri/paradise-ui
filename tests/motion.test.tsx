@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { useWork } from "@/registry/paradise/hooks/use-work";
 import { Presence, read, useOrder } from "@/registry/paradise/lib/motion";
 import { Spring, SPRINGS } from "@/registry/paradise/lib/spring";
+import { LookProvider, useLook } from "@/registry/paradise/lib/theme-switch";
 import { Button } from "@/registry/paradise/ui/button";
 import { PaperTray } from "@/registry/paradise/ui/paper-tray";
 import { STYLE_IDS } from "../themes/colours";
@@ -284,4 +285,46 @@ test("a sheet that is taken out of the tray is seen on its way, and the keys go 
   expect(container.querySelectorAll("[data-sheet=out]")).toHaveLength(1);
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Take out a.pdf");
   await vi.waitFor(() => expect(sheets()).toHaveLength(2));
+});
+test("a look that somebody chose fades, the system going dark does not", () => {
+  const fade = vi.fn((change: () => void) => {
+    change();
+    return { ready: Promise.resolve(), finished: Promise.resolve() };
+  });
+  Object.assign(document, { startViewTransition: fade });
+  function Two() {
+    const { look, setLook } = useLook();
+    return (
+      <>
+        <button type="button" onClick={() => setLook({ mode: "dark" }, { fade: false })}>
+          {look.mode}
+        </button>
+        <button type="button" onClick={() => setLook({ mode: "light" })}>
+          Choose light
+        </button>
+      </>
+    );
+  }
+  render(
+    <LookProvider remember={null}>
+      <Two />
+    </LookProvider>,
+  );
+  fireEvent.click(screen.getByText("light"));
+  expect(document.documentElement.classList.contains("dark")).toBe(true);
+  // At the start of a Tauri app the window is not shown yet.
+  expect(fade).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Choose light"));
+  expect(document.documentElement.classList.contains("dark")).toBe(false);
+  expect(fade).toHaveBeenCalledOnce();
+  // A Tauri window on Linux: the look changes there without a fade, because WebKit can crash on it.
+  const gtk =
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
+  const agent = vi.spyOn(navigator, "userAgent", "get").mockReturnValue(gtk);
+  fireEvent.click(screen.getByText("light"));
+  fireEvent.click(screen.getByText("Choose light"));
+  expect(document.documentElement.classList.contains("dark")).toBe(false);
+  expect(fade).toHaveBeenCalledOnce();
+  agent.mockRestore();
+  Reflect.deleteProperty(document, "startViewTransition");
 });
