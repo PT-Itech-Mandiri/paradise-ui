@@ -196,7 +196,19 @@ const playFiles = (end: string) =>
  * React and stay behind.
  */
 async function lib(name: string): Promise<string> {
-  const source = readFileSync(join(HERE, `../registry/paradise/lib/${name}.ts`), "utf8")
+  let text = readFileSync(join(HERE, `../registry/paradise/lib/${name}.ts`), "utf8");
+  // The drawings are 150 KB of paths. Only those another of these files takes come along.
+  if (name === "glyphs") {
+    const taken = LIBS.flatMap((other) => {
+      const from = readFileSync(join(HERE, `../registry/paradise/lib/${other}.ts`), "utf8");
+      return /import \{([^}]*)\} from "[^"]*\/glyphs"/.exec(from)?.[1]?.split(",") ?? [];
+    }).map((n) => n.trim());
+    text = [...text.matchAll(/^export const (\w+): GlyphPaths = \{[^]*?^\};\n/gm)]
+      .filter((m) => taken.includes(m[1] ?? ""))
+      .map((m) => m[0])
+      .join("");
+  }
+  const source = text
     .replaceAll(/^(?:\/\*\*(?:(?!\*\/)[^])*\*\/\n)?export function use[A-Z][^]*?^\}\n/gm, "")
     .replaceAll(/^import [^;]*;\n/gm, "")
     .replace(/^"use client";\n/, "");
