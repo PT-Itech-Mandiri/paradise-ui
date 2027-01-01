@@ -73,7 +73,11 @@ const About = ({ fw, shown }: { fw: Framework; shown: boolean }) => (
       <dt className="text-muted-foreground">Written in</dt>
       <dd className="m-0">{fw.language}</dd>
       <dt className="text-muted-foreground">You need</dt>
-      <dd className="m-0">{["Node.js", ...fw.needs].join(", ")}</dd>
+      <dd className="m-0">
+        {fw.parts === "css" && (fw.npm === false || fw.made.by === "own")
+          ? [...fw.needs, "Node.js for this command only"].join(", ")
+          : ["Node.js", ...fw.needs].join(", ")}
+      </dd>
       <dt className="text-muted-foreground">Works</dt>
       <dd className="m-0">{fw.works.join(". ")}</dd>
       {fw.not.length > 0 && (
@@ -84,6 +88,12 @@ const About = ({ fw, shown }: { fw: Framework; shown: boolean }) => (
       )}
     </dl>
     <p className="mt-auto mb-0">
+      {fw.parts === "css" && (
+        <>
+          <Link href="#/html">{fw.id === "html" ? "Without the command" : "All its parts"}</Link>
+          {" · "}
+        </>
+      )}
       <Link href={fw.docs}>About {fw.name}</Link>
     </p>
   </div>
@@ -303,7 +313,11 @@ export default function Start() {
                 {FRAMEWORKS.filter((f) => f.parts === "react")
                   .map((f) => f.name)
                   .join(", ")}
-                , with React 19 and Tailwind 4 in place.
+                , with React 19 and Tailwind 4 in place, and{" "}
+                {FRAMEWORKS.filter((f) => f.parts === "css")
+                  .map((f) => f.name)
+                  .join(", ")}
+                , which need neither.
               </P>
               <Ours run={`init ${flags(WORDS, look)}`} />
             </AccordionContent>

@@ -6,6 +6,7 @@ import {
   IconDeviceDesktop,
   IconDeviceMobile,
   IconHandClick,
+  IconHtml,
   IconLayoutDashboard,
   IconLayoutGrid,
   IconLicense,
@@ -19,6 +20,7 @@ import {
 } from "@tabler/icons-react";
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
+import { HTML_PARTS } from "@/html/items";
 import { PARTS as NATIVE } from "@/native/docs/items";
 import { Turn } from "@/registry/paradise/lib/motion";
 import { FeelProvider } from "@/registry/paradise/lib/click-sound";
@@ -58,6 +60,7 @@ const Themes = React.lazy(() => import("./pages/themes"));
 const Native = React.lazy(() => import("./pages/native"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
+const Plain = React.lazy(() => import("./pages/html"));
 const Products = React.lazy(() => import("./pages/products"));
 const Worst = React.lazy(() => import("./pages/worst"));
 const View = React.lazy(() => import("./pages/view"));
@@ -88,6 +91,7 @@ const PAGES = [
   { path: "themes", label: "Styles and colours", icon: <IconBrandCss3 /> },
   { path: "products", label: "Product presets", icon: <IconBriefcase /> },
   { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
+  { path: "html", label: "HTML, PHP and Laravel", icon: <IconHtml /> },
   { path: "native", label: "Expo and React Native", icon: <IconDeviceMobile /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
   { path: "licence", label: "Licence", icon: <IconLicense /> },
@@ -169,6 +173,15 @@ function Shell({ area, id }: { area: string; id: string }) {
         })),
       })),
       {
+        label: "Without React",
+        items: Object.entries(HTML_PARTS).map(([c, i]) => ({
+          id: `h-${c}`,
+          label: i.title,
+          words: `${c} html css php blade laravel`,
+          run: go(`html/${c}`),
+        })),
+      },
+      {
         label: "For React Native",
         items: Object.entries(NATIVE).map(([c, i]) => ({
           id: `n-${c}`,
@@ -188,7 +201,9 @@ function Shell({ area, id }: { area: string; id: string }) {
           ? SCREENS[id]?.label
           : area === "native" && NATIVE[id]
             ? `${NATIVE[id].title} for React Native`
-            : [...PAGES, ...FOUNDATIONS].find((p) => p.path === area)?.label;
+            : area === "html" && HTML_PARTS[id]
+              ? `${HTML_PARTS[id].title} without React`
+              : [...PAGES, ...FOUNDATIONS].find((p) => p.path === area)?.label;
     document.title = title ? `${title} · Paradise UI` : "Paradise UI";
   }, [area, id]);
   const page =
@@ -218,6 +233,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Products />
     ) : area === "native" ? (
       <Native id={id} />
+    ) : area === "html" ? (
+      <Plain id={id} />
     ) : area === "feel" ? (
       <Feel />
     ) : area === "board" ? (

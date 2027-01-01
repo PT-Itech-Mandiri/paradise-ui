@@ -1,12 +1,14 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, test } from "vite-plus/test";
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { ToolProvider } from "@/app/code";
 import { Look } from "@/app/look";
 import ComponentPage from "@/app/pages/component";
+import Html from "@/app/pages/html";
 import Licence from "@/app/pages/licence";
 import Start from "@/app/pages/start";
 import { FRAMEWORKS } from "@/cli/frameworks";
+import { HTML_PARTS } from "@/html/items";
 import { STYLE_IDS } from "@/themes/colours";
 import { STYLES } from "@/themes/shape";
 
@@ -95,4 +97,30 @@ test("a component has a prompt of its own", () => {
   expect(text).toContain("add dialog");
   expect(text).toContain("DialogBody");
   expect(text).not.toContain("@/registry/");
+});
+test("the page without React has every part with its three ways to write it", async () => {
+  const user = userEvent.setup();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => Promise.resolve(new Response(null, { status: 404 }))),
+  );
+  page(<Html id="" />);
+  for (const [id, p] of Object.entries(HTML_PARTS))
+    expect(document.querySelector(`a[href="#/html/${id}"]`)?.textContent, id).toContain(p.title);
+  for (const f of FRAMEWORKS.filter((x) => x.parts === "css"))
+    expect(
+      document.querySelector(`[data-command$="new my-app --framework ${f.id}"]`),
+      f.id,
+    ).not.toBeNull();
+  cleanup();
+  page(<Html id="loader" />);
+  await screen.findByText("No preview in this copy");
+  const code = () => document.querySelector("pre")?.textContent ?? "";
+  await waitFor(() => expect(code()).toContain("Paste what is in paradise/loaders/ring.html"));
+  await user.click(screen.getByRole("radio", { name: "PHP" }));
+  await waitFor(() => expect(code()).toContain("pd\\loader("));
+  await user.click(screen.getByRole("radio", { name: "Blade" }));
+  await waitFor(() => expect(code()).toContain("<x-pd.loader"));
+  expect(document.querySelector('[data-command$="add loader"]')).not.toBeNull();
+  vi.unstubAllGlobals();
 });
