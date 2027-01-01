@@ -6,6 +6,8 @@ import autocompleteDemo from "./autocomplete";
 import avatarDemo from "./avatar";
 import badgeDemo from "./badge";
 import bentoDemo from "./bento";
+import bottomBarDemo from "./bottom-bar";
+import breadcrumbDemo from "./breadcrumb";
 import buttonDemo from "./button";
 import buttonGroupDemo from "./button-group";
 import calendarDemo from "./calendar";
@@ -16,6 +18,7 @@ import chatBubbleDemo from "./chat-bubble";
 import chatComposerDemo from "./chat-composer";
 import checkboxDemo from "./checkbox";
 import codeBlockDemo from "./code-block";
+import collapsibleDemo from "./collapsible";
 import colorPickerDemo from "./color-picker";
 import columnChooserDemo from "./column-chooser";
 import comboboxDemo from "./combobox";
@@ -49,6 +52,7 @@ import inputGroupDemo from "./input-group";
 import kanbanDemo from "./kanban";
 import kbdDemo from "./kbd";
 import lightboxDemo from "./lightbox";
+import linkDemo from "./link";
 import listRowDemo from "./list-row";
 import loaderBarDemo from "./loader-bar";
 import loaderFlangeDemo from "./loader-flange";
@@ -71,10 +75,15 @@ import pushButtonDemo from "./push-button";
 import radioGroupDemo from "./radio-group";
 import ratchetDialDemo from "./ratchet-dial";
 import reactionsDemo from "./reactions";
+import resizableDemo from "./resizable";
 import rockerSwitchDemo from "./rocker-switch";
 import rollStepperDemo from "./roll-stepper";
+import saveBarDemo from "./save-bar";
+import scrollAreaDemo from "./scroll-area";
 import segmentedControlDemo from "./segmented-control";
 import selectDemo from "./select";
+import separatorDemo from "./separator";
+import sidebarDemo from "./sidebar";
 import skeletonDemo from "./skeleton";
 import slideUnlockDemo from "./slide-unlock";
 import sliderDemo from "./slider";
@@ -208,4 +217,13 @@ export const DEMOS: Record<string, ComponentType> = {
   "sortable-list": sortableListDemo,
   kanban: kanbanDemo,
   bento: bentoDemo,
+  collapsible: collapsibleDemo,
+  breadcrumb: breadcrumbDemo,
+  link: linkDemo,
+  sidebar: sidebarDemo,
+  "scroll-area": scrollAreaDemo,
+  separator: separatorDemo,
+  "save-bar": saveBarDemo,
+  "bottom-bar": bottomBarDemo,
+  resizable: resizableDemo,
 };

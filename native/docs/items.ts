@@ -1338,4 +1338,129 @@ export const PARTS: Record<string, NativePart> = {
       "A tile is dragged by its grip only. A ring shows the place it will take, and the others move when it is let go. What is in a tile keeps its own height and does not stretch to fill it.",
     ],
   },
+  collapsible: {
+    title: "Collapsible",
+    about: "A part that opens under its own button.",
+    group: "layout",
+    props: [
+      ["open, defaultOpen, onOpenChange", "boolean, boolean, (open) => void", "closed", ""],
+      ["disabled", "boolean", "false", ""],
+    ],
+    differs: [
+      "The room opens at once and the words fade in, where the web grows the height.",
+      "What is closed is not kept in the tree.",
+    ],
+  },
+  breadcrumb: {
+    title: "Breadcrumb",
+    about: "Where this page is. On a phone only the page above stands before it.",
+    group: "nav",
+    props: [["items", "{ label, href?, onPress?, render? }[]", "", "The last one is this page"]],
+    differs: [
+      "Take `onPress` to go through a router. A phone hands `href` to the system.",
+      "A screen reader hears the current page as selected on a phone.",
+    ],
+  },
+  link: {
+    title: "Link",
+    about: "A link in text.",
+    group: "action",
+    props: [
+      ["href, onPress", "string, (e) => void", "", "preventDefault() keeps it from following href"],
+      ["external, quiet", "boolean", "false", ""],
+    ],
+    differs: [
+      "Like `Text` it takes the letters of the words around it.",
+      "A phone hands `href` to the system.",
+      "There is no hover: the line shows under a finger.",
+      "A link in a line of text is as high as the line, not 44 points.",
+    ],
+  },
+  sidebar: {
+    title: "Sidebar",
+    about:
+      "The pages of an app at the side. It folds to icons when wide, and is a drawer on a phone.",
+    group: "nav",
+    props: [
+      ["defaultNarrow", "boolean", "false", "On SidebarProvider"],
+      ["icon, active, badge", "ReactNode, boolean, ReactNode", "", "On a SidebarItem"],
+      ["href, onPress, render", "string, (e) => void, ReactElement", "", "On a SidebarItem"],
+    ],
+    differs: [
+      "The provider fills the room it is given. It is not as high as the screen by itself.",
+      "The drawer of a phone has a close button, and a finger can push it back.",
+      "Names of folded pages show under a mouse, or on a long press.",
+    ],
+  },
+  "scroll-area": {
+    title: "Scroll area",
+    about: "The phone's own scrolling with a thin bar.",
+    group: "layout",
+    props: [
+      ["label", "string", "", "Names the part"],
+      ["horizontal", "boolean", "false", "Scrolls sideways"],
+    ],
+    differs: [
+      "One direction at a time: say `horizontal` for sideways.",
+      "The bar shows while it moves, and cannot be pulled.",
+    ],
+  },
+  separator: {
+    title: "Separator",
+    about: "A line, with a word in it if you like.",
+    group: "layout",
+    props: [
+      ["label", "string", "", ""],
+      ["orientation", "horizontal | vertical", "horizontal", ""],
+    ],
+    differs: ["A vertical one needs a row with a height."],
+  },
+  "save-bar": {
+    title: "Save bar",
+    about: "Stands at the foot of the page while something is unsaved, and says how saving went.",
+    group: "message",
+    props: [
+      ["state", "clean | unsaved | saving | saved | failed", "", "clean takes it away"],
+      ["onSave, onDiscard", "() => void", "", "Without onDiscard there is no second button"],
+      ["messages", "Partial<Record<SaveState, string>>", "", "Other words for a state"],
+      ["saveLabel, retryLabel, discardLabel", "string", "", ""],
+    ],
+    differs: [
+      "A phone has no sticky: put it under the part that scrolls. In a browser it sticks.",
+      "When saved the button shows a check.",
+    ],
+  },
+  "bottom-bar": {
+    title: "Bottom bar",
+    about:
+      "The places of an app at the foot of a phone, clear of the home line, with numbers waiting.",
+    group: "nav",
+    props: [
+      ["fixed", "boolean", "true", "false to place it yourself"],
+      ["safe", "boolean", "as fixed", "Keeps clear of the home line"],
+      ["icon, active", "ReactNode, boolean", "", "On a BottomBarItem"],
+      ["badge, badgeLabel", "number, string", "new", "A number waiting there"],
+      ["href, onPress, render", "string, (e) => void, ReactElement", "", "On a BottomBarItem"],
+    ],
+    differs: [
+      "The mark glides when the items are its direct children.",
+      "`safe` is new: the web always keeps clear of the home line.",
+    ],
+  },
+  resizable: {
+    title: "Resizable panels",
+    about: "Panels whose border can be pulled, with a finger, the mouse or the arrows.",
+    group: "layout",
+    props: [
+      ["defaultSize, minSize, maxSize", "string | number", "", "On ResizablePanel"],
+      ["orientation", "horizontal | vertical", "horizontal", "On ResizableGroup"],
+      ["onLayoutChange", "(sizes: number[]) => void", "", "Parts of a hundred"],
+    ],
+    differs: [
+      "A handle moves only the two panels beside it.",
+      "No collapsible panels, saved layouts or imperative handles.",
+      "`onLayoutChange` gives a list in the order of the panels, not by their ids.",
+      "A screen reader moves a handle in steps of 5 parts of a hundred.",
+    ],
+  },
 };
