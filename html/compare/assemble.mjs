@@ -83,7 +83,16 @@ if (existsSync(app)) {
     `${views}/parts-page.blade.php`,
     page(
       "<x-pd.head />",
-      `@if (count($parts) > 1)<main class="parts" data-ready>@foreach ($parts as $part => $inside)<section data-part="{{ $part }}">{!! $inside !!}</section>@endforeach</main>@else<div data-ready data-part="{{ array_key_first($parts) }}" style="min-height: 1px">{!! current($parts) !!}</div>@endif`,
+      `@if (count($parts) > 1)<main class="parts" data-ready>@foreach ($parts as $part => $inside)<section data-part="{{ $part }}">{!! $inside !!}</section>@endforeach</main>@else
+@php
+$own = str_contains(current($parts), '<main');
+$tag = $own ? 'div' : 'main';
+$title = '<h1 class="pd-sr-only">Parts</h1>';
+@endphp
+<{{ $tag }} data-ready data-part="{{ array_key_first($parts) }}" style="min-height: 1px">
+{!! $own ? preg_replace('/<main[^>]*>/', '$0'.$title, current($parts)) : $title.current($parts) !!}
+</{{ $tag }}>
+@endif`,
     ),
   );
   const live = `${UI}/html/tests/laravel`;

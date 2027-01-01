@@ -37,7 +37,10 @@ await Promise.all(
       if (press) {
         // By keys: what the mouse opens goes with it.
         await p.getByRole("button", { name: press, exact: true }).focus();
+        // PHP and Laravel send the page anew with what is wrong in the form.
+        const anew = press === "Save customer" && kind !== "html" && p.waitForEvent("load");
         await p.keyboard.press("Enter");
+        await anew;
       }
       await p.waitForTimeout(500);
       await p.addStyleTag({ content: "*,*::before,*::after{transition:none!important}" });
