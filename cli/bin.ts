@@ -23,6 +23,7 @@ import {
 } from "./migrate.ts";
 import { add, type Changes, depend } from "./parts.ts";
 import { type Project, project, quiet, ready, slash } from "./project.ts";
+import { kindOf, listHtml, showHtml } from "./html.ts";
 import { listNative, showNative } from "./native.ts";
 import {
   PROMPTS,
@@ -267,7 +268,7 @@ async function main() {
     say(
       `Paradise UI is in it: ${l.style} with ${l.accent}${l.density ? `, ${l.density}` : ""}, ${l.mode}`,
     );
-    const node = existsSync(join(made.root, "package.json"));
+    const node = fw.npm !== false && existsSync(join(made.root, "package.json"));
     if (doInstall && node) {
       say(`Installing with ${pm}`);
       const more = install(made.root, pm);
@@ -278,11 +279,17 @@ async function main() {
       `\n  cd ${at}\n${doInstall || !node ? "" : `  ${installWords(pm)}\n`}  ${startWords(fw, pm)}\n\n${[...made.lines, "README.md says where everything is, and AGENTS.md tells a coding agent how the parts are used."].join("\n")}`,
     );
   }
-  if (
-    (command === "list" || (command === "show" && rest.length)) &&
-    frameworkAt(resolve(o.cwd ?? "."))?.parts === "native"
-  )
-    return say(command === "list" ? listNative() : rest.map(showNative).join("\n"));
+  if (command === "list" || (command === "show" && rest.length)) {
+    // Asked for by name, or what the folder is made with.
+    const named = o.framework ?? o.template;
+    const at = named ? framework(named) : frameworkAt(resolve(o.cwd ?? "."));
+    if (at?.parts === "native")
+      return say(command === "list" ? listNative() : rest.map(showNative).join("\n"));
+    if (at?.parts === "css")
+      return say(
+        command === "list" ? listHtml() : rest.map((n) => showHtml(n, kindOf(at.id))).join("\n"),
+      );
+  }
   if (command === "list") {
     for (const [g, label] of Object.entries(d.groups)) {
       const all = Object.entries(d.parts).filter(([, p]) => p.group === g);

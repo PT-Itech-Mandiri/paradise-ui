@@ -29,6 +29,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($old['form'] === 'clear') {
             $_SESSION['orders'] = array_values(array_filter($_SESSION['orders'], static fn($o) => $o['state'] !== 'sent'));
         }
+        $_SESSION['saved'] = match ($old['form']) {
+            'order' => 'Order saved',
+            'customer' => 'Customer saved',
+            default => 'Sent orders removed',
+        };
         // Go on with a fresh page, so loading it again does not send the form again.
         header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'), true, 303);
         exit;
@@ -48,11 +53,20 @@ const COLUMNS = [
     'due' => ['head' => 'Due', 'cell' => 'order_due'],
     'state' => ['head' => 'State', 'cell' => 'order_state'],
 ];
-$list = static fn(?string $state = null) => pd\table(
-    'Orders',
-    COLUMNS,
-    $state === null ? $orders : array_filter($orders, static fn($o) => $o['state'] === $state),
-);
+/** A table and, once there is more than one page, the numbers under it. Each list has a page of its own: ?all=2. */
+const SIZE = 6;
+$list = static function (string $tab, ?string $state = null) use ($orders): array {
+    $all = $state === null ? $orders : array_values(array_filter($orders, static fn($o) => $o['state'] === $state));
+    $page = max(1, min((int) ceil(count($all) / SIZE), (int) filter_var($_GET[$tab] ?? 1, FILTER_VALIDATE_INT)));
+    return [
+        pd\table('Orders', COLUMNS, array_slice($all, ($page - 1) * SIZE, SIZE)),
+        count($all) > SIZE
+            ? pd\pagination($page, count($all), static fn(int $p) => "?$tab=$p", SIZE, 'orders', class: 'pages')
+            : null,
+    ];
+};
+$saved = $_SESSION['saved'] ?? null;
+unset($_SESSION['saved']);
 $styles = ['lobby' => 'Lobby', 'steel' => 'Steel', 'outline' => 'Outline', 'pop' => 'Pop', 'console' => 'Console', 'linen' => 'Linen', 'foundry' => 'Foundry', 'brand' => 'Brand'];
 ?>
 <!doctype html>
@@ -92,12 +106,12 @@ $styles = ['lobby' => 'Lobby', 'steel' => 'Steel', 'outline' => 'Outline', 'pop'
 
       <div class="columns">
         <?= pd\card(
-            'This month',
+            'Latest orders',
             pd\tabs('orders', 'Which orders', [
-                'all' => ['All', $list()],
-                'open' => ['Open', $list('open')],
-                'late' => ['Late', $list('late')],
-            ], class: 'orders'),
+                'all' => ['All', $list('all')],
+                'open' => ['Open', $list('open', 'open')],
+                'late' => ['Late', $list('late', 'late')],
+            ], array_key_first(array_intersect_key($_GET, ['all' => 1, 'open' => 1, 'late' => 1])), class: 'orders'),
             text: sprintf('%d orders, %.1f tons', count($orders), array_sum(array_column($orders, 'tons'))),
             flush: true,
         ) ?>
@@ -137,6 +151,7 @@ $styles = ['lobby' => 'Lobby', 'steel' => 'Steel', 'outline' => 'Outline', 'pop'
         form: ['method' => 'post'],
         open: $sent === 'order',
     ) ?>
+    <?= $saved === null ? '' : pd\toast($saved) ?>
     <script>
       document.getElementById("print").addEventListener("click", () => print());
     </script>

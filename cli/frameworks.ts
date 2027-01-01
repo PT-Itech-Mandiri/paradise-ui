@@ -24,13 +24,21 @@ export type Framework = {
    * How it is made: the framework's own command, so it never goes stale. `npm` runs with pnpm dlx, npx or bunx. `own` means
    * that there is no such command and all files come from `starters/<id>/files/`. {name} is the folder, {pm} the package manager.
    */
-  made: { by: "npm" | "composer" | "own"; args: string[]; env?: Record<string, string> };
+  made: {
+    by: "npm" | "composer" | "own";
+    args: string[];
+    env?: Record<string, string>;
+    /** Commands that run in the new folder after it. */
+    after?: string[][];
+  };
   /** What `init` does in a project that is there, and `add` after it, in one or two sentences. */
   added: string;
   /** Starts it. {run} is `pnpm`, `npm run` or `bun run`. */
   run: string;
   /** Where it answers then, or null when it is not in a browser. */
   opens: string | null;
+  /** False when no page needs what stands in its package.json. Then nothing is installed from npm. */
+  npm?: false;
   /** Which parts `add` puts in: the React ones, plain CSS classes, or the ones for React Native. */
   parts: "react" | "css" | "native";
   /** How `init`, `add` and `audit` know it: the first entry with one of these packages or files. */
@@ -262,7 +270,156 @@ const REACT: Framework[] = [
   },
 ];
 /* HTML and CSS: branch wip/ui-html. */
-const HTML: Framework[] = [];
+const PARTS_NOT = [
+  "The parts for dates, charts, large tables and the ones you feel. They are made for React.",
+];
+const LARAVEL_ADDED =
+  "Adds the stylesheet, the script and the letters to public/paradise, and two lines to your layout. Every part comes in as a Blade component you own.";
+const LARAVEL_MADE = ["create-project", "laravel/laravel", "{name}", "--no-interaction"];
+const HTML: Framework[] = [
+  {
+    id: "html",
+    name: "HTML, CSS and JavaScript",
+    group: "html",
+    about: "Three files that open with a double click. Nothing to install and nothing to build.",
+    language: "HTML, CSS and JavaScript",
+    ready: true,
+    needs: [],
+    made: { by: "own", args: [] },
+    added:
+      "Adds the folder paradise and two lines to the head of your pages. After that every part is a class to write.",
+    run: "open index.html",
+    opens: null,
+    parts: "css",
+    find: { files: ["index.html"] },
+    works: ["32 parts", "Every style, light and dark", "Without internet and without a server"],
+    not: PARTS_NOT,
+    docs: "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+  },
+  {
+    id: "php",
+    name: "PHP",
+    group: "html",
+    about: "Plain PHP with one function for every part. No framework and no Composer.",
+    language: "PHP",
+    ready: true,
+    needs: ["PHP 8.2"],
+    made: { by: "own", args: [] },
+    added:
+      "Adds the folder paradise, the file paradise.php and two lines to the head of your page. After that every part is a function such as pd\\button().",
+    run: "php -S localhost:8000",
+    opens: "http://localhost:8000",
+    parts: "css",
+    find: { files: ["index.php", "composer.json"] },
+    works: [
+      "32 parts",
+      "Words from a person are shown as words, never as HTML",
+      "Forms that work without a script as well",
+    ],
+    not: PARTS_NOT,
+    docs: "https://www.php.net/manual/en/",
+  },
+  {
+    id: "livewire",
+    name: "Laravel with Livewire",
+    group: "html",
+    about: "Laravel pages that change without loading anew, written in PHP.",
+    language: "PHP",
+    ready: true,
+    needs: ["PHP 8.3", "Composer"],
+    made: {
+      by: "composer",
+      args: LARAVEL_MADE,
+      after: [["composer", "require", "livewire/livewire", "--no-interaction"]],
+    },
+    added: LARAVEL_ADDED,
+    run: "php artisan serve",
+    opens: "http://localhost:8000",
+    npm: false,
+    parts: "css",
+    find: { deps: ["livewire/livewire"] },
+    works: [
+      "32 parts, with wire:model and wire:click",
+      "Errors under the fields, and pages with WithPagination",
+      "Moving from page to page with wire:navigate",
+    ],
+    not: PARTS_NOT,
+    docs: "https://livewire.laravel.com/docs/quickstart",
+  },
+  {
+    id: "laravel-blade",
+    name: "Laravel with Blade",
+    group: "html",
+    about: "Laravel pages from the server, with a component for every part.",
+    language: "PHP",
+    ready: true,
+    needs: ["PHP 8.3", "Composer"],
+    made: { by: "composer", args: LARAVEL_MADE },
+    added: LARAVEL_ADDED,
+    run: "php artisan serve",
+    opens: "http://localhost:8000",
+    npm: false,
+    parts: "css",
+    find: { deps: ["laravel/framework"] },
+    works: [
+      "32 parts",
+      "Old values and errors on the fields by themselves",
+      "The pages of paginate() with links()",
+    ],
+    not: PARTS_NOT,
+    docs: "https://laravel.com/docs/blade",
+  },
+  {
+    id: "vue",
+    name: "Vue",
+    group: "html",
+    about: "A Vue app with Vite. The parts are classes in your templates.",
+    language: "TypeScript",
+    ready: true,
+    needs: [],
+    made: {
+      by: "npm",
+      args: ["create-vite@latest", "{name}", "--template", "vue-ts", "--no-interactive"],
+    },
+    added:
+      "Adds public/paradise and two lines to index.html. After that every part is a class in a template.",
+    run: "{run} dev",
+    opens: "http://localhost:5173",
+    parts: "css",
+    find: { deps: ["vue"] },
+    works: ["32 parts, with v-model and v-for", "Every style, light and dark"],
+    not: [
+      "Components made for Vue. You write the classes yourself and make components of what you use often.",
+      ...PARTS_NOT,
+    ],
+    docs: "https://vuejs.org/guide/introduction.html",
+  },
+  {
+    id: "svelte",
+    name: "Svelte",
+    group: "html",
+    about: "A Svelte app with Vite. The parts are classes in your markup.",
+    language: "TypeScript",
+    ready: true,
+    needs: [],
+    made: {
+      by: "npm",
+      args: ["create-vite@latest", "{name}", "--template", "svelte-ts", "--no-interactive"],
+    },
+    added:
+      "Adds public/paradise and two lines to index.html. After that every part is a class in your markup.",
+    run: "{run} dev",
+    opens: "http://localhost:5173",
+    parts: "css",
+    find: { deps: ["svelte"] },
+    works: ["32 parts, with bind:value and each", "Every style, light and dark"],
+    not: [
+      "Components made for Svelte. You write the classes yourself and make components of what you use often.",
+      ...PARTS_NOT,
+    ],
+    docs: "https://svelte.dev/docs/svelte/overview",
+  },
+];
 /* Phone apps: branch wip/ui-native. */
 const NATIVE_ADDED =
   "Adds the theme, our fonts, the path @/ and the packages they need. The parts come in as source files you own, made for React Native.";
@@ -347,12 +504,17 @@ export function frameworkOf(
   deps: Record<string, string>,
   has: (file: string) => boolean,
 ): Framework | null {
+  // React beside a page of Laravel or plain HTML: then the parts for React are the ones that fit.
   const fits = (f: Framework) =>
-    f.find.deps?.some((d) => d in deps) || f.find.files?.some((n) => has(n));
-  const last = ["vite"];
-  return (
-    ALL_FRAMEWORKS.find((f) => !last.includes(f.id) && fits(f)) ??
-    ALL_FRAMEWORKS.find((f) => last.includes(f.id) && fits(f)) ??
-    null
-  );
+    !(f.parts === "css" && "react" in deps) &&
+    (f.find.deps?.some((d) => d in deps) || f.find.files?.some((n) => has(n)));
+  // Laravel brings Vite with it, and a page of Laravel may have Vue in it. A plain page is what is left.
+  const last = ["laravel-blade", "vue", "svelte", "vite", "php", "html"];
+  const first = ALL_FRAMEWORKS.find((f) => !last.includes(f.id) && fits(f));
+  if (first) return first;
+  for (const id of last) {
+    const f = ALL_FRAMEWORKS.find((x) => x.id === id);
+    if (f && fits(f)) return f;
+  }
+  return null;
 }

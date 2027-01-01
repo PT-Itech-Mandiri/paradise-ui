@@ -108,9 +108,10 @@ const END = `Work through this list and say for each line that it holds, or what
 const bullets = (all: string[]) => all.map((t) => `- ${t}`).join("\n");
 function start(w: Words, l: Look, run: string, { tool, fw }: How) {
   const react = fw.parts === "react";
+  const css = fw.parts === "css";
   return `# Start a new app with Paradise UI
 
-You are starting a new app with ${fw.name} and Paradise UI, ${react ? "a component library on Base UI and Tailwind 4. Its parts are copied into the project as source files, the way of shadcn, so you can read them." : "a library of parts and styles."}
+You are starting a new app with ${fw.name} and Paradise UI, ${react ? "a component library on Base UI and Tailwind 4. Its parts are copied into the project as source files, the way of shadcn, so you can read them." : css ? "a library of parts and styles. Here it is one stylesheet and one small script, without Tailwind and without React." : "a library of parts and styles."}
 
 If the person has not said what the app is for, ask that first, with the two or three screens it needs. Do not invent a business for them.
 
@@ -130,11 +131,11 @@ ${lookWords(w, l)}
 
 1. Make the app. Choose a short folder name.
 ${code(`${run} new my-app --framework ${fw.id} ${flags(w, l)}${made(tool)} --yes`)}
-   It runs the command of ${fw.name} itself and puts Paradise UI on top: a menu, one example page (orders) and a page for the look.
+   ${css ? "It makes one example page (orders) with a table, a form, a dialog and the switch for the look." : `It runs the command of ${fw.name} itself and puts Paradise UI on top: a menu, one example page (orders) and a page for the look.`}
 2. Go into the folder, run \`${startWords(fw, tool)}\` and look at it. Read \`AGENTS.md\` and \`README.md\`, which says where everything is, and the example page: it shows how the parts are meant to be put together.
 3. Write down the screens and what each one is for, in one line each. Show that to the person before you build.
 4. Put the real pages in the menu. Then build one screen at a time, starting with the one people will use most. Take the example away when the first real screen stands.
-5. For each screen: name the parts you will use${react ? ", look at each with `show`, add what is missing" : ""}, build it, and look at it at 1440 and 360 pixels before the next one.
+5. For each screen: name the parts you will use${react ? ", look at each with `show`, add what is missing" : css ? ", read each with `show`" : ""}, build it, and look at it at 1440 and 360 pixels before the next one.
 6. Give every screen its four other states: loading, empty, an error, and very long words or many rows.
 ${react ? "7. Run `audit`. It should find next to nothing. Put right what it finds." : `7. ${fw.added}`}
 ${
@@ -159,7 +160,14 @@ Props and examples of all parts: ${w.address}/r/llms-full.txt`
     : `
 ## Rules
 
-- Take a part of Paradise UI before you make one. The README of the app lists them.
+${
+  css
+    ? `- Take a part of Paradise UI before you make one. These name them and give the lines to copy:
+${code(`${run} list --framework ${fw.id}\n${run} show dialog table --framework ${fw.id}`)}
+- A part is a class that begins with \`pd-\`, a variant a \`data-\` attribute. Your own rules win over ours without \`!important\`.
+- What a person wrote is shown as text, never as HTML.`
+    : "- Take a part of Paradise UI before you make one. The README of the app lists them."
+}
 - Colours, corners, shadows and sizes come from the theme. Never write a colour as #hex or rgb().
 - No emojis and no em dashes, in the interface and in what you write.
 - Long lists come in numbered pages, never behind "Show more".

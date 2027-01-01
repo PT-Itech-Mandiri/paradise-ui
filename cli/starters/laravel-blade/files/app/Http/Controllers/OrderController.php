@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -20,11 +22,30 @@ class OrderController extends Controller
         ['id' => 'SO-1039', 'customer' => 'Tailspin Yard', 'tons' => 1.6, 'due' => '2027-01-08', 'state' => 'late'],
         ['id' => 'SO-1038', 'customer' => 'Fabrikam Power', 'tons' => 18.9, 'due' => '2027-01-28', 'state' => 'open'],
         ['id' => 'SO-1037', 'customer' => 'Acme Refinery', 'tons' => 3.1, 'due' => '2027-01-05', 'state' => 'late'],
+        ['id' => 'SO-1036', 'customer' => 'Northwind Foods', 'tons' => 5.6, 'due' => '2027-01-04', 'state' => 'sent'],
+        ['id' => 'SO-1035', 'customer' => 'Contoso Water', 'tons' => 22.0, 'due' => '2026-12-30', 'state' => 'sent'],
+        ['id' => 'SO-1034', 'customer' => 'Tailspin Yard', 'tons' => 2.4, 'due' => '2026-12-29', 'state' => 'sent'],
+        ['id' => 'SO-1033', 'customer' => 'Fabrikam Power', 'tons' => 9.7, 'due' => '2026-12-28', 'state' => 'sent'],
+        ['id' => 'SO-1032', 'customer' => 'Acme Refinery', 'tons' => 14.2, 'due' => '2026-12-22', 'state' => 'sent'],
+        ['id' => 'SO-1031', 'customer' => 'Northwind Foods', 'tons' => 0.8, 'due' => '2026-12-21', 'state' => 'sent'],
+        ['id' => 'SO-1030', 'customer' => 'Contoso Water', 'tons' => 6.5, 'due' => '2026-12-18', 'state' => 'sent'],
+        ['id' => 'SO-1029', 'customer' => 'Fabrikam Power', 'tons' => 11.3, 'due' => '2026-12-17', 'state' => 'sent'],
     ];
 
     public function index(Request $request): View
     {
-        return view('orders', ['orders' => $this->orders($request), 'terms' => self::TERMS]);
+        $orders = collect($this->orders($request));
+
+        return view('orders', [
+            'count' => $orders->count(),
+            'tons' => $orders->sum('tons'),
+            'lists' => [
+                'all' => $this->page($orders, 'all'),
+                'open' => $this->page($orders->where('state', 'open'), 'open'),
+                'late' => $this->page($orders->where('state', 'late'), 'late'),
+            ],
+            'terms' => self::TERMS,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -48,7 +69,7 @@ class OrderController extends Controller
         ]);
         $request->session()->put('orders', $orders);
 
-        return to_route('orders');
+        return to_route('orders')->with('saved', 'Order saved');
     }
 
     public function customer(Request $request): RedirectResponse
@@ -63,14 +84,14 @@ class OrderController extends Controller
             'terms.*' => 'Choose when they pay',
         ]);
 
-        return to_route('orders');
+        return to_route('orders')->with('saved', 'Customer saved');
     }
 
     public function clear(Request $request): RedirectResponse
     {
         $request->session()->put('orders', array_values(array_filter($this->orders($request), fn ($o) => $o['state'] !== 'sent')));
 
-        return to_route('orders');
+        return to_route('orders')->with('saved', 'Sent orders removed');
     }
 
     public function csv(Request $request): StreamedResponse
@@ -84,6 +105,14 @@ class OrderController extends Controller
                 fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'$v" : $v, array_values($o)), escape: '');
             }
         }, 'orders.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /** With a model this is Order::where(...)->paginate(6, pageName: 'all'). */
+    private function page(Collection $orders, string $name): LengthAwarePaginator
+    {
+        $page = LengthAwarePaginator::resolveCurrentPage($name);
+
+        return new LengthAwarePaginator($orders->forPage($page, 6), $orders->count(), 6, $page, ['path' => '/', 'pageName' => $name]);
     }
 
     private function orders(Request $request): array

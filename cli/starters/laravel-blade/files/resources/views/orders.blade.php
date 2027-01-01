@@ -1,7 +1,6 @@
 @php
     $states = ['open' => ['Open', 'info'], 'packed' => ['Packed', 'warning'], 'sent' => ['Sent', 'success'], 'late' => ['Late', 'destructive']];
     $styles = ['lobby' => 'Lobby', 'steel' => 'Steel', 'outline' => 'Outline', 'pop' => 'Pop', 'console' => 'Console', 'linen' => 'Linen', 'foundry' => 'Foundry', 'brand' => 'Brand'];
-    $shown = ['all' => $orders, 'open' => collect($orders)->where('state', 'open'), 'late' => collect($orders)->where('state', 'late')];
 @endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"{{dark}} data-style="{{style}}" data-accent="{{accent}}"{{densityAttr}}>
@@ -39,9 +38,9 @@
         <form id="clear" method="post" action="{{ route('orders.clear') }}" hidden>@csrf @method('delete')</form>
 
         <div class="columns">
-            <x-pd.card title="This month" :text="count($orders).' orders, '.number_format(collect($orders)->sum('tons'), 1).' tons'" flush>
-                <x-pd.tabs id="orders" label="Which orders" :tabs="['all' => 'All', 'open' => 'Open', 'late' => 'Late']" class="orders">
-                    @foreach ($shown as $name => $rows)
+            <x-pd.card title="Latest orders" :text="$count.' orders, '.number_format($tons, 1).' tons'" flush>
+                <x-pd.tabs id="orders" label="Which orders" :tabs="['all' => 'All', 'open' => 'Open', 'late' => 'Late']" :selected="collect(['open', 'late'])->first(fn ($t) => request()->has($t))" class="orders">
+                    @foreach ($lists as $name => $rows)
                         <x-pd.tabs.panel :$name>
                             <x-pd.table label="Orders">
                                 <thead>
@@ -65,6 +64,7 @@
                                     @endforeach
                                 </tbody>
                             </x-pd.table>
+                            @if ($rows->hasPages())<x-pd.pagination class="pages" :paginator="$rows" noun="orders" />@endif
                         </x-pd.tabs.panel>
                     @endforeach
                 </x-pd.tabs>
@@ -97,5 +97,6 @@
             <x-pd.button type="submit">Save order</x-pd.button>
         </x-slot:footer>
     </x-pd.dialog>
+    @if (session('saved'))<x-pd.toast>{{ session('saved') }}</x-pd.toast>@endif
 </body>
 </html>

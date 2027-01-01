@@ -19,6 +19,14 @@ function first_orders(): array
         ['id' => 'SO-1039', 'customer' => 'Tailspin Yard', 'tons' => 1.6, 'due' => '2027-01-08', 'state' => 'late'],
         ['id' => 'SO-1038', 'customer' => 'Fabrikam Power', 'tons' => 18.9, 'due' => '2027-01-28', 'state' => 'open'],
         ['id' => 'SO-1037', 'customer' => 'Acme Refinery', 'tons' => 3.1, 'due' => '2027-01-05', 'state' => 'late'],
+        ['id' => 'SO-1036', 'customer' => 'Northwind Foods', 'tons' => 5.6, 'due' => '2027-01-04', 'state' => 'sent'],
+        ['id' => 'SO-1035', 'customer' => 'Contoso Water', 'tons' => 22.0, 'due' => '2026-12-30', 'state' => 'sent'],
+        ['id' => 'SO-1034', 'customer' => 'Tailspin Yard', 'tons' => 2.4, 'due' => '2026-12-29', 'state' => 'sent'],
+        ['id' => 'SO-1033', 'customer' => 'Fabrikam Power', 'tons' => 9.7, 'due' => '2026-12-28', 'state' => 'sent'],
+        ['id' => 'SO-1032', 'customer' => 'Acme Refinery', 'tons' => 14.2, 'due' => '2026-12-22', 'state' => 'sent'],
+        ['id' => 'SO-1031', 'customer' => 'Northwind Foods', 'tons' => 0.8, 'due' => '2026-12-21', 'state' => 'sent'],
+        ['id' => 'SO-1030', 'customer' => 'Contoso Water', 'tons' => 6.5, 'due' => '2026-12-18', 'state' => 'sent'],
+        ['id' => 'SO-1029', 'customer' => 'Fabrikam Power', 'tons' => 11.3, 'due' => '2026-12-17', 'state' => 'sent'],
     ];
 }
 function new_order(array $orders, array $form): array

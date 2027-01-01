@@ -1,0 +1,56 @@
+export type State = "open" | "packed" | "sent" | "late";
+export type Order = { id: string; customer: string; tons: number; due: string; state: State };
+
+// The orders are invented. Ask your server for the real ones and keep the shape.
+export const FIRST: Order[] = [
+  { id: "SO-1042", customer: "Acme Refinery", tons: 12.4, due: "2027-01-22", state: "open" },
+  { id: "SO-1041", customer: "Northwind Foods", tons: 3.2, due: "2027-01-19", state: "packed" },
+  { id: "SO-1040", customer: "Contoso Water", tons: 8, due: "2027-01-15", state: "sent" },
+  { id: "SO-1039", customer: "Tailspin Yard", tons: 1.6, due: "2027-01-08", state: "late" },
+  { id: "SO-1038", customer: "Fabrikam Power", tons: 18.9, due: "2027-01-28", state: "open" },
+  { id: "SO-1037", customer: "Acme Refinery", tons: 3.1, due: "2027-01-05", state: "late" },
+  { id: "SO-1036", customer: "Northwind Foods", tons: 5.6, due: "2027-01-04", state: "sent" },
+  { id: "SO-1035", customer: "Contoso Water", tons: 22, due: "2026-12-30", state: "sent" },
+  { id: "SO-1034", customer: "Tailspin Yard", tons: 2.4, due: "2026-12-29", state: "sent" },
+  { id: "SO-1033", customer: "Fabrikam Power", tons: 9.7, due: "2026-12-28", state: "sent" },
+  { id: "SO-1032", customer: "Acme Refinery", tons: 14.2, due: "2026-12-22", state: "sent" },
+  { id: "SO-1031", customer: "Northwind Foods", tons: 0.8, due: "2026-12-21", state: "sent" },
+  { id: "SO-1030", customer: "Contoso Water", tons: 6.5, due: "2026-12-18", state: "sent" },
+  { id: "SO-1029", customer: "Fabrikam Power", tons: 11.3, due: "2026-12-17", state: "sent" },
+];
+export const STATE: Record<State, [word: string, variant: string]> = {
+  open: ["Open", "info"],
+  packed: ["Packed", "warning"],
+  sent: ["Sent", "success"],
+  late: ["Late", "destructive"],
+};
+export const STYLES = ["lobby", "steel", "outline", "pop", "console", "linen", "foundry", "brand"];
+const format = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+export const day = (date: string) => format.format(new Date(date));
+export const tonsOf = (orders: Order[]) => orders.reduce((sum, o) => sum + o.tons, 0).toFixed(1);
+
+export function newOrder(orders: Order[], customer: string, tons: number): Order {
+  const last = Math.max(1000, ...orders.map((o) => Number(o.id.slice(3))));
+  const due = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+  return { id: `SO-${last + 1}`, customer: customer.trim(), tons, due, state: "open" };
+}
+export function download(orders: Order[]) {
+  // A cell that begins with = or @ would be a formula in Excel.
+  const cell = (v: string | number) =>
+    `"${String(v)
+      .replace(/^[=+\-@\t\r]/, "'$&")
+      .replaceAll('"', '""')}"`;
+  const text = orders
+    .map((o) => [o.id, o.customer, o.tons, o.due, STATE[o.state][0]].map(cell).join(","))
+    .join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  link.download = "orders.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}

@@ -145,6 +145,10 @@ export async function create(
     call(cmd, dirname(root), fw);
     if (!existsSync(root))
       throw new Stop(`The command of ${fw.name} ended without making ${root}.`);
+    for (const more of fw.made.after ?? []) {
+      say(`Then: ${more.map(quoted).join(" ")}`);
+      call(more, root, fw);
+    }
   }
   const c = await dress(data, root, fw, asked, pm);
   if (quiet(root, "rev-parse", "--is-inside-work-tree") !== "true") quiet(root, "init", "-q");

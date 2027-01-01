@@ -1,0 +1,14 @@
+# Paradise UI
+
+This project is made with {{framework}} and built from Paradise UI without React: one stylesheet, one small script and no Tailwind.
+
+- Take a part before you write one: `{{run}} list`, and `{{run}} show <part>` for the lines to copy and what its attributes do.
+- Parts have class names that begin with `pd-`. A variant is a `data-` attribute, a state is the one HTML has: `disabled`, `aria-invalid`, `aria-current`, `hidden`.
+- Colours, corners, shadows and heights come from the theme: `var(--primary)`, `var(--muted-foreground)`, `var(--r-box)`, `var(--sh-box)`, `var(--h-md)`, `var(--gap-box)`. No #hex and no rgb(). Your own rules win over ours by themselves, without `!important`.
+- Do not edit what lies in a folder `paradise`. A newer copy takes its place.
+- Dialogs, menus and lists are ours, never alert() or confirm(). A button opens them with `commandfor` or `popovertarget`.
+- What a person wrote is shown as text, never as HTML.
+- Every field has a label, every button that is only a picture has one for a screen reader.
+- Lists come in numbered pages, never "Show more". Nothing jumps while it loads.
+- No emojis and no em dashes. Everything works at 360 pixels and with the keyboard alone.
+- Before you say it is done, look at it at 1440 and 360 pixels in light and dark.

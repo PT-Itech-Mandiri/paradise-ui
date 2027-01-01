@@ -1,0 +1,42 @@
+/* This page. Colours, corners and heights come from Paradise UI: take var(--...) and the look can change. */
+.brand {
+  font-weight: 800;
+}
+.look {
+  width: 7rem;
+}
+.page {
+  display: grid;
+  gap: calc(var(--gap-box) * 1.2);
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gap-box);
+}
+@media (width >= 64rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+  }
+}
+.orders {
+  gap: calc(var(--pad-box) * 0.5);
+}
+.orders .pd-tabs-bar {
+  padding: calc(var(--pad-box) * 0.5) var(--box-x) 0;
+}
+.fields {
+  display: grid;
+  gap: 1rem;
+}
+.orders td {
+  white-space: nowrap;
+}
+/* The pages under a table, and the panel of a tab with both in it. */
+.orders .pages:not([hidden]) {
+  padding: calc(var(--pad-box) * 0.5) var(--box-x);
+}

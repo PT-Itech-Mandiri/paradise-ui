@@ -33,6 +33,7 @@ import {
 } from "../themes/css.ts";
 import { themeVars, typeUtilities } from "../themes/foundations.ts";
 import { DENSITY, DENSITY_IDS, STYLE_DENSITY, STYLES } from "../themes/shape.ts";
+import { htmlData, htmlSource, pack } from "./html.ts";
 import { nativeData } from "./native.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -157,7 +158,7 @@ export function data(): Data {
     .sort()
     .map((f) => readFileSync(f, "utf8"));
   const hash = createHash("sha256")
-    .update(JSON.stringify([own, code, nativeData()]))
+    .update(JSON.stringify([own, code, nativeData(), htmlData(), htmlSource()]))
     .digest("hex")
     .slice(0, 10);
   return { ...own, hash };
@@ -196,6 +197,7 @@ export function folder(to: string, all: Data) {
   writeFileSync(join(to, "package.json"), `${JSON.stringify(own, null, 2)}\n`);
   writeFileSync(join(to, "data.json"), JSON.stringify(all));
   writeFileSync(join(to, "native.json"), JSON.stringify(nativeData()));
+  pack(join(to, "html"));
 }
 const demos = () =>
   Object.fromEntries(
