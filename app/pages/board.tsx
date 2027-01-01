@@ -2,6 +2,7 @@ import { DEMOS } from "@/docs/demos";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
 import { Link } from "@/registry/paradise/ui/link";
 import { PageHeader } from "@/registry/paradise/ui/top-bar";
+import { Near } from "../near";
 import { Stage } from "./component";
 
 const WIDE = new Set([
@@ -19,6 +20,8 @@ const WIDE = new Set([
   "pipe-frame",
   "pipe-progress",
   "spring-tabs",
+  "flip-book",
+  "pack-opening",
 ]);
 /** Every component on one page, each in its usual state. */
 export default function Board() {
@@ -48,7 +51,13 @@ export default function Board() {
                       </Link>
                     </h3>
                     <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden px-1 py-3">
-                      <Stage id={id} />
+                      {g === "play" ? (
+                        <Near>
+                          <Stage id={id} />
+                        </Near>
+                      ) : (
+                        <Stage id={id} />
+                      )}
                     </div>
                   </div>
                 ))}

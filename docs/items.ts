@@ -1,5 +1,6 @@
 import { LOADING_NAMES, type LoadingName } from "../loading/names.ts";
 import { LOADERS } from "./loaders.ts";
+import { SHOWPIECES } from "./showpieces.ts";
 /**
  * What the showcase and the registry say about each item. `props` are ours; the rest of a part goes through to Base UI,
  * whose page is in `base`.
@@ -20,6 +21,7 @@ export const GROUPS = {
   layout: "Layout",
   feel: "Controls you feel",
   lobby: "Lobby art",
+  play: "Showpieces",
   blocks: "Screens",
   code: "Code",
 } as const;
@@ -1136,6 +1138,7 @@ export const ITEMS: Record<string, ItemDoc> = {
     ],
     "dialog",
   ),
+  ...SHOWPIECES,
   // Screens
   dashboard: item(
     "blocks",

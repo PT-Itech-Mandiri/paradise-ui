@@ -16,7 +16,11 @@ import {
 import { Code, Command, CopyButton, useTool } from "../code";
 
 const SOURCE = import.meta.glob<string>(
-  ["../../registry/paradise/ui/*.tsx", "../../registry/paradise/blocks/*/*.tsx"],
+  [
+    "../../registry/paradise/ui/*.tsx",
+    "../../registry/paradise/blocks/*/*.tsx",
+    "../../registry/paradise/hooks/*.ts",
+  ],
   { query: "?raw", import: "default" },
 );
 /** Where the file of a part is, and where it comes to stand. */
@@ -24,6 +28,7 @@ const fileOf = (id: string) =>
   [
     [`../../registry/paradise/ui/${id}.tsx`, `components/ui/${id}.tsx`],
     [`../../registry/paradise/blocks/${id}/${id}.tsx`, `components/${id}/${id}.tsx`],
+    [`../../registry/paradise/hooks/${id}.ts`, `hooks/${id}.ts`],
   ].find(([from]) => from && from in SOURCE);
 export function Stage({ id }: { id: string }) {
   const demo = DEMOS[id];
@@ -53,7 +58,8 @@ export default function ComponentPage({ id }: { id: string }) {
   const example = (DEMOS[id]?.code ?? "")
     .replaceAll("@/registry/paradise/blocks/", "@/components/")
     .replaceAll("@/registry/paradise/", "@/components/")
-    .replaceAll("@/components/lib/", "@/lib/");
+    .replaceAll("@/components/lib/", "@/lib/")
+    .replaceAll("@/components/hooks/", "@/hooks/");
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-col gap-4">
       <header>

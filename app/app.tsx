@@ -11,6 +11,7 @@ import {
   IconLicense,
   IconLoader,
   IconPalette,
+  IconPlayCard,
   IconRocket,
   IconRuler2,
   IconSearch,
@@ -58,6 +59,7 @@ const Themes = React.lazy(() => import("./pages/themes"));
 const Native = React.lazy(() => import("./pages/native"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
+const Showpieces = React.lazy(() => import("./pages/showpieces"));
 const Products = React.lazy(() => import("./pages/products"));
 const Worst = React.lazy(() => import("./pages/worst"));
 const View = React.lazy(() => import("./pages/view"));
@@ -88,6 +90,7 @@ const PAGES = [
   { path: "themes", label: "Styles and colours", icon: <IconBrandCss3 /> },
   { path: "products", label: "Product presets", icon: <IconBriefcase /> },
   { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
+  { path: "showpieces", label: "Showpieces", icon: <IconPlayCard /> },
   { path: "native", label: "Expo and React Native", icon: <IconDeviceMobile /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
   { path: "licence", label: "Licence", icon: <IconLicense /> },
@@ -220,6 +223,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Native id={id} />
     ) : area === "feel" ? (
       <Feel />
+    ) : area === "showpieces" ? (
+      <Showpieces />
     ) : area === "board" ? (
       <Board />
     ) : area === "worst" ? (
