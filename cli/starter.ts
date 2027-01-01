@@ -6,6 +6,7 @@ import { LOOK_SCRIPT } from "./look.ts";
 import type { Framework } from "./frameworks.ts";
 import { type Changes, depend } from "./parts.ts";
 import type { Project } from "./project.ts";
+import { RUNS } from "./tools.ts";
 
 /**
  * What a starter works with. Nothing is written before it is done: `put`, `edit` and `remove` only note it, so `--dry-run` can
@@ -22,7 +23,7 @@ export type Context = {
   /** The folder's name, and the same as a title. */
   name: string;
   title: string;
-  /** This command, as in `pnpm dlx https://.../paradise-ui.tgz`. */
+  /** This command, as in `vp dlx https://.../paradise-ui.tgz`. */
   run: string;
   changes: Changes;
   has: (file: string) => boolean;
@@ -115,9 +116,11 @@ function ranged(one: string) {
 const upper = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
 /** What may stand between {{ }} in the files of a starter. */
 export function wordsOf(
-  c: Pick<Context, "data" | "look" | "name" | "title" | "pm" | "run">,
+  c: Pick<Context, "data" | "fw" | "look" | "name" | "title" | "pm" | "run">,
 ): Record<string, string> {
   const { data, look } = c;
+  // A Vite+ app has `vp dev` and `vp build` themselves.
+  const script = c.pm === "vp" && c.fw.id === "viteplus" ? "vp" : RUNS[c.pm];
   const list = (all: { id: string }[]) =>
     all.map((a) => `  { value: "${a.id}", label: "${upper(a.id)}" },`).join("\n");
   return {
@@ -127,8 +130,8 @@ export function wordsOf(
     run: c.run,
     address: data.address,
     install: `${c.pm} install`,
-    dev: `${c.pm === "pnpm" ? "pnpm" : `${c.pm} run`} dev`,
-    build: `${c.pm === "pnpm" ? "pnpm" : `${c.pm} run`} build`,
+    dev: `${script} dev`,
+    build: `${script} build`,
     style: look.style,
     accent: look.accent,
     density: look.density ? `"${look.density}"` : "null",

@@ -9,6 +9,7 @@ import { json, type Project, quiet } from "./project.ts";
 import { runner } from "./prompts.ts";
 import { setupReact } from "./react.ts";
 import { context, starterOf } from "./starter.ts";
+import { DLX, manager } from "./tools.ts";
 
 export function framework(id: string): Framework {
   const one = FRAMEWORKS.find((f) => f.id === id);
@@ -31,16 +32,14 @@ export function frameworkAt(root: string): Framework | null {
     }
   return frameworkOf(deps, (f) => existsSync(join(root, f)));
 }
-const DLX = {
-  pnpm: ["pnpm", "dlx"],
-  npm: ["npx", "--yes"],
-  yarn: ["npx", "--yes"],
-  bun: ["bunx"],
-} as const;
 /** The framework's own command, as a person would type it. */
 export function official(fw: Framework, name: string, pm: Project["pm"]): string[] {
-  const args = fw.made.args.map((a) => a.replaceAll("{name}", name).replaceAll("{pm}", pm));
-  return fw.made.by === "npm" ? [...DLX[pm], ...args] : [fw.made.by, ...args];
+  const args = fw.made.args.map((a) =>
+    a.replaceAll("{name}", name).replaceAll("{pm}", manager(pm)),
+  );
+  // Yarn 1 has no dlx, so yarn borrows npx here.
+  const dlx = DLX[pm === "yarn" ? "npm" : pm].split(" ");
+  return fw.made.by === "npm" ? [...dlx, ...args] : [fw.made.by, ...args];
 }
 /** Only the pieces a shell of Windows would take apart need quotes. */
 const quoted = (a: string) => (/^[\w@./:=~-]+$/.test(a) ? a : `"${a}"`);
@@ -101,7 +100,7 @@ export async function dress(
     pm,
     root,
     name: basename(root),
-    run: runner(data.address, pm === "yarn" ? "npm" : pm),
+    run: runner(data.address, pm),
   });
   try {
     await starter.prepare?.(c);

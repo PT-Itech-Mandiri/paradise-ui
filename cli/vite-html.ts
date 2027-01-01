@@ -1,5 +1,6 @@
 import { dressPages, LINES, putParadise, putTypes, wordsHtml } from "./html.ts";
 import type { Context } from "./starter.ts";
+import { RUNS } from "./tools.ts";
 
 /** Vue and Svelte with Vite: what lies in public/ is served as it is, so Vite does not take our stylesheet apart. */
 export function setupVite(c: Context) {
@@ -18,7 +19,7 @@ export function exampleVite(
   const was = c.read("index.html");
   const page = was.replace(/<title>[^<]*<\/title>/, `<title>${c.title}</title>`);
   if (page !== was) c.put("index.html", page);
-  const dev = c.pm === "npm" || c.pm === "bun" ? `${c.pm} run` : c.pm;
+  const dev = RUNS[c.pm];
   wordsHtml(c, {
     needs: "Node.js 22 or newer.",
     start: `\`\`\`bash\n${c.pm} install\n${dev} dev\n${dev} build\n\`\`\``,

@@ -1,5 +1,6 @@
 import type { Data, Look } from "./data.ts";
 import { type Framework, FRAMEWORKS, startWords } from "./frameworks.ts";
+import { DLX, type Tool } from "./tools.ts";
 
 /**
  * The words for coding agents: three whole prompts and a small one for a single part. The showcase, the command line and the
@@ -30,12 +31,12 @@ export const wordsFor = (d: Data): Words => ({
   accents: d.accents.map((a) => a.id),
   densities: d.densities.map((a) => a.id),
 });
-export type Tool = "pnpm" | "npm" | "bun";
-/** The start of every command. Bun has no word for running a tarball, so it borrows the one of npm. */
-export const runner = (address: string, tool: Tool = "pnpm") =>
-  `${tool === "pnpm" ? "pnpm dlx" : "npx --yes"} ${address}/r/paradise-ui.tgz`;
-/** npx runs our command for bun as well, so bun has to be named. */
-export const made = (tool: Tool) => (tool === "bun" ? " --pm bun" : "");
+export type { Tool };
+/** The start of every command. Yarn 1 and bun have no word for running a tarball, so they borrow the one of npm. */
+export const runner = (address: string, tool: Tool = "vp") =>
+  `${tool === "vp" || tool === "pnpm" ? DLX[tool] : DLX.npm} ${address}/r/paradise-ui.tgz`;
+/** `new` takes vp or what npx says by itself. The others have to be named. */
+export const made = (tool: Tool) => (tool === "vp" || tool === "npm" ? "" : ` --pm ${tool}`);
 /** A style by the name people read, which the command takes as well as its id. */
 export const styleWord = (styles: { id: string; name: string }[], id: string) =>
   styles.find((s) => s.id === id)?.name.toLowerCase() ?? id;
@@ -89,8 +90,8 @@ When the person wants another look, change \`--style\` and \`--accent\` there. T
 
 ${stylesOf(w)}`;
 };
-const reach = (w: Words) =>
-  `The library and the command are at ${w.address}. It is open to everybody. Do not look for a package of this name anywhere else: Paradise UI is not on npm.`;
+const reach = (w: Words, run: string) =>
+  `The library and the command are at ${w.address}. It is open to everybody. Do not look for a package of this name anywhere else: Paradise UI is not on npm.${run.startsWith(DLX.vp) ? ` The commands use Vite+ (\`vp\`, https://viteplus.dev). On a computer without it, write \`${DLX.pnpm}\` where they say \`${DLX.vp}\`.` : ""}`;
 const COMMANDS = (run: string) => `${run} list                      every part, one line each
 ${run} show data-table           props, names and an example of one part
 ${run} add button dialog         puts parts into the project, with what they need
@@ -115,7 +116,7 @@ You are starting a new app with ${fw.name} and Paradise UI, ${react ? "a compone
 
 If the person has not said what the app is for, ask that first, with the two or three screens it needs. Do not invent a business for them.
 
-${reach(w)}
+${reach(w, run)}
 
 ## What it is made with
 
@@ -137,7 +138,7 @@ ${code(`${run} new my-app --framework ${fw.id} ${flags(w, l)}${made(tool)} --yes
 4. Put the real pages in the menu. Then build one screen at a time, starting with the one people will use most. Take the example away when the first real screen stands.
 5. For each screen: name the parts you will use${react ? ", look at each with `show`, add what is missing" : css ? ", read each with `show`" : ""}, build it, and look at it at 1440 and 360 pixels before the next one.
 6. Give every screen its four other states: loading, empty, an error, and very long words or many rows.
-${react ? "7. Run `audit`. It should find next to nothing. Put right what it finds." : `7. ${fw.added}`}
+${react ? "7. Run `audit`. It should find next to nothing. Put right what it finds." : `7. ${fw.added.replace("{dlx}", DLX[tool])}`}
 ${
   react
     ? `
@@ -195,7 +196,7 @@ You are moving the app in this folder to Paradise UI, a component library on Bas
 
 **Only the look and the parts change.** Behaviour, routes, data, requests, permissions, keyboard shortcuts and every text stay the same. You do not improve wording, rename things, reorder steps, or repair bugs on the way: write down what you find and tell the person at the end. The one exception: a missing label or alt text may be added.
 
-${reach(w)}
+${reach(w, run)}
 
 ## The look
 
@@ -292,7 +293,7 @@ function check(w: Words, l: Look, run: string) {
 
 You are finding out how far the app in this folder is from Paradise UI, a component library on Base UI, and what it would take to move it. **You change nothing in the project**: no file, no package, no branch. Your result is a report.
 
-${reach(w)}
+${reach(w, run)}
 
 ## Order of work
 
@@ -345,7 +346,7 @@ Props and examples of all parts: ${w.address}/r/llms-full.txt
 /** What a person chose beside the look. */
 export type How = { tool: Tool; fw: Framework };
 export function promptFor(id: PromptId, w: Words, l: Look, how: Partial<How> = {}) {
-  const { tool = "pnpm", fw = FRAMEWORKS[0] as Framework } = how;
+  const { tool = "vp", fw = FRAMEWORKS[0] as Framework } = how;
   const run = runner(w.address, tool);
   return id === "new"
     ? start(w, l, run, { tool, fw })
@@ -361,7 +362,7 @@ export function promptForPart(
     example: string;
     props?: readonly (readonly [string, string, string, string])[];
   },
-  tool: Tool = "pnpm",
+  tool: Tool = "vp",
 ) {
   const run = runner(w.address, tool);
   const props = (part.props ?? []).map(

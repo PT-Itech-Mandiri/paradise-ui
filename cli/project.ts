@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, posix, relative, resolve, sep } from "node:path";
+import { delimiter, dirname, join, posix, relative, resolve, sep } from "node:path";
 import { Stop } from "./data.ts";
+import { DLX, type Tool } from "./tools.ts";
 
 /** JSON with comments and loose commas, as tsconfig has it. Strings such as "@/*" and "https://" stay whole. */
 export function json(text: string): Record<string, unknown> {
@@ -32,10 +33,24 @@ export type Project = {
   /** `@/` and the folder it stands for. */
   paths: [prefix: string, folder: string][];
   components: Record<string, unknown> | null;
-  pm: "pnpm" | "npm" | "yarn" | "bun";
+  /** What the commands are typed with: the manager of the project, or vp in front of it. */
+  pm: Tool;
   git: boolean;
   typescript: boolean;
 };
+const onPath = (cmd: string) =>
+  (process.env.PATH ?? "")
+    .split(delimiter)
+    .some((d) =>
+      (process.platform === "win32" ? [`${cmd}.exe`, `${cmd}.cmd`] : [cmd]).some(
+        (f) => d && existsSync(join(d, f)),
+      ),
+    );
+/** Where no project says: who runs this command, if that is npm, yarn or bun, else vp, else pnpm. */
+export function toolHere(): Tool {
+  const agent = /^(npm|yarn|bun)\//.exec(process.env.npm_config_user_agent ?? "")?.[1];
+  return (agent as Tool | undefined) ?? (onPath("vp") ? "vp" : "pnpm");
+}
 export function git(root: string, ...args: string[]) {
   return execFileSync("git", args, {
     cwd: root,
@@ -171,14 +186,14 @@ export function project(
   };
   const wish = /^(pnpm|npm|yarn|bun)/.exec(
     packageManager ?? devEngines?.packageManager?.name ?? "",
-  )?.[1] as Project["pm"] | undefined;
+  )?.[1] as Tool | undefined;
   // Two lock files: the one that changed last is the one in use.
   const when = (f: string) =>
     Number((isGit && quiet(root, "log", "-1", "--format=%ct", "--", f)) || 0);
-  const pm =
-    wish ??
-    (locks.length > 1 ? locks.toSorted(([a], [b]) => when(b) - when(a)) : locks)[0]?.[1] ??
-    "npm";
+  const own =
+    wish ?? (locks.length > 1 ? locks.toSorted(([a], [b]) => when(b) - when(a)) : locks)[0]?.[1];
+  // vp keeps the manager of a Vite+ project, so it can stand in front of it.
+  const pm = own ? (deps["vite-plus"] && onPath("vp") ? "vp" : own) : toolHere();
   return {
     root,
     has,
@@ -222,7 +237,7 @@ export function ready(p: Project) {
     );
   if (p.tailwind < 4)
     throw new Stop(
-      `This project has Tailwind ${p.tailwind}. The theme needs Tailwind 4. Tailwind's own command moves a project: npx @tailwindcss/upgrade. Look at the result, commit it, and run this again. Nothing was changed.`,
+      `This project has Tailwind ${p.tailwind}. The theme needs Tailwind 4. Tailwind's own command moves a project: ${DLX[p.pm]} @tailwindcss/upgrade. Look at the result, commit it, and run this again. Nothing was changed.`,
     );
   if (!p.css)
     throw new Stop(

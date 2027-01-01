@@ -39,9 +39,9 @@ test("the command and the prompt hold what was chosen", async () => {
   await user.clear(screen.getByRole("textbox", { name: "Name of the folder" }));
   await user.type(screen.getByRole("textbox", { name: "Name of the folder" }), "yard");
   expect(lines()[0]).toMatch(
-    /^pnpm dlx https:\S+\/r\/paradise-ui\.tgz new yard --framework vite --style steel --accent navy --yes$/,
+    /^vp dlx https:\S+\/r\/paradise-ui\.tgz new yard --framework viteplus --style steel --accent navy --yes$/,
   );
-  expect(lines()[1]).toBe("cd yard && pnpm dev");
+  expect(lines()[1]).toBe("cd yard && vp dev");
   expect(prompt()).toMatch(/^# Start a new app/);
   expect(prompt()).toContain("--style steel --accent navy");
   expect(prompt()).toContain(STYLES.steel.about);
@@ -62,15 +62,28 @@ test("an app that is there is audited, looked at and only then moved", async () 
   await user.click(screen.getByRole("radio", { name: "Only audit it" }));
   expect(prompt()).toMatch(/^# Audit an app/);
 });
-test("npm and bun get a command they can run", async () => {
+test("every command follows the tool that was chosen", async () => {
   const user = userEvent.setup();
   page(<Start />);
   const way = within(document.querySelector<HTMLElement>("[data-way=command]") ?? document.body);
-  await user.click(way.getByRole("radio", { name: "npm" }));
-  expect(lines()[0]).toMatch(/^npx --yes https:/);
-  await user.click(way.getByRole("radio", { name: "bun" }));
-  expect(lines()[0]).toMatch(/^npx --yes https:.* --pm bun --yes$/);
-  expect(lines()[1]).toBe("cd my-app && bun run dev");
+  for (const [tool, first, second] of [
+    ["pnpm", /^pnpm dlx https:.* --pm pnpm --yes$/, "cd my-app && pnpm dev"],
+    ["npm", /^npx --yes https:(?!.*--pm).* --yes$/, "cd my-app && npm run dev"],
+    ["yarn", /^npx --yes https:.* --pm yarn --yes$/, "cd my-app && yarn dev"],
+    ["bun", /^npx --yes https:.* --pm bun --yes$/, "cd my-app && bun run dev"],
+    ["vp", /^vp dlx https:(?!.*--pm).* --yes$/, "cd my-app && vp dev"],
+  ] as const) {
+    await user.click(way.getByRole("radio", { name: tool }));
+    expect(lines()[0], tool).toMatch(first);
+    expect(lines()[1], tool).toBe(second);
+    expect(prompt(), tool).toContain(lines()[0]?.split(" new ")[0]);
+  }
+  await user.click(screen.getByRole("radio", { name: "Vite" }));
+  expect(lines()[1]).toBe("cd my-app && vp run dev");
+  await user.click(way.getByRole("radio", { name: "yarn" }));
+  await user.click(screen.getByRole("button", { name: "Use the shadcn command" }));
+  expect(document.querySelector('[data-command^="yarn dlx shadcn@latest "]')).not.toBeNull();
+  expect(document.querySelector('[data-command^="pnpm "]')).toBeNull();
 });
 test("every framework can be chosen, and the command and the prompt follow", async () => {
   const user = userEvent.setup();

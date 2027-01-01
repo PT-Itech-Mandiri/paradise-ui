@@ -1,6 +1,7 @@
 import { json } from "../project.ts";
 import { copyReact, exampleReact, paths, tailwindVite, words } from "../react.ts";
 import type { Context, Starter } from "../starter.ts";
+import { RUNS } from "../tools.ts";
 
 type Conf = {
   identifier: string;
@@ -71,7 +72,7 @@ export function shell(c: Context) {
     "Give the app its own address: `identifier` in src-tauri/tauri.conf.json says com.example now.",
   );
   c.say(
-    `Its icon: \`${c.pm === "npm" ? "npm run tauri --" : `${c.pm} tauri`} icon my-icon.png\` makes every size of it.`,
+    `Its icon: \`${RUNS[c.pm]} tauri${c.pm === "npm" ? " --" : ""} icon my-icon.png\` makes every size of it.`,
   );
 }
 const tauri: Starter = {
@@ -96,7 +97,7 @@ const tauri: Starter = {
       lib: "src/lib",
       css: "src/paradise.css",
     });
-    const run = c.pm === "npm" ? "npm run tauri --" : `${c.pm} tauri`;
+    const run = `${RUNS[c.pm]} tauri${c.pm === "npm" ? " --" : ""}`;
     c.edit("README.md", (t) =>
       t.replace(
         /\n## Licence\n/,

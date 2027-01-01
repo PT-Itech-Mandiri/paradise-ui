@@ -5,6 +5,7 @@ import { init } from "./migrate.ts";
 import { add, type Added, fit, target } from "./parts.ts";
 import { project } from "./project.ts";
 import { type Context, filesOf, wordsOf } from "./starter.ts";
+import { manager } from "./tools.ts";
 
 /** The parts of the example. The rest comes with `add`. */
 export const EXAMPLE = [
@@ -59,7 +60,7 @@ export function words(c: Context, where: Record<string, string>) {
   const more = { ...wordsOf(c), ...where, framework: c.fw.name, docs: c.fw.docs };
   const text = filesOf("react/words", more);
   // pnpm runs the scripts of a package only when it is named, and stops at one that is not.
-  if (c.pm === "pnpm" && !c.has("pnpm-workspace.yaml"))
+  if (manager(c.pm) === "pnpm" && !c.has("pnpm-workspace.yaml"))
     c.put("pnpm-workspace.yaml", text.get("pnpm-workspace.yaml") ?? "");
   c.put("README.md", text.get("README.md") ?? "");
   const own = text.get("AGENTS.md") ?? "";

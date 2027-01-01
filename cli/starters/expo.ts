@@ -1,6 +1,7 @@
 import { Stop } from "../data.ts";
 import { addNative, exampleNative, isNew, setupNative } from "../native.ts";
 import type { Context, Starter } from "../starter.ts";
+import { EXEC, RUNS } from "../tools.ts";
 
 /** What the template of Expo shows in its own example. */
 const EXAMPLE = [
@@ -61,13 +62,13 @@ const expo: Starter = {
       o.expo.web = { ...o.expo.web, output: "single" };
       return `${JSON.stringify(o, null, 2)}\n`;
     });
-    const run = c.pm === "npm" ? "npm run" : c.pm === "bun" ? "bun run" : c.pm;
+    const run = RUNS[c.pm];
     exampleNative(c, "expo/files", {
       made: "An app for Android, iOS and the browser with Expo and Expo Router",
       start: `${run} start`,
       open: "Then scan the code with the app Expo Go on your phone, or press `w` for the browser. Both have to be in the same network.",
       routes: "`src/app/`",
-      check: `${c.pm === "npm" ? "npx" : c.pm === "bun" ? "bunx" : `${c.pm} exec`} tsc --noEmit`,
+      check: `${EXEC[c.pm]} tsc --noEmit`,
     });
     c.say(
       "The icon and the first picture are the ones of Expo still. Put yours in assets/ and name them in app.json",

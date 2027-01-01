@@ -19,7 +19,8 @@ import {
 } from "@/registry/paradise/ui/table";
 import { useLook } from "@/registry/paradise/lib/theme-switch";
 import { ITEMS } from "@/docs/items";
-import { Code, Ours, ToolPicker } from "../code";
+import { DLX } from "@/cli/tools";
+import { Code, Ours, ToolPicker, useTool } from "../code";
 
 const CODE = import.meta.glob<string>("../../native/demos/*.tsx", {
   query: "?raw",
@@ -75,7 +76,7 @@ function Preview({ id }: { id: string }) {
             className="block size-full border-0"
           />
         ) : (
-          <Empty title="No preview while you work on it">It comes with: pnpm build</Empty>
+          <Empty title="No preview while you work on it">It comes with: vp run build</Empty>
         )}
       </div>
       <Field>
@@ -208,6 +209,7 @@ const DIFFERS = [
   "Charts, data tables, the calendar and the command palette are not made for the phone yet.",
 ];
 function All() {
+  const tool = useTool();
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-col gap-4">
       <header>
@@ -233,8 +235,8 @@ function All() {
       <Heading>An app that is there</Heading>
       <p className="max-w-[64ch]">
         The first line adds the theme, the fonts and the packages. An app without Expo modules needs{" "}
-        <code className="font-mono text-[0.9em]">npx install-expo-modules@latest</code> before it.
-        Then the theme goes round the app.
+        <code className="font-mono text-[0.9em]">{DLX[tool]} install-expo-modules@latest</code>{" "}
+        before it. Then the theme goes round the app.
       </p>
       <Ours run="init --style lobby" />
       <Ours run="add button card list-row" />

@@ -1,3 +1,5 @@
+import { RUNS, type Tool } from "./tools.ts";
+
 /**
  * Every framework Paradise UI starts from, one entry each, for the command, the docs and the prompts. No Node in here: the
  * site reads it too. What an entry does beyond its official command is in `starters/<id>.ts`, its files in `starters/<id>/files/`.
@@ -22,7 +24,7 @@ export type Framework = {
   /** Programs a person needs, other than Node. */
   needs: string[];
   /**
-   * How it is made: the framework's own command, so it never goes stale. `npm` runs with pnpm dlx, npx or bunx. `own` means
+   * How it is made: the framework's own command, so it never goes stale. `npm` runs with vp dlx, pnpm dlx, npx or bunx. `own` means
    * that there is no such command and all files come from `starters/<id>/files/`. {name} is the folder, {pm} the package manager.
    */
   made: {
@@ -34,7 +36,7 @@ export type Framework = {
   };
   /** What `init` does in a project that is there, and `add` after it, in one or two sentences. */
   added: string;
-  /** Starts it. {run} is `pnpm`, `npm run` or `bun run`. */
+  /** Starts it. {run} is `vp run`, `pnpm`, `npm run`, `yarn` or `bun run`. */
   run: string;
   /** Where it answers then, or null when it is not in a browser. */
   opens: string | null;
@@ -55,34 +57,13 @@ export type Framework = {
 
 const REACT_ADDED =
   "Adds the theme, our fonts and the address of the parts. The parts come in as source files you own.";
-/* React: branch wip/ui-start. The order counts for `find`: the special ones stand before plain Vite. */
+/* React: branch wip/ui-start. The first is the default. `find` has an order of its own below. */
 const REACT: Framework[] = [
-  {
-    id: "vite",
-    name: "Vite",
-    group: "react",
-    about: "A React app that runs in the browser. The usual choice for an internal tool.",
-    language: "TypeScript",
-    ready: true,
-    needs: [],
-    made: {
-      by: "npm",
-      args: ["create-vite@latest", "{name}", "--template", "react-ts", "--no-interactive"],
-    },
-    added: REACT_ADDED,
-    run: "{run} dev",
-    opens: "http://localhost:5173",
-    parts: "react",
-    find: { deps: ["vite"] },
-    works: ["Every part", "Changing the look while the app runs"],
-    not: ["Pages made on a server. Take Next.js, TanStack Start or React Router for those."],
-    docs: "https://vite.dev/guide/",
-  },
   {
     id: "viteplus",
     name: "Vite+",
     group: "react",
-    about: "The same app with one tool for checking, testing and building.",
+    about: "A React app with one tool for checking, testing and building.",
     language: "TypeScript",
     ready: true,
     needs: [],
@@ -113,6 +94,27 @@ const REACT: Framework[] = [
     works: ["Every part", "Changing the look while the app runs"],
     not: ["Pages made on a server."],
     docs: "https://viteplus.dev/guide/",
+  },
+  {
+    id: "vite",
+    name: "Vite",
+    group: "react",
+    about: "A React app that runs in the browser, on plain Vite.",
+    language: "TypeScript",
+    ready: true,
+    needs: [],
+    made: {
+      by: "npm",
+      args: ["create-vite@latest", "{name}", "--template", "react-ts", "--no-interactive"],
+    },
+    added: REACT_ADDED,
+    run: "{run} dev",
+    opens: "http://localhost:5173",
+    parts: "react",
+    find: { deps: ["vite"] },
+    works: ["Every part", "Changing the look while the app runs"],
+    not: ["Pages made on a server. Take Next.js, TanStack Start or React Router for those."],
+    docs: "https://vite.dev/guide/",
   },
   {
     id: "next",
@@ -484,7 +486,7 @@ const NATIVE: Framework[] = [
         "--yes",
       ],
     },
-    added: `${NATIVE_ADDED} An app of the React Native command line needs "npx install-expo-modules@latest" first.`,
+    added: `${NATIVE_ADDED} An app of the React Native command line needs "{dlx} install-expo-modules@latest" first.`,
     run: "{run} android",
     opens: null,
     parts: "native",
@@ -609,8 +611,9 @@ const DESKTOP: Framework[] = [
 export const ALL_FRAMEWORKS: Framework[] = [...REACT, ...HTML, ...NATIVE, ...DESKTOP];
 export const FRAMEWORKS: Framework[] = ALL_FRAMEWORKS.filter((f) => f.ready);
 /** How an app is started, in the words of the package manager. */
-export const startWords = (f: Framework, pm: string) =>
-  f.run.replace("{run}", pm === "npm" || pm === "bun" ? `${pm} run` : pm);
+export const startWords = (f: Framework, pm: Tool) =>
+  // A Vite+ app has `vp dev` itself. Everywhere else vp runs the script of package.json.
+  f.run.replace("{run}", pm === "vp" && f.id === "viteplus" ? "vp" : RUNS[pm]);
 /** Special ones first: a project with Next.js, Astro, Vite+ or Tauri in it may have `vite` as well. */
 export function frameworkOf(
   deps: Record<string, string>,

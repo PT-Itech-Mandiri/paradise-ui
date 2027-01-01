@@ -1,6 +1,7 @@
 import { addHtml, putParadise } from "../html.ts";
 import type { Context, Starter } from "../starter.ts";
 import { shell } from "./tauri.ts";
+import { RUNS } from "../tools.ts";
 
 /** Where the page of the app lies: Tauri takes the folder as it is, without a build. */
 const page = (c: Context) => {
@@ -46,7 +47,7 @@ const start: Starter = {
         .replace(/ *if \(what === "print"\) print\(\);\n/, "")
         .replace(/ *if \(what === "download"\) \{[\s\S]*?\n {2}\}\n/, ""),
     );
-    const run = c.pm === "npm" ? "npm run tauri --" : `${c.pm} tauri`;
+    const run = `${RUNS[c.pm]} tauri${c.pm === "npm" ? " --" : ""}`;
     c.copy("tauri-html/files", "");
     for (const f of ["README.md", "AGENTS.md"]) c.edit(f, (t) => t.replaceAll("{{tauri}}", run));
   },

@@ -9,7 +9,7 @@ const groups = (d: Data) =>
     )
     .filter(([, all]) => all.length);
 const facts = (d: Data) => `- Address: ${d.address}
-- Command: \`${runner(d.address)} <new | init | add | audit | migrate | prompt | list | show>\`
+- Command: \`${runner(d.address)} <new | init | add | audit | migrate | prompt | list | show>\`. \`vp\` is Vite+ (https://viteplus.dev). Without it, write \`${runner(d.address, "pnpm")}\`.
 - Registry for shadcn: \`${d.namespace}\` = ${d.itemUrl}
 - Styles: ${d.styles.map((s) => styleWord(d.styles, s.id)).join(", ")}. Accents: ${d.accents.map((a) => a.id).join(", ")}. Densities: ${d.densities.map((a) => a.id).join(", ")}.
 - It needs React 19, Tailwind 4 and TypeScript. Built on Base UI, so parts take \`render\` and not \`asChild\`. Icons are @tabler/icons-react.`;

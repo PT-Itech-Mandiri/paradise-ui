@@ -635,6 +635,7 @@ export function diff(p: Project, c: Changes) {
   }
 }
 const INSTALL = {
+  vp: ["vp", "install", "--no-frozen-lockfile"],
   pnpm: ["pnpm", "install", "--no-frozen-lockfile"],
   npm: ["npm", "install", "--no-audit", "--no-fund"],
   yarn: ["yarn", "install"],
@@ -654,7 +655,7 @@ export function install(root: string, pm: Project["pm"]): string | null {
   // pnpm ends with an error when a package wants to run a script that nobody allowed. All packages are in place by then.
   const asks = /ERR_PNPM_IGNORED_BUILDS/.test(said);
   if (asks)
-    return `pnpm did not run the scripts of ${/Ignored build scripts: ([^\n]+)/.exec(said)?.[1]?.trim() ?? "some packages"}. Everything is installed. Allow what you trust with: pnpm approve-builds`;
+    return `pnpm did not run the scripts of ${/Ignored build scripts: ([^\n]+)/.exec(said)?.[1]?.trim() ?? "some packages"}. Everything is installed. Allow what you trust with: ${pm === "vp" ? "vp pm" : "pnpm"} approve-builds`;
   if (r.error || r.status !== 0)
     throw new Stop(
       `${INSTALL[pm].join(" ")} did not work:\n${(r.stderr || r.stdout || String(r.error)).trim().split("\n").slice(-12).join("\n")}`,

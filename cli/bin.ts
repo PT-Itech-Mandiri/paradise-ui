@@ -8,7 +8,7 @@ import { pathed } from "./alias.ts";
 import { audit, markdown, type Report, summary } from "./audit.ts";
 import { create, framework, frameworkAt } from "./create.ts";
 import { type Data, FIRST, load, type Look, Stop } from "./data.ts";
-import { FRAMEWORK_GROUPS, FRAMEWORKS, startWords } from "./frameworks.ts";
+import { type Framework, FRAMEWORK_GROUPS, FRAMEWORKS, startWords } from "./frameworks.ts";
 import { about } from "./llms.ts";
 import {
   clean,
@@ -22,26 +22,17 @@ import {
   write,
 } from "./migrate.ts";
 import { add, type Changes, depend } from "./parts.ts";
-import { type Project, project, quiet, ready, slash } from "./project.ts";
+import { type Project, project, quiet, ready, slash, toolHere } from "./project.ts";
 import { kindOf, listHtml, showHtml } from "./html.ts";
 import { listNative, showNative } from "./native.ts";
-import {
-  PROMPTS,
-  promptFor,
-  type PromptId,
-  runner,
-  styleWord,
-  type Tool,
-  wordsFor,
-} from "./prompts.ts";
+import { PROMPTS, promptFor, type PromptId, runner, styleWord, wordsFor } from "./prompts.ts";
 import { context, starterOf } from "./starter.ts";
+import { DLX, type Tool, TOOLS } from "./tools.ts";
 
+/** What `new` makes when nobody says. */
+const DEFAULT = (FRAMEWORKS[0] as Framework).id;
 const say = (s = "") => process.stdout.write(`${s}\n`);
 const note = (s: string) => process.stderr.write(`${s}\n`);
-const tool = (): Tool => {
-  const a = process.env.npm_config_user_agent ?? "";
-  return a.startsWith("npm") ? "npm" : a.startsWith("bun") ? "bun" : "pnpm";
-};
 const HELP = (d: Data) => `Paradise UI ${d.version}
 
   new <folder>        a new app with a menu, an example page and a page for the look
@@ -55,8 +46,9 @@ const HELP = (d: Data) => `Paradise UI ${d.version}
 The look       --style ${d.styles.map((s) => styleWord(d.styles, s.id)).join("|")}
                --accent ${d.accents.map((a) => a.id).join("|")}   --density ${d.densities.map((a) => a.id).join("|")}   --mode light|dark
 new            --framework ${FRAMEWORKS.map((f) => f.id).join("|")}
-               --yes no questions   --pm pnpm|npm|yarn|bun   --no-install
-init, add      --dry-run show and stop   --no-install
+               --yes no questions   --pm ${TOOLS.join("|")}   --no-install
+               without --framework it is viteplus; without --pm what runs this command, else vp, else pnpm
+init, add      --dry-run show and stop   --no-install   --pm ${TOOLS.join("|")}
 add            --take replace a changed file of ours   --aside move your own file to ui/old/ and put ours in its place
 audit          --only <file or folder>   --json   --out <file>   --save <name>   --compare <name or file>   --cwd <folder>
 migrate        --dry-run   --take <parts> also swap copies that were changed here   --branch <name>   --no-install`;
@@ -94,7 +86,11 @@ async function fresh(d: Data) {
     if (!now.hash || now.hash === d.hash || !/^[0-9a-f]+$/.test(now.hash)) return;
     const file = `${d.address}/r/paradise-ui-${now.hash}.tgz`;
     note("There is a newer paradise-ui. Taking that one.");
-    const [cmd, ...args] = tool() === "npm" ? ["npx", "--yes", file] : ["pnpm", "dlx", file];
+    const here = toolHere();
+    const [cmd, ...args] = [
+      ...DLX[here === "vp" || here === "pnpm" ? here : "npm"].split(" "),
+      file,
+    ];
     const done = spawnSync(cmd as string, [...args, ...process.argv.slice(2)], {
       stdio: "inherit",
       env: { ...process.env, PARADISE_FRESH: "1" },
@@ -175,7 +171,7 @@ async function ask(
           words: `${f.name.padEnd(30)} ${f.about}`,
           under: FRAMEWORK_GROUPS[f.group],
         })),
-        "vite",
+        DEFAULT,
       ));
     const style =
       given.style ??
@@ -247,21 +243,22 @@ async function main() {
   if (!command || o.help) return say(HELP(d));
   await fresh(d);
   const look = lookFrom(d, o);
+  const asked = o.pm as Tool | undefined;
+  if (asked && !TOOLS.includes(asked))
+    throw new Stop(`--pm ${asked} is not there. There are: ${TOOLS.join(", ")}.`);
   const doInstall = !o["no-install"];
   const here = (folder = o.cwd ?? ".") => pathed(project(folder));
 
   if (command === "new") {
     const to = rest[0];
     if (!to) throw new Stop("Say how the folder is called: paradise-ui new my-app");
-    const pm = (o.pm ?? tool()) as Tool | "yarn";
-    if (!["pnpm", "npm", "yarn", "bun"].includes(pm))
-      throw new Stop(`--pm ${pm} is not there. There are: pnpm, npm, yarn, bun.`);
+    const pm = asked ?? toolHere();
     const named = o.framework ?? o.template;
     if (named) framework(named);
     const person = process.stdin.isTTY && process.stdout.isTTY && !o.yes;
     const wish = person
       ? await ask(d, look, named)
-      : { look: { ...FIRST, ...look }, made: named ?? "vite" };
+      : { look: { ...FIRST, ...look }, made: named ?? DEFAULT };
     const fw = framework(wish.made);
     const made = await create(d, to, fw, wish.look, pm, say);
     const l = wish.look;
@@ -311,9 +308,9 @@ async function main() {
     const kind = rest[0] as PromptId | undefined;
     if (!kind || !PROMPTS.includes(kind))
       throw new Stop(`Say which one: paradise-ui prompt ${PROMPTS.join("|")}`);
-    const fw = framework(o.framework ?? o.template ?? "vite");
+    const fw = framework(o.framework ?? o.template ?? DEFAULT);
     return process.stdout.write(
-      promptFor(kind, wordsFor(d), { ...FIRST, ...look }, { tool: tool(), fw }),
+      promptFor(kind, wordsFor(d), { ...FIRST, ...look }, { tool: asked ?? toolHere(), fw }),
     );
   }
   if (command === "audit") {
@@ -362,10 +359,10 @@ async function main() {
         fw: known,
         look: { ...FIRST, ...look },
         asked: look,
-        pm: existsSync(join(at, "package.json")) ? project(at).pm : "pnpm",
+        pm: asked ?? (existsSync(join(at, "package.json")) ? project(at).pm : toolHere()),
         root: at,
         name: basename(at),
-        run: runner(d.address, tool()),
+        run: runner(d.address, asked ?? toolHere()),
       });
       if (command === "init") await starter.setup?.(c);
       else if (starter.add) await starter.add(c, rest);
@@ -434,15 +431,17 @@ async function main() {
     if (!names.length) say("Nothing to do: it is all there.");
     write(p, c);
     if (added.length && doInstall) {
-      say(`Installing with ${p.pm}`);
-      const more = install(p.root, p.pm);
+      const pm = asked ?? p.pm;
+      say(`Installing with ${pm}`);
+      const more = install(p.root, pm);
       if (more) say(more);
-    } else if (added.length) say(`Then: ${installWords(p.pm)}`);
+    } else if (added.length) say(`Then: ${installWords(asked ?? p.pm)}`);
     if (stop) process.exitCode = 2;
     return;
   }
   if (command === "migrate") {
-    const p = here(rest[0]);
+    const found = here(rest[0]);
+    const p = { ...found, pm: asked ?? found.pm };
     const take = new Set((o.take ?? "").split(",").filter(Boolean));
     const branch = o.branch ?? "paradise-ui";
     const tell = (r: {

@@ -44,6 +44,8 @@ const SERVE = {
     more: ["login"],
   },
 };
+/** How a person runs the command: with vp where it is, else with pnpm. */
+const OURS = spawnSync("vp", ["--version"]).status === 0 ? ["vp", "dlx"] : ["pnpm", "dlx"];
 const wait = (ms) => new Promise((go) => setTimeout(go, ms));
 const run = (cmd, cwd, env = {}) => {
   const r = spawnSync(cmd[0], cmd.slice(1), {
@@ -99,8 +101,7 @@ for (const [n, id] of ids.entries()) {
   };
   const made = run(
     [
-      "pnpm",
-      "dlx",
+      ...OURS,
       TGZ,
       "new",
       app,
@@ -125,14 +126,14 @@ for (const [n, id] of ids.entries()) {
     made.ok ? took() : tail(made.text),
   );
   if (!made.ok) continue;
-  const added = run(["pnpm", "dlx", TGZ, "add", "tabs", "drawer"], dir);
+  const added = run([...OURS, TGZ, "add", "tabs", "drawer"], dir);
   said(
     id,
     "add tabs drawer",
     added.ok && /tabs\.tsx/.test(added.text),
     added.ok ? "" : tail(added.text),
   );
-  const again = run(["pnpm", "dlx", TGZ, "init"], dir);
+  const again = run([...OURS, TGZ, "init"], dir);
   said(
     id,
     "init again changes nothing",

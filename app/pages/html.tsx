@@ -143,7 +143,7 @@ function Preview({ id, title }: { id: string; title: string }) {
   return (
     <div className="relative overflow-hidden rounded-[min(var(--r-box),18px)] border border-edge bg-background">
       {there === false ? (
-        <Empty title="No preview in this copy">Build it with: pnpm build</Empty>
+        <Empty title="No preview in this copy">Build it with: vp run build</Empty>
       ) : (
         <>
           {!ready && (

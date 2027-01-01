@@ -2,7 +2,8 @@ import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
 import { ADDRESS } from "@/address";
-import { runner } from "@/cli/prompts";
+import { made, runner } from "@/cli/prompts";
+import { DLX, type Tool, TOOLS } from "@/cli/tools";
 import { Button } from "@/registry/paradise/ui/button";
 import { IconButton } from "@/registry/paradise/ui/icon-button";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
@@ -122,16 +123,13 @@ export function Code({
     </div>
   );
 }
-const RUN = {
-  pnpm: "pnpm dlx shadcn@latest",
-  npm: "npx shadcn@latest",
-  bun: "bunx --bun shadcn@latest",
-} as const;
-type Tool = keyof typeof RUN;
-const Context = React.createContext<[Tool, (t: Tool) => void]>(["pnpm", () => undefined]);
+/** shadcn for each tool. Bun is told to run it with itself. */
+const shadcn = (tool: Tool) =>
+  `${DLX[tool]}${tool === "bun" ? " --bun" : ""} shadcn@latest`.replace(" --yes", "");
+const Context = React.createContext<[Tool, (t: Tool) => void]>(["vp", () => undefined]);
 export function ToolProvider({ children }: { children: React.ReactNode }) {
   const [tool, set] = React.useState<Tool>(
-    () => (localStorage.getItem("paradise-ui-tool") as Tool | null) ?? "pnpm",
+    () => TOOLS.find((t) => t === localStorage.getItem("paradise-ui-tool")) ?? "vp",
   );
   const value = React.useMemo<[Tool, (t: Tool) => void]>(
     () => [
@@ -153,7 +151,7 @@ export function ToolPicker() {
       label="Package manager"
       value={tool}
       onValueChange={setTool}
-      options={(Object.keys(RUN) as Tool[]).map((value) => ({ value, label: value }))}
+      options={TOOLS.map((value) => ({ value, label: value }))}
     />
   );
 }
@@ -189,9 +187,12 @@ export function Line({ line, before }: { line: string; before?: React.ReactNode 
 }
 /** A command of shadcn for the tool someone uses. `run` is what comes after `shadcn@latest`, `bare` leaves the picker out. */
 export function Command({ run, bare = false }: { run: string; bare?: boolean }) {
-  return <Line line={`${RUN[useTool()]} ${run}`} before={!bare && <ToolPicker />} />;
+  return <Line line={`${shadcn(useTool())} ${run}`} before={!bare && <ToolPicker />} />;
 }
 /** The same for our own command. */
 export function Ours({ run }: { run: string }) {
-  return <Line line={`${runner(ADDRESS, useTool())} ${run}`} />;
+  const tool = useTool();
+  // A new app is made with the tool that was chosen, so `new` has to name it.
+  const pm = run.startsWith("new ") ? made(tool) : "";
+  return <Line line={`${runner(ADDRESS, tool)} ${run}${pm}`} />;
 }

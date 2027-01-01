@@ -3,12 +3,13 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterAll, beforeEach, expect, test } from "vite-plus/test";
+import { afterAll, beforeEach, expect, test, vi } from "vite-plus/test";
 import { audit } from "../cli/audit";
 import { create, dress, framework, frameworkAt, official } from "../cli/create";
 import { themeCss, valuesOf } from "../cli/css";
 import { FIRST, type Look } from "../cli/data";
 import { ALL_FRAMEWORKS, FRAMEWORK_GROUPS, FRAMEWORKS, startWords } from "../cli/frameworks";
+import { TOOLS } from "../cli/tools";
 import { llms, llmsFull } from "../cli/llms";
 import { diff, init, migrate, plan, write } from "../cli/migrate";
 import { add, type Changes } from "../cli/parts";
@@ -415,7 +416,7 @@ test("every framework in the list has what the command and the site need", async
     expect([f.about, f.added, ...f.works, ...f.not].join(" "), f.id).not.toMatch(/[\u2013\u2014]/);
     expect(f.docs).toMatch(/^https:/);
     if (f.made.by !== "own") expect(f.made.args.join(" "), f.id).toContain("{name}");
-    for (const pm of ["pnpm", "npm", "bun"] as const) {
+    for (const pm of TOOLS) {
       expect(official(f, "shop", pm).join(" ")).not.toMatch(/[{}]/);
       expect(startWords(f, pm)).not.toMatch(/[{}]/);
     }
@@ -424,7 +425,31 @@ test("every framework in the list has what the command and the site need", async
     expect(text, f.id).toContain(`--framework ${f.id}`);
     expect(text).toContain(startWords(f, "npm"));
   }
-  expect(FRAMEWORKS[0]?.id).toBe("vite");
+  expect(FRAMEWORKS[0]?.id).toBe("viteplus");
+});
+test("the tool is the project's own, and vp where nothing says", () => {
+  const pm = (files: Record<string, string>) => project(folder({ ...VITE, ...files })).pm;
+  const plus = { "package.json": '{"devDependencies":{"vite-plus":"1"}}' };
+  const bin = mkdtempSync(join(tmpdir(), "paradise-vp-"));
+  made.push(bin);
+  vi.stubEnv("npm_config_user_agent", "pnpm/10 node/24");
+  vi.stubEnv("PATH", bin);
+  try {
+    expect(pm({})).toBe("pnpm");
+    expect(pm({ ...plus, "package-lock.json": "{}" })).toBe("npm");
+    writeFileSync(join(bin, process.platform === "win32" ? "vp.cmd" : "vp"), "");
+    expect(pm({})).toBe("vp");
+    expect(pm({ "yarn.lock": "" })).toBe("yarn");
+    expect(pm({ ...plus, "package-lock.json": "{}" })).toBe("vp");
+    vi.stubEnv("npm_config_user_agent", "bun/1.3");
+    expect(pm({})).toBe("bun");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+  expect(official(framework("next"), "shop", "vp").slice(0, 2)).toEqual(["vp", "dlx"]);
+  expect(official(framework("next"), "shop", "vp")).toContain("--use-pnpm");
+  expect(startWords(framework("vite"), "vp")).toBe("vp run dev");
+  expect(startWords(framework("viteplus"), "vp")).toBe("vp dev");
 });
 test("init puts the path @/ into a Vite project that has none, and leaves one alone that has its own", () => {
   const tailwind = { ...VITE, "src/index.css": '@import "tailwindcss";\n' };

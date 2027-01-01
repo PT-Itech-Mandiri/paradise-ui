@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { Stop } from "./data.ts";
 import { json } from "./project.ts";
 import { type Context, filesOf, textOf, wordsOf } from "./starter.ts";
+import { DLX, EXEC, manager } from "./tools.ts";
 
 /** What `tools/native.ts` packs beside the code: the parts for React Native, read from ui/native. */
 export type NativeData = {
@@ -135,12 +136,12 @@ export function setupNative(c: Context): string {
   const expo = pkg.dependencies?.expo;
   if (!expo)
     throw new Stop(
-      "Paradise UI takes the fonts and what you feel in the hand from two modules of Expo, and this app has none yet. Put them in first, it stays a React Native app: npx install-expo-modules@latest. Nothing was changed.",
+      `Paradise UI takes the fonts and what you feel in the hand from two modules of Expo, and this app has none yet. Put them in first, it stays a React Native app: ${DLX[c.pm]} install-expo-modules@latest. Nothing was changed.`,
     );
   const sdk = Number(/\d+/.exec(expo)?.[0] ?? d.sdk);
   if (sdk !== d.sdk)
     c.say(
-      `This app has Expo SDK ${sdk}, and the parts were checked with ${d.sdk}. Run "npx expo install --check" after it`,
+      `This app has Expo SDK ${sdk}, and the parts were checked with ${d.sdk}. Run "${EXEC[c.pm]} expo install --check" after it`,
     );
   const root = alias(c);
   put(c, root, filesFrom(d, ["lib/fonts.ts", "lib/theme.tsx"]));
@@ -186,7 +187,7 @@ export function exampleNative(
     .filter((n, i, a) => a.indexOf(n) === i);
   put(c, root, filesFor(loadNative(), used));
   const d = loadNative();
-  if (c.pm === "pnpm" && !c.has("pnpm-workspace.yaml"))
+  if (manager(c.pm) === "pnpm" && !c.has("pnpm-workspace.yaml"))
     c.put("pnpm-workspace.yaml", textOf("native/words", "pnpm-workspace.yaml", {}));
   c.need(`expo-status-bar@${d.versions["expo-status-bar"]}`);
   // Keeps the look somebody chose. In a browser it is what the browser has already.
