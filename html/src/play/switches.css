@@ -1,0 +1,134 @@
+/* ---- Rocker switch: a checkbox that looks like the mains switch of a machine. */
+.pd-rocker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+.pd-rocker-plate {
+  display: inline-flex;
+  padding: 7px 7px 9px;
+  border-radius: max(4px, min(var(--r-control), 12px));
+}
+.pd-rocker-key {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 88px;
+  border-radius: max(3px, min(var(--r-control) * 0.7, 8px));
+  cursor: pointer;
+  touch-action: pan-x;
+  /* The checkbox lies over the whole key, so the mouse, the keys and a form have what they know. */
+  input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: inherit;
+    opacity: 0;
+    cursor: inherit;
+  }
+  &:has(:focus-visible) {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  &:has(:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+.pd-rocker-side {
+  position: absolute;
+  top: 74px;
+  inset-inline: 4px;
+  height: 11px;
+  border-radius: 0 0 4px 4px;
+  background: var(--foot);
+  transform: scaleY(0.2);
+  transform-origin: top;
+}
+.pd-rocker-face {
+  position: absolute;
+  top: 3px;
+  inset-inline: 3px;
+  display: block;
+  height: 74px;
+  transform: perspective(280px) rotateX(-15deg);
+  transform-style: preserve-3d;
+  will-change: transform;
+  > span {
+    position: absolute;
+    inset-inline: 0;
+    display: flex;
+    height: 50%;
+    align-items: center;
+    justify-content: center;
+    background: var(--cap);
+  }
+  > span:first-child {
+    top: 0;
+    border-radius: 4px 4px 0 0;
+    box-shadow: inset 0 1px 0 var(--rim);
+    transform: rotateX(-8deg);
+    transform-origin: bottom;
+  }
+  > span:last-child {
+    bottom: 0;
+    border-radius: 0 0 4px 4px;
+    box-shadow: inset 0 1px 0 var(--dim);
+    transform: rotateX(8deg);
+    transform-origin: top;
+  }
+}
+.pd-rocker-top,
+.pd-rocker-low {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: black;
+  opacity: 0.06;
+}
+/* Before the script runs, and without it, the checkbox says how it stands. */
+.pd-rocker-key:has(:checked) .pd-rocker-face {
+  transform: perspective(280px) rotateX(15deg);
+}
+.pd-rocker-lamp {
+  width: 4px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--foot);
+  transition: background-color var(--m-fast);
+}
+.pd-rocker-key:has(:checked) .pd-rocker-lamp {
+  background: #7fe0a2;
+  box-shadow: 0 0 7px #4fc97b;
+}
+.pd-rocker-ring {
+  width: 12px;
+  height: 12px;
+  border: 2.5px solid var(--on);
+  border-radius: 999px;
+  opacity: 0.6;
+}
+/* The name and the line under it, beside a switch or a key. */
+.pd-control-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+  > b {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  > small {
+    font-size: 0.75rem;
+    color: color-mix(in oklab, var(--foreground) 75%, transparent);
+  }
+}
+:has(> * > * > :disabled) > .pd-control-words {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

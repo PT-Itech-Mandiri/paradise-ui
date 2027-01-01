@@ -1,0 +1,122 @@
+/*
+ * What the controls you feel are made of, as registry/paradise/lib/paint.ts: matte plastic, powder-coated steel, rubber.
+ * .pd-housing on the part gives the colours of what holds the caps, data-tone and .pd-paint the colours of a cap.
+ */
+.pd-housing {
+  --body: color-mix(in oklab, var(--background) 87%, var(--foreground));
+  --body-dim: color-mix(in oklab, var(--background) 76%, var(--foreground));
+  --tray: color-mix(in oklab, var(--background) 78%, var(--foreground));
+  --slot: color-mix(in oklab, var(--foreground) 84%, var(--background));
+  --on-slot: color-mix(in oklab, var(--background) 92%, var(--foreground));
+  --line: color-mix(in oklab, var(--foreground) 55%, var(--background));
+  .dark & {
+    --body: color-mix(in oklab, var(--background) 82%, var(--foreground));
+    --body-dim: color-mix(in oklab, var(--background) 72%, black);
+    --tray: color-mix(in oklab, var(--background) 70%, black);
+    --slot: color-mix(in oklab, var(--background) 40%, black);
+    --on-slot: color-mix(in oklab, var(--foreground) 86%, var(--background));
+  }
+}
+[data-tone="red"] {
+  --cap: #d2181f;
+  --on: #fff;
+}
+[data-tone="navy"] {
+  --cap: #2a4f84;
+  --on: #fff;
+}
+[data-tone="teal"] {
+  --cap: #1f7672;
+  --on: #fff;
+}
+[data-tone="yellow"] {
+  --cap: #f0be00;
+  --on: #15181e;
+}
+[data-tone="cream"] {
+  --cap: color-mix(in oklab, var(--background) 93%, var(--foreground));
+  --on: #15181e;
+  .dark & {
+    --cap: color-mix(in oklab, var(--foreground) 84%, var(--background));
+  }
+}
+[data-tone="ink"] {
+  --cap: #3a3d44;
+  --on: #fff;
+  .dark & {
+    --cap: #4d515b;
+  }
+}
+/* The other colours of a cap, from its paint. Put it where --cap is set. */
+.pd-paint {
+  --rim: color-mix(in oklab, var(--cap) 90%, white);
+  --dim: color-mix(in oklab, var(--cap) 92%, black);
+  --wall: color-mix(in oklab, var(--cap) 70%, black);
+  --foot: color-mix(in oklab, var(--cap) 54%, black);
+}
+/* A deep slot something moves in, and a shallow tray keys lie in. */
+.pd-slot {
+  background: var(--slot);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.5);
+}
+.pd-tray {
+  background: var(--tray);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.2);
+  .dark & {
+    box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.6);
+  }
+}
+/* The plate a machine is mounted on. */
+.pd-plate {
+  background: var(--body);
+  box-shadow:
+    inset 0 -2px 0 var(--body-dim),
+    0 1px 2px rgb(0 0 0 / 0.18),
+    0 4px 10px rgb(0 0 0 / 0.12);
+  .dark & {
+    box-shadow:
+      inset 0 -2px 0 var(--body-dim),
+      0 1px 2px rgb(0 0 0 / 0.5),
+      0 4px 12px rgb(0 0 0 / 0.4);
+  }
+}
+/* The top of a cap with the side under it. --depth is how high it stands. */
+.pd-cap {
+  background: var(--cap);
+  color: var(--on);
+  box-shadow:
+    inset 0 1px 0 var(--rim),
+    inset 0 -1px 0 var(--dim),
+    0 var(--depth, 4px) 0 var(--wall);
+}
+/* The soft shadow on the ground, in its own layer, so that only its opacity has to change. */
+.pd-ground {
+  box-shadow: 0 5px 9px rgb(0 0 0 / 0.3);
+  .dark & {
+    box-shadow: 0 5px 10px rgb(0 0 0 / 0.65);
+  }
+}
+/* The ring of the keyboard. No blue flash, no selected words, no wait for a second tap. */
+.pd-ring:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+.pd-hand {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 44 pixels for a finger, without looking larger. The element needs a position. */
+@media (pointer: coarse) {
+  .pd-finger::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    translate: -50% -50%;
+  }
+}

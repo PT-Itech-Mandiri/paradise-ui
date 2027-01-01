@@ -213,6 +213,9 @@ function Preview({ id, title }: { id: string; title: string }) {
 const HEAD = (at: string) => `<link rel="stylesheet" href="${at}paradise.css">
 <script src="${at}paradise.js"></script>`;
 
+const PLAY_HEAD = (at: string) => `<link rel="stylesheet" href="${at}paradise-play.css">
+<script src="${at}paradise-play.js"></script>`;
+
 function Part({ id, part }: { id: string; part: HtmlPart }) {
   const [kind, setKind] = useKind();
   const [code, setCode] = React.useState<Partial<Record<Kind, string>>>({});
@@ -256,13 +259,15 @@ function Part({ id, part }: { id: string; part: HtmlPart }) {
       {kind === "html" && (
         <P className="m-0 text-sm text-muted-foreground">
           The page needs paradise.css and paradise.js once: <Link href="#/html">see the start</Link>
-          .
+          .{part.play && " This part also needs paradise-play.css and paradise-play.js after them."}
         </P>
       )}
       {kind === "php" && (
         <P className="m-0 text-sm text-muted-foreground">
           <Ticks>
-            {"`require 'paradise.php';` stands at the top of the page. Every text is escaped."}
+            {part.play
+              ? "`require 'paradise-play.php';` stands at the top of the page. Every text is escaped."
+              : "`require 'paradise.php';` stands at the top of the page. Every text is escaped."}
           </Ticks>
         </P>
       )}
@@ -433,6 +438,12 @@ function All() {
         Everything lies in the layer <code className="font-mono text-[0.9em]">paradise</code>, so a
         rule of your own wins without more effort. With Tailwind, load ours first.
       </P>
+      <P>
+        The showpieces and moving controls lie in two files of their own, so a page without them
+        stays small. Put them after the two lines above. Each of the four files also comes small, as
+        paradise.min.css and so on. Their sounds are off until somebody turns them on.
+      </P>
+      <Code code={PLAY_HEAD(WEB)} />
       <Heading>The look</Heading>
       <P>It stands on the html element. Leave a word out and you have Lobby in red.</P>
       <Code code={LOOK} />

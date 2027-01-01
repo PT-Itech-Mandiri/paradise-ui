@@ -116,11 +116,13 @@ function id_of(string $name): string
 }
 
 /** The lines for <head>. $path is where paradise.css and paradise.js lie, as the browser asks for them. */
-function head(string $path = 'paradise'): Html
+function head(string $path = 'paradise', bool $play = false): Html
 {
-    return new Html(
-        '<link' . attrs(['rel' => 'stylesheet', 'href' => "$path/paradise.css"]) . '><script' . attrs(['src' => "$path/paradise.js"]) . '></script>',
-    );
+    $lines = '';
+    foreach ($play ? ['paradise', 'paradise-play'] : ['paradise'] as $file) {
+        $lines .= '<link' . attrs(['rel' => 'stylesheet', 'href' => "$path/$file.css"]) . '><script' . attrs(['src' => "$path/$file.js"]) . '></script>';
+    }
+    return new Html($lines);
 }
 
 /** A picture from the list that comes with the stylesheet. Words beside it say what it means, so it is silent. */
