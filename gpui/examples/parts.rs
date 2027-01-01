@@ -641,6 +641,10 @@ fn open_for_picture(s: &mut Shots, name: &str) {
     match name {
         "alert-dialog" | "drawer" | "command" => s.press(80., 48.),
         "menubar" => s.press(56., 48.),
+        "shutter-dialog" => {
+            s.press(80., 48.);
+            s.settle(16);
+        }
         "navigation-menu" => s.press(70., 48.),
         "context-menu" => {
             s.right(120., 70.);

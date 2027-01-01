@@ -261,6 +261,40 @@ pub use toggle_switch_3d::ToggleSwitch3D;
 // (kept apart)
 
 // ---- dials: its modules and what they give away, in this block only ----
+mod ball_valve;
+mod bolt_ring;
+mod breaker_panel;
+mod bubble_slider;
+mod code_lock;
+mod dock;
+mod drum_picker;
+mod list_row;
+mod machine;
+mod pressure_gauge;
+mod range_faders;
+mod ratchet_dial;
+mod roll_stepper;
+mod rotary_knob;
+mod shutter_dialog;
+mod stepper;
+mod top_bar;
+pub use ball_valve::BallValve;
+pub use bolt_ring::BoltRing;
+pub use breaker_panel::{Breaker, BreakerPanel};
+pub use bubble_slider::BubbleSlider;
+pub use code_lock::CodeLock;
+pub use dock::Dock;
+pub use drum_picker::{DrumColumn, DrumPicker};
+pub use list_row::{ListRow, Rows};
+pub use machine::Enamel;
+pub use pressure_gauge::PressureGauge;
+pub use range_faders::RangeFaders;
+pub use ratchet_dial::RatchetDial;
+pub use roll_stepper::RollStepper;
+pub use rotary_knob::RotaryKnob;
+pub use shutter_dialog::{ShutterDialog, ShutterTone};
+pub use stepper::Stepper;
+pub use top_bar::{PageHeader, TopBar};
 // end of dials
 // (kept apart)
 // (kept apart)
