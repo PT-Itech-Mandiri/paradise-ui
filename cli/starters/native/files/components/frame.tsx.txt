@@ -1,0 +1,31 @@
+// Gives a phone the localStorage of a browser, where the chosen look is kept.
+import "expo-sqlite/localStorage/install";
+import { StatusBar } from "expo-status-bar";
+import * as React from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { LOOK } from "@/registry/paradise/lib/look";
+import { useParadiseFonts } from "@/registry/paradise/lib/fonts";
+import { LookProvider, useTheme } from "@/registry/paradise/lib/theme";
+import { Toaster } from "@/registry/paradise/ui/toast";
+
+function Clock() {
+  return <StatusBar style={useTheme().mode === "dark" ? "light" : "dark"} />;
+}
+/** Round the whole app: fonts, look, safe areas and messages. */
+export function Frame({ children, onReady }: { children: React.ReactNode; onReady?: () => void }) {
+  const ready = useParadiseFonts();
+  React.useEffect(() => {
+    if (ready) onReady?.();
+  }, [ready, onReady]);
+  if (!ready) return null;
+  return (
+    <SafeAreaProvider>
+      <LookProvider first={LOOK}>
+        <Clock />
+        {children}
+        {/* Above the places and the buttons at the bottom of a screen. */}
+        <Toaster offset={74} />
+      </LookProvider>
+    </SafeAreaProvider>
+  );
+}

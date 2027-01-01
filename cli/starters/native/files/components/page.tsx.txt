@@ -1,0 +1,63 @@
+import type * as React from "react";
+import { KeyboardAvoidingView, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { IconArrowLeft } from "@/registry/paradise/lib/icons";
+import { useTheme } from "@/registry/paradise/lib/theme";
+import { IconButton } from "@/registry/paradise/ui/icon-button";
+import { TopBar, TopBarTitle } from "@/registry/paradise/ui/top-bar";
+
+/** Text lines stay short on a tablet. */
+export const WIDE = { width: "100%", maxWidth: 640, alignSelf: "center" } as const;
+/** A page with a bar. What it holds scrolls, and it ends above the keyboard, so the field and the foot stay in sight. */
+export function Page({
+  title,
+  onBack,
+  actions,
+  foot,
+  children,
+}: {
+  title: string;
+  onBack?: () => void;
+  /** Icon buttons at the end of the bar. */
+  actions?: React.ReactNode;
+  /** Stays at the foot of the page, such as the button that saves. */
+  foot?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={{ flex: 1, backgroundColor: t.colors.background }}
+    >
+      <TopBar>
+        {onBack && (
+          <IconButton label="Back" onPress={onBack}>
+            <IconArrowLeft />
+          </IconButton>
+        )}
+        <TopBarTitle>{title}</TopBarTitle>
+        {actions}
+      </TopBar>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ ...WIDE, gap: 20, padding: 16, paddingBottom: 32 }}
+      >
+        {children}
+      </ScrollView>
+      {foot && (
+        <View
+          style={{
+            borderTopWidth: 1,
+            borderColor: t.colors.border,
+            backgroundColor: t.colors.card,
+            paddingBottom: insets.bottom,
+          }}
+        >
+          <View style={{ ...WIDE, flexDirection: "row", gap: 12, padding: 16 }}>{foot}</View>
+        </View>
+      )}
+    </KeyboardAvoidingView>
+  );
+}

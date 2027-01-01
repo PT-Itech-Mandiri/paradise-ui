@@ -1,0 +1,9 @@
+import type { Look } from "@/registry/paradise/lib/theme";
+
+/** How the app looks until somebody chooses another look. */
+export const LOOK: Look = {
+  style: "{{style}}",
+  accent: "{{accent}}",
+  density: {{density}},
+  mode: "{{mode}}",
+};

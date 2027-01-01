@@ -11,7 +11,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import type * as React from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { byKey, snap } from "@/registry/paradise/lib/drag";
+import { byKey, snap, useDrag } from "@/registry/paradise/lib/drag";
 import { BallValve } from "@/registry/paradise/ui/ball-valve";
 import { BoltRing, crosswise } from "@/registry/paradise/ui/bolt-ring";
 import { BreakerPanel } from "@/registry/paradise/ui/breaker-panel";
@@ -501,4 +501,24 @@ test("with less movement every part is at its end at once and asks for no frame"
     expect(ours, name).toEqual([]);
     unmount();
   }
+});
+
+test("what is held still before it is let go is not thrown", async () => {
+  const speeds: number[] = [];
+  function Thing() {
+    const on = useDrag({ end: (d) => speeds.push(d.vx) });
+    return <div data-testid="thing" {...on} />;
+  }
+  render(<Thing />);
+  const thing = screen.getByTestId("thing");
+  const rest = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  for (const ms of [0, 120]) {
+    fireEvent.pointerDown(thing, { pointerId: 1, button: 0, clientX: 0, clientY: 0 });
+    await rest(20);
+    fireEvent.pointerMove(thing, { pointerId: 1, clientX: 60, clientY: 0 });
+    await rest(ms);
+    fireEvent.pointerUp(thing, { pointerId: 1, clientX: 60, clientY: 0 });
+  }
+  expect(speeds[0]).toBeGreaterThan(500);
+  expect(speeds[1]).toBe(0);
 });

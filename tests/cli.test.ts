@@ -13,7 +13,7 @@ import { llms, llmsFull } from "../cli/llms";
 import { diff, init, migrate, plan, write } from "../cli/migrate";
 import { add, type Changes } from "../cli/parts";
 import { setupReact } from "../cli/react";
-import { context, starterOf } from "../cli/starter";
+import { context, filesOf, starterOf } from "../cli/starter";
 import { project } from "../cli/project";
 import { PROMPTS, promptFor, promptForPart, wordsFor } from "../cli/prompts";
 import { ITEMS } from "../docs/items";
@@ -679,4 +679,7 @@ test("every prompt offers all styles, by the name people read", () => {
       expect(text, `${id} ${s.id}`).toContain(`\`${s.name.toLowerCase()}\`: ${s.about}`);
     expect(text).toContain("--style linen");
   }
+});
+test("TanStack Router finds its root, which begins with two lines", () => {
+  expect([...filesOf("tanstack/files", {}).keys()]).toContain("routes/__root.tsx");
 });

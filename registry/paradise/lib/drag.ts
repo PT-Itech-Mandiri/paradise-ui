@@ -38,9 +38,11 @@ export function useDrag(options: Options) {
       d: Drag;
     } | null = null;
     let swallow = false;
-    const end = () => {
+    const end = (e: { timeStamp: number }) => {
       if (!held) return;
-      const { d } = held;
+      const { d, trail } = held;
+      // Held still first, it is let go and not thrown.
+      if (e.timeStamp - (trail.at(-1)?.t ?? 0) > 80) d.vx = d.vy = 0;
       held = null;
       swallow = d.moved;
       latest.current.end?.(d);

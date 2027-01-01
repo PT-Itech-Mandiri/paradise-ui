@@ -184,7 +184,7 @@ for (const [n, id] of ids.entries()) {
         document.documentElement.classList.contains("dark") ? "dark" : "light",
       );
       // A new app may begin with a loading screen: the page is looked at when that has gone.
-      await p.locator("#pd-loading").waitFor({ state: "detached", timeout: 10000 });
+      await p.locator("#pd-loading").waitFor({ state: "hidden", timeout: 10000 });
       await p.screenshot({ path: join(OUT, `${id}-${what}-${w}-${now}.png`) });
       const wide = await p.evaluate(() => document.documentElement.scrollWidth);
       await p.evaluate(axe);

@@ -51,9 +51,13 @@ export const coreVars = () => ({
     ...DENSITY.regular,
     "primary-hover": "color-mix(in oklab, var(--primary) 88%, var(--foreground))",
     link: "var(--primary)",
+    "secondary-hover": "color-mix(in oklab, var(--secondary) 90%, var(--foreground))",
+    "switch-off": "color-mix(in oklab, var(--input) 82%, var(--card))",
     tag: "color-mix(in oklab, var(--muted) 90%, var(--foreground))",
     ...signals("light"),
     "destructive-soft": "color-mix(in oklab, var(--destructive) 12%, var(--background))",
+    "destructive-soft-hover":
+      "color-mix(in oklab, var(--destructive-soft) 92%, var(--destructive))",
   },
   dark: signals("dark"),
 });
@@ -88,11 +92,13 @@ export const LOOK_FADE = `::view-transition { pointer-events: none; }
 /** Colours that are ours, as Tailwind names. The others come with shadcn's own theme. */
 export const OWN_COLOURS = [
   "primary-hover",
+  "secondary-hover",
+  "switch-off",
   "link",
   "edge",
   "tag",
   ...["success", "warning", "info", "destructive"].flatMap((s) =>
-    s === "destructive" ? [`${s}-soft`] : [s, `${s}-soft`],
+    s === "destructive" ? [`${s}-soft`, `${s}-soft-hover`] : [s, `${s}-soft`],
   ),
 ];
 export const block = (selector: string, vars: Colours) =>

@@ -1,0 +1,8 @@
+# The way Expo asks for with pnpm.
+nodeLinker: hoisted
+# Packages that may run a script of their own while installing.
+allowBuilds:
+  "@parcel/watcher": false
+overrides:
+  # Worklets takes any version, and would bring the one of the next React Native.
+  "@react-native/metro-config": 0.88.2

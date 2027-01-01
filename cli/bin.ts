@@ -23,6 +23,7 @@ import {
 } from "./migrate.ts";
 import { add, type Changes, depend } from "./parts.ts";
 import { type Project, project, quiet, ready, slash } from "./project.ts";
+import { listNative, showNative } from "./native.ts";
 import {
   PROMPTS,
   promptFor,
@@ -277,6 +278,11 @@ async function main() {
       `\n  cd ${at}\n${doInstall || !node ? "" : `  ${installWords(pm)}\n`}  ${startWords(fw, pm)}\n\n${[...made.lines, "README.md says where everything is, and AGENTS.md tells a coding agent how the parts are used."].join("\n")}`,
     );
   }
+  if (
+    (command === "list" || (command === "show" && rest.length)) &&
+    frameworkAt(resolve(o.cwd ?? "."))?.parts === "native"
+  )
+    return say(command === "list" ? listNative() : rest.map(showNative).join("\n"));
   if (command === "list") {
     for (const [g, label] of Object.entries(d.groups)) {
       const all = Object.entries(d.parts).filter(([, p]) => p.group === g);

@@ -20,6 +20,7 @@ import {
 } from "@tabler/icons-react";
 import * as React from "react";
 import { GROUPS, type GroupId, ITEMS } from "@/docs/items";
+import { PARTS as NATIVE } from "@/native/docs/items";
 import { Turn } from "@/registry/paradise/lib/motion";
 import { FeelProvider } from "@/registry/paradise/lib/click-sound";
 import { Button } from "@/registry/paradise/ui/button";
@@ -56,6 +57,7 @@ const LoadingDemo = React.lazy(() => import("./pages/loading-demo"));
 const Licence = React.lazy(() => import("./pages/licence"));
 const Gpui = React.lazy(() => import("./pages/gpui"));
 const Themes = React.lazy(() => import("./pages/themes"));
+const Native = React.lazy(() => import("./pages/native"));
 const Board = React.lazy(() => import("./pages/board"));
 const Feel = React.lazy(() => import("./pages/feel"));
 const Products = React.lazy(() => import("./pages/products"));
@@ -89,6 +91,7 @@ const PAGES = [
   { path: "products", label: "Product presets", icon: <IconBriefcase /> },
   { path: "feel", label: "Controls you feel", icon: <IconHandClick /> },
   { path: "gpui", label: "GPUI", icon: <IconBrandRust /> },
+  { path: "native", label: "Expo and React Native", icon: <IconDeviceMobile /> },
   { path: "board", label: "All components", icon: <IconLayoutGrid /> },
   { path: "licence", label: "Licence", icon: <IconLicense /> },
 ];
@@ -168,6 +171,15 @@ function Shell({ area, id }: { area: string; id: string }) {
           run: go(`components/${c}`),
         })),
       })),
+      {
+        label: "For React Native",
+        items: Object.entries(NATIVE).map(([c, i]) => ({
+          id: `n-${c}`,
+          label: i.title,
+          words: `${c} native phone`,
+          run: go(`native/${c}`),
+        })),
+      },
     ];
   }, []);
   React.useEffect(() => {
@@ -177,7 +189,9 @@ function Shell({ area, id }: { area: string; id: string }) {
         ? ITEMS[id]?.title
         : area === "view"
           ? SCREENS[id]?.label
-          : [...PAGES, ...FOUNDATIONS].find((p) => p.path === area)?.label;
+          : area === "native" && NATIVE[id]
+            ? `${NATIVE[id].title} for React Native`
+            : [...PAGES, ...FOUNDATIONS].find((p) => p.path === area)?.label;
     document.title = title ? `${title} · Paradise UI` : "Paradise UI";
   }, [area, id]);
   const page =
@@ -207,6 +221,8 @@ function Shell({ area, id }: { area: string; id: string }) {
       <Products />
     ) : area === "gpui" ? (
       <Gpui />
+    ) : area === "native" ? (
+      <Native id={id} />
     ) : area === "feel" ? (
       <Feel />
     ) : area === "board" ? (

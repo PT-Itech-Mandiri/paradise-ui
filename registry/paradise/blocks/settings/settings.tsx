@@ -14,7 +14,6 @@ import { AppShell } from "@/registry/paradise/components/app-shell";
 import { Alert } from "@/registry/paradise/ui/alert";
 import { AlertDialog, AlertDialogContent } from "@/registry/paradise/ui/alert-dialog";
 import { Avatar, AvatarGroup } from "@/registry/paradise/ui/avatar";
-import { Badge } from "@/registry/paradise/ui/badge";
 import { Button } from "@/registry/paradise/ui/button";
 import {
   Card,
@@ -39,6 +38,7 @@ import {
 import { Form } from "@/registry/paradise/ui/form";
 import { Input } from "@/registry/paradise/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/registry/paradise/ui/input-group";
+import { List, ListRow } from "@/registry/paradise/ui/list-row";
 import { RadioCard, RadioGroup } from "@/registry/paradise/ui/radio-group";
 import { ScrollArea } from "@/registry/paradise/ui/scroll-area";
 import { SegmentedControl } from "@/registry/paradise/ui/segmented-control";
@@ -355,32 +355,28 @@ export function Settings({ onMode }: { onMode?: (mode: "light" | "dark") => void
                   <Button size="sm">Invite</Button>
                 </CardAction>
               </CardHeader>
-              <CardBody>
+              <List>
                 {TEAM.map((t) => (
-                  <div
+                  <ListRow
                     key={t.name}
-                    className="flex items-center gap-3 border-border py-2.5 not-last:border-b"
-                  >
-                    <Avatar name={t.name} status={t.role === "stock" ? "away" : "online"} />
-                    <div className="min-w-0 flex-1 text-(length:--fs-control)">
-                      <p className="truncate font-semibold">
-                        {t.name} {t.role === "owner" && <Badge className="ml-1">You</Badge>}
-                      </p>
-                      <p className="truncate text-(length:--fs-small) text-muted-foreground">
-                        {t.mail}
-                      </p>
-                    </div>
-                    <SelectField
-                      aria-label={`Role of ${t.name}`}
-                      size="sm"
-                      className="w-32"
-                      defaultValue={t.role}
-                      disabled={t.role === "owner"}
-                      options={ROLES}
-                    />
-                  </div>
+                    leading={
+                      <Avatar name={t.name} status={t.role === "stock" ? "away" : "online"} />
+                    }
+                    title={t.name}
+                    text={t.role === "owner" ? `${t.mail}, you` : t.mail}
+                    trailing={
+                      <SelectField
+                        aria-label={`Role of ${t.name}`}
+                        size="sm"
+                        className="w-32"
+                        defaultValue={t.role}
+                        disabled={t.role === "owner"}
+                        options={ROLES}
+                      />
+                    }
+                  />
                 ))}
-              </CardBody>
+              </List>
               <CardFooter className="text-(length:--fs-small) text-muted-foreground">
                 4 of 10 places are taken
               </CardFooter>

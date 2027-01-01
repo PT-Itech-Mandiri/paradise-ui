@@ -159,22 +159,10 @@ fn colours(variant: ButtonVariant, t: &Theme) -> (Hsla, Hsla, Hsla, Hsla, bool) 
     let line = t.shape.fill_line;
     match variant {
         ButtonVariant::Primary => (c.primary, c.primary_hover, c.primary_foreground, line, true),
-        ButtonVariant::Secondary => (
-            c.secondary,
-            mix(c.secondary, c.foreground, 0.1),
-            c.secondary_foreground,
-            line,
-            true,
-        ),
+        ButtonVariant::Secondary => (c.secondary, c.secondary_hover, c.secondary_foreground, line, true),
         ButtonVariant::Outline => (t.shape.raise, c.accent, c.card_foreground, c.edge, true),
         ButtonVariant::Ghost => (c.accent.opacity(0.), c.accent, c.foreground, CLEAR, false),
-        ButtonVariant::Destructive => (
-            c.destructive_soft,
-            mix(c.destructive_soft, c.destructive, 0.12),
-            c.destructive,
-            line,
-            true,
-        ),
+        ButtonVariant::Destructive => (c.destructive_soft, c.destructive_soft_hover, c.destructive, line, true),
         ButtonVariant::Link => (CLEAR, CLEAR, c.link, CLEAR, false),
     }
 }

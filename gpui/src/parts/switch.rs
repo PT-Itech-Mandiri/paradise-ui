@@ -65,7 +65,7 @@ impl RenderOnce for Switch {
             .p(px(2.))
             .rounded(s.r_bar)
             .line(s.bw_control, off(mix(c.input, c.primary, colour)))
-            .bg(off(mix(mix(c.card, c.input, 0.82), c.primary, colour)))
+            .bg(off(mix(c.switch_off, c.primary, colour)))
             .shadow(inside(&s.sh_well, s.bw_control))
             .child(
                 div()

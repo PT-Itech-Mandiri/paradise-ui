@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Paradise UI",
+    "slug": "paradise-ui-native",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.example.paradiseui" },
+    "android": { "package": "com.example.paradiseui" },
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}

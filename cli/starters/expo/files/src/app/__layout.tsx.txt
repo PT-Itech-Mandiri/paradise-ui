@@ -1,0 +1,43 @@
+import { DefaultTheme, SplashScreen, Stack, ThemeProvider } from "expo-router";
+import * as React from "react";
+import { Frame } from "@/components/frame";
+import { useTheme } from "@/registry/paradise/lib/theme";
+
+void SplashScreen.preventAutoHideAsync();
+const show = () => void SplashScreen.hideAsync();
+
+/** Every screen draws its own bar, so the router only moves them. */
+function Screens() {
+  const t = useTheme();
+  const theme = React.useMemo(
+    () => ({
+      ...DefaultTheme,
+      dark: t.mode === "dark",
+      colors: {
+        primary: t.colors.link,
+        background: t.colors.background,
+        card: t.colors.card,
+        text: t.colors.foreground,
+        border: t.colors.border,
+        notification: t.colors.primary,
+      },
+    }),
+    [t],
+  );
+  return (
+    <ThemeProvider value={theme}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="orders/[id]" />
+        <Stack.Screen name="new" />
+      </Stack>
+    </ThemeProvider>
+  );
+}
+export default function Layout() {
+  return (
+    <Frame onReady={show}>
+      <Screens />
+    </Frame>
+  );
+}
