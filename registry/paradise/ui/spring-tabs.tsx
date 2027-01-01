@@ -18,8 +18,8 @@ const BACK = { stiffness: 420, damping: 40 };
 const END = 14;
 
 /**
- * Tabs in a tray with one painted cap that is pulled from tab to tab. It is drawn as two ends and a middle, so only
- * transforms move and no corner is pulled out of shape.
+ * Tabs in a tray with one painted cap that is pulled from tab to tab. The cap is one piece that moves and changes its
+ * width: stretching a thin slice between two ends left a pale, blurred band in some browsers.
  */
 export function SpringTabs({
   label,
@@ -40,9 +40,7 @@ export function SpringTabs({
 }) {
   const [value, set] = useValue(given, defaultValue ?? options[0]?.value ?? "", onValueChange);
   const list = React.useRef<HTMLDivElement>(null);
-  const left = React.useRef<HTMLSpanElement>(null);
-  const right = React.useRef<HTMLSpanElement>(null);
-  const middle = React.useRef<HTMLSpanElement>(null);
+  const cap = React.useRef<HTMLSpanElement>(null);
   const at = React.useRef({ l: 0, r: 0 });
   const play = useFeel();
   const draw = () => {
@@ -51,11 +49,9 @@ export function SpringTabs({
     const wide = list.current?.clientWidth || Number.POSITIVE_INFINITY;
     const l = Math.max(pad, Math.min(at.current.l, wide - pad - END * 2));
     const r = Math.max(l + END * 2, Math.min(at.current.r, wide - pad));
-    if (left.current) left.current.style.transform = `translate3d(${l.toFixed(2)}px, 0, 0)`;
-    if (right.current)
-      right.current.style.transform = `translate3d(${(r - END).toFixed(2)}px, 0, 0)`;
-    if (middle.current)
-      middle.current.style.transform = `translate3d(${(l + END - 1).toFixed(2)}px, 0, 0) scaleX(${Math.max(0, r - l - END * 2 + 2).toFixed(2)})`;
+    if (!cap.current) return;
+    cap.current.style.transform = `translate3d(${l.toFixed(2)}px, 0, 0)`;
+    cap.current.style.width = `${(r - l).toFixed(2)}px`;
   };
   const sl = useSpring(0, FRONT, (x) => {
     at.current.l = x;
@@ -73,14 +69,13 @@ export function SpringTabs({
       const [l, r] = [tab.offsetLeft, tab.offsetLeft + tab.offsetWidth];
       const onward = l > sl.target;
       // A list that has wrapped: to another row it goes at once, not across the words.
-      now ||= left.current?.style.top !== `${tab.offsetTop}px`;
+      now ||= cap.current?.style.top !== `${tab.offsetTop}px`;
       sl.to(l, { now, set: onward ? BACK : FRONT });
       sr.to(r, { now, set: onward ? FRONT : BACK });
-      for (const end of [left, middle, right])
-        if (end.current) {
-          end.current.style.top = `${tab.offsetTop}px`;
-          end.current.style.height = `${tab.offsetHeight}px`;
-        }
+      if (cap.current) {
+        cap.current.style.top = `${tab.offsetTop}px`;
+        cap.current.style.height = `${tab.offsetHeight}px`;
+      }
     };
     go(first.current);
     first.current = false;
@@ -97,7 +92,6 @@ export function SpringTabs({
     const i = options.findIndex((o) => o.value === to);
     if (set(to)) play("notch", { at: options.length > 1 ? i / (options.length - 1) : 0.5 });
   };
-  const piece = "pointer-events-none absolute left-0 bg-(--cap) will-change-transform";
   return (
     <div
       ref={list}
@@ -116,28 +110,10 @@ export function SpringTabs({
       )}
     >
       <span
-        ref={left}
+        ref={cap}
         aria-hidden
-        className={cn(
-          piece,
-          "w-[14px] rounded-l-[max(3px,min(var(--r-control),11px))] shadow-[inset_0_1px_0_var(--rim),0_3px_0_var(--wall)]",
-        )}
-      />
-      <span
-        ref={middle}
-        aria-hidden
-        className={cn(
-          piece,
-          "w-px origin-left shadow-[inset_0_1px_0_var(--rim),0_3px_0_var(--wall)]",
-        )}
-      />
-      <span
-        ref={right}
-        aria-hidden
-        className={cn(
-          piece,
-          "w-[14px] rounded-r-[max(3px,min(var(--r-control),11px))] shadow-[inset_0_1px_0_var(--rim),0_3px_0_var(--wall)]",
-        )}
+        data-slot="spring-tabs-cap"
+        className="pointer-events-none absolute left-0 rounded-[max(3px,min(var(--r-control),11px))] bg-(--cap) shadow-[inset_0_1px_0_var(--rim),0_3px_0_var(--wall)] contain-strict"
       />
       {options.map((o, i) => {
         const active = o.value === value;

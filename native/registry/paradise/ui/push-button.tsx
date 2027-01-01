@@ -46,9 +46,10 @@ export function PushButton({
   ...props
 }: PushButtonProps) {
   const t = useTheme();
-  const paint = paintOf(t, tone);
   const [own, setOwn] = React.useState<State>("idle");
   const state = given ?? own;
+  // Done paints the whole button, the side under the cap too.
+  const paint = paintOf(t, state === "done" ? "teal" : tone);
   const { at, lean, down, up, width } = usePush({
     rest: state === "busy" ? 0.72 : 0,
     disabled: Boolean(disabled) || state === "busy",
@@ -116,14 +117,6 @@ export function PushButton({
         onWidth={(w) => {
           width.current = w;
         }}
-        under={
-          <Animated.View
-            style={[
-              { position: "absolute", inset: 0, backgroundColor: "#1f7672" },
-              part(state === "done", 0),
-            ]}
-          />
-        }
       >
         <View>
           <Animated.View

@@ -102,6 +102,9 @@ export function moveCap(
     shadow.style.opacity = Math.max(0, 1 - at * 0.6).toFixed(3);
   }
 }
+/** A new paint comes over the top and the side together. */
+const repaint =
+  "transition-[background-color,box-shadow] duration-(--m-pop) motion-reduce:transition-none";
 /** What a cap is made of: a soft shadow on the ground, the side, and the matte top. */
 export function PushBody({
   cap,
@@ -128,12 +131,16 @@ export function PushBody({
       />
       <span
         aria-hidden
-        className="absolute inset-x-0 top-1/4 bottom-0 rounded-(--round) bg-(--wall) shadow-[inset_0_-2px_0_var(--foot)]"
+        className={cn(
+          "absolute inset-x-0 top-1/4 bottom-0 rounded-(--round) bg-(--wall) shadow-[inset_0_-2px_0_var(--foot)]",
+          repaint,
+        )}
       />
       <span
         ref={cap}
         className={cn(
           "relative flex items-center justify-center overflow-hidden rounded-(--round) bg-(--cap) will-change-transform",
+          repaint,
           ROOM[size],
           className,
         )}
@@ -141,7 +148,10 @@ export function PushBody({
         {under}
         <span
           aria-hidden
-          className="absolute inset-0 rounded-(--round) shadow-[inset_0_1px_0_var(--rim),inset_0_-2px_0_var(--dim)]"
+          className={cn(
+            "absolute inset-0 rounded-(--round) shadow-[inset_0_1px_0_var(--rim),inset_0_-2px_0_var(--dim)]",
+            repaint,
+          )}
         />
         <span
           data-shade
@@ -217,7 +227,8 @@ export function PushButton({
           disabled,
           "aria-busy": state === "busy" || undefined,
           "aria-disabled": state === "busy" || undefined,
-          className: cn(TONE[tone], root({ size }), className),
+          // Done paints the whole button, the side under the cap too.
+          className: cn(TONE[state === "done" ? "teal" : tone], root({ size }), className),
           onClick: click,
           ...press.on,
         },
@@ -232,15 +243,6 @@ export function PushButton({
         shadow={shadow}
         size={s}
         className={square ? "px-0" : undefined}
-        under={
-          <span
-            aria-hidden
-            className={cn(
-              "absolute inset-0 bg-[#1f7672] transition-opacity duration-(--m-pop) motion-reduce:transition-none",
-              state !== "done" && "opacity-0",
-            )}
-          />
-        }
       >
         <span className="relative grid gap-[inherit]">
           <span
